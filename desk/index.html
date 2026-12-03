@@ -133,7 +133,8 @@
     width:30px;height:30px;flex:0 0 auto;
   }
   .hero .go svg{display:block;width:19px;height:19px}
-  .hero:active{transform:scale(.995)}
+  .hero{transition:transform .14s cubic-bezier(.34,1.56,.64,1), opacity .14s ease}
+  .hero:active{transform:scale(.965)}
 
   /* ---------- grids ---------- */
   .grid{
@@ -156,8 +157,9 @@
     font-family:inherit;
     color:inherit;
     cursor:pointer;
+    transition:transform .14s cubic-bezier(.34,1.56,.64,1), opacity .14s ease;
   }
-  .tile:active{background:var(--panel-2)}
+  .tile:active{background:var(--panel-2);transform:scale(.965)}
   .ico{
     display:flex;align-items:center;justify-content:center;
     width:34px;height:34px;
@@ -231,7 +233,9 @@
     color:var(--mint);
     border-bottom:1px solid rgba(87,217,190,.35);
     padding-bottom:1px;
+    transition:transform .14s cubic-bezier(.34,1.56,.64,1), opacity .14s ease;
   }
+  .memo .plink:active{transform:scale(.965)}
 
   /* ---------- apps ---------- */
   .app .tname{margin-top:11px}
@@ -286,6 +290,12 @@
     letter-spacing:.01em;
   }
   .foot b{color:#7A8AA4;font-weight:700}
+
+  /* ---------- 터치 손맛: 스프링 눌림 ---------- */
+  @media (prefers-reduced-motion: reduce){
+    .hero,.tile,.memo .plink{transition-duration:.01ms}
+    .hero:active,.tile:active,.memo .plink:active{transform:none}
+  }
 </style>
 </head>
 <body>
@@ -485,6 +495,17 @@
     else { p.setAttribute('hidden',''); }
     b.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
   });
+})();
+</script>
+<script>
+/* 터치 손맛 — 탭하는 순간 짧은 진동(햅틱) */
+(function(){
+  var SEL = 'a,button,[role="button"],summary';
+  document.addEventListener('pointerdown', function(e){
+    var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
+    if(!t || t.disabled) return;
+    try{ if(navigator.vibrate) navigator.vibrate(10); }catch(err){}
+  }, {passive:true});
 })();
 </script>
 </body>

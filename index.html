@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FFFFFF">
@@ -128,10 +128,10 @@
     border-radius:var(--r-card);
     padding:17px 16px 15px;
     box-shadow:var(--shadow);
-    transition:transform .16s cubic-bezier(.2,.8,.2,1), box-shadow .16s ease, background .16s ease;
+    transition:transform .14s cubic-bezier(.34,1.56,.64,1), box-shadow .16s ease, background .16s ease;
   }
   .card:active{
-    transform:translateY(1px) scale(.988);
+    transform:translateY(1px) scale(.965);
     background:#FCFCFD;
     box-shadow:0 1px 2px rgba(25,31,40,.05), 0 4px 10px rgba(25,31,40,.04);
     transition:transform .07s ease-out, box-shadow .07s ease-out;
@@ -221,7 +221,9 @@
     cursor:pointer;
     list-style:none;
     border-radius:16px;
+    transition:transform .14s cubic-bezier(.34,1.56,.64,1), opacity .14s ease;
   }
+  .how summary:active{transform:scale(.985)}
   .how summary::-webkit-details-marker{display:none}
   .how summary .chev{
     margin-left:auto;width:14px;height:14px;color:var(--ink-3);
@@ -270,7 +272,7 @@
   }
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.01ms!important;transition-duration:.01ms!important}
-    .card:active{transform:none}
+    .card:active,.how summary:active{transform:none}
   }
 </style>
 </head>
@@ -475,5 +477,16 @@
   </footer>
 
 </div>
+<script>
+/* 터치 손맛 — 탭하는 순간 짧은 진동(햅틱) */
+(function(){
+  var SEL = 'a,button,[role="button"],summary';
+  document.addEventListener('pointerdown', function(e){
+    var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
+    if(!t || t.disabled) return;
+    try{ if(navigator.vibrate) navigator.vibrate(10); }catch(err){}
+  }, {passive:true});
+})();
+</script>
 </body>
 </html>
