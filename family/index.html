@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F4F0E6">
+<meta name="color-scheme" content="light">
+<meta name="description" content="부모님 폰에 넣어 두는 우리 가족 전화기 — 큰 시계, 6칸 원터치 전화, 비상정보 카드">
+<title>우리 가족 전화기</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Crect%20width='24'%20height='24'%20rx='5.5'%20fill='%23123A5E'/%3E%3Cpath%20fill='%23FFF1D6'%20d='M6.62%2010.79c1.44%202.83%203.76%205.14%206.59%206.59l2.2-2.2c.27-.27.67-.36%201.02-.24%201.12.37%202.33.57%203.57.57.55%200%201%20.45%201%201V20c0%20.55-.45%201-1%201-9.39%200-17-7.61-17-17%200-.55.45-1%201-1h3.5c.55%200%201%20.45%201%201%200%201.25.2%202.45.57%203.57.11.35.03.74-.25%201.02l-2.2%202.2z'/%3E%3C/svg%3E">
+<style>
+  *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{font-size:20px}
+  html.big{font-size:25px}
+  html,body{margin:0;padding:0}
+  :root{
+    --bg:#FAF6EC;
+    --paper:#FFFFFF;
+    --ink:#101E2C;
+    --ink2:#3C4E5C;
+    --ink3:#6D7E8B;
+    --navy:#123A5E;
+    --navy-dk:#0B2942;
+    --navy-soft:#E6EFF6;
+    --line:#D9E1E7;
+    --amber:#B36A00;
+    --amber-soft:#FFF1D6;
+    --red:#B02A2A;
+    --radius:22px;
+  }
+  body{
+    font-family:"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","맑은 고딕",system-ui,sans-serif;
+    color:var(--ink);
+    word-break:keep-all;overflow-wrap:break-word;
+    background:radial-gradient(1200px 800px at 50% 0%,#EFEADC,#DED7C6);
+    display:flex;align-items:center;justify-content:center;
+    min-height:100vh;min-height:100dvh;
+    -webkit-font-smoothing:antialiased;
+    font-size:1rem;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+  p,h1,h2,h3{margin:0}
+  input{font:inherit}
+
+  .app{position:relative;width:100%;max-width:430px;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+  @media (min-width:520px){
+    .app{height:min(900px,calc(100dvh - 30px));border-radius:34px;box-shadow:0 32px 76px rgba(40,48,56,.3),0 0 0 1px rgba(255,255,255,.6) inset}
+  }
+
+  /* 상단 */
+  .top{display:flex;align-items:center;justify-content:space-between;padding:.55rem .8rem .1rem;gap:.5rem}
+  .brand{display:flex;align-items:center;gap:.35rem;font-size:.85rem;font-weight:900;color:var(--navy);letter-spacing:-.02em;min-width:0}
+  .brand span{font-size:1rem;flex:0 0 auto}
+  .gear{display:flex;align-items:center;gap:.25rem;flex:0 0 auto;min-height:44px;padding:0 .7rem;border-radius:14px;background:rgba(255,255,255,.7);border:1.5px solid var(--line);font-size:.75rem;font-weight:800;color:var(--ink3)}
+  .gear:active{background:var(--navy-soft)}
+
+  /* 시계 */
+  .clockwrap{text-align:center;padding:.1rem 1rem 0}
+  .ampm{display:inline-block;font-size:1rem;font-weight:900;color:var(--navy);background:var(--navy-soft);border-radius:99px;padding:.1rem .75rem;letter-spacing:.02em}
+  .clock{font-size:3.5rem;line-height:1.02;font-weight:900;letter-spacing:-.045em;color:var(--navy-dk);margin-top:.15rem;font-variant-numeric:tabular-nums}
+  .date{font-size:1.02rem;font-weight:800;color:var(--ink2);margin-top:.15rem}
+
+  /* 가족 카드 */
+  .grid{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(6.6rem,1fr);gap:.5rem;padding:.7rem .7rem .3rem;align-content:start;overscroll-behavior:contain}
+  .dial{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;min-height:6.6rem;padding:.55rem .4rem;border-radius:20px;background:var(--paper);border:2.5px solid #E3DCCB;box-shadow:0 5px 14px rgba(50,60,70,.08);transition:transform .1s ease}
+  .dial:active{transform:scale(.975);background:#FAFEFF}
+  .avatar{width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center;font-size:1.35rem;line-height:1;background:var(--navy-soft);margin-bottom:.1rem;overflow:hidden;flex:0 0 auto}
+  .avatar img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;border-radius:50%}
+  .avatar.photo{background:#DCE7EF;box-shadow:0 0 0 2.5px #fff inset}
+  .avatar.lg{width:5.2rem;height:5.2rem;font-size:2.6rem;margin:0 auto .45rem}
+  .dial .avatar.photo{width:2.9rem;height:2.9rem}
+  .dname{font-size:1.12rem;font-weight:900;letter-spacing:-.02em;line-height:1.15;text-align:center;max-width:100%}
+  .drel{font-size:.76rem;font-weight:800;color:var(--ink3);line-height:1.2;text-align:center;max-width:100%}
+  .dphone{font-size:.75rem;font-weight:700;color:var(--ink3);letter-spacing:.01em;text-align:center;max-width:100%}
+
+  /* 하단 2버튼 */
+  .bottom{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;padding:.5rem .7rem .75rem}
+  .bbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;min-height:4.6rem;border-radius:18px;background:var(--paper);border:2.5px solid var(--line);font-size:1.1rem;font-weight:900;letter-spacing:-.02em;line-height:1.15;box-shadow:0 4px 12px rgba(50,60,70,.08);text-align:center;padding:.3rem .2rem}
+  .bbtn:active{background:var(--navy-soft)}
+  .bbtn em{font-style:normal;font-size:1.3rem;line-height:1}
+  .bbtn.emg{background:#FFF6F5;border-color:#EFC7C4;color:#8E2323;box-shadow:0 4px 12px rgba(120,40,40,.1)}
+  .bbtn.emg:active{background:#FFECEA}
+  .bbtn.on{background:var(--navy);color:#fff;border-color:var(--navy-dk)}
+  .bbtn.on:active{background:var(--navy-dk)}
+
+  /* 오버레이 공통 */
+  .overlay{position:absolute;inset:0;background:rgba(16,30,44,.55);display:none;z-index:30;align-items:flex-end;justify-content:center;padding:.8rem}
+  .overlay.show{display:flex}
+  .sheet{width:100%;max-height:calc(100% - .4rem);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);border-radius:26px;padding:1.1rem .9rem .9rem;animation:up .24s ease both}
+  @keyframes up{from{transform:translateY(24px);opacity:.5}to{transform:none;opacity:1}}
+
+  .modal-h{font-size:1.35rem;font-weight:900;letter-spacing:-.03em;line-height:1.35;text-align:center}
+  .modal-p{font-size:.9rem;font-weight:800;color:var(--ink3);text-align:center;margin-top:.35rem;letter-spacing:.02em}
+  .callbtn{display:flex;align-items:center;justify-content:center;gap:.4rem;width:100%;min-height:4rem;border-radius:20px;background:linear-gradient(160deg,#1E7A46,#136035);color:#fff;font-size:1.22rem;font-weight:900;box-shadow:0 6px 0 #0C4526,0 10px 20px rgba(19,96,53,.3);margin-top:.9rem}
+  .callbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #0C4526}
+  .nobtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:3.5rem;border-radius:20px;background:#fff;border:2.5px solid var(--line);color:var(--ink2);font-size:1.05rem;font-weight:900;margin-top:.55rem}
+  .nobtn:active{background:var(--navy-soft)}
+
+  /* 보호자 설정 */
+  .pinwrap{padding:.4rem .3rem .2rem;text-align:center}
+  .pin-title{font-size:1.3rem;font-weight:900;letter-spacing:-.02em}
+  .pin-sub{font-size:.82rem;font-weight:800;color:var(--ink3);margin-top:.3rem}
+  .dots{display:flex;justify-content:center;gap:.55rem;margin:.9rem 0 .3rem}
+  .dots i{width:1.05rem;height:1.05rem;border-radius:50%;border:2.5px solid #C3CED6;background:#fff;display:block}
+  .dots i.on{background:var(--navy);border-color:var(--navy)}
+  .pinerr{min-height:1.5rem;font-size:.82rem;font-weight:800;color:var(--amber);text-align:center;margin-top:.1rem}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;margin-top:.5rem}
+  .key{min-height:3.5rem;border-radius:18px;background:#fff;border:2.5px solid var(--line);font-size:1.4rem;font-weight:900;color:var(--ink);box-shadow:0 4px 0 #E7EDF1}
+  .key:active{transform:translateY(2px);box-shadow:0 2px 0 #E7EDF1;background:var(--navy-soft)}
+  .key.wide{font-size:1rem;color:var(--ink3)}
+
+  /* 설정 목록 */
+  .set-top{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.6rem;padding:.15rem 0 .35rem;background:var(--bg)}
+  .set-title{font-size:1.15rem;font-weight:900;letter-spacing:-.02em}
+  .set-x{min-height:44px;padding:0 .8rem;border-radius:14px;background:#fff;border:2px solid var(--line);font-size:.82rem;font-weight:900;color:var(--ink2)}
+  .set-list{background:#fff;border-radius:20px;border:2px solid var(--line);overflow:hidden}
+  .set-row{display:flex;align-items:center;gap:.6rem;width:100%;min-height:3.6rem;padding:.55rem .8rem;border-bottom:1.5px solid #EDF1F4;text-align:left;background:transparent}
+  .set-row:last-child{border-bottom:0}
+  .set-row:active{background:var(--navy-soft)}
+  .set-row .go2{flex:0 0 auto;font-size:1.2rem;font-weight:900;color:#A9B8C3;padding-left:.2rem}
+  .set-row .avatar{width:2rem;height:2rem;font-size:1.05rem;margin:0;flex:0 0 auto}
+  .set-row .rn{flex:1;min-width:0;overflow:hidden}
+  .set-row .rline{display:flex;align-items:center;gap:.3rem;min-width:0;overflow:hidden}
+  .set-row .rline b{font-size:.95rem;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .set-row .rline small{font-size:.75rem;font-weight:700;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .set-row .ph{display:block;font-size:.75rem;font-weight:700;color:var(--ink3);margin-top:.15rem;letter-spacing:-.01em}
+  .set-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:3.3rem;border-radius:16px;background:#fff;border:2px solid var(--line);font-size:.92rem;font-weight:900;color:var(--ink2);margin-top:.55rem}
+  .set-btn:active{background:var(--navy-soft)}
+  .hintline{font-size:.75rem;font-weight:700;color:var(--ink3);text-align:center;margin-top:.55rem;line-height:1.5}
+  .bk-title{display:flex;align-items:center;gap:.4rem;margin:1rem 0 .1rem;padding-top:.8rem;border-top:2px dashed var(--line);font-size:.85rem;font-weight:900;color:var(--ink2)}
+
+  /* 편집 폼 */
+  .photoedit{display:flex;align-items:center;gap:.65rem;margin:.55rem .1rem .1rem;padding:.5rem .6rem;background:#fff;border:2px solid var(--line);border-radius:18px}
+  .photoedit .avatar{width:3.3rem;height:3.3rem;font-size:1.7rem;margin:0}
+  .pe-txt{flex:1;min-width:0}
+  .pe-title{display:block;font-size:.82rem;font-weight:900;color:var(--ink2)}
+  .pe-sub{display:block;font-size:.75rem;font-weight:700;color:var(--ink3);margin-top:.18rem;line-height:1.4}
+  .photobtns{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin:.45rem .1rem 0}
+  .pbtn{display:flex;align-items:center;justify-content:center;gap:.15rem;min-height:2.9rem;padding:.2rem .25rem;border-radius:14px;background:#fff;border:2px solid var(--line);font-size:.76rem;font-weight:900;color:var(--ink2);line-height:1.2;text-align:center}
+  .pbtn:active{background:var(--navy-soft)}
+  .pbtn.clear{color:#8A5A00;border-color:#EFD9A8;background:var(--amber-soft)}
+  .pbtn:disabled{opacity:.45}
+  .fld{width:100%;height:3.15rem;border-radius:16px;border:2.5px solid var(--line);background:#fff;padding:0 .9rem;font-size:1.05rem;font-weight:800;color:var(--ink);outline:none}
+  .fld:focus{border-color:#8FB6D4;background:#FBFDFF}
+  .flabel{font-size:.8rem;font-weight:900;color:var(--ink3);margin:.55rem .2rem .25rem;display:block}
+  .savebtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:3.2rem;border-radius:18px;background:linear-gradient(160deg,#1E5E8C,#12466B);color:#fff;font-size:1.05rem;font-weight:900;box-shadow:0 5px 0 #0B3350;margin-top:.7rem}
+  .savebtn:active{transform:translateY(2px);box-shadow:0 3px 0 #0B3350}
+  .cancelbtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:3rem;border-radius:18px;background:#fff;border:2px solid var(--line);color:var(--ink3);font-size:.95rem;font-weight:900;margin-top:.45rem}
+
+  .toast{position:absolute;left:.8rem;right:.8rem;top:.7rem;padding:.8rem 1rem;border-radius:16px;background:#101E2C;color:#FFFDF4;font-size:.86rem;font-weight:800;line-height:1.4;text-align:center;opacity:0;transform:translateY(-12px);transition:opacity .22s ease,transform .22s ease;pointer-events:none;z-index:60}
+  .toast.show{opacity:1;transform:none}
+
+  /* 비상정보 카드 */
+  .emg-card{background:#fff;border:3px solid #EFC7C4;border-radius:22px;padding:.4rem 1rem .8rem;margin-top:.55rem}
+  .emg-row{padding:.62rem 0;border-bottom:2px dashed #F6E4E2}
+  .emg-row:last-of-type{border-bottom:0}
+  .emg-lb{font-size:.75rem;font-weight:900;color:var(--ink3);letter-spacing:.05em}
+  .emg-vl{font-size:1.45rem;font-weight:900;color:var(--ink);line-height:1.35;margin-top:.12rem;white-space:pre-line;overflow-wrap:anywhere}
+  .emg-vl.big{font-size:1.85rem;color:#8E2323;letter-spacing:-.02em;line-height:1.25}
+  .emg-vl.dim{color:#9AA7B1;font-weight:800}
+  .emg-note{font-size:.75rem;font-weight:800;color:var(--ink3);text-align:center;margin-top:.55rem;line-height:1.5}
+  .emg-call{display:flex;align-items:center;justify-content:center;gap:.4rem;width:100%;min-height:3.2rem;border-radius:16px;background:linear-gradient(160deg,#1E7A46,#136035);color:#fff;font-size:1.05rem;font-weight:900;margin-top:.55rem;box-shadow:0 4px 0 #0C4526}
+  .emg-call:active{transform:translateY(2px);box-shadow:0 2px 0 #0C4526}
+  .emg-unlock{display:flex;align-items:center;justify-content:center;width:100%;min-height:3.1rem;border-radius:16px;background:var(--navy-soft);border:2.5px solid #BBD2E2;color:var(--navy);font-size:.9rem;font-weight:900;margin-top:.5rem;text-align:center;line-height:1.3}
+  .emg-unlock:active{background:#D6E6F1}
+
+  /* 혈액형 고르기 */
+  .chiprow{display:flex;flex-wrap:wrap;gap:.4rem;margin:.25rem .1rem 0}
+  .bchip{min-height:2.9rem;padding:0 .8rem;border-radius:14px;background:#fff;border:2.5px solid var(--line);font-size:.95rem;font-weight:900;color:var(--ink2)}
+  .bchip.on{background:var(--navy);border-color:var(--navy-dk);color:#fff}
+  .fld.area{height:auto;min-height:5.4rem;padding:.6rem .9rem;line-height:1.5;resize:none}
+
+  /* 큰 글씨 모드: 글자는 더 크게, 카드 여백은 줄여 6칸이 한 화면에 남게 */
+  html.big .clock{font-size:3rem}
+  html.big .ampm{font-size:.9rem}
+  html.big .bbtn{min-height:4rem}
+  html.big .grid{gap:.4rem;grid-auto-rows:minmax(4.9rem,1fr);padding-top:.5rem}
+  html.big .dial{min-height:0;padding:.3rem .25rem;gap:.05rem;border-radius:18px}
+  html.big .avatar{width:1.9rem;height:1.9rem;font-size:1.05rem;margin-bottom:.05rem}
+  html.big .dial .avatar.photo{width:2.1rem;height:2.1rem}
+  html.big .dname{font-size:1rem;line-height:1.1}
+  html.big .drel,html.big .dphone{font-size:.66rem;line-height:1.15}
+
+  /* 낮은 화면(짧은 폰)에서는 조금 줄여서 세 줄이 다 보이게 */
+  @media (max-height:790px){
+    .clock{font-size:2.9rem}
+    .ampm{font-size:.9rem;padding:.05rem .6rem}
+    .date{font-size:.95rem;margin-top:.1rem}
+    .grid{gap:.4rem;padding:.45rem .6rem .2rem;grid-auto-rows:minmax(5.8rem,1fr)}
+    .dial{min-height:5.8rem;padding:.4rem .3rem}
+    .bottom{padding:.35rem .6rem .5rem}
+    .bbtn{min-height:4rem}
+    .emg-card{padding:.25rem .9rem .55rem}
+    .emg-row{padding:.48rem 0}
+    .emg-vl{font-size:1.32rem}
+    .emg-vl.big{font-size:1.66rem}
+    .emg-call{min-height:3rem}
+    .emg-note{font-size:.75rem;margin-top:.4rem}
+    .set-top{margin-bottom:.4rem}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <div class="top">
+    <div class="brand"><span aria-hidden="true">🏠</span> 우리 가족 전화기</div>
+    <button class="gear" id="btnGear">⚙️ 보호자 설정</button>
+  </div>
+
+  <div class="clockwrap">
+    <div class="ampm" id="ampm">오전</div>
+    <div class="clock" id="clock">10:42</div>
+    <div class="date" id="dateLine">2026년 11월 28일 토요일</div>
+  </div>
+
+  <div class="grid" id="dialGrid"></div>
+
+  <div class="bottom">
+    <button class="bbtn emg" id="btnEmergency"><em aria-hidden="true">🆘</em>비상정보</button>
+    <button class="bbtn" id="btnZoom"><em aria-hidden="true">🔍</em>큰 글씨</button>
+  </div>
+
+  <!-- 전화 확인 -->
+  <div class="overlay" id="callOverlay">
+    <div class="sheet" id="callSheet"></div>
+  </div>
+
+  <!-- 보호자 설정 -->
+  <div class="overlay" id="setOverlay">
+    <div class="sheet" id="setSheet"></div>
+  </div>
+
+  <!-- 비상정보 -->
+  <div class="overlay" id="emgOverlay">
+    <div class="sheet" id="emgSheet"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var KEY = 's3_phone_v1';
+
+  /* ---------------- 저장 ---------------- */
+  var DEFAULTS = {
+    pin: '0000',
+    big: false,
+    emergency: { name: '', blood: '', memo: '', gName: '민수', gPhone: '010-1234-5678' },
+    contacts: [
+      { id: 'c1', emoji: '👨', name: '민수', rel: '큰아들', phone: '010-1234-5678', photo: '' },
+      { id: 'c2', emoji: '👩', name: '수진', rel: '작은딸', phone: '010-2345-6789', photo: '' },
+      { id: 'c3', emoji: '👩‍🦰', name: '은영', rel: '며느리', phone: '010-3456-7890', photo: '' },
+      { id: 'c4', emoji: '👦', name: '서준', rel: '손주', phone: '010-4567-8901', photo: '' },
+      { id: 'c5', emoji: '🏥', name: '우리병원', rel: '단골병원', phone: '054-000-0000', photo: '' },
+      { id: 'c6', emoji: '🚑', name: '119', rel: '구급·신고', phone: '119', photo: '' }
+    ]
+  };
+  var S = {
+    pin: DEFAULTS.pin, big: false,
+    emergency: Object.assign({}, DEFAULTS.emergency),
+    contacts: DEFAULTS.contacts.map(function(c){ return Object.assign({}, c); })
+  };
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (o && typeof o === 'object'){
+        if (typeof o.pin === 'string' && /^\d{4}$/.test(o.pin)) S.pin = o.pin;
+        if (typeof o.big === 'boolean') S.big = o.big;
+        if (o.emergency && typeof o.emergency === 'object'){
+          var em = o.emergency;
+          S.emergency = {
+            name: String(em.name || '').slice(0, 12),
+            blood: String(em.blood || '').slice(0, 6),
+            memo: String(em.memo || '').slice(0, 60),
+            gName: String(em.gName || '').slice(0, 12),
+            gPhone: String(em.gPhone || '').slice(0, 16)
+          };
+        }
+        if (Array.isArray(o.contacts) && o.contacts.length === 6){
+          S.contacts = o.contacts.map(function(c, i){
+            var photo = (c && typeof c.photo === 'string' && /^data:image\/(jpeg|png|webp);base64,/i.test(c.photo)) ? c.photo : '';
+            return {
+              id: String(c && c.id || DEFAULTS.contacts[i].id),
+              emoji: String(c && c.emoji || DEFAULTS.contacts[i].emoji),
+              name: String(c && c.name || DEFAULTS.contacts[i].name),
+              rel: String(c && c.rel || DEFAULTS.contacts[i].rel),
+              phone: String(c && c.phone || DEFAULTS.contacts[i].phone),
+              photo: photo
+            };
+          });
+        }
+      }
+    }catch(e){ /* 기본값으로 시작 */ }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+    catch(e){ return false; }
+  }
+  load();
+
+  /* ---------------- 백업 · 복원 ---------------- */
+  function backupData(){
+    return { app: 'family-phone', version: 1, exportedAt: new Date().toISOString(), data: S };
+  }
+  function downloadJSON(obj, name){
+    try{
+      var blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+      return true;
+    }catch(e){ return false; }
+  }
+  function normBackup(raw){
+    if (!raw || typeof raw !== 'object') return null;
+    if (raw.app && raw.app !== 'family-phone') return null;
+    var src = (raw.data && typeof raw.data === 'object') ? raw.data : raw;
+    if (!Array.isArray(src.contacts) || src.contacts.length !== 6) return null;
+    var em = (src.emergency && typeof src.emergency === 'object') ? src.emergency : {};
+    return {
+      pin: (typeof src.pin === 'string' && /^\d{4}$/.test(src.pin)) ? src.pin : DEFAULTS.pin,
+      big: !!src.big,
+      emergency: {
+        name: String(em.name || '').slice(0, 12),
+        blood: String(em.blood || '').slice(0, 6),
+        memo: String(em.memo || '').slice(0, 60),
+        gName: String(em.gName || '').slice(0, 12),
+        gPhone: String(em.gPhone || '').slice(0, 16)
+      },
+      contacts: src.contacts.map(function(c, i){
+        c = (c && typeof c === 'object') ? c : {};
+        var d = DEFAULTS.contacts[i];
+        var photo = (typeof c.photo === 'string' && /^data:image\/(jpeg|png|webp);base64,/i.test(c.photo)) ? c.photo : '';
+        return {
+          id: String(c.id || d.id),
+          emoji: String(c.emoji || d.emoji).slice(0, 8),
+          name: String(c.name || d.name).slice(0, 12),
+          rel: String(c.rel || d.rel).slice(0, 10),
+          phone: String(c.phone || d.phone).slice(0, 16),
+          photo: photo
+        };
+      })
+    };
+  }
+
+  /* ---------------- 시계 ---------------- */
+  var WEEK = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+  var lastMin = -1;
+
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+
+  function tick(){
+    var now = new Date();
+    if (now.getMinutes() === lastMin) return;
+    lastMin = now.getMinutes();
+    var h = now.getHours();
+    var ampm = h < 12 ? '오전' : '오후';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    $('ampm').textContent = ampm;
+    $('clock').textContent = h12 + ':' + pad2(now.getMinutes());
+    $('dateLine').textContent = now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + WEEK[now.getDay()];
+  }
+
+  /* ---------------- 가족 카드 ---------------- */
+  function renderGrid(){
+    var g = $('dialGrid');
+    var html = '';
+    for (var i = 0; i < S.contacts.length; i++){
+      var c = S.contacts[i];
+      html += '<button class="dial" type="button" data-id="' + esc(c.id) + '">' +
+        avatarHTML(c) +
+        '<span class="dname">' + esc(c.name) + '</span>' +
+        '<span class="drel">' + esc(c.rel) + '</span>' +
+        '<span class="dphone">' + esc(c.phone) + '</span>' +
+        '</button>';
+    }
+    g.innerHTML = html;
+    g.onclick = function(e){
+      var btn = e.target.closest ? e.target.closest('.dial') : null;
+      if (!btn) return;
+      var id = btn.getAttribute('data-id');
+      var c = null;
+      for (var k = 0; k < S.contacts.length; k++) if (S.contacts[k].id === id) c = S.contacts[k];
+      if (c) askCall(c);
+    };
+  }
+
+  function esc(s){
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /* 사진이 있으면 동그란 사진, 없으면 기본 그림 */
+  function avatarHTML(c, extra){
+    var cls = 'avatar' + (c.photo ? ' photo' : '') + (extra ? ' ' + extra : '');
+    if (c.photo) return '<span class="' + cls + '"><img src="' + c.photo + '" alt=""></span>';
+    return '<span class="' + cls + '" aria-hidden="true">' + c.emoji + '</span>';
+  }
+
+  /* 올린 사진을 정사각형 가운데 크롭 + 160x160 JPEG로 작게 만듬 */
+  function shrinkImage(file, cb){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        try{
+          var size = 160;
+          var cv = document.createElement('canvas');
+          cv.width = size; cv.height = size;
+          var ctx = cv.getContext('2d');
+          if (!ctx) { cb(null); return; }
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          var s = Math.min(w, h);
+          if (!s){ cb(null); return; }
+          var sx = Math.max(0, (w - s) / 2);
+          var sy = Math.max(0, (h - s) / 2);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, size, size);
+          ctx.drawImage(img, sx, sy, s, s, 0, 0, size, size);
+          cb(cv.toDataURL('image/jpeg', 0.75));
+        }catch(e){ cb(null); }
+      };
+      img.onerror = function(){ cb(null); };
+      img.src = String(reader.result || '');
+    };
+    reader.onerror = function(){ cb(null); };
+    try{ reader.readAsDataURL(file); }catch(e){ cb(null); }
+  }
+
+  /* ---------------- 전화하기 ---------------- */
+  var callOverlay = $('callOverlay'), callSheet = $('callSheet');
+  var pending = null;
+
+  function askCall(c){
+    pending = c;
+    var who = c.rel && c.rel !== c.name ? c.rel + ' ' + c.name : c.name;
+    callSheet.innerHTML =
+      avatarHTML(c, 'lg') +
+      '<h2 class="modal-h">' + esc(who) + '에게<br>전화할까요?</h2>' +
+      '<p class="modal-p">' + esc(c.phone) + '</p>' +
+      '<button class="callbtn" id="doCall" type="button">📞 전화하기</button>' +
+      '<button class="nobtn" id="noCall" type="button">아니오, 그냥 둘게요</button>';
+    callOverlay.classList.add('show');
+    $('doCall').addEventListener('click', function(){
+      var p = pending;
+      closeCall();
+      if (p) dial(p.phone);
+    });
+    $('noCall').addEventListener('click', closeCall);
+  }
+  function closeCall(){
+    callOverlay.classList.remove('show');
+    callSheet.innerHTML = '';
+    pending = null;
+  }
+
+  /* 휴대폰에서는 전화 앱(tel:)으로 넘기고, 전화를 걸 수 없는 화면에서는 안내만 한다 */
+  var canPhone = (navigator.maxTouchPoints || 0) > 0 || ('ontouchstart' in window);
+
+  function dial(phone){
+    var clean = String(phone).replace(/[^0-9+]/g, '');
+    if (!clean){ toast('전화번호가 비어 있습니다 · 보호자 설정에서 넣어 주세요'); return; }
+    if (!canPhone){
+      toast('이 화면에서는 전화를 걸 수 없습니다 · 휴대폰에서 열어 주세요', 3000);
+      return;
+    }
+    try{
+      var a = document.createElement('a');
+      a.href = 'tel:' + clean;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }catch(e){
+      toast('전화 앱을 열지 못했습니다 · 번호를 눌러 걸어 주세요');
+    }
+  }
+
+  /* ---------------- 토스트 ---------------- */
+  var toastEl = $('toast'), toastTimer = null;
+  function toast(text, ms){
+    toastEl.textContent = text;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, ms || 2400);
+  }
+
+  /* ---------------- 🆘 비상정보 카드 ---------------- */
+  var emgOverlay = $('emgOverlay'), emgSheet = $('emgSheet');
+
+  function openEmg(){
+    var e = S.emergency;
+    var gPhone = e.gPhone || '';
+    var html =
+      '<div class="set-top"><h2 class="set-title">🆘 내 비상정보</h2><button class="set-x" id="emgClose" type="button">닫기</button></div>' +
+      '<p class="emg-note" style="margin:.05rem 0 .1rem">급할 때 보여 드리는 카드입니다. 큰 글씨로 나옵니다.</p>' +
+      '<div class="emg-card">' +
+        '<div class="emg-row"><div class="emg-lb">이름</div><div class="emg-vl big' + (e.name ? '' : ' dim') + '">' + (e.name ? esc(e.name) : '—') + '</div></div>' +
+        '<div class="emg-row"><div class="emg-lb">혈액형</div><div class="emg-vl' + (e.blood ? '' : ' dim') + '">' + (e.blood ? esc(e.blood) : '—') + '</div></div>' +
+        '<div class="emg-row"><div class="emg-lb">지병 · 복용약</div><div class="emg-vl' + (e.memo ? '' : ' dim') + '">' + (e.memo ? esc(e.memo) : '—') + '</div></div>' +
+        '<div class="emg-row"><div class="emg-lb">보호자 연락처</div><div class="emg-vl' + (gPhone ? '' : ' dim') + '">' + (gPhone ? (e.gName ? esc(e.gName) + ' ' : '') + '<span style="white-space:nowrap">' + esc(gPhone) + '</span>' : '—') + '</div></div>' +
+        (gPhone ? '<button class="emg-call" id="emgCall" type="button">📞 보호자에게 전화</button>' : '') +
+      '</div>' +
+      '<button class="emg-unlock" id="emgEdit" type="button">✏️ 내 정보 고치기</button>' +
+      '<p class="emg-note">고치려면 보호자 비밀번호가 필요합니다.' +
+        (e.name ? '' : '<br>지금은 비어 있습니다. 이름 · 혈액형 · 복용약을 넣어 두세요.') + '</p>';
+    emgSheet.innerHTML = html;
+    emgOverlay.classList.add('show');
+    $('emgClose').addEventListener('click', closeEmg);
+    if ($('emgCall')) $('emgCall').addEventListener('click', function(){
+      var em = S.emergency;
+      closeEmg();
+      askCall({ id: 'emg', emoji: '👨', name: em.gName || '보호자', rel: '보호자', phone: em.gPhone, photo: '' });
+    });
+    $('emgEdit').addEventListener('click', function(){
+      closeEmg();
+      openSettings('emg');
+    });
+  }
+  function closeEmg(){
+    emgOverlay.classList.remove('show');
+    emgSheet.innerHTML = '';
+  }
+  emgOverlay.addEventListener('click', function(e){
+    if (e.target === emgOverlay) closeEmg();
+  });
+  $('btnEmergency').addEventListener('click', openEmg);
+
+  function renderEmgEdit(){
+    var e = S.emergency;
+    var BLOODS = ['A형', 'B형', 'O형', 'AB형', '모름'];
+    var chips = '';
+    for (var i = 0; i < BLOODS.length; i++){
+      var on = (e.blood === BLOODS[i]) || (!e.blood && BLOODS[i] === '모름');
+      chips += '<button class="bchip' + (on ? ' on' : '') + '" type="button" data-b="' + BLOODS[i] + '">' + BLOODS[i] + '</button>';
+    }
+    setSheet.innerHTML =
+      '<div class="set-top"><h2 class="set-title">🆘 비상정보</h2><button class="set-x" id="emgBack" type="button">뒤로</button></div>' +
+      '<label class="flabel" for="eName">이름 (어르신 성함)</label>' +
+      '<input class="fld" id="eName" type="text" value="' + esc(e.name) + '" maxlength="12" autocomplete="off" placeholder="예: 김순자">' +
+      '<label class="flabel">혈액형</label>' +
+      '<div class="chiprow" id="bloodRow">' + chips + '</div>' +
+      '<label class="flabel" for="eMemo">지병 · 복용약 메모</label>' +
+      '<textarea class="fld area" id="eMemo" maxlength="60" placeholder="예: 고혈압, 아침저녁 혈압약">' + esc(e.memo) + '</textarea>' +
+      '<label class="flabel" for="eGname">보호자 이름</label>' +
+      '<input class="fld" id="eGname" type="text" value="' + esc(e.gName) + '" maxlength="12" autocomplete="off">' +
+      '<label class="flabel" for="eGphone">보호자 연락처</label>' +
+      '<input class="fld" id="eGphone" type="tel" inputmode="tel" value="' + esc(e.gPhone) + '" maxlength="16" autocomplete="off">' +
+      '<button class="savebtn" id="saveEmg" type="button">저장하기</button>' +
+      '<button class="cancelbtn" id="cancelEmg" type="button">그만두기</button>' +
+      '<p class="hintline">여기 적은 내용은 이 브라우저 안에만 저장됩니다.<br>급할 때 [🆘 비상정보]를 누르면 크게 나옵니다.</p>';
+
+    $('bloodRow').addEventListener('click', function(ev){
+      var b = ev.target.closest ? ev.target.closest('.bchip') : null;
+      if (!b) return;
+      var all = $('bloodRow').querySelectorAll('.bchip');
+      for (var k = 0; k < all.length; k++) all[k].classList.remove('on');
+      b.classList.add('on');
+    });
+    $('emgBack').addEventListener('click', renderList);
+    $('cancelEmg').addEventListener('click', renderList);
+    $('saveEmg').addEventListener('click', function(){
+      var name = ($('eName').value || '').trim();
+      var memo = ($('eMemo').value || '').trim();
+      var gName = ($('eGname').value || '').trim();
+      var gPhone = ($('eGphone').value || '').trim();
+      var on = $('bloodRow').querySelector('.bchip.on');
+      var blood = on ? on.getAttribute('data-b') : '';
+      if (blood === '모름') blood = '';
+      if (!name){ toast('이름을 적어 주세요'); $('eName').focus(); return; }
+      var prev = S.emergency;
+      S.emergency = { name: name, blood: blood, memo: memo, gName: gName, gPhone: gPhone };
+      if (!save()){
+        S.emergency = prev;
+        toast('저장 공간이 부족해 저장하지 못했어요');
+        return;
+      }
+      renderList();
+      toast('비상정보를 저장했습니다');
+    });
+  }
+
+  /* ---------------- 큰 글씨 ---------------- */
+  function applyBig(){
+    document.documentElement.classList.toggle('big', !!S.big);
+    $('btnZoom').classList.toggle('on', !!S.big);
+  }
+  $('btnZoom').addEventListener('click', function(){
+    S.big = !S.big;
+    applyBig();
+    save();
+    toast(S.big ? '글씨를 크게 했습니다 · 다시 누르면 원래대로' : '글씨를 원래대로 돌렸습니다');
+  });
+
+  /* ---------------- 보호자 설정 ---------------- */
+  var setOverlay = $('setOverlay'), setSheet = $('setSheet');
+  var pinBuf = '', pinMode = 'unlock', newPin1 = '', pinNext = 'list';
+
+  function openSettings(next){
+    pinNext = (next === 'emg') ? 'emg' : 'list';
+    pinBuf = ''; pinMode = 'unlock'; newPin1 = '';
+    renderPin();
+    setOverlay.classList.add('show');
+  }
+  function closeSettings(){
+    setOverlay.classList.remove('show');
+    setSheet.innerHTML = '';
+    pinBuf = '';
+    pinNext = 'list';
+  }
+
+  function renderPin(){
+    var title = pinMode === 'unlock' ? '보호자 설정' : (pinMode === 'new1' ? '새 비밀번호 정하기' : '새 비밀번호 한 번 더');
+    var sub = pinMode === 'unlock' ? '보호자만 바꿀 수 있습니다 · 숫자 네 자리' : '기억하기 쉬운 숫자 네 자리를 눌러 주세요';
+    setSheet.innerHTML =
+      '<div class="pinwrap">' +
+        '<h2 class="pin-title">' + title + '</h2>' +
+        '<p class="pin-sub">' + sub + '</p>' +
+        '<div class="dots" id="pinDots">' +
+          '<i class="' + (pinBuf.length > 0 ? 'on' : '') + '"></i>' +
+          '<i class="' + (pinBuf.length > 1 ? 'on' : '') + '"></i>' +
+          '<i class="' + (pinBuf.length > 2 ? 'on' : '') + '"></i>' +
+          '<i class="' + (pinBuf.length > 3 ? 'on' : '') + '"></i>' +
+        '</div>' +
+        '<p class="pinerr" id="pinErr"></p>' +
+        '<div class="pad" id="pad">' +
+          '<button class="key" type="button" data-k="1">1</button><button class="key" type="button" data-k="2">2</button><button class="key" type="button" data-k="3">3</button>' +
+          '<button class="key" type="button" data-k="4">4</button><button class="key" type="button" data-k="5">5</button><button class="key" type="button" data-k="6">6</button>' +
+          '<button class="key" type="button" data-k="7">7</button><button class="key" type="button" data-k="8">8</button><button class="key" type="button" data-k="9">9</button>' +
+          '<button class="key wide" type="button" data-k="close">닫기</button><button class="key" type="button" data-k="0">0</button><button class="key wide" type="button" data-k="del">지우기</button>' +
+        '</div>' +
+      '</div>';
+    $('pad').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('.key') : null;
+      if (!b) return;
+      var k = b.getAttribute('data-k');
+      if (k === 'close'){ closeSettings(); return; }
+      if (k === 'del'){ pinBuf = pinBuf.slice(0, -1); renderPin(); return; }
+      if (pinBuf.length >= 4) return;
+      pinBuf += k;
+      renderPin();
+      if (pinBuf.length === 4) setTimeout(onPinFull, 120);
+    });
+  }
+
+  function onPinFull(){
+    if (pinMode === 'unlock'){
+      if (pinBuf === S.pin){
+        pinBuf = '';
+        var next = pinNext; pinNext = 'list';
+        if (next === 'emg') renderEmgEdit(); else renderList();
+      } else {
+        pinBuf = '';
+        renderPin();
+        var err = $('pinErr');
+        if (err) err.textContent = '비밀번호가 맞지 않아요. 다시 눌러 주세요.';
+      }
+    } else if (pinMode === 'new1'){
+      newPin1 = pinBuf; pinBuf = '';
+      pinMode = 'new2';
+      renderPin();
+    } else {
+      if (pinBuf === newPin1){
+        S.pin = pinBuf;
+        save();
+        pinBuf = ''; pinMode = 'unlock'; newPin1 = '';
+        renderList();
+        toast('비밀번호를 바꿨습니다');
+      } else {
+        pinBuf = ''; pinMode = 'new1'; newPin1 = '';
+        renderPin();
+        var e2 = $('pinErr');
+        if (e2) e2.textContent = '두 번이 달랐습니다. 처음부터 다시 눌러 주세요.';
+      }
+    }
+  }
+
+  function renderList(){
+    var rows = '';
+    for (var i = 0; i < S.contacts.length; i++){
+      var c = S.contacts[i];
+      rows += '<button class="set-row" type="button" data-edit="' + esc(c.id) + '">' +
+        avatarHTML(c) +
+        '<span class="rn">' +
+          '<span class="rline"><b>' + esc(c.name) + '</b><small>' + esc(c.rel) + '</small></span>' +
+          '<small class="ph">' + esc(c.phone) + '</small>' +
+        '</span>' +
+        '<span class="go2" aria-hidden="true">›</span>' +
+        '</button>';
+    }
+    setSheet.innerHTML =
+      '<div class="set-top"><h2 class="set-title">보호자 설정</h2><button class="set-x" id="setClose" type="button">닫기</button></div>' +
+      '<p class="hintline" style="margin:0 0 .6rem">바꿀 가족을 누르면 이름과 전화번호를 고칠 수 있습니다.</p>' +
+      '<div class="set-list">' +
+        '<button class="set-row" type="button" data-emg="1">' +
+          '<span class="avatar" aria-hidden="true">🆘</span>' +
+          '<span class="rn">' +
+            '<span class="rline"><b>비상정보</b></span>' +
+            '<small class="ph">이름 · 혈액형 · 지병/복용약 · 보호자</small>' +
+          '</span>' +
+          '<span class="go2" aria-hidden="true">›</span>' +
+        '</button>' +
+        rows +
+      '</div>' +
+      '<button class="set-btn" id="btnChangePin" type="button">🔑 비밀번호 바꾸기 (지금 ' + S.pin.replace(/\d/g, '●') + ')</button>' +
+      '<p class="hintline">처음 비밀번호는 0000 입니다.<br>바꾼 뒤에는 잊지 않게 적어 두세요.</p>' +
+      '<div class="bk-title">💾 백업 · 복원</div>' +
+      '<p class="hintline" style="margin:.15rem 0 .5rem">가족 이름 · 전화번호 · 사진 · 비상정보 · 비밀번호를 한 파일에 담습니다.</p>' +
+      '<button class="set-btn" id="btnBkSave" type="button">💾 백업 저장</button>' +
+      '<button class="set-btn" id="btnBkLoad" type="button">📂 백업 불러오기</button>' +
+      '<input type="file" id="bkInput" accept=".json,application/json" style="display:none">';
+    $('setClose').addEventListener('click', closeSettings);
+    $('btnChangePin').addEventListener('click', function(){
+      pinBuf = ''; pinMode = 'new1'; newPin1 = '';
+      renderPin();
+    });
+    $('btnBkSave').addEventListener('click', function(){
+      var n = new Date();
+      var name = '가족전화기-백업-' + n.getFullYear() + '-' + pad2(n.getMonth() + 1) + '-' + pad2(n.getDate()) + '.json';
+      toast(downloadJSON(backupData(), name) ? '백업 파일을 저장했습니다' : '백업 파일을 만들지 못했습니다');
+    });
+    $('btnBkLoad').addEventListener('click', function(){ $('bkInput').click(); });
+    $('bkInput').addEventListener('change', function(){
+      var f = this.files && this.files[0];
+      this.value = '';
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function(){
+        var raw = null;
+        try{ raw = JSON.parse(String(reader.result || '')); }catch(e){ raw = null; }
+        if (!raw){ toast('백업 파일을 읽지 못했습니다'); return; }
+        var next = normBackup(raw);
+        if (!next){ toast('가족 전화기 백업 파일이 아닙니다'); return; }
+        var prev = S;
+        S = next;
+        if (!save()){ S = prev; toast('저장 공간이 부족해 불러오지 못했습니다'); return; }
+        applyBig();
+        renderGrid();
+        renderList();
+        var pc = 0;
+        for (var q = 0; q < S.contacts.length; q++) if (S.contacts[q].photo) pc++;
+        toast('백업을 불러왔습니다 · 가족 ' + S.contacts.length + '명 · 사진 ' + pc + '명');
+      };
+      reader.onerror = function(){ toast('백업 파일을 읽지 못했습니다'); };
+      try{ reader.readAsText(f); }catch(e){ toast('백업 파일을 읽지 못했습니다'); }
+    });
+    var emgRow = setSheet.querySelector('[data-emg]');
+    if (emgRow) emgRow.addEventListener('click', renderEmgEdit);
+    setSheet.onclick = function(e){
+      var b = e.target.closest ? e.target.closest('[data-edit]') : null;
+      if (!b) return;
+      var id = b.getAttribute('data-edit');
+      var c = null;
+      for (var k = 0; k < S.contacts.length; k++) if (S.contacts[k].id === id) c = S.contacts[k];
+      if (c) renderEdit(c);
+    };
+  }
+
+  var editPhoto = '';
+
+  function renderEdit(c){
+    editPhoto = c.photo || '';
+    var preview = { photo: editPhoto, emoji: c.emoji };
+    setSheet.innerHTML =
+      '<div class="set-top"><h2 class="set-title">' + esc(c.rel) + ' 칸 바꾸기</h2><button class="set-x" id="editBack" type="button">뒤로</button></div>' +
+      '<div class="photoedit">' +
+        '<span id="photoPreview">' + avatarHTML(preview) + '</span>' +
+        '<span class="pe-txt">' +
+          '<span class="pe-title">가족 사진</span>' +
+          '<span class="pe-sub">' + (editPhoto ? '사진이 들어가 있습니다.' : '사진을 올리면 첫 화면에 얼굴이 보입니다.') + '</span>' +
+        '</span>' +
+      '</div>' +
+      '<div class="photobtns">' +
+        '<button class="pbtn" id="btnPickPhoto" type="button">📷 사진 올리기</button>' +
+        '<button class="pbtn clear" id="btnClearPhoto" type="button"' + (editPhoto ? '' : ' disabled') + '>사진 지우기</button>' +
+      '</div>' +
+      '<input type="file" id="photoInput" accept="image/*" style="display:none">' +
+      '<label class="flabel" for="fName">이름</label>' +
+      '<input class="fld" id="fName" type="text" value="' + esc(c.name) + '" maxlength="12" autocomplete="off">' +
+      '<label class="flabel" for="fRel">관계 (예: 큰아들, 손주)</label>' +
+      '<input class="fld" id="fRel" type="text" value="' + esc(c.rel) + '" maxlength="10" autocomplete="off">' +
+      '<label class="flabel" for="fPhone">전화번호</label>' +
+      '<input class="fld" id="fPhone" type="tel" inputmode="tel" value="' + esc(c.phone) + '" maxlength="16" autocomplete="off">' +
+      '<button class="savebtn" id="saveEdit" type="button">저장하기</button>' +
+      '<button class="cancelbtn" id="cancelEdit" type="button">그만두기</button>' +
+      '<p class="hintline">사진을 올렸으면 [저장하기]를 눌러야 카드에 들어갑니다.<br>사진은 이 브라우저 안에만 저장됩니다.</p>';
+
+    function refreshPreview(){
+      var pv = $('photoPreview');
+      if (pv) pv.innerHTML = avatarHTML({ photo: editPhoto, emoji: c.emoji });
+      var cl = $('btnClearPhoto');
+      if (cl) cl.disabled = !editPhoto;
+      var sub = setSheet.querySelector('.pe-sub');
+      if (sub) sub.textContent = editPhoto ? '사진이 들어가 있습니다.' : '사진을 올리면 첫 화면에 얼굴이 보입니다.';
+    }
+
+    $('editBack').addEventListener('click', renderList);
+    $('cancelEdit').addEventListener('click', renderList);
+
+    $('btnPickPhoto').addEventListener('click', function(){
+      var inp = $('photoInput');
+      if (inp) inp.click();
+    });
+    $('btnClearPhoto').addEventListener('click', function(){
+      if (!editPhoto) return;
+      editPhoto = '';
+      refreshPreview();
+      toast('사진을 지웠습니다 · 저장하기를 눌러 주세요');
+    });
+    $('photoInput').addEventListener('change', function(){
+      var f = this.files && this.files[0];
+      if (!f) return;
+      if (!/^image\//.test(f.type || '')){ toast('사진 파일만 올릴 수 있어요'); return; }
+      if (f.size > 25 * 1024 * 1024){ toast('사진이 너무 커요. 다른 사진으로 해 보세요'); return; }
+      toast('사진을 준비하고 있어요…', 1400);
+      shrinkImage(f, function(data){
+        if (!data){ toast('이 사진은 읽지 못했어요. 다른 사진으로 해 보세요'); return; }
+        editPhoto = data;
+        refreshPreview();
+        toast('사진을 넣었습니다 · 저장하기를 눌러 주세요');
+      });
+    });
+
+    $('saveEdit').addEventListener('click', function(){
+      var name = ($('fName').value || '').trim();
+      var rel = ($('fRel').value || '').trim();
+      var phone = ($('fPhone').value || '').trim();
+      if (!name){ toast('이름을 적어 주세요'); $('fName').focus(); return; }
+      if (!phone){ toast('전화번호를 적어 주세요'); $('fPhone').focus(); return; }
+      var prevName = c.name, prevRel = c.rel, prevPhone = c.phone, prevPhoto = c.photo;
+      c.name = name; c.rel = rel || name; c.phone = phone; c.photo = editPhoto;
+      if (!save()){
+        c.name = prevName; c.rel = prevRel; c.phone = prevPhone; c.photo = prevPhoto;
+        toast('저장 공간이 부족해 사진을 넣지 못했어요. 사진을 지우고 다시 해 보세요');
+        return;
+      }
+      renderGrid();
+      renderList();
+      toast('저장했습니다');
+    });
+  }
+
+  $('btnGear').addEventListener('click', function(){ openSettings('list'); });
+
+  /* ---------------- 시작 ---------------- */
+  renderGrid();
+  applyBig();
+  tick();
+  setInterval(tick, 1000);
+
+  /* ---------------- 안드로이드 앱 껍데기에서 뒤로가기 ---------------- */
+  window.handleAndroidBack = function(){
+    if (emgOverlay.classList.contains('show')){ closeEmg(); return true; }
+    if (setOverlay.classList.contains('show')){
+      if (setSheet.querySelector('#fName')){ renderList(); return true; }
+      if (setSheet.querySelector('#eName')){ renderList(); return true; }
+      if (pinMode !== 'unlock'){ pinMode = 'unlock'; pinBuf = ''; newPin1 = ''; renderPin(); return true; }
+      closeSettings();
+      return true;
+    }
+    if (callOverlay.classList.contains('show')){ closeCall(); return true; }
+    return false;
+  };
+})();
+</script>
+</body>
+</html>
