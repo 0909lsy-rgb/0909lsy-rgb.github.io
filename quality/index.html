@@ -1,0 +1,2954 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>품질 실무 랩 — AQL·Cpk 계산 · 8D 초안 · 4M 변경 · PLC 지도</title>
+<meta name="description" content="ISO 2859-1 AQL 샘플링표, Cp/Cpk 공정능력 계산기(측정값 붙여넣기 자동 계산), %↔PPM·mm↔μm 단위 변환, 4M 변경점 체크리스트, 8D·4M 보고서 1분 초안기, 신제품 PLC 부서별 지도, 핵심표준심사 대응 15선을 한 페이지에서 쓰는 무료 품질 실무 도구입니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="품질 실무 랩 — AQL·Cpk 계산 · 8D 초안 · PLC 지도">
+<meta property="og:description" content="로트 수량만 넣으면 AQL 시료 수와 합격 판정, 측정값만 붙여넣으면 평균·σ·Cpk 자동 계산. 4M 점검·8D 초안·PLC 지도·심사 대응까지 한 페이지에서.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M9 16.5l4.4 4.4L23 11.6' fill='none' stroke='%235eead4' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  /* ══════════════════════════════════════════════════════════════
+     품질 실무 랩 v3 — 눈부심 없는 2종 테마 (다크 그레이 / 소프트 그레이)
+     좌측 고정 메뉴(230px) + 우측 작업 화면 · 모바일은 상단 가로 탭
+     ══════════════════════════════════════════════════════════════ */
+  :root{
+    /* 기본값 — 다크 그레이 (저반사 차콜) */
+    --bg:#14181F; --side:#0F1318; --card:#1C222C; --card2:#232A36; --card3:#29313E;
+    --line:#2A3240; --line2:#38424F; --line3:#4E5A6A;
+    --ink:#E5E9F0; --ink2:#CBD4E1; --slate:#A6B1C1; --muted:#8D98A8; --faint:#717D8C;
+    --accent:#34D399; --accent-d:#10B981; --accent-soft:rgba(52,211,153,.12); --accent-line:rgba(52,211,153,.35);
+    --on-accent:#0A1712;
+    --ok-fg:#34D399; --ok-bg:rgba(52,211,153,.12); --ok-line:rgba(52,211,153,.32);
+    --warn-fg:#F0B65C; --warn-bg:rgba(240,182,92,.12); --warn-line:rgba(240,182,92,.34); --on-warn:#1A1206;
+    --bad-fg:#F79595; --bad-bg:rgba(247,149,149,.12); --bad-line:rgba(247,149,149,.34); --on-bad:#1C0E0E;
+    --panel:#0B0F14; --panel-fg:#E5E9F0;
+    --pri-bg:rgba(52,211,153,.16); --pri-bg-h:rgba(52,211,153,.26); --pri-fg:#4FE0AE; --pri-line:rgba(52,211,153,.45);
+    --edge:#55616F; --edge-strong:#8290A3; --badge-fg:#34D399;
+    --c-curve:#34D399; --c-mean:#7FB3F0; --c-spec:#F08A8A; --c-axis:#39424F; --c-band:rgba(52,211,153,.075); --c-tail:rgba(247,149,149,.16);
+    --r:14px;
+    --shadow:0 1px 0 rgba(255,255,255,.025), 0 16px 34px -30px rgba(0,0,0,.95);
+    color-scheme:dark;
+  }
+  html[data-theme="soft"]{
+    /* 선택 옵션 — 소프트 그레이 (순백 대신 웜 스톤 그레이) */
+    --bg:#E6E9EE; --side:#DDE1E8; --card:#F3F5F8; --card2:#EBEEF3; --card3:#E2E6ED;
+    --line:#D0D6E0; --line2:#BFC8D5; --line3:#A7B2C2;
+    --ink:#1E2530; --ink2:#333B48; --slate:#4A5563; --muted:#5E6A79; --faint:#7C8898;
+    --accent:#0F766E; --accent-d:#115E59; --accent-soft:#E2EFEC; --accent-line:#BBD9D3;
+    --on-accent:#F4FBF9;
+    --ok-fg:#047857; --ok-bg:#E4F1EC; --ok-line:#BFDCD2;
+    --warn-fg:#99630F; --warn-bg:#F7EEDC; --warn-line:#E0CB9F; --on-warn:#FFF9EF;
+    --bad-fg:#AE2F2F; --bad-bg:#F8E7E7; --bad-line:#E4C0C0; --on-bad:#FFF6F6;
+    --panel:#232B36; --panel-fg:#EEF2F7;
+    --pri-bg:#0F766E; --pri-bg-h:#115E59; --pri-fg:#F4FBF9; --pri-line:#0F766E;
+    --edge:#93A6BA; --edge-strong:#68798F; --badge-fg:#7FE6C6;
+    --c-curve:#0F766E; --c-mean:#2B5FA8; --c-spec:#B23A3A; --c-axis:#CBD3DE; --c-band:rgba(15,118,110,.10); --c-tail:rgba(178,58,58,.16);
+    --shadow:0 1px 2px rgba(30,37,48,.05), 0 14px 28px -26px rgba(30,37,48,.65);
+    color-scheme:light;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",system-ui,sans-serif;
+    font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+    word-break:keep-all; overflow-wrap:break-word;
+    transition:background-color .18s ease, color .18s ease;
+  }
+  .wrap{max-width:1240px; margin:0 auto; padding:0 22px}
+
+  /* ── 모바일 상단 바 (1024px 미만) ───────── */
+  .topbar{
+    position:sticky; top:0; z-index:40;
+    background:var(--side); border-bottom:1px solid var(--line);
+    box-shadow:0 10px 22px -24px rgba(0,0,0,.9);
+  }
+  .top-in{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px 7px}
+  .brand{display:flex; align-items:center; gap:9px; min-width:0; color:var(--ink)}
+  .brand .logo{
+    width:30px;height:30px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;
+    background:linear-gradient(140deg,var(--accent),var(--accent-d)); color:var(--on-accent);
+  }
+  .brand b{display:block;font-size:14.5px;font-weight:780;letter-spacing:-.01em;line-height:1.25;color:var(--ink)}
+  .brand small{display:block;font-size:9px;font-weight:750;color:var(--faint);letter-spacing:.16em;text-transform:uppercase}
+  .theme-mini{display:flex; gap:3px; padding:3px; border:1px solid var(--line); border-radius:999px; background:var(--card); flex:0 0 auto}
+  .theme-mini button{
+    border:0; background:transparent; color:var(--muted); font:inherit; font-size:13px; line-height:1;
+    width:30px; height:26px; border-radius:999px; cursor:pointer;
+  }
+  .theme-mini button.on{background:var(--card3); color:var(--ink); box-shadow:inset 0 0 0 1px var(--line2)}
+  .top-right{display:flex; align-items:center; gap:7px; flex:0 0 auto}
+  /* 3D 시뮬레이터 — 모바일 상단 미니 링크 */
+  .spc-mini{
+    display:inline-flex; align-items:center; gap:3px; height:32px; padding:0 10px;
+    border:1px solid var(--accent-line); border-radius:999px; background:var(--accent-soft);
+    color:var(--ink); font-size:11px; font-weight:800; letter-spacing:-.01em; line-height:1;
+    white-space:nowrap; text-decoration:none; flex:0 0 auto;
+    transition:background .15s, border-color .15s, transform .2s cubic-bezier(.34,1.56,.64,1);
+  }
+  .spc-mini .em{font-size:12px; line-height:1}
+  .spc-mini .arw{font-size:10px; font-weight:800; color:var(--muted)}
+  .spc-mini:active{transform:scale(.965)}
+  .spc-mini:focus-visible{outline:2px solid var(--accent-line); outline-offset:2px}
+  .mtabs{display:flex; gap:5px; padding:0 12px 9px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}
+  .mtabs::-webkit-scrollbar{display:none}
+  .mtab{
+    border:1px solid var(--line); background:var(--card); color:var(--muted);
+    border-radius:999px; padding:7px 12px; font:inherit; font-size:12.5px; font-weight:700;
+    white-space:nowrap; cursor:pointer; flex:0 0 auto;
+  }
+  .mtab.on{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+  .mtab:focus-visible{outline:2px solid var(--accent-line); outline-offset:2px}
+
+  /* ── 좌측 고정 메뉴 (1024px+) ───────────── */
+  .sidebar{display:none}
+
+  /* ── 섹션 헤드 ─────────────────────────── */
+  .sec-head{padding:22px 0 14px}
+  .eyebrow{font-size:10.5px; letter-spacing:.17em; font-weight:800; color:var(--accent); margin:0 0 6px; text-transform:uppercase}
+  h2{font-size:21px; line-height:1.34; margin:0 0 7px; letter-spacing:-.025em; font-weight:800; color:var(--ink)}
+  .sub{margin:0; color:var(--muted); font-size:13.5px; max-width:76ch}
+  .view{display:none}
+  .view.active{display:block}
+
+  /* ── 레이아웃 ──────────────────────────── */
+  .grid2{display:grid; gap:14px; grid-template-columns:1fr; align-items:start}
+  @media(min-width:900px){ .grid2{grid-template-columns:1.02fr .98fr} }
+  .stack{display:grid; gap:14px}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+    padding:17px; box-shadow:var(--shadow);
+  }
+  .card-t{font-size:13.5px; font-weight:780; letter-spacing:.01em; margin:0 0 4px; color:var(--ink); display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .card-t .hint{font-weight:650; font-size:11px; color:var(--faint); letter-spacing:0}
+  .card-d{margin:0 0 13px; font-size:12.5px; color:var(--muted)}
+
+  /* ── 필드 ──────────────────────────────── */
+  .field{margin-bottom:12px}
+  .field:last-child{margin-bottom:0}
+  .field label{display:block; font-size:12px; font-weight:700; color:var(--slate); margin-bottom:5px}
+  .field label span{font-weight:600; color:var(--faint)}
+  input[type=number],input[type=text]{
+    width:100%; height:42px; border:1px solid var(--line2); border-radius:9px; padding:0 12px;
+    font:inherit; font-size:15px; color:var(--ink); background:var(--card2); font-variant-numeric:tabular-nums;
+  }
+  input::placeholder{color:var(--faint)}
+  input:focus{outline:2px solid var(--accent-line); outline-offset:1px; border-color:var(--accent)}
+  .inwrap{position:relative}
+  .inwrap .unit{position:absolute; right:13px; top:50%; transform:translateY(-50%); font-size:12px; font-weight:700; color:var(--faint); pointer-events:none}
+  .inwrap input{padding-right:44px}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+
+  .pills{display:flex; flex-wrap:wrap; gap:7px}
+  .pill{
+    border:1px solid var(--line2); background:var(--card2); border-radius:999px; padding:8px 14px;
+    font:inherit; font-size:13px; font-weight:700; color:var(--slate); cursor:pointer; font-variant-numeric:tabular-nums;
+    transition:.15s;
+  }
+  .pill:hover{border-color:var(--line3); color:var(--ink)}
+  .pill.on{background:var(--accent); border-color:var(--accent); color:var(--on-accent); box-shadow:0 3px 12px -6px var(--accent)}
+  .pill.on:hover{color:var(--on-accent)}
+
+  .quick{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+  .quick button{
+    border:1px dashed var(--line2); background:transparent; border-radius:8px; padding:5px 9px;
+    font:inherit; font-size:11.5px; font-weight:650; color:var(--muted); cursor:pointer;
+  }
+  .quick button:hover{border-color:var(--accent); color:var(--accent)}
+
+  /* ── 결과 ──────────────────────────────── */
+  .out{background:linear-gradient(180deg,var(--card2) 0%,var(--card) 100%)}
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px}
+  .chip{
+    display:inline-flex; align-items:center; gap:5px; background:var(--card3); border:1px solid var(--line);
+    color:var(--slate); border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:650; letter-spacing:.01em;
+  }
+  .chip b{color:var(--ink); font-weight:800}
+  .nums{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:2px 0 11px}
+  .num{background:var(--card3); border:1px solid var(--line); border-radius:11px; padding:10px 12px 8px; min-width:0}
+  .num .k{display:block; font-size:10.5px; font-weight:750; color:var(--muted); letter-spacing:.02em}
+  .num .v{display:block; font-size:28px; font-weight:780; letter-spacing:-.035em; line-height:1.16; font-variant-numeric:tabular-nums; color:var(--ink)}
+  .num .v.ok{color:var(--ok-fg)}
+  .num .v.no{color:var(--bad-fg)}
+  .num .s{display:block; font-size:10px; color:var(--faint); font-weight:650}
+  .verdict{margin:0 0 9px; font-size:13px; color:var(--ink2); line-height:1.65}
+  .verdict b{color:var(--ink)}
+  .verdict b.ok{color:var(--ok-fg)}
+  .verdict b.no{color:var(--bad-fg)}
+  .note{
+    margin:0; font-size:12.5px; color:var(--muted); background:var(--card3); border:1px solid var(--line);
+    border-left:3px solid var(--line3); border-radius:0 9px 9px 0; padding:8px 12px; line-height:1.6;
+  }
+  .note.warn{background:var(--warn-bg); border-color:var(--warn-line); border-left-color:var(--warn-fg); color:var(--warn-fg)}
+  .note b{color:var(--ink2)}
+  .note.warn b{color:var(--warn-fg)}
+
+  .sim{margin-top:13px; border-top:1px dashed var(--line); padding-top:12px}
+  .sim .row{display:flex; gap:9px; align-items:center; flex-wrap:wrap}
+  .sim label{font-size:12.5px; font-weight:700; color:var(--slate); flex:0 0 auto}
+  .sim input{width:96px; height:38px; font-size:14px}
+  .sim .judge{margin-left:auto; font-size:13px; font-weight:750}
+  .sim .judge.ok{color:var(--ok-fg)}
+  .sim .judge.no{color:var(--bad-fg)}
+  .sim .judge.idle{color:var(--faint); font-weight:600}
+
+  /* ── Cpk ───────────────────────────────── */
+  .badge{display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:999px; font-size:12.5px; font-weight:750; letter-spacing:.01em}
+  .badge i{width:7px; height:7px; border-radius:50%; background:currentColor; display:block}
+  .badge.low{background:var(--ok-bg); color:var(--ok-fg); border:1px solid var(--ok-line)}
+  .badge.mid{background:var(--warn-bg); color:var(--warn-fg); border:1px solid var(--warn-line)}
+  .badge.high{background:var(--bad-bg); color:var(--bad-fg); border:1px solid var(--bad-line)}
+  .big2{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:4px 0 11px}
+  .big2 .num .v{font-size:31px}
+  .kv{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:11px}
+  .kv div{background:var(--card3); border:1px solid var(--line); border-radius:10px; padding:8px 11px; min-width:0}
+  .kv span{display:block; font-size:10.5px; font-weight:700; color:var(--muted)}
+  .kv b{font-size:14.5px; font-weight:780; color:var(--ink); font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+  .chartbox{margin-top:12px; border:1px solid var(--line); border-radius:11px; background:var(--card3); padding:6px 4px 2px}
+  .chartbox svg{display:block; width:100%; height:auto}
+
+  /* ── 체크리스트 ────────────────────────── */
+  .ckwrap{display:grid; gap:14px; grid-template-columns:1fr; align-items:start}
+  @media(min-width:900px){ .ckwrap{grid-template-columns:1.25fr .75fr} }
+  @media(min-width:900px){ .side{position:sticky; top:16px} }
+  .ckhead{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:11px}
+  .cklist{list-style:none; margin:0; padding:0; display:grid; gap:9px}
+  .ckitem{border:1px solid var(--line); border-radius:11px; padding:11px 12px; background:var(--card2); transition:border-color .15s, background .15s}
+  .ckitem[data-st="ok"]{border-color:var(--ok-line); background:var(--ok-bg)}
+  .ckitem[data-st="na"]{border-color:var(--line); background:var(--card3)}
+  .ckitem[data-st="na"] .ck-txt{color:var(--faint)}
+  .ck-top{display:flex; align-items:center; gap:7px; margin-bottom:6px; flex-wrap:wrap}
+  .ck-no{font-size:10.5px; font-weight:800; color:var(--faint); font-variant-numeric:tabular-nums; letter-spacing:.04em}
+  .tag{
+    font-size:10px; font-weight:750; letter-spacing:.02em; padding:2px 7px; border-radius:6px;
+    background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent-line);
+  }
+  .tag.m{background:var(--card3); color:var(--slate); border-color:var(--line2)}
+  .w{font-size:10px; font-weight:750; color:var(--warn-fg); background:var(--warn-bg); border:1px solid var(--warn-line); border-radius:6px; padding:2px 6px; margin-left:auto}
+  .w.mid{color:var(--muted); background:var(--card3); border-color:var(--line)}
+  .ck-txt{margin:0 0 8px; font-size:13px; line-height:1.58; color:var(--ink2)}
+  .seg{display:inline-flex; background:var(--card3); border:1px solid var(--line); border-radius:9px; padding:2px; gap:2px}
+  .seg button{
+    border:0; background:transparent; font:inherit; font-size:11.5px; font-weight:700; color:var(--muted);
+    padding:6px 10px; border-radius:7px; cursor:pointer; white-space:nowrap;
+  }
+  .seg button.on{background:var(--card); color:var(--ink2)}
+  .seg button.on[data-s="ok"]{color:var(--ok-fg); box-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .seg button.on[data-s="na"]{color:var(--muted); box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .seg button.on[data-s="todo"]{color:var(--warn-fg); box-shadow:0 1px 2px rgba(0,0,0,.22)}
+
+  .score{display:flex; align-items:baseline; gap:8px; margin:10px 0 2px}
+  .score .s-v{font-size:38px; font-weight:800; letter-spacing:-.04em; font-variant-numeric:tabular-nums; line-height:1}
+  .score .s-t{font-size:13px; color:var(--muted); font-weight:650}
+  .bar{height:8px; background:var(--card3); border-radius:99px; overflow:hidden; margin:11px 0 13px}
+  .bar i{display:block; height:100%; width:0%; border-radius:99px; transition:width .25s, background .25s; background:var(--ok-fg)}
+  .stat3{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:13px}
+  .stat3 div{background:var(--card3); border:1px solid var(--line); border-radius:10px; padding:8px 10px; text-align:center}
+  .stat3 span{display:block; font-size:10.5px; font-weight:700; color:var(--muted)}
+  .stat3 b{font-size:17px; font-variant-numeric:tabular-nums; color:var(--ink)}
+  .prio{margin:0 0 13px; padding:0; list-style:none; display:grid; gap:6px}
+  .prio li{font-size:12px; color:var(--muted); line-height:1.5; display:flex; gap:6px}
+  .prio li span{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .prio li::before{content:"•"; color:var(--warn-fg); font-weight:800}
+
+  /* ── 버튼 ──────────────────────────────── */
+  .btns{display:flex; gap:8px; flex-wrap:wrap}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    border:1px solid var(--line2); background:var(--card2); border-radius:9px; padding:9px 14px;
+    font:inherit; font-size:12.5px; font-weight:700; color:var(--ink2); cursor:pointer; transition:.15s;
+  }
+  .btn:hover{border-color:var(--line3); background:var(--card3); color:var(--ink)}
+  .btn.primary{background:var(--pri-bg); border-color:var(--pri-line); color:var(--pri-fg); font-weight:750}
+  .btn.primary:hover{background:var(--pri-bg-h); border-color:var(--accent); color:var(--pri-fg)}
+  .btn.wide{width:100%}
+  .btn svg{flex:0 0 auto}
+
+  /* ── 버튼 터치 손맛 ───────────────────── */
+  .btn,.pill,.mtab,.dept,.fbtn,.seg button,.quick button,.convquick button,.paste-toggle,.gen-mode button,.theme button,.tab,.theme-mini button{
+    transition:background .15s, color .15s, border-color .15s, box-shadow .15s, transform .2s cubic-bezier(.34,1.56,.64,1);
+  }
+  .btn:active,.pill:active,.mtab:active,.dept:active,.fbtn:active,.seg button:active,
+  .quick button:active,.convquick button:active,.paste-toggle:active,.gen-mode button:active,
+  .theme button:active,.tab:active,.theme-mini button:active{transform:scale(.965)}
+  @media (prefers-reduced-motion: reduce){
+    .btn,.pill,.mtab,.dept,.fbtn,.seg button,.quick button,.convquick button,.paste-toggle,.gen-mode button,
+    .theme button,.tab,.theme-mini button,.spc-link,.spc-mini,.toast,body{transition:none !important}
+    .btn:active,.pill:active,.mtab:active,.dept:active,.fbtn:active,.seg button:active,
+    .quick button:active,.convquick button:active,.paste-toggle:active,.gen-mode button:active,
+    .theme button:active,.tab:active,.theme-mini button:active,.spc-link:active,.spc-mini:active{transform:none !important}
+  }
+
+  /* ── 사전 ──────────────────────────────── */
+  .searchbar{position:relative; margin-bottom:11px}
+  .searchbar svg{position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--faint)}
+  .searchbar input{padding-left:40px; height:44px; font-size:15px}
+  .filters{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:13px}
+  .fbtn{
+    border:1px solid var(--line2); background:var(--card2); color:var(--slate); border-radius:999px;
+    padding:7px 13px; font:inherit; font-size:12px; font-weight:700; cursor:pointer;
+  }
+  .fbtn .c{color:var(--faint); font-weight:700; margin-left:3px; font-variant-numeric:tabular-nums}
+  .fbtn.on{background:var(--card3); border-color:var(--accent-line); color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent-line)}
+  .fbtn.on .c{color:var(--accent); opacity:.75}
+  .dcount{font-size:12px; color:var(--muted); margin-bottom:10px}
+  .dict{display:grid; gap:10px; grid-template-columns:1fr}
+  @media(min-width:720px){ .dict{grid-template-columns:1fr 1fr} }
+  .dcard{border:1px solid var(--line); border-radius:11px; padding:12px 13px; background:var(--card2); transition:border-color .15s}
+  .dcard:hover{border-color:var(--line3)}
+  .d-top{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
+  .ab{font-size:14.5px; font-weight:780; letter-spacing:-.01em; color:var(--ink); overflow-wrap:anywhere; line-height:1.35}
+  .cat{font-size:9.5px; font-weight:750; color:var(--muted); background:var(--card3); border:1px solid var(--line); border-radius:6px; padding:2px 6px; white-space:nowrap; flex:0 0 auto}
+  .fu{font-size:11px; color:var(--faint); margin-top:3px; overflow-wrap:anywhere; line-height:1.45}
+  .ko{font-size:12.5px; color:var(--ink2); margin-top:6px; line-height:1.55}
+  .empty{padding:26px 10px; text-align:center; color:var(--muted); font-size:13px; border:1px dashed var(--line2); border-radius:11px; background:var(--card2)}
+
+  /* ── PLC / R&R ─────────────────────────── */
+  .deptbar{display:flex; flex-wrap:wrap; gap:6px}
+  .dept{
+    border:1px solid var(--line2); background:var(--card2); border-radius:9px; padding:8px 12px;
+    font:inherit; font-size:12px; font-weight:700; color:var(--slate); cursor:pointer; transition:.15s; white-space:nowrap;
+  }
+  .dept:hover{border-color:var(--line3); color:var(--ink)}
+  .dept.on{background:var(--accent-soft); border-color:var(--accent-line); color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent-line)}
+  .dept:focus-visible{outline:2px solid var(--accent-line); outline-offset:2px}
+
+  .phases{display:grid; gap:11px}
+  .ph{border:1px solid var(--line); border-radius:13px; background:var(--card); box-shadow:var(--shadow); overflow:hidden}
+  .ph-h{display:flex; gap:10px; align-items:flex-start; padding:12px 14px; background:linear-gradient(180deg,var(--card2),var(--card)); border-bottom:1px solid var(--line)}
+  .ph-no{
+    flex:0 0 auto; width:40px; height:40px; border-radius:10px; background:var(--panel); color:var(--badge-fg);
+    display:grid; place-items:center; font-size:12.5px; font-weight:800; letter-spacing:.03em;
+  }
+  .ph-h b{display:block; font-size:13.5px; font-weight:780; color:var(--ink); letter-spacing:-.01em; line-height:1.35}
+  .ph-h small{display:block; font-size:11px; color:var(--muted); line-height:1.5; margin-top:2px}
+  .ph-body{padding:12px 14px 14px}
+
+  .mine{border:1px solid var(--accent-line); background:var(--accent-soft); border-radius:11px; padding:11px 12px}
+  .mine-t{display:flex; align-items:center; gap:7px; font-size:10.5px; font-weight:800; color:var(--accent); letter-spacing:.03em; margin-bottom:6px}
+  .mine-t i{width:7px; height:7px; border-radius:50%; background:var(--accent); display:block; flex:0 0 auto}
+  .step{display:flex; gap:9px; padding:8px 0}
+  .step + .step{border-top:1px dashed var(--accent-line)}
+  .step.last{padding-bottom:2px}
+  .sn{
+    flex:0 0 auto; width:19px; height:19px; border-radius:50%; background:var(--accent); color:var(--on-accent);
+    display:grid; place-items:center; font-size:10.5px; font-weight:800; margin-top:2px;
+  }
+  .sb{flex:1 1 auto; min-width:0}
+  .rblock + .rblock{margin-top:10px}
+  .rk{font-size:9.5px; font-weight:800; color:var(--muted); letter-spacing:.08em; margin-bottom:5px; text-transform:uppercase}
+  .rlist{margin:0; padding-left:15px; font-size:12px; line-height:1.58; color:var(--ink2)}
+  .rlist li::marker{color:var(--accent)}
+  .rlist li + li{margin-top:2px}
+  .hand{display:flex; flex-direction:column; gap:4px}
+  .hand div{display:flex; gap:6px; align-items:flex-start; font-size:11.5px; color:var(--ink2); line-height:1.5}
+  .hand .arw{flex:0 0 auto; font-weight:800; color:var(--accent)}
+  .hand .who{font-weight:750; color:var(--ink); flex:0 0 auto}
+
+  .act{
+    display:flex; gap:8px; align-items:flex-start; margin-top:9px;
+    background:var(--warn-bg); border:1px solid var(--warn-line); border-radius:9px; padding:7px 10px;
+  }
+  .act-b{
+    flex:0 0 auto; background:var(--warn-fg); color:var(--on-warn); border-radius:5px; padding:2px 6px;
+    font-size:9.5px; font-weight:800; letter-spacing:.02em; margin-top:1px; white-space:nowrap;
+  }
+  .act p{margin:0; font-size:11.5px; line-height:1.5; color:var(--warn-fg); font-weight:650}
+  .mx .cell i, .mxm .row i{
+    display:block; margin-top:4px; font-style:normal; font-size:9.5px; font-weight:750;
+    color:var(--warn-fg); line-height:1.38;
+  }
+  .mxm .row i{font-size:10.5px}
+  .legend{display:flex; flex-wrap:wrap; gap:12px; margin-top:10px; font-size:11px; color:var(--muted); font-weight:650}
+  .legend span{display:inline-flex; align-items:center; gap:5px}
+  .legend i{width:9px; height:9px; border-radius:3px; display:block}
+
+  details.others{margin-top:10px; border-top:1px dashed var(--line); padding-top:9px}
+  details.others summary{cursor:pointer; font-size:11px; font-weight:700; color:var(--faint); list-style:none; padding:2px 0}
+  details.others summary::-webkit-details-marker{display:none}
+  details.others summary::before{content:"▸ "; color:var(--line3)}
+  details.others[open] summary::before{content:"▾ "}
+  .oth{display:grid; gap:7px; margin-top:9px}
+  .oth .row{border:1px solid var(--line); border-radius:9px; padding:8px 10px; background:var(--card2)}
+  .oth .row b{font-size:11px; color:var(--slate); display:block; margin-bottom:2px; font-weight:750}
+  .oth .row p{margin:0; font-size:11px; color:var(--muted); line-height:1.5}
+
+  .mx{display:grid; grid-template-columns:112px repeat(5,minmax(0,1fr)); gap:5px}
+  .mx .hc{
+    font-size:10px; font-weight:800; color:var(--slate); text-align:center; padding:7px 3px;
+    background:var(--card3); border:1px solid var(--line); border-radius:8px; line-height:1.35;
+  }
+  .mx .pc{background:var(--panel); color:var(--panel-fg); border-radius:8px; padding:7px; font-size:11px; font-weight:750; display:flex; flex-direction:column; justify-content:center; gap:1px; line-height:1.3}
+  .mx .pc small{font-weight:600; color:var(--faint); font-size:8.5px}
+  .mx .cell{border:1px solid var(--line); border-radius:8px; padding:6px 7px; font-size:10px; line-height:1.4; color:var(--ink2); background:var(--card2); min-width:0}
+  .mx .cell b{display:block; font-size:10px; color:var(--ink); font-weight:750}
+  .mx .cell span{display:block; color:var(--accent); font-weight:700; font-size:9px; margin-top:3px}
+  .mx.key-qa .cell.qa,.mx.key-dev .cell.dev,.mx.key-mfg .cell.mfg,.mx.key-buy .cell.buy,.mx.key-sales .cell.sales{
+    background:var(--accent-soft); border-color:var(--accent-line); box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .mxm{display:grid; gap:7px}
+  .mxm .row{border:1px solid var(--line); border-radius:9px; padding:8px 10px; background:var(--card2)}
+  .mxm .row b{font-size:11.5px; color:var(--slate); display:block; margin-bottom:1px}
+  .mxm .row p{margin:0; font-size:12px; color:var(--ink2); line-height:1.5}
+  .mxm .row span{display:inline-block; margin-top:3px; font-size:10.5px; font-weight:700; color:var(--accent)}
+
+  .flow{display:flex; flex-direction:column; gap:6px; margin-bottom:11px}
+  .flow .f{display:flex; gap:8px; align-items:baseline}
+  @media(min-width:760px){ .flow{flex-direction:row} .flow .f{display:block} }
+  @media(max-width:759px){ .flow .f b{flex:0 0 20px} .flow .f span{margin-top:0} }
+  .flow .f{flex:1 1 0; border:1px solid var(--accent-line); background:var(--accent-soft); border-radius:10px; padding:7px 10px; min-width:0}
+  .flow .f b{display:block; font-size:9.5px; font-weight:800; color:var(--accent); letter-spacing:.06em}
+  .flow .f span{display:block; font-size:11px; color:var(--ink2); line-height:1.4; margin-top:2px}
+
+  /* ── 큰 PLC 지도 (swimlane flow map) ──── */
+  .mapcard{padding:16px 16px 14px; margin-bottom:12px}
+  .map-head h3{margin:0; font-size:14.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink); display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .map-head .map-badge{font-size:8.5px; font-weight:800; letter-spacing:.13em; color:var(--badge-fg); background:var(--panel); border-radius:5px; padding:3px 7px}
+  .map-head p{margin:6px 0 0; font-size:12px; color:var(--muted); line-height:1.6; max-width:80ch}
+  .maplegend{display:flex; flex-wrap:wrap; gap:11px; margin-top:10px; font-size:10.5px; color:var(--muted); font-weight:700; align-items:center}
+  .maplegend span{display:inline-flex; align-items:center; gap:5px}
+  .maplegend i{width:11px; height:11px; border-radius:3px; display:block; flex:0 0 auto}
+  .maplegend .lg-on{background:var(--accent-soft); border:1.5px solid var(--accent)}
+  .maplegend .lg-io{background:var(--warn-bg); border:1.5px solid var(--warn-line)}
+  .maplegend .lg-ed{height:2.5px; border-radius:2px; background:var(--edge-strong); width:13px}
+  .maplegend .lg-ed2{height:1.5px; border-radius:2px; background:var(--edge); width:13px}
+  .maplegend .lg-ac{background:var(--warn-fg); width:9px; height:9px; border-radius:2px}
+  .mapscroll{overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:12px; background:var(--card3); padding:10px; margin-top:10px; touch-action:pan-x pan-y}
+  .mapscroll:focus-visible{outline:2px solid var(--accent-line); outline-offset:2px}
+  .mapinner{position:relative; min-width:930px; display:flex; align-items:flex-start; gap:0}
+  .mapinner svg{position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:1; overflow:visible}
+  .mapgrid{flex:1 1 auto; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:44px repeat(5,100px); gap:14px}
+  .maplanes{flex:0 0 108px; padding-right:14px; position:sticky; left:0; z-index:4; display:grid; grid-template-rows:44px repeat(5,100px); gap:14px; background:var(--card3); box-shadow:-12px 0 0 var(--card3)}
+  .maplanes::after{content:none; position:absolute; top:0; bottom:0; left:100%; width:40px; pointer-events:none; background:linear-gradient(90deg, var(--card3) 0, var(--card3) 20px, rgba(0,0,0,0) 40px)}
+  .mapinner.scrolled .maplanes::after{content:""}
+  .mcorner{display:flex; flex-direction:column; justify-content:center; gap:1px; padding:0 2px}
+  .mcorner b{font-size:10px; font-weight:800; color:var(--slate); line-height:1.3}
+  .mcorner span{font-size:8px; font-weight:800; color:var(--faint); letter-spacing:.1em}
+  .mh{
+    display:flex; flex-direction:column; justify-content:center; align-items:center; gap:1px;
+    border:1px solid var(--line2); background:linear-gradient(180deg,var(--card2),var(--card3)); border-radius:9px;
+    font:inherit; cursor:pointer; padding:3px 5px; color:var(--ink); position:relative; z-index:2;
+    line-height:1.25;
+  }
+  .mh b{font-size:12px; font-weight:800; letter-spacing:.02em}
+  .mh span{font-size:10px; font-weight:700; color:var(--slate); white-space:nowrap}
+  .mh em{font-size:8px; font-weight:800; color:var(--accent); letter-spacing:.07em; font-style:normal}
+  .mh:hover{border-color:var(--line3)}
+  .mh:focus-visible{outline:2px solid var(--accent-line); outline-offset:1px}
+  .ml{
+    display:flex; flex-direction:column; justify-content:center; gap:2px; text-align:left;
+    background:var(--panel); border:1px solid var(--panel); border-radius:10px; color:var(--panel-fg);
+    font:inherit; padding:7px 9px; cursor:pointer; position:relative; z-index:2; line-height:1.25;
+  }
+  .ml b{font-size:11px; font-weight:800; letter-spacing:-.01em}
+  .ml small{font-size:7.5px; font-weight:800; color:var(--faint); letter-spacing:.07em}
+  .ml:hover{border-color:var(--line3)}
+  .ml.on{background:var(--accent); border-color:var(--accent); color:var(--on-accent); box-shadow:0 6px 16px -10px var(--accent)}
+  .ml.on small{color:var(--on-accent); opacity:.72}
+  .mn{
+    display:flex; flex-direction:column; justify-content:center; gap:5px; text-align:left;
+    background:var(--card2); border:1px solid var(--line2); border-radius:10px; padding:7px 9px; color:var(--ink2);
+    font:inherit; cursor:pointer; position:relative; z-index:2; overflow:hidden;
+    transition:opacity .18s, border-color .18s, background .18s, box-shadow .18s;
+  }
+  .mn .mk{display:block; font-size:11.5px; font-weight:750; color:var(--ink); line-height:1.32; letter-spacing:-.01em; max-height:2.64em; overflow:hidden}
+  .mn .mt{display:block; font-size:9px; font-weight:700; color:var(--warn-fg); background:var(--warn-bg); border:1px solid var(--warn-line); border-radius:5px; padding:2px 5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .mn .mt i{font-style:normal; font-size:7.5px; font-weight:800; color:var(--on-warn); background:var(--warn-fg); border-radius:3px; padding:1px 3px; margin-right:4px; letter-spacing:.02em}
+  .mn:hover{border-color:var(--line3); box-shadow:0 6px 16px -12px rgba(0,0,0,.7)}
+  .mn:focus-visible{outline:2px solid var(--accent-line); outline-offset:1px}
+  .mn.on{border-color:var(--accent); background:var(--accent-soft); box-shadow:inset 0 0 0 1.5px var(--accent)}
+  .mn.io{border-color:var(--warn-line); background:var(--card3)}
+  .mn.dim{opacity:.3; filter:grayscale(.5)}
+  .edge{fill:none; stroke:var(--edge); stroke-width:1.4; stroke-linejoin:round; stroke-linecap:round; marker-end:url(#ah); transition:opacity .18s, stroke .18s}
+  #mapSvg marker#ah path{fill:var(--edge)}
+  #mapSvg marker#ahOn path{fill:var(--accent)}
+  .edge.main{stroke:var(--edge-strong); stroke-width:1.9}
+  .edge.on{stroke:var(--accent); stroke-width:2.2; marker-end:url(#ahOn)}
+  .edge.off{opacity:.13}
+  .maphint{margin:9px 0 0; font-size:11px; color:var(--muted); line-height:1.6; word-break:keep-all}
+  .maphint b{color:var(--slate); font-weight:800}
+  .ph{scroll-margin-top:14px}
+  .mx .pc{scroll-margin-top:14px}
+
+  /* ── 심사 대응 ────────────────────────── */
+  .aud-dash{display:grid; gap:14px; grid-template-columns:1fr; align-items:center; margin-bottom:12px}
+  @media(min-width:820px){ .aud-dash{grid-template-columns:1fr 1.2fr; gap:20px} }
+  .aud-pct{display:flex; align-items:baseline; gap:3px; line-height:1}
+  .aud-pct b{font-size:50px; font-weight:800; letter-spacing:-.045em; font-variant-numeric:tabular-nums; color:var(--ink)}
+  .aud-pct span{font-size:18px; font-weight:750; color:var(--faint)}
+  .aud-pct-k{font-size:11.5px; font-weight:750; color:var(--muted); margin-top:7px; letter-spacing:.02em}
+  .aud-sub{font-size:12px; color:var(--muted); margin:6px 0 0; font-weight:650}
+  .aud-dash .bar{margin:12px 0 0; height:9px}
+  .aud-grid{display:grid; gap:11px; grid-template-columns:1fr}
+  @media(min-width:980px){ .aud-grid{grid-template-columns:1fr 1fr; align-items:start} }
+  .aud{border:1px solid var(--line); border-top:3px solid var(--line2); border-radius:13px; background:var(--card); padding:13px 15px 14px; box-shadow:var(--shadow); transition:border-color .18s, background .18s}
+  .aud[data-st="ok"]{border-top-color:var(--ok-fg)}
+  .aud[data-st="todo"]{border-top-color:var(--warn-fg)}
+  .aud[data-st="na"]{border-top-color:var(--line3); background:var(--card2)}
+  .aud-top{display:flex; align-items:center; gap:7px; margin-bottom:7px}
+  .aud-no{font-size:10.5px; font-weight:800; color:var(--faint); letter-spacing:.04em; font-variant-numeric:tabular-nums}
+  .aud-cat{font-size:9.5px; font-weight:750; color:var(--accent); background:var(--accent-soft); border:1px solid var(--accent-line); border-radius:6px; padding:2px 6px}
+  .aud-st{margin-left:auto; font-size:9.5px; font-weight:800; border-radius:999px; padding:3px 9px; border:1px solid; letter-spacing:.01em}
+  .aud-st.todo{color:var(--warn-fg); background:var(--warn-bg); border-color:var(--warn-line)}
+  .aud-st.ok{color:var(--ok-fg); background:var(--ok-bg); border-color:var(--ok-line)}
+  .aud-st.na{color:var(--muted); background:var(--card3); border-color:var(--line)}
+  .aud h3{font-size:13.5px; font-weight:800; color:var(--ink); margin:0 0 9px; letter-spacing:-.02em; line-height:1.4}
+  .aud-q{background:var(--card3); border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:0 9px 9px 0; padding:7px 11px; margin-bottom:9px}
+  .aud-q b{font-size:9px; font-weight:800; color:var(--accent); letter-spacing:.07em; display:block; margin-bottom:2px}
+  .aud-q p{margin:0; font-size:12px; color:var(--ink2); line-height:1.55}
+  .aud-k{font-size:9px; font-weight:800; color:var(--faint); letter-spacing:.07em; margin:0 0 5px}
+  .aud-ng{margin-bottom:9px}
+  .aud-ng ul{margin:0; padding:0; list-style:none; display:grid; gap:3px}
+  .aud-ng li{font-size:11.5px; color:var(--warn-fg); line-height:1.5; padding-left:13px; position:relative}
+  .aud-ng li::before{content:"✕"; position:absolute; left:0; top:1px; color:var(--warn-fg); font-size:8.5px; font-weight:800; opacity:.85}
+  .aud-ev{display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px}
+  .aud-ev span{font-size:10px; font-weight:700; color:var(--slate); background:var(--card3); border:1px solid var(--line); border-radius:6px; padding:3px 7px}
+
+  /* ── 측정값 붙여넣기 / 단위 변환기 / 8D·4M 초안기 ── */
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+  textarea{
+    width:100%; border:1px solid var(--line2); border-radius:9px; padding:10px 12px;
+    font:inherit; font-size:14.5px; line-height:1.6; color:var(--ink); background:var(--card2);
+    resize:vertical; min-height:58px; font-variant-numeric:tabular-nums;
+  }
+  textarea::placeholder{color:var(--faint)}
+  textarea:focus{outline:2px solid var(--accent-line); outline-offset:1px; border-color:var(--accent)}
+
+  .paste{margin:0 0 14px; border:1px solid var(--line2); background:linear-gradient(180deg,var(--card2),var(--card)); border-radius:11px; overflow:hidden}
+  .paste-toggle{
+    display:flex; align-items:center; gap:9px; width:100%; border:0; background:transparent;
+    padding:10px 13px; font:inherit; cursor:pointer; text-align:left; color:var(--ink2);
+  }
+  .paste-toggle:hover{background:var(--card3)}
+  .paste-toggle:focus-visible{outline:2px solid var(--accent-line); outline-offset:-2px}
+  .pt-ic{font-size:15px; line-height:1; flex:0 0 auto}
+  .pt-tx{flex:1 1 auto; min-width:0; font-size:12.5px; line-height:1.45; color:var(--ink)}
+  .pt-tx b{font-weight:800}
+  .pt-tx span{display:block; font-size:11px; font-weight:600; color:var(--muted)}
+  .pt-arw{flex:0 0 auto; width:9px; height:9px; border-right:2px solid var(--faint); border-bottom:2px solid var(--faint); transform:rotate(45deg) translate(-1px,-1px); transition:transform .2s}
+  .paste-toggle[aria-expanded="true"] .pt-arw{transform:rotate(-135deg) translate(-1px,-1px)}
+  .paste-body{padding:0 13px 12px}
+  .paste-body[hidden]{display:none}
+  .paste-foot{display:flex; align-items:flex-start; gap:10px; margin-top:8px; flex-wrap:wrap}
+  .paste-stat{flex:1 1 230px; margin:0; font-size:11.5px; color:var(--muted); line-height:1.6; min-width:0}
+  .paste-foot .btns{flex:0 0 auto}
+  .pchip{display:inline-flex; align-items:center; gap:4px; background:var(--card2); border:1px solid var(--line2); border-radius:999px; padding:2px 8px; margin:0 4px 4px 0; font-size:11px; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums}
+  .pchip b{color:var(--ink); font-weight:800}
+  .pchip.warn{background:var(--warn-bg); border-color:var(--warn-line); color:var(--warn-fg)}
+  .pchip.warn b{color:var(--warn-fg)}
+  .paste-hint{margin:8px 0 0; font-size:11px; color:var(--faint); line-height:1.55}
+  .paste-hint b{color:var(--muted)}
+  .btn.sm{padding:7px 11px; font-size:11.5px; border-radius:8px}
+
+  .convgrid{display:grid; gap:11px}
+  @media(min-width:760px){ .convgrid{grid-template-columns:1fr 1fr} }
+  .convrow{border:1px solid var(--line); background:var(--card2); border-radius:11px; padding:11px}
+  .convline{display:grid; grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr); gap:8px; align-items:end}
+  .convin{min-width:0}
+  .convin label{display:block; font-size:11px; font-weight:750; color:var(--slate); margin-bottom:5px}
+  .convin label span{color:var(--faint); font-weight:650}
+  .convarw{display:grid; place-items:center; height:42px; color:var(--line3); font-size:15px; font-weight:800}
+  .convquick{display:flex; flex-wrap:wrap; gap:6px; margin-top:9px}
+  .convquick button{border:1px dashed var(--line2); background:transparent; border-radius:8px; padding:4px 8px; font:inherit; font-size:10.5px; font-weight:700; color:var(--muted); cursor:pointer; font-variant-numeric:tabular-nums}
+  .convquick button:hover{border-color:var(--accent); color:var(--accent)}
+  .convnote{margin:9px 0 0; font-size:10.5px; color:var(--faint); line-height:1.55}
+  .convnote b{color:var(--muted)}
+
+  .gen-head{display:flex; align-items:center; gap:10px; justify-content:space-between; flex-wrap:wrap; margin-bottom:6px}
+  .gen-mode{display:inline-flex; background:var(--card3); border:1px solid var(--line); border-radius:10px; padding:3px; gap:3px}
+  .gen-mode button{border:0; background:transparent; font:inherit; font-size:12px; font-weight:750; color:var(--muted); padding:6px 12px; border-radius:7px; cursor:pointer; white-space:nowrap}
+  .gen-mode button.on{background:var(--card); color:var(--accent); box-shadow:0 1px 3px rgba(0,0,0,.28)}
+  .gen-mode button:focus-visible{outline:2px solid var(--accent-line); outline-offset:1px}
+  .gengrid{display:grid; gap:14px; margin-top:8px}
+  @media(min-width:880px){ .gengrid{grid-template-columns:minmax(0,1fr) minmax(0,1.02fr); align-items:start} }
+  .field-hint{margin:6px 0 0; font-size:10.5px; color:var(--faint); line-height:1.5}
+  .field-hint b{color:var(--muted)}
+  .pill.sm{padding:6px 11px; font-size:11.5px}
+  .genout-wrap{border:1px solid var(--line); border-radius:11px; overflow:hidden; background:var(--card2)}
+  .genout-head{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 13px; background:var(--card3); border-bottom:1px solid var(--line); font-size:11px; font-weight:800; color:var(--slate); letter-spacing:.02em}
+  .genchars{font-weight:700; color:var(--faint); font-variant-numeric:tabular-nums; letter-spacing:0}
+  .genout{margin:0; padding:12px 14px; min-height:270px; max-height:520px; overflow:auto; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere; font-family:inherit; font-size:12.5px; line-height:1.72; color:var(--ink2)}
+  .genout.empty{color:var(--faint)}
+
+  /* ── footer / toast ───────────────────── */
+  .foot{margin:30px 0 36px; padding-top:15px; border-top:1px solid var(--line); color:var(--faint); font-size:11px; line-height:1.75}
+  .foot b{color:var(--muted); font-weight:650}
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translate(-50%,14px);
+    background:var(--panel); color:var(--panel-fg); font-size:12.5px; font-weight:650; padding:10px 17px; border-radius:10px;
+    border:1px solid var(--line2); opacity:0; pointer-events:none; transition:.22s; z-index:60; box-shadow:0 14px 32px -14px rgba(0,0,0,.7);
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+
+  @media(max-width:600px){
+    .wrap{padding:0 13px}
+    .card{padding:15px}
+    .sec-head{padding:18px 0 12px}
+    .brand b{font-size:14px}
+    h2{font-size:19px}
+    .sub{font-size:13px}
+    input[type=number],input[type=text]{font-size:16px; height:44px}
+    textarea{font-size:16px}
+    .genout{font-size:12px; max-height:none; min-height:200px}
+    .num .v{font-size:25px}
+    .big2 .num .v{font-size:27px}
+    .score .s-v{font-size:33px}
+    .seg button{padding:6px 8px; font-size:11px}
+    .pills{gap:6px}
+    .pill{padding:9px 10px; font-size:12.5px}
+    .ck-txt{font-size:12.5px}
+    .ko{font-size:12px}
+    .foot{margin-bottom:26px}
+    :root{ --r:13px }
+  }
+  @media(max-width:380px){
+    .quick button{font-size:11px}
+    .pill{padding:7px 11px; font-size:12px}
+  }
+  @media(max-width:430px){
+    .genform .two{grid-template-columns:1fr}
+    .gen-head{align-items:flex-start}
+    .gen-mode{width:100%; display:flex}
+    .gen-mode button{flex:1 1 0; text-align:center}
+  }
+
+  /* ── PC 모니터(1024px+) — 좌측 고정 메뉴 + 우측 작업 화면 ── */
+  @media(min-width:1024px){
+    .topbar{display:none}
+    .sidebar{
+      display:flex; flex-direction:column; position:fixed; left:0; top:0; bottom:0; width:230px; z-index:50;
+      background:var(--side); border-right:1px solid var(--line); padding:16px 13px 14px; overflow-y:auto;
+    }
+    .side-brand{display:flex; align-items:center; gap:10px; padding:2px 6px 14px; border-bottom:1px solid var(--line); margin-bottom:12px}
+    .side-brand .logo{
+      width:32px;height:32px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;
+      background:linear-gradient(140deg,var(--accent),var(--accent-d)); color:var(--on-accent);
+    }
+    .side-brand b{display:block;font-size:15px;font-weight:800;letter-spacing:-.015em;color:var(--ink);line-height:1.25}
+    .side-brand small{display:block;font-size:8.5px;font-weight:750;letter-spacing:.16em;color:var(--faint);text-transform:uppercase}
+    .snav{display:grid; gap:4px; align-content:start}
+    .tab{
+      display:grid; grid-template-columns:24px minmax(0,1fr); grid-template-rows:auto auto; column-gap:8px; align-items:center;
+      text-align:left; border:1px solid transparent; background:transparent; border-radius:10px; padding:8px 10px;
+      font:inherit; cursor:pointer; color:var(--muted);
+    }
+    .tab .n{grid-row:1 / 3; font-size:10.5px; font-weight:800; color:var(--faint); letter-spacing:.04em; font-variant-numeric:tabular-nums}
+    .tab .l{font-size:13px; font-weight:750; color:var(--ink2); letter-spacing:-.01em; line-height:1.25}
+    .tab .e{font-size:8.5px; font-weight:750; color:var(--faint); letter-spacing:.1em; text-transform:uppercase; line-height:1.25}
+    .tab:hover{background:var(--card); border-color:var(--line)}
+    .tab.on{background:var(--card); border-color:var(--line); box-shadow:inset 3px 0 0 var(--accent)}
+    .tab.on .l{color:var(--ink)}
+    .tab.on .n{color:var(--accent)}
+    .tab.on .e{color:var(--muted)}
+    .tab:focus-visible{outline:2px solid var(--accent-line); outline-offset:2px}
+
+    /* 3D 시뮬레이터 — 메뉴 바로 아래 링크 */
+    .spc-link{
+      display:flex; align-items:center; gap:9px; margin-top:14px; padding:9px 10px;
+      border:1px solid var(--accent-line); border-radius:10px; background:var(--accent-soft);
+      text-decoration:none; color:var(--ink);
+      transition:background .15s, border-color .15s, transform .2s cubic-bezier(.34,1.56,.64,1);
+    }
+    .spc-link .spc-ico{
+      width:26px; height:26px; flex:0 0 auto; display:grid; place-items:center;
+      border-radius:7px; background:var(--card2); border:1px solid var(--line); font-size:14px; line-height:1;
+    }
+    .spc-link .spc-tx{min-width:0}
+    .spc-link b{display:block; font-size:11.5px; font-weight:780; letter-spacing:-.015em; line-height:1.3; color:var(--ink)}
+    .spc-link small{display:block; margin-top:1px; font-size:9px; font-weight:750; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); line-height:1.3}
+    .spc-link:hover{border-color:var(--accent); background:var(--pri-bg)}
+    .spc-link:active{transform:scale(.965)}
+    .spc-link:focus-visible{outline:2px solid var(--accent-line); outline-offset:2px}
+
+    .side-foot{margin-top:auto; padding-top:14px; border-top:1px solid var(--line)}
+    .side-k{font-size:9px; font-weight:800; letter-spacing:.15em; color:var(--faint); margin:0 0 7px; text-transform:uppercase}
+    .theme{display:grid; gap:5px}
+    .theme button{
+      display:flex; align-items:center; gap:7px; width:100%; border:1px solid var(--line); background:transparent;
+      border-radius:8px; padding:7px 9px; font:inherit; font-size:11px; font-weight:700; color:var(--muted); cursor:pointer; text-align:left;
+    }
+    .theme button .dot{width:8px; height:8px; border-radius:50%; background:var(--line3); flex:0 0 auto}
+    .theme button:hover{border-color:var(--line3); color:var(--ink2)}
+    .theme button.on{background:var(--card2); border-color:var(--accent-line); color:var(--ink)}
+    .theme button.on .dot{background:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+    .side-hint{margin:11px 0 0; font-size:10px; color:var(--faint); line-height:1.6}
+    .side-hint b{color:var(--muted)}
+    kbd{font:inherit; font-size:9.5px; font-weight:800; border:1px solid var(--line2); border-bottom-width:2px; border-radius:4px; padding:0 4px; color:var(--ink2); background:var(--card2)}
+
+    main.wrap{margin-left:230px; max-width:1180px; padding:0 24px}
+    .sec-head{padding:20px 0 12px}
+    h2{font-size:20px}
+    .grid2{gap:13px}
+    .card{padding:16px}
+    .nums .num .v{font-size:26px}
+  }
+  @media(min-width:1500px){
+    main.wrap{max-width:1240px}
+  }
+</style>
+<script>
+  /* 저장된 테마를 첫 페인트 전에 적용 — 다크/소프트 전환 시 깜빡임 없음 */
+  (function(){
+    var t = "dark";
+    try { t = localStorage.getItem("qlab.theme.v1") || "dark"; } catch(e){}
+    document.documentElement.setAttribute("data-theme", t === "soft" ? "soft" : "dark");
+  })();
+</script>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar" aria-label="주 메뉴">
+  <div class="side-brand">
+    <span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span>
+      <b>품질 실무 랩</b>
+      <small>Quality Lab · v3</small>
+    </span>
+  </div>
+  <nav class="snav" role="tablist" aria-label="도구 선택" aria-orientation="vertical">
+      <button class="tab on" id="t-aql" role="tab" aria-selected="true" aria-controls="v-aql" data-view="aql">
+        <span class="n">01</span><span class="l">AQL·Cpk</span><span class="e">Sampling · Capability</span>
+      </button>
+      <button class="tab" id="t-ck" role="tab" aria-selected="false" aria-controls="v-ck" data-view="ck">
+        <span class="n">02</span><span class="l">4신·8D·4M</span><span class="e">Change Point</span>
+      </button>
+      <button class="tab" id="t-dict" role="tab" aria-selected="false" aria-controls="v-dict" data-view="dict">
+        <span class="n">03</span><span class="l">규격 영어</span><span class="e">Quality English</span>
+      </button>
+      <button class="tab" id="t-plc" role="tab" aria-selected="false" aria-controls="v-plc" data-view="plc">
+        <span class="n">04</span><span class="l">큰 PLC 지도</span><span class="e">Swimlane Map</span>
+      </button>
+      <button class="tab" id="t-audit" role="tab" aria-selected="false" aria-controls="v-audit" data-view="audit">
+        <span class="n">05</span><span class="l">심사 대응</span><span class="e">Audit Readiness</span>
+      </button>
+  </nav>
+  <a class="spc-link" href="https://claude.ai/artifact/9T1WTtaC6k4ejagZHLQ566" target="_blank" rel="noopener noreferrer">
+    <span class="spc-ico" aria-hidden="true">🎛️</span>
+    <span class="spc-tx">
+      <b>3D 프레스 SPC 시뮬레이터 ↗</b>
+      <small>Punching · New tab</small>
+    </span>
+  </a>
+  <div class="side-foot">
+    <p class="side-k">화면 테마</p>
+    <div class="theme" id="themeBar" role="group" aria-label="화면 테마 선택">
+      <button type="button" data-theme="dark" class="on" aria-pressed="true"><span class="dot"></span>🌙 다크 그레이</button>
+      <button type="button" data-theme="soft" aria-pressed="false"><span class="dot"></span>☀️ 소프트 그레이</button>
+    </div>
+    <p class="side-hint"><b>단축키</b> <kbd>1</kbd>~<kbd>5</kbd> 메뉴 이동</p>
+  </div>
+</aside>
+
+<header class="topbar">
+  <div class="top-in">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span>
+        <b>품질 실무 랩</b>
+        <small>Quality Lab</small>
+      </span>
+    </div>
+    <div class="top-right">
+      <a class="spc-mini" href="https://claude.ai/artifact/9T1WTtaC6k4ejagZHLQ566" target="_blank" rel="noopener noreferrer" aria-label="3D 프레스 SPC 시뮬레이터 — 새 창">
+        <span class="em" aria-hidden="true">🎛️</span><span>3D SPC</span><span class="arw" aria-hidden="true">↗</span>
+      </a>
+      <div class="theme-mini" id="themeMini" role="group" aria-label="화면 테마 선택">
+        <button type="button" data-theme="dark" class="on" aria-label="다크 그레이 테마" title="다크 그레이">🌙</button>
+        <button type="button" data-theme="soft" aria-label="소프트 그레이 테마" title="소프트 그레이">☀️</button>
+      </div>
+    </div>
+  </div>
+  <nav class="mtabs" role="tablist" aria-label="도구 선택">
+      <button class="mtab on" role="tab" aria-selected="true" aria-controls="v-aql" data-view="aql">01 AQL·Cpk</button>
+      <button class="mtab" role="tab" aria-selected="false" aria-controls="v-ck" data-view="ck">02 4신·8D·4M</button>
+      <button class="mtab" role="tab" aria-selected="false" aria-controls="v-dict" data-view="dict">03 규격 영어</button>
+      <button class="mtab" role="tab" aria-selected="false" aria-controls="v-plc" data-view="plc">04 PLC 지도</button>
+      <button class="mtab" role="tab" aria-selected="false" aria-controls="v-audit" data-view="audit">05 심사 대응</button>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- ══════════ 1. AQL · Cpk ══════════ -->
+  <section class="view active" id="v-aql" role="tabpanel" aria-label="AQL·Cpk">
+    <div class="sec-head">
+      <p class="eyebrow">01 · Sampling &amp; Capability</p>
+      <h2>AQL 샘플링 · Cpk 공정능력 계산</h2>
+      <p class="sub">로트 수량만 넣으면 ISO 2859-1(일반검사수준 II · 보통검사 · 1회 샘플링) 기준 시료 수와 합격·불합격 판정 개수를 바로 뽑아 줍니다.</p>
+    </div>
+
+    <div class="grid2">
+      <article class="card">
+        <h3 class="card-t">AQL 샘플링 검사</h3>
+        <p class="card-d">합격품질수준(AQL)을 고르면 로트 크기에 맞는 시료 수와 판정 기준이 나옵니다.</p>
+
+        <div class="field">
+          <label for="lot">로트 수량 <span>(N)</span></label>
+          <div class="inwrap">
+            <input id="lot" type="number" inputmode="numeric" min="2" step="1" value="1000" aria-describedby="lotHelp">
+            <span class="unit">EA</span>
+          </div>
+          <div class="quick" id="lotQuick">
+            <button type="button" data-lot="150">150</button>
+            <button type="button" data-lot="500">500</button>
+            <button type="button" data-lot="1200">1,200</button>
+            <button type="button" data-lot="5000">5,000</button>
+            <button type="button" data-lot="20000">20,000</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label id="aqlLabel">AQL <span>(% 불량률 기준)</span></label>
+          <div class="pills" id="aqlPills" role="group" aria-labelledby="aqlLabel">
+            <button type="button" class="pill" data-aql="0.4">0.4</button>
+            <button type="button" class="pill" data-aql="0.65">0.65</button>
+            <button type="button" class="pill on" data-aql="1.0" aria-pressed="true">1.0</button>
+            <button type="button" class="pill" data-aql="1.5">1.5</button>
+            <button type="button" class="pill" data-aql="2.5">2.5</button>
+            <button type="button" class="pill" data-aql="4.0">4.0</button>
+          </div>
+        </div>
+
+        <p class="note" id="lotHelp">검사 수준은 <b>일반검사수준 II</b>로 고정되어 있습니다. 특별한 규정이 없으면 이 수준이 기본값입니다.</p>
+      </article>
+
+      <article class="card out" id="aqlCard" aria-live="polite">
+        <h3 class="card-t">판정 결과 <span class="hint">보통검사 · 1회 샘플링</span></h3>
+        <div id="aqlOut"></div>
+      </article>
+    </div>
+
+    <div class="grid2" style="margin-top:16px">
+      <article class="card">
+        <h3 class="card-t">공정능력 (Cp / Cpk)</h3>
+        <p class="card-d">규격과 공정 데이터(평균·표준편차)를 넣으면 공정능력지수와 예상 불량률을 계산합니다. 측정값을 그대로 붙여넣어도 됩니다.</p>
+
+        <div class="paste">
+          <button type="button" class="paste-toggle" id="pasteToggle" aria-expanded="false" aria-controls="pasteBody">
+            <span class="pt-ic" aria-hidden="true">📋</span>
+            <span class="pt-tx"><b>측정값 붙여넣기</b><span>n · 평균 · σ 자동 계산</span></span>
+            <span class="pt-arw" aria-hidden="true"></span>
+          </button>
+          <div class="paste-body" id="pasteBody" hidden>
+            <label class="sr-only" for="pasteVals">측정값 목록</label>
+            <textarea id="pasteVals" rows="3" spellcheck="false" maxlength="8000" placeholder="예) 10.02, 10.05, 9.98, 10.01, 10.04&#10;쉼표 · 공백 · 줄바꿈으로 구분해 2개 이상 붙여넣으세요."></textarea>
+            <div class="paste-foot">
+              <p class="paste-stat" id="pasteStat" aria-live="polite">값을 붙여넣으면 n · 평균(μ) · 표준편차(σ, n-1)를 자동으로 채웁니다.</p>
+              <div class="btns">
+                <button type="button" class="btn sm" id="pasteEg">예시</button>
+                <button type="button" class="btn sm" id="pasteClr">지우기</button>
+              </div>
+            </div>
+            <p class="paste-hint">σ는 <b>n-1 불편표준편차</b>(엑셀 STDEV.S와 같음)입니다. 숫자만 있는 칸을 그대로 붙여도 되고, 단위(mm·μm·%)가 붙어 있어도 읽습니다.</p>
+          </div>
+        </div>
+
+        <div class="two">
+          <div class="field">
+            <label for="usl">규격 상한 <span>(USL)</span></label>
+            <input id="usl" type="number" inputmode="decimal" step="0.001" value="10.2">
+          </div>
+          <div class="field">
+            <label for="lsl">규격 하한 <span>(LSL)</span></label>
+            <input id="lsl" type="number" inputmode="decimal" step="0.001" value="9.8">
+          </div>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="mu">평균 <span>(μ)</span></label>
+            <input id="mu" type="number" inputmode="decimal" step="0.001" value="10.05">
+          </div>
+          <div class="field">
+            <label for="sd">표준편차 <span>(σ)</span></label>
+            <input id="sd" type="number" inputmode="decimal" step="0.0001" value="0.05">
+          </div>
+        </div>
+
+        <div class="btns" style="margin-top:4px">
+          <button type="button" class="btn" id="cpkEx">예시 값</button>
+          <button type="button" class="btn" id="cpkClear">비우기</button>
+        </div>
+      </article>
+
+      <article class="card out" id="cpkCard" aria-live="polite">
+        <h3 class="card-t">공정능력 결과 <span class="hint">규격 대비 산포</span></h3>
+        <div id="cpkOut"></div>
+      </article>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3 class="card-t">표 읽는 법 <span class="hint">현장에서 자주 틀리는 두 가지</span></h3>
+      <p class="verdict" style="margin-bottom:8px"><b>1. 화살표(↓·↑)를 만나면 시료 수도 바뀝니다.</b> 예를 들어 로트 500개 · AQL 0.65는 코드 H(시료 50)이지만, 표의 칸이 ↓라서 아래 계획인 <b>시료 80개(Ac 1 / Re 2)</b>를 씁니다. Ac·Re만 가져오고 시료 50개로 검사하는 것이 가장 흔한 실수입니다.</p>
+      <p class="verdict" style="margin-bottom:8px"><b>2. 시료 수가 로트보다 크면 전수검사입니다.</b> 소량 로트에 엄격한 AQL을 걸면 표의 시료 수가 로트를 넘어갑니다. 이때는 로트 전체를 검사합니다.</p>
+      <p class="note">치명·중요·경미 결점은 각각 다른 AQL로 따로 판정합니다. 시료 수가 다를 수 있으니 가장 큰 시료를 뽑아 두고, 결점 종류별 판정 기준으로 각각 판정하세요.</p>
+    </div>
+
+    <article class="card" id="convCard" style="margin-top:16px">
+      <h3 class="card-t">현장 1초 단위 변환기 <span class="hint">입력하면 반대쪽이 바로 바뀝니다</span></h3>
+      <p class="card-d">성적서·도면에서 매일 헷갈리는 두 쌍만 모았습니다. %↔PPM, mm↔μm.</p>
+
+      <div class="convgrid">
+        <div class="convrow">
+          <div class="convline">
+            <div class="convin">
+              <label for="cvPct">불량률 <span>(%)</span></label>
+              <div class="inwrap">
+                <input id="cvPct" type="text" inputmode="decimal" autocomplete="off" placeholder="0.05" aria-describedby="cvPctNote">
+                <span class="unit">%</span>
+              </div>
+            </div>
+            <span class="convarw" aria-hidden="true">⇄</span>
+            <div class="convin">
+              <label for="cvPpm">불량률 <span>(PPM)</span></label>
+              <div class="inwrap">
+                <input id="cvPpm" type="text" inputmode="decimal" autocomplete="off" placeholder="500" aria-describedby="cvPctNote">
+                <span class="unit">PPM</span>
+              </div>
+            </div>
+          </div>
+          <div class="convquick">
+            <button type="button" data-pct="0.05">0.05%</button>
+            <button type="button" data-pct="1">1%</button>
+            <button type="button" data-ppm="100">100 PPM</button>
+            <button type="button" data-ppm="1000">1,000 PPM</button>
+          </div>
+          <p class="convnote" id="cvPctNote"><b>1% = 10,000 PPM</b> · PPM = % × 10,000</p>
+        </div>
+
+        <div class="convrow">
+          <div class="convline">
+            <div class="convin">
+              <label for="cvMm">길이 <span>(mm)</span></label>
+              <div class="inwrap">
+                <input id="cvMm" type="text" inputmode="decimal" autocomplete="off" placeholder="0.01" aria-describedby="cvMmNote">
+                <span class="unit">mm</span>
+              </div>
+            </div>
+            <span class="convarw" aria-hidden="true">⇄</span>
+            <div class="convin">
+              <label for="cvUm">길이 <span>(μm)</span></label>
+              <div class="inwrap">
+                <input id="cvUm" type="text" inputmode="decimal" autocomplete="off" placeholder="10" aria-describedby="cvMmNote">
+                <span class="unit">μm</span>
+              </div>
+            </div>
+          </div>
+          <div class="convquick">
+            <button type="button" data-mm="0.001">0.001mm</button>
+            <button type="button" data-mm="0.01">0.01mm</button>
+            <button type="button" data-um="10">10μm</button>
+            <button type="button" data-um="100">100μm</button>
+          </div>
+          <p class="convnote" id="cvMmNote"><b>1mm = 1,000 μm</b> · μm = mm × 1,000</p>
+        </div>
+      </div>
+      <p class="note" style="margin-top:12px">표시 값은 반올림한 참고값입니다. 규격·성적서 기재는 적용 단위와 유효자리 규정을 따르세요.</p>
+    </article>
+  </section>
+
+  <!-- ══════════ 2. 4신 체크리스트 ══════════ -->
+  <section class="view" id="v-ck" role="tabpanel" aria-label="4신·8D·4M">
+    <div class="sec-head">
+      <p class="eyebrow">02 · Change Point Check</p>
+      <h2>4신(4M) 변경점 체크리스트</h2>
+      <p class="sub">신제품·신공정·신구조·신재료, 그리고 작업자·설비·재료·공법이 바뀔 때 반드시 확인해야 할 12개 항목입니다. 남은 항목이 곧 리스크입니다.</p>
+    </div>
+
+    <div class="ckwrap">
+      <article class="card">
+        <div class="ckhead">
+          <h3 class="card-t" style="margin:0">점검 항목 <span class="hint" id="ckProgress">0 / 12</span></h3>
+          <div class="btns">
+            <button type="button" class="btn" id="ckAll">전체 이상없음</button>
+            <button type="button" class="btn" id="ckReset">초기화</button>
+          </div>
+        </div>
+        <p class="card-d" style="margin-bottom:14px">확인했으면 <b>이상없음</b>, 이번 변경과 무관하면 <b>해당없음</b>을 누르세요. 아무것도 누르지 않은 항목은 <b>미확인</b>으로 남아 리스크 점수에 반영됩니다.</p>
+        <ol class="cklist" id="ckList"></ol>
+      </article>
+
+      <aside class="card out side" id="ckSide" aria-live="polite">
+        <h3 class="card-t">리스크 판정</h3>
+        <div class="field" style="margin-bottom:12px">
+          <label for="ckTarget">점검 대상 <span>(품번·공정명, 선택)</span></label>
+          <input id="ckTarget" type="text" placeholder="예: U25 컨트롤러 하우징 / 3공정" maxlength="60">
+        </div>
+        <div id="ckSummary"></div>
+      </aside>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3 class="card-t">등급 기준</h3>
+      <p class="verdict" style="margin-bottom:6px">항목마다 중요도를 두었습니다 — <b>상(3점)</b>, <b>중(2점)</b>. 미확인 항목의 점수를 더해 판정합니다.</p>
+      <p class="verdict" style="margin-bottom:6px"><b>낮음</b> 0점 · 확인 항목 모두 완료 → 승인 검토 가능</p>
+      <p class="verdict" style="margin-bottom:6px"><b>중간</b> 1~5점 · 미확인 항목 남음 → 잔여 확인 후 승인</p>
+      <p class="verdict" style="margin-bottom:8px"><b>높음</b> 6점 이상 · 핵심 항목 다수 미확인 → 승인 보류·재점검</p>
+      <p class="note">고객 변경점 신고(4M 변경 통보) 의무는 고객·협력사 계약과 IATF 16949 조항에 따로 정해져 있습니다. 이 체크리스트는 자체 점검용이며, 제출 서식 대신 쓰는 용도가 아닙니다.</p>
+    </div>
+
+    <article class="card gen" id="genCard" style="margin-top:16px">
+      <div class="gen-head">
+        <h3 class="card-t" style="margin:0">8D 시정조치 · 4M 변경 통지 1분 초안기 <span class="hint">4칸이면 끝</span></h3>
+        <div class="gen-mode" role="group" aria-label="문서 종류 선택">
+          <button type="button" class="on" data-mode="8d" aria-pressed="true">8D 보고</button>
+          <button type="button" data-mode="4m" aria-pressed="false">4M 변경 통지</button>
+        </div>
+      </div>
+      <p class="card-d">현상·원인·조치·검증계획만 적으면 고객사·협력사에 보낼 한국어 초안이 바로 만들어집니다. 사람 이름·품번·일정은 만든 뒤 채우세요.</p>
+
+      <div class="gengrid">
+        <div class="genform">
+          <div class="two">
+            <div class="field">
+              <label for="gPart">품번 · Lot <span>(선택)</span></label>
+              <input id="gPart" type="text" maxlength="60" placeholder="예: A-1001 / L-241203">
+            </div>
+            <div class="field">
+              <label for="gTo">수신처 <span>(선택)</span></label>
+              <input id="gTo" type="text" maxlength="60" placeholder="예: ○○전자 품질팀">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="gWhat" id="lbWhat">품명 · 현상</label>
+            <textarea id="gWhat" rows="3" maxlength="1200" placeholder="예: 컨트롤러 하우징 치수 상한 초과 — 3개 로트에서 10.24mm 검출"></textarea>
+          </div>
+          <div class="field">
+            <label for="gWhy" id="lbWhy">원인</label>
+            <textarea id="gWhy" rows="3" maxlength="1200" placeholder="예: 금형 냉각 유로 막힘으로 수축률이 로트별로 변동"></textarea>
+          </div>
+          <div class="field">
+            <label for="gFix" id="lbFix">임시 · 변경 조치</label>
+            <textarea id="gFix" rows="3" maxlength="1200" placeholder="예: 대상 로트 전수 선별 및 출하 보류&#10;냉각 유로 세척 주기 1주 → 3일로 단축"></textarea>
+            <p class="field-hint" id="fixHint">줄을 바꿔 적으면 <b>첫 줄은 임시 조치, 다음 줄부터 영구 대책</b>으로 나뉩니다.</p>
+          </div>
+          <div class="field">
+            <label for="gVer" id="lbVer">재발방지 · 검증 계획</label>
+            <textarea id="gVer" rows="3" maxlength="1200" placeholder="예: 관리계획서에 냉각 유로 점검 추가, 3개월 Cpk 1.33 이상 확인"></textarea>
+          </div>
+
+          <div class="field" id="g4mWrap" hidden>
+            <label id="g4mLb">4M 구분 <span>(복수 선택)</span></label>
+            <div class="pills" id="g4mPills" role="group" aria-labelledby="g4mLb">
+              <button type="button" class="pill sm" data-m="작업자" aria-pressed="false">작업자(Man)</button>
+              <button type="button" class="pill sm" data-m="설비" aria-pressed="false">설비(Machine)</button>
+              <button type="button" class="pill sm" data-m="재료" aria-pressed="false">재료(Material)</button>
+              <button type="button" class="pill sm" data-m="공법" aria-pressed="false">공법(Method)</button>
+            </div>
+          </div>
+
+          <div class="btns">
+            <button type="button" class="btn primary" id="genCopy">문구 복사</button>
+            <button type="button" class="btn" id="genEg">예시 채우기</button>
+            <button type="button" class="btn" id="genClr">지우기</button>
+          </div>
+        </div>
+
+        <div class="genout-wrap">
+          <div class="genout-head"><span>초안 미리보기</span><span class="genchars" id="genChars">0자</span></div>
+          <pre class="genout empty" id="genOut" tabindex="0" aria-live="polite">4칸 중 하나 이상 채우면 초안이 여기에 만들어집니다.</pre>
+        </div>
+      </div>
+      <p class="note" style="margin-top:12px">초안 도구입니다. 실제 8D(팀 구성·봉쇄·근본원인 검증)와 4M 신고는 사내 절차와 고객·협력사 규정 서식, 승인 절차를 따르세요.</p>
+    </article>
+  </section>
+
+  <!-- ══════════ 3. 규격 영어 ══════════ -->
+  <section class="view" id="v-dict" role="tabpanel" aria-label="규격 영어">
+    <div class="sec-head">
+      <p class="eyebrow">03 · Quality English</p>
+      <h2>품질 규격 필수 영어 30선</h2>
+      <p class="sub">면접·성적서·도면·고객 대응에서 계속 나오는 약자만 모았습니다. 외울 필요 없이 뜻만 연결해 두세요.</p>
+    </div>
+
+    <div class="card">
+      <div class="searchbar">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="q" type="text" placeholder="약자·영문·한글로 검색 (예: FMEA, 승인, 샘플링)" autocomplete="off" aria-label="용어 검색">
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="카테고리 필터">
+        <button type="button" class="fbtn on" data-cat="all">전체 <span class="c">30</span></button>
+        <button type="button" class="fbtn" data-cat="system">시스템 <span class="c">2</span></button>
+        <button type="button" class="fbtn" data-cat="core">코어툴 <span class="c">7</span></button>
+        <button type="button" class="fbtn" data-cat="field">현장검사 <span class="c">10</span></button>
+        <button type="button" class="fbtn" data-cat="cert">성적서·규제 <span class="c">11</span></button>
+      </div>
+      <p class="dcount" id="dcount">30개 용어</p>
+      <div class="dict" id="dict"></div>
+      <div class="empty" id="empty" style="display:none">검색 결과가 없습니다. 다른 키워드로 찾아보세요.</div>
+    </div>
+  </section>
+
+  <!-- ══════════ 4. 신제품 PLC · 부서 R&R ══════════ -->
+  <section class="view" id="v-plc" role="tabpanel" aria-label="큰 PLC 지도">
+    <div class="sec-head">
+      <p class="eyebrow">04 · Product Life Cycle</p>
+      <h2>신제품 PLC · 부서 R&amp;R</h2>
+      <p class="sub">P0 수주부터 P4 양산 이관까지 — 위 지도에서 전체 흐름을 먼저 보고, 부서를 고르면 단계마다 내가 무엇을 받아 무엇을 넘기는지 진하게 남습니다.</p>
+    </div>
+
+    <article class="card mapcard" id="plcMapCard">
+      <div class="map-head">
+        <h3>큰 PLC 지도 <span class="map-badge">SWIMLANE</span></h3>
+        <p>가로는 단계(P0→P4), 세로는 부서입니다. 화살표를 따라가면 영업 RFQ가 개발 도면이 되고, 구매 자재와 생기 금형을 거쳐 품질 Gate 판정으로 넘어오는 길이 한 줄로 보입니다.</p>
+      </div>
+
+      <div class="deptbar" id="deptBar" role="group" aria-label="지도에서 강조할 부서 선택">
+        <button type="button" class="dept on" data-dept="all" aria-pressed="true">전체 보기</button>
+        <button type="button" class="dept" data-dept="qa" aria-pressed="false">품질(IQC·QE)</button>
+        <button type="button" class="dept" data-dept="dev" aria-pressed="false">개발·설계</button>
+        <button type="button" class="dept" data-dept="mfg" aria-pressed="false">생기·생산</button>
+        <button type="button" class="dept" data-dept="buy" aria-pressed="false">구매·자재</button>
+        <button type="button" class="dept" data-dept="sales" aria-pressed="false">영업·PM</button>
+      </div>
+
+      <div class="maplegend">
+        <span><i class="lg-on"></i>선택 부서</span>
+        <span><i class="lg-io"></i>입력·출력 연결</span>
+        <span><i class="lg-ed"></i>주 흐름</span>
+        <span><i class="lg-ed2"></i>부수 흐름</span>
+        <span><i class="lg-ac"></i>제품 조치</span>
+      </div>
+
+      <div class="mapscroll" id="mapScroll" tabindex="0" role="region" aria-label="신제품 PLC 부서별 흐름 지도">
+        <div class="mapinner" id="mapInner">
+          <div class="maplanes" id="mapLanes"></div>
+          <div class="mapgrid" id="mapGrid"></div>
+          <svg id="mapSvg" aria-hidden="true" focusable="false"></svg>
+        </div>
+      </div>
+
+      <p class="maphint"><b>지도</b>가 잘려 보이면 좌우로 밀어 보세요(모바일은 두 손가락 확대) · <b>단계(P0~P4)</b>나 <b>업무 칸</b>을 누르면 아래 상세 카드로 이동합니다.</p>
+      <p class="note" style="margin-top:10px">입력(←) → 내 일 + <b>제품 조치</b> → 인계(→) 순서로 읽습니다. 어느 칸이 비어 있으면 그 단계가 멈춘 것입니다.</p>
+    </article>
+
+    <div id="plcBody"></div>
+  </section>
+
+  <!-- ══════════ 5. 핵심표준심사 대응 ══════════ -->
+  <section class="view" id="v-audit" role="tabpanel" aria-label="심사 대응">
+    <div class="sec-head">
+      <p class="eyebrow">05 · Audit Readiness</p>
+      <h2>핵심표준심사 대응 15선</h2>
+      <p class="sub">ISO 9001 · IATF 16949 · 고객사 공정감사에서 반복해서 나오는 질문과 실제 지적 사례, 증빙 서류를 한 카드에 묶었습니다. 상태를 체크하면 준비율이 계산됩니다.</p>
+    </div>
+
+    <article class="card out aud-dash" id="auDash" aria-live="polite"></article>
+
+    <article class="card" style="margin-bottom:14px">
+      <div class="filters" id="auFilters" role="group" aria-label="심사 항목 카테고리">
+        <button type="button" class="fbtn on" data-cat="all">전체 <span class="c">15</span></button>
+        <button type="button" class="fbtn" data-cat="doc">문서·CP <span class="c">3</span></button>
+        <button type="button" class="fbtn" data-cat="shop">현장·초중종물 <span class="c">4</span></button>
+        <button type="button" class="fbtn" data-cat="msr">계측기·MSA <span class="c">3</span></button>
+        <button type="button" class="fbtn" data-cat="nc">부적합·8D <span class="c">3</span></button>
+        <button type="button" class="fbtn" data-cat="sup">수입·협력사 <span class="c">2</span></button>
+      </div>
+      <p class="dcount" id="auCount" style="margin:12px 0 0">15개 항목</p>
+    </article>
+
+    <div class="aud-grid" id="auList"></div>
+
+    <div class="card" style="margin-top:14px">
+      <h3 class="card-t">이렇게 쓰세요</h3>
+      <p class="verdict" style="margin-bottom:6px"><b>1. 심사 전 주에 미비만 모아 봅니다.</b> 필터에서 카테고리를 골라 미비 항목만 먼저 처리하고, 증빙 서류를 한 폴더에 모아 둡니다.</p>
+      <p class="verdict" style="margin-bottom:6px"><b>2. 해당없음은 이유를 남깁니다.</b> "우리 공정에는 없다"고 답할 때는 근거(공정흐름도·설비 목록)를 같이 보여줘야 지적을 피할 수 있습니다.</p>
+      <p class="note">체크 상태는 이 브라우저에 저장됩니다. 공개 표준과 공정감사 공통 항목을 정리한 자체 점검표이며, 고객·인증기관 제출 서식을 대신하지 않습니다.</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    공개 국제 표준(ISO 2859-1 등) 기반 실무 참고용 도구입니다. (Made by KindHour Studio)<br>
+    <b>사내 규정·고객 승인 서식은 포함되어 있지 않습니다.</b> 판정 기준은 적용 표준과 고객 요구사항, 계약 문서가 우선합니다.
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ══════════════════════════════════════════
+     0. 공통
+     ══════════════════════════════════════════ */
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var toastEl = $("#toast"), toastT = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ toastEl.classList.remove("show"); }, 1800);
+  }
+
+  /* 클립보드 복사 — https(file://) 환경에서는 execCommand 폴백 */
+  function copyText(text, okMsg, failMsg){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      if (ok){ toast(okMsg); return; }
+      toast(failMsg || "복사가 차단되었습니다. 내용을 직접 선택하세요");
+      window.prompt("아래 내용을 복사하세요", text);
+    }
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function todayYmd(){
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+
+  /* ══════════════════════════════════════════
+     1. 메뉴 · 테마 · 단축키
+     ══════════════════════════════════════════ */
+  var navItems = $$("[data-view]");
+  var VIEWS = [];
+  navItems.forEach(function(x){
+    var v = x.getAttribute("data-view");
+    if (VIEWS.indexOf(v) < 0) VIEWS.push(v);
+  });
+
+  function showView(name){
+    if (VIEWS.indexOf(name) < 0) return;
+    navItems.forEach(function(x){
+      var on = x.getAttribute("data-view") === name;
+      x.classList.toggle("on", on);
+      x.setAttribute("aria-selected", on ? "true" : "false");
+      x.setAttribute("tabindex", on ? "0" : "-1");
+    });
+    $$(".view").forEach(function(v){ v.classList.toggle("active", v.id === "v-" + name); });
+    window.scrollTo(0, 0);
+    if (name === "plc"){
+      requestAnimationFrame(function(){ setTimeout(drawMap, 30); });
+    }
+  }
+  navItems.forEach(function(t){
+    t.addEventListener("click", function(){ showView(t.getAttribute("data-view")); });
+  });
+
+  /* 테마 — localStorage["qlab.theme.v1"] 저장, 즉시 전환 */
+  var THEME_KEY = "qlab.theme.v1";
+  var themeBtns = $$("[data-theme]");
+  function applyTheme(name, persist){
+    var th = (name === "soft") ? "soft" : "dark";
+    document.documentElement.setAttribute("data-theme", th);
+    themeBtns.forEach(function(b){
+      var on = b.getAttribute("data-theme") === th;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (persist){
+      try { localStorage.setItem(THEME_KEY, th); } catch(e){}
+    }
+    /* 테마가 바뀌면 CSS 변수 색을 다시 읽어 차트와 PLC 화살표를 다시 그린다 */
+    renderCpk();
+    requestAnimationFrame(function(){ drawMap(); setTimeout(drawMap, 80); });
+  }
+  themeBtns.forEach(function(b){
+    b.addEventListener("click", function(){ applyTheme(b.getAttribute("data-theme"), true); });
+  });
+
+  /* 키보드 단축키 1~5 */
+  document.addEventListener("keydown", function(ev){
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    var t = ev.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+    var k = ev.key;
+    if (k >= "1" && k <= "5"){
+      ev.preventDefault();
+      showView(VIEWS[Number(k) - 1]);
+    }
+  });
+
+  /* ══════════════════════════════════════════
+     2. AQL — ISO 2859-1 / MIL-STD-105E Table 2-A
+        일반검사수준 II · 보통검사 · 1회 샘플링
+     ══════════════════════════════════════════ */
+  var LOT_BANDS = [
+    [2, 8, "A"], [9, 15, "B"], [16, 25, "C"], [26, 50, "D"], [51, 90, "E"],
+    [91, 150, "F"], [151, 280, "G"], [281, 500, "H"], [501, 1200, "J"],
+    [1201, 3200, "K"], [3201, 10000, "L"], [10001, 35000, "M"],
+    [35001, 150000, "N"], [150001, 500000, "P"], [500001, null, "Q"]
+  ];
+
+  /* Table 2-A 값 (AQL 0.40 / 0.65 / 1.0 / 1.5 / 2.5 / 4.0 열만 내장)
+     "d" = 첫 번째 아래 계획, "u" = 첫 번째 위 계획, "Ac/Re" = 그 칸의 판정 개수 */
+  var AQLS = [0.4, 0.65, 1.0, 1.5, 2.5, 4.0];
+  var TABLE = [
+    { code: "A", n: 2,    c: ["d",   "d",   "d",   "d",   "d",   "d"] },
+    { code: "B", n: 3,    c: ["d",   "d",   "d",   "d",   "d",   "0/1"] },
+    { code: "C", n: 5,    c: ["d",   "d",   "d",   "d",   "0/1", "u"] },
+    { code: "D", n: 8,    c: ["d",   "d",   "d",   "0/1", "u",   "d"] },
+    { code: "E", n: 13,   c: ["d",   "d",   "0/1", "u",   "d",   "1/2"] },
+    { code: "F", n: 20,   c: ["d",   "0/1", "u",   "d",   "1/2", "2/3"] },
+    { code: "G", n: 32,   c: ["0/1", "u",   "d",   "1/2", "2/3", "3/4"] },
+    { code: "H", n: 50,   c: ["u",   "d",   "1/2", "2/3", "3/4", "5/6"] },
+    { code: "J", n: 80,   c: ["d",   "1/2", "2/3", "3/4", "5/6", "7/8"] },
+    { code: "K", n: 125,  c: ["1/2", "2/3", "3/4", "5/6", "7/8", "10/11"] },
+    { code: "L", n: 200,  c: ["2/3", "3/4", "5/6", "7/8", "10/11", "14/15"] },
+    { code: "M", n: 315,  c: ["3/4", "5/6", "7/8", "10/11", "14/15", "21/22"] },
+    { code: "N", n: 500,  c: ["5/6", "7/8", "10/11", "14/15", "21/22", "u"] },
+    { code: "P", n: 800,  c: ["7/8", "10/11", "14/15", "21/22", "u", "u"] },
+    { code: "Q", n: 1250, c: ["10/11", "14/15", "21/22", "u", "u", "u"] },
+    { code: "R", n: 2000, c: ["14/15", "21/22", "u", "u", "u", "u"] }
+  ];
+
+  function bandOf(lot){
+    for (var i = 0; i < LOT_BANDS.length; i++){
+      var b = LOT_BANDS[i];
+      if (lot >= b[0] && (b[1] === null || lot <= b[1])) return b;
+    }
+    return null;
+  }
+  function rowIndex(code){
+    for (var i = 0; i < TABLE.length; i++) if (TABLE[i].code === code) return i;
+    return -1;
+  }
+  function cellOf(row, aql){
+    var col = AQLS.indexOf(Number(aql));
+    return col < 0 ? null : row.c[col];
+  }
+
+  /* 화살표 규칙: 화살표 칸을 만나면 그 방향의 첫 번째 숫자 칸까지 내려가/올라가고,
+     그 칸의 시료 수와 Ac/Re를 함께 쓴다. */
+  function resolve(lot, aql){
+    var band = bandOf(lot);
+    if (!band) return null;
+    var idx = rowIndex(band[2]);
+    if (idx < 0) return null;
+    var i = idx, guard = 0, arrow = null;
+    while (guard++ < 40){
+      var cell = cellOf(TABLE[i], aql);
+      if (cell === null) return null;
+      if (cell !== "d" && cell !== "u") break;
+      arrow = cell === "d" ? "down" : "up";
+      i += (cell === "d" ? 1 : -1);
+      if (i < 0 || i >= TABLE.length) return null;
+    }
+    var final = cellOf(TABLE[i], aql);
+    if (!final || final === "d" || final === "u") return null;
+    var parts = final.split("/");
+    return {
+      band: band, code: band[2], codeUsed: TABLE[i].code, n: TABLE[i].n,
+      ac: Number(parts[0]), re: Number(parts[1]), arrow: (i === idx ? null : arrow)
+    };
+  }
+
+  var lotEl = $("#lot"), aqlState = 1.0, aqlOut = $("#aqlOut");
+
+  function fmtNum(v){ return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+  function renderAQL(){
+    var raw = lotEl.value.trim();
+    var lot = raw === "" ? NaN : Math.floor(Number(raw));
+
+    if (!isFinite(lot) || lot < 2){
+      aqlOut.innerHTML = '<p class="note warn"><b>로트 수량을 확인하세요.</b> ISO 2859-1 표는 로트 2개부터 적용됩니다. 2 이상의 수량을 입력해 주세요.</p>';
+      return;
+    }
+
+    var r = resolve(lot, aqlState);
+    if (!r){
+      aqlOut.innerHTML = '<p class="note warn">표에서 계획을 찾지 못했습니다. 로트 수량과 AQL을 다시 확인해 주세요.</p>';
+      return;
+    }
+
+    var full = r.n >= lot;
+    var nShow = full ? lot : r.n;
+    var html = "";
+
+    html += '<div class="chips">'
+      + '<span class="chip">로트 <b>' + fmtNum(lot) + '</b> EA</span>'
+      + '<span class="chip">일반 II</span>'
+      + '<span class="chip">코드 <b>' + r.code + '</b></span>'
+      + '<span class="chip">' + fmtNum(r.band[0]) + '~' + (r.band[1] === null ? "∞" : fmtNum(r.band[1])) + ' 구간</span>'
+      + '</div>';
+
+    html += '<div class="nums">'
+      + '<div class="num"><span class="k">시료 수' + (full ? " (전수)" : "") + '</span><span class="v">' + fmtNum(nShow) + '</span><span class="s">' + (full ? "로트 전체 검사" : "개 검사") + '</span></div>'
+      + '<div class="num"><span class="k">합격 Ac</span><span class="v ok">' + r.ac + '</span><span class="s">이하이면 합격</span></div>'
+      + '<div class="num"><span class="k">불합격 Re</span><span class="v no">' + r.re + '</span><span class="s">이상이면 불합격</span></div>'
+      + '</div>';
+
+    if (full){
+      html += '<p class="verdict">시료 <b>' + fmtNum(lot) + '개 전수</b>를 검사합니다. 표의 시료 수(' + fmtNum(r.n) + '개)가 로트보다 커서 <b class="no">전수검사</b>로 전환된 경우입니다.</p>';
+    } else {
+      html += '<p class="verdict">시료 <b>' + fmtNum(r.n) + '개</b>를 뽑아 검사해 <b>불량 ' + r.ac + '개 이하 → <span class="ok">합격</span></b>, <b>' + r.re + '개 이상 → <span class="no">불합격</span></b>입니다.</p>';
+    }
+
+    if (r.arrow){
+      html += '<p class="note">표에서 코드 <b>' + r.code + '</b>의 AQL ' + aqlState + ' 칸은 '
+        + (r.arrow === "down" ? "↓" : "↑") + ' 화살표입니다. 규칙대로 '
+        + (r.arrow === "down" ? "아래" : "위") + ' 첫 계획인 <b>코드 ' + r.codeUsed + ' · 시료 ' + fmtNum(r.n) + '개</b>를 적용했습니다.</p>';
+    }
+
+    /* 판정 시뮬레이터 */
+    html += '<div class="sim">'
+      + '<div class="row"><label for="def">발견 불량 수</label>'
+      + '<input id="def" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="발견 불량 수">'
+      + '<span class="judge idle" id="judge">0 ~ ' + r.ac + ' 합격</span></div>'
+      + '</div>';
+
+    aqlOut.innerHTML = html;
+
+    var defEl = $("#def"), judgeEl = $("#judge");
+    function judge(){
+      var v = defEl.value.trim();
+      var d = v === "" ? NaN : Math.floor(Number(v));
+      if (!isFinite(d) || d < 0){
+        judgeEl.className = "judge idle";
+        judgeEl.textContent = "불량 수를 입력하세요";
+        return;
+      }
+      if (d >= r.re){
+        judgeEl.className = "judge no";
+        judgeEl.textContent = "불합격 (Re " + r.re + " 이상)";
+      } else {
+        judgeEl.className = "judge ok";
+        judgeEl.textContent = "합격 (Ac " + r.ac + " 이하)";
+      }
+    }
+    defEl.addEventListener("input", judge);
+    judge();
+  }
+
+  lotEl.addEventListener("input", renderAQL);
+  $$("#lotQuick button").forEach(function(b){
+    b.addEventListener("click", function(){
+      lotEl.value = b.getAttribute("data-lot");
+      renderAQL();
+    });
+  });
+  $$("#aqlPills .pill").forEach(function(b){
+    b.addEventListener("click", function(){
+      $$("#aqlPills .pill").forEach(function(x){
+        var on = x === b;
+        x.classList.toggle("on", on);
+        if (on) x.setAttribute("aria-pressed", "true"); else x.removeAttribute("aria-pressed");
+      });
+      aqlState = Number(b.getAttribute("data-aql"));
+      renderAQL();
+    });
+  });
+
+  /* ══════════════════════════════════════════
+     3. Cpk
+     ══════════════════════════════════════════ */
+  var uslEl = $("#usl"), lslEl = $("#lsl"), muEl = $("#mu"), sdEl = $("#sd"), cpkOut = $("#cpkOut");
+
+  function erf(x){
+    var s = x < 0 ? -1 : 1;
+    x = Math.abs(x);
+    var a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741,
+        a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+    var t = 1 / (1 + p * x);
+    var y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+    return s * y;
+  }
+  function phi(z){ return 0.5 * (1 + erf(z / Math.SQRT2)); }
+
+  function f2(v){ return (Math.round(v * 100) / 100).toFixed(2); }
+  function ppmText(v){
+    if (v >= 1000) return fmtNum(Math.round(v));
+    if (v >= 10) return v.toFixed(1);
+    if (v >= 0.01) return v.toFixed(2);
+    return v === 0 ? "0" : "< 0.01";
+  }
+
+  function drawChart(usl, lsl, mu, sd){
+    var CS = getComputedStyle(document.documentElement);
+    function cv(n, d){ var v = (CS.getPropertyValue(n) || "").trim(); return v || d; }
+    var C_CURVE = cv("--c-curve", "#0f766e"), C_MEAN = cv("--c-mean", "#1d4ed8"),
+        C_SPEC = cv("--c-spec", "#dc2626"), C_AXIS = cv("--c-axis", "#dbe3ee"),
+        C_BAND = cv("--c-band", "rgba(16,185,129,.055)"), C_TAIL = cv("--c-tail", "rgba(220,38,38,.16)");
+
+    var W = 640, H = 236, padL = 16, padR = 16, padT = 20, padB = 34;
+    var lo = Math.min(lsl, mu - 3.6 * sd);
+    var hi = Math.max(usl, mu + 3.6 * sd);
+    var span = (hi - lo) || 1;
+    lo -= span * 0.07; hi += span * 0.07;
+
+    function X(x){ return padL + (x - lo) / (hi - lo) * (W - padL - padR); }
+    function pdf(x){ return Math.exp(-0.5 * Math.pow((x - mu) / sd, 2)) / (sd * Math.sqrt(2 * Math.PI)); }
+    var ymax = pdf(mu);
+    function Y(y){ return H - padB - (y / ymax) * (H - padT - padB); }
+    var base = H - padB;
+
+    var N = 220, pts = [], i, x, p;
+    for (i = 0; i <= N; i++){ x = lo + (hi - lo) * i / N; pts.push([X(x), Y(pdf(x))]); }
+    var line = "M " + pts.map(function(q){ return q[0].toFixed(2) + " " + q[1].toFixed(2); }).join(" L ");
+
+    function tail(x0, x1){
+      var out = [], k, xx;
+      var m = 60;
+      for (k = 0; k <= m; k++){ xx = x0 + (x1 - x0) * k / m; out.push([X(xx), Y(pdf(xx))]); }
+      return "M " + X(x0).toFixed(2) + " " + base + " L "
+        + out.map(function(q){ return q[0].toFixed(2) + " " + q[1].toFixed(2); }).join(" L ")
+        + " L " + X(x1).toFixed(2) + " " + base + " Z";
+    }
+
+    var svg = [];
+    svg.push('<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="규격 상·하한과 평균, 정규분포 곡선">');
+    svg.push('<defs><linearGradient id="gFill" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0%" stop-color="' + C_CURVE + '" stop-opacity=".24"/>'
+      + '<stop offset="100%" stop-color="' + C_CURVE + '" stop-opacity=".03"/></linearGradient></defs>');
+
+    /* 규격 내부 음영 */
+    var xl = X(Math.max(lo, lsl)), xr = X(Math.min(hi, usl));
+    if (xr > xl) svg.push('<rect x="' + xl.toFixed(1) + '" y="' + padT + '" width="' + (xr - xl).toFixed(1) + '" height="' + (base - padT) + '" fill="' + C_BAND + '"/>');
+
+    /* 규격 밖 꼬리 */
+    if (lsl > lo) svg.push('<path d="' + tail(lo, Math.min(lsl, hi)) + '" fill="' + C_TAIL + '"/>');
+    if (usl < hi) svg.push('<path d="' + tail(Math.max(usl, lo), hi) + '" fill="' + C_TAIL + '"/>');
+
+    /* 곡선 */
+    svg.push('<path d="' + line + ' L ' + X(hi).toFixed(2) + ' ' + base + ' L ' + X(lo).toFixed(2) + ' ' + base + ' Z" fill="url(#gFill)"/>');
+    svg.push('<path d="' + line + '" fill="none" stroke="' + C_CURVE + '" stroke-width="2.2" stroke-linejoin="round"/>');
+
+    /* 축 */
+    svg.push('<line x1="' + padL + '" y1="' + base + '" x2="' + (W - padR) + '" y2="' + base + '" stroke="' + C_AXIS + '" stroke-width="1.4"/>');
+
+    /* 규격선 */
+    function vline(x, color, dash){
+      svg.push('<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + base
+        + '" stroke="' + color + '" stroke-width="1.6"' + (dash ? ' stroke-dasharray="5 4"' : '') + '/>');
+    }
+    vline(X(lsl), C_SPEC, true);
+    vline(X(usl), C_SPEC, true);
+    vline(X(mu), C_MEAN, false);
+
+    /* 평균 위 작은 삼각형 */
+    var mx = X(mu);
+    svg.push('<path d="M ' + (mx - 5) + ' ' + (padT - 8) + ' L ' + (mx + 5) + ' ' + (padT - 8) + ' L ' + mx + ' ' + (padT - 1) + ' Z" fill="' + C_MEAN + '"/>');
+
+    /* 라벨 */
+    var ly = H - 12;
+    var lL = X(lsl), lU = X(usl), lM = X(mu);
+    svg.push('<text x="' + (lL + 3).toFixed(1) + '" y="' + ly + '" font-size="12" font-weight="700" fill="' + C_SPEC + '" text-anchor="start">LSL ' + lsl + '</text>');
+    svg.push('<text x="' + (lU - 3).toFixed(1) + '" y="' + ly + '" font-size="12" font-weight="700" fill="' + C_SPEC + '" text-anchor="end">USL ' + usl + '</text>');
+    var anchor = "middle", mtx = lM;
+    if (Math.abs(lM - lL) < 54 && lM <= lL) { anchor = "start"; mtx = lM + 4; }
+    else if (Math.abs(lM - lU) < 54 && lM >= lU) { anchor = "end"; mtx = lM - 4; }
+    else if (Math.abs(lM - lL) < 54) { anchor = "end"; mtx = lM - 4; }
+    else if (Math.abs(lM - lU) < 54) { anchor = "start"; mtx = lM + 4; }
+    svg.push('<text x="' + mtx.toFixed(1) + '" y="' + ly + '" font-size="12" font-weight="800" fill="' + C_MEAN + '" text-anchor="' + anchor + '">μ ' + mu + '</text>');
+
+    svg.push('</svg>');
+    return svg.join("");
+  }
+
+  function renderCpk(){
+    var usl = parseFloat(uslEl.value), lsl = parseFloat(lslEl.value),
+        mu = parseFloat(muEl.value), sd = parseFloat(sdEl.value);
+
+    var bad = !isFinite(usl) || !isFinite(lsl) || !isFinite(mu) || !isFinite(sd);
+    if (bad || sd <= 0 || usl <= lsl){
+      var msg = sd <= 0 ? "표준편차(σ)는 0보다 커야 합니다." : (usl <= lsl ? "규격 상한(USL)은 하한(LSL)보다 커야 합니다." : "네 가지 값을 모두 입력하세요.");
+      cpkOut.innerHTML = '<p class="note warn"><b>' + msg + '</b></p>';
+      return;
+    }
+
+    var cp = (usl - lsl) / (6 * sd);
+    var cpu = (usl - mu) / (3 * sd);
+    var cpl = (mu - lsl) / (3 * sd);
+    var cpk = Math.min(cpu, cpl);
+
+    var grade, glabel, gdesc;
+    var gk = Number(f2(cpk));   /* 화면에 보이는 값(소수 둘째 자리)과 등급 판정을 일치시킨다 */
+    if (gk >= 1.33){ grade = "low"; glabel = "양호"; gdesc = "공정능력 충분 — 현 관리 유지"; }
+    else if (gk >= 1.0){ grade = "mid"; glabel = "주의"; gdesc = "개선 필요 — 산포 축소·중심 조정"; }
+    else { grade = "high"; glabel = "부적합"; gdesc = "공정능력 부족 — 대책 필요"; }
+
+    var pOver = 1 - phi((usl - mu) / sd);
+    var pUnder = phi((lsl - mu) / sd);
+    var ppm = (pOver + pUnder) * 1e6;
+
+    var centering = mu - (usl + lsl) / 2;
+    var shift = Math.abs(centering);
+
+    var html = "";
+    html += '<div class="chips" style="margin-bottom:10px"><span class="badge ' + grade + '"><i></i>Cpk ' + glabel + '</span>'
+      + '<span class="chip" style="margin-left:auto">' + gdesc + '</span></div>';
+
+    html += '<div class="big2">'
+      + '<div class="num"><span class="k">Cp</span><span class="v">' + f2(cp) + '</span><span class="s">규격폭 대비 산포</span></div>'
+      + '<div class="num"><span class="k">Cpk</span><span class="v" style="color:' + (grade === "low" ? "var(--ok-fg)" : grade === "mid" ? "var(--warn-fg)" : "var(--bad-fg)") + '">' + f2(cpk) + '</span><span class="s">중심 이동 반영</span></div>'
+      + '</div>';
+
+    html += '<p class="verdict">규격 <b>' + lsl + ' ~ ' + usl + '</b> · 평균 <b>' + mu + '</b> · σ <b>' + sd + '</b>. '
+      + (Math.abs(centering) < 1e-9
+          ? '평균이 규격 중심에 있습니다(Cp = Cpk).'
+          : '평균이 규격 중심에서 <b>' + f2(shift) + '</b> 벗어나 Cpk가 Cp보다 <b>' + f2(cp - cpk) + '</b> 낮습니다.')
+      + '</p>';
+
+    html += '<div class="kv">'
+      + '<div><span>Cpu (상한 여유)</span><b>' + f2(cpu) + '</b></div>'
+      + '<div><span>Cpl (하한 여유)</span><b>' + f2(cpl) + '</b></div>'
+      + '<div><span>예상 불량률</span><b>' + ppmText(ppm) + ' PPM</b></div>'
+      + '<div><span>6σ vs 규격폭</span><b>' + f2(6 * sd) + ' / ' + f2(usl - lsl) + '</b></div>'
+      + '</div>';
+
+    html += '<div class="chartbox">' + drawChart(usl, lsl, mu, sd) + '</div>';
+
+    cpkOut.innerHTML = html;
+  }
+
+  [uslEl, lslEl, muEl, sdEl].forEach(function(el){ el.addEventListener("input", renderCpk); });
+  $("#cpkEx").addEventListener("click", function(){
+    uslEl.value = 10.2; lslEl.value = 9.8; muEl.value = 10.05; sdEl.value = 0.05;
+    renderCpk(); toast("예시 값을 넣었습니다");
+  });
+  $("#cpkClear").addEventListener("click", function(){
+    uslEl.value = ""; lslEl.value = ""; muEl.value = ""; sdEl.value = "";
+    renderCpk();
+    uslEl.focus();
+  });
+
+  /* ══════════════════════════════════════════
+     3-1. 측정값 붙여넣기 → n · μ · σ 자동 계산
+     ══════════════════════════════════════════ */
+  var pasteToggle = $("#pasteToggle"), pasteBody = $("#pasteBody"),
+      pasteVals = $("#pasteVals"), pasteStat = $("#pasteStat");
+
+  /* 숫자 하나(단위 붙어 있어도 허용). A-1001 같은 품번은 숫자로 읽지 않는다. */
+  var NUM_RE = /^([-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][-+]?\d+)?)(?:%|mm|μm|um|cm|g|mg|kg|EA|ea|개|℃|°C)?$/;
+
+  pasteToggle.addEventListener("click", function(){
+    var open = pasteToggle.getAttribute("aria-expanded") === "true";
+    pasteToggle.setAttribute("aria-expanded", open ? "false" : "true");
+    pasteBody.hidden = open;
+    if (!open) setTimeout(function(){ pasteVals.focus(); }, 80);
+  });
+
+  function numFixed(v, dp){
+    if (!isFinite(v)) return "";
+    var s = v.toFixed(dp);
+    if (Number(s) === 0 && v !== 0) s = v.toPrecision(3);
+    s = s.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+    return s;
+  }
+
+  function parseValues(text){
+    var vals = [], skip = 0;
+    var tokens = String(text).replace(/[，、]/g, ",").split(/[\s,;|]+/);
+    for (var i = 0; i < tokens.length; i++){
+      var tk = tokens[i];
+      if (!tk) continue;
+      var m = tk.match(NUM_RE);
+      if (!m){ skip++; continue; }
+      var v = Number(m[1]);
+      if (!isFinite(v)){ skip++; continue; }
+      vals.push(v);
+      if (vals.length >= 5000) break;
+    }
+    return { vals: vals, skip: skip };
+  }
+
+  function renderPaste(refill){
+    var res = parseValues(pasteVals.value);
+    var vals = res.vals, n = vals.length, i;
+
+    if (!n){
+      pasteStat.innerHTML = pasteVals.value.trim()
+        ? '<span class="pchip warn">숫자를 찾지 못했습니다</span> 쉼표·공백·줄바꿈으로 구분된 숫자를 넣어 주세요.'
+        : '값을 붙여넣으면 n · 평균(μ) · 표준편차(σ, n-1)를 자동으로 채웁니다.';
+      return;
+    }
+
+    var sum = 0;
+    for (i = 0; i < n; i++) sum += vals[i];
+    var mean = sum / n;
+    var ss = 0;
+    for (i = 0; i < n; i++) ss += (vals[i] - mean) * (vals[i] - mean);
+    var sd = n > 1 ? Math.sqrt(ss / (n - 1)) : null;
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+
+    var chips = '<span class="pchip">n <b>' + n + '</b></span>'
+      + '<span class="pchip">평균 μ <b>' + numFixed(mean, 6) + '</b></span>';
+    if (sd !== null) chips += '<span class="pchip">σ(n-1) <b>' + numFixed(sd, 6) + '</b></span>';
+    chips += '<span class="pchip">범위 <b>' + numFixed(lo, 6) + ' ~ ' + numFixed(hi, 6) + '</b></span>';
+
+    var usl = parseFloat(uslEl.value), lsl = parseFloat(lslEl.value);
+    if (isFinite(usl) && isFinite(lsl) && usl > lsl){
+      var out = 0;
+      for (i = 0; i < n; i++) if (vals[i] < lsl || vals[i] > usl) out++;
+      if (out) chips += '<span class="pchip warn">규격 밖 <b>' + out + '개</b></span>';
+    }
+    if (res.skip) chips += '<span class="pchip warn">건너뜀 <b>' + res.skip + '</b></span>';
+    if (n >= 5000) chips += '<span class="pchip warn">앞 5,000개만</span>';
+
+    var msg;
+    if (n === 1){
+      msg = '값이 1개입니다. 2개 이상 넣어야 σ를 계산합니다.';
+    } else if (sd === 0){
+      msg = '모든 값이 같아 σ가 0입니다. Cpk를 계산할 수 없습니다.';
+    } else {
+      msg = '<b>μ·σ를 입력칸에 채웠습니다.</b> USL·LSL만 규격에 맞는지 확인하세요.';
+    }
+    pasteStat.innerHTML = chips + '<span style="display:block;margin-top:6px">' + msg + '</span>';
+
+    if (refill === false) return;
+    muEl.value = numFixed(mean, 6);
+    sdEl.value = (sd === null) ? "" : numFixed(sd, 6);
+    renderCpk();
+  }
+
+  pasteVals.addEventListener("input", function(){ renderPaste(); });
+  [uslEl, lslEl].forEach(function(el){
+    el.addEventListener("input", function(){ if (pasteVals.value.trim()) renderPaste(false); });
+  });
+  $("#pasteEg").addEventListener("click", function(){
+    pasteVals.value = "10.02, 10.05, 9.98, 10.01, 10.04";
+    renderPaste();
+    toast("예시 측정값 5개를 넣었습니다");
+  });
+  $("#pasteClr").addEventListener("click", function(){
+    pasteVals.value = "";
+    renderPaste();
+    pasteVals.focus();
+  });
+
+  /* ══════════════════════════════════════════
+     3-2. 현장 1초 단위 변환기 — %↔PPM, mm↔μm
+     ══════════════════════════════════════════ */
+  var cvPct = $("#cvPct"), cvPpm = $("#cvPpm"), cvMm = $("#cvMm"), cvUm = $("#cvUm");
+
+  function fmtConv(v){
+    if (!isFinite(v)) return "";
+    var a = Math.abs(v);
+    var dp = a >= 1000 ? 0 : a >= 1 ? 2 : a >= 0.01 ? 4 : 8;
+    var s = v.toFixed(dp);
+    if (Number(s) === 0 && v !== 0) s = v.toPrecision(3);
+    s = s.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+    var neg = s.charAt(0) === "-";
+    if (neg) s = s.slice(1);
+    var parts = s.split(".");
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "-" : "") + parts.join(".");
+  }
+
+  function readConv(str){
+    var raw = String(str).replace(/[,\s%]/g, "").replace(/μm|um|mm/g, "");
+    if (raw === "") return null;
+    var v = Number(raw);
+    return isFinite(v) ? v : null;
+  }
+
+  function convLink(a, b, toB, toA){
+    a.addEventListener("input", function(){
+      var v = readConv(a.value);
+      b.value = (v === null) ? "" : fmtConv(toB(v));
+    });
+    b.addEventListener("input", function(){
+      var v = readConv(b.value);
+      a.value = (v === null) ? "" : fmtConv(toA(v));
+    });
+  }
+
+  convLink(cvPct, cvPpm,
+    function(v){ return v * 10000; },
+    function(v){ return v / 10000; });
+  convLink(cvMm, cvUm,
+    function(v){ return v * 1000; },
+    function(v){ return v / 1000; });
+
+  $$("#convCard [data-pct]").forEach(function(b){
+    b.addEventListener("click", function(){
+      cvPct.value = b.getAttribute("data-pct");
+      cvPct.dispatchEvent(new Event("input"));
+    });
+  });
+  $$("#convCard [data-ppm]").forEach(function(b){
+    b.addEventListener("click", function(){
+      cvPpm.value = b.getAttribute("data-ppm");
+      cvPpm.dispatchEvent(new Event("input"));
+    });
+  });
+  $$("#convCard [data-mm]").forEach(function(b){
+    b.addEventListener("click", function(){
+      cvMm.value = b.getAttribute("data-mm");
+      cvMm.dispatchEvent(new Event("input"));
+    });
+  });
+  $$("#convCard [data-um]").forEach(function(b){
+    b.addEventListener("click", function(){
+      cvUm.value = b.getAttribute("data-um");
+      cvUm.dispatchEvent(new Event("input"));
+    });
+  });
+
+  /* ══════════════════════════════════════════
+     3-3. 8D · 4M 1분 초안기
+     ══════════════════════════════════════════ */
+  var genMode = "8d";
+  var gWhat = $("#gWhat"), gWhy = $("#gWhy"), gFix = $("#gFix"), gVer = $("#gVer"),
+      gPart = $("#gPart"), gTo = $("#gTo"), genOut = $("#genOut"), genChars = $("#genChars");
+  var genEmpty = true;
+
+  var GEN_LABEL = {
+    "8d": {
+      what: "품명 · 현상", why: "근본 원인", fix: "임시 · 영구 조치", ver: "재발방지 · 검증 계획",
+      phWhat: "예: 컨트롤러 하우징 치수 상한 초과 — 3개 로트에서 10.24mm 검출",
+      phWhy: "예: 금형 냉각 유로 막힘으로 수축률이 로트별로 변동",
+      phFix: "예: 대상 로트 전수 선별 및 출하 보류\n냉각 유로 세척 주기 1주 → 3일로 단축",
+      phVer: "예: 관리계획서에 냉각 유로 점검 추가, 3개월 Cpk 1.33 이상 확인"
+    },
+    "4m": {
+      what: "대상 · 변경 요약", why: "변경 사유", fix: "변경 내용 · 조치", ver: "검증 계획",
+      phWhat: "예: 하우징 사출 3공정에 신규 냉각 설비 적용",
+      phWhy: "예: 로트 간 수축률 편차 저감 및 사이클 단축",
+      phFix: "예: 변경 전 20℃ 단일 유로 → 변경 후 18℃ 이중 유로\n초도 적용 전 치수·외관 전수 검사",
+      phVer: "예: 초도 3로트 Cpk 1.33 이상, 3개월 재발 0건 확인"
+    }
+  };
+
+  function applyGenMode(){
+    var L = GEN_LABEL[genMode];
+    $("#lbWhat").textContent = L.what;
+    $("#lbWhy").textContent = L.why;
+    $("#lbFix").textContent = L.fix;
+    $("#lbVer").textContent = L.ver;
+    gWhat.placeholder = L.phWhat;
+    gWhy.placeholder = L.phWhy;
+    gFix.placeholder = L.phFix;
+    gVer.placeholder = L.phVer;
+    $("#fixHint").hidden = genMode !== "8d";
+    $("#g4mWrap").hidden = genMode !== "4m";
+  }
+
+  $$("#genCard .gen-mode button").forEach(function(b){
+    b.addEventListener("click", function(){
+      genMode = b.getAttribute("data-mode");
+      $$("#genCard .gen-mode button").forEach(function(x){
+        var on = x === b;
+        x.classList.toggle("on", on);
+        x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      applyGenMode();
+      renderGen();
+    });
+  });
+
+  $$("#g4mPills .pill").forEach(function(b){
+    b.addEventListener("click", function(){
+      var on = !b.classList.contains("on");
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      renderGen();
+    });
+  });
+
+  function genText(){
+    var what = gWhat.value.trim(), why = gWhy.value.trim(),
+        fix = gFix.value.trim(), ver = gVer.value.trim();
+    var part = gPart.value.trim(), to = gTo.value.trim();
+    if (!what && !why && !fix && !ver) return "";
+
+    var L = [], lines, i;
+    var date = todayYmd();
+
+    if (genMode === "8d"){
+      lines = fix.split(/\n+/).map(function(s){ return s.trim(); }).filter(Boolean);
+      var temp = lines.length ? lines[0] : "";
+      var perm = lines.length > 1 ? lines.slice(1).join(" ") : "";
+
+      L.push("[8D 시정조치 보고서 초안]");
+      L.push("작성일: " + date);
+      L.push("");
+      L.push("■ 기본 정보");
+      L.push("· 대상(품번·Lot): " + (part || "○"));
+      L.push("· 수신: " + (to || "○"));
+      L.push("· 작성: ○○○ / 승인: ○○○");
+      L.push("");
+      L.push("D1. 팀 구성");
+      L.push("· 팀장(작성) ○○○ · 품질 ○○○ · 생산 ○○○ · 기술 ○○○ (실제 인원 기입)");
+      L.push("");
+      L.push("D2. 문제 현상");
+      L.push(what || "○ 현상을 구체적으로 기입 (무엇이 · 어디서 · 언제 · 얼마나)");
+      L.push("");
+      L.push("D3. 임시 봉쇄 조치");
+      L.push(temp || "○ 대상 로트 격리 · 전수 선별 · 출하 보류 등 즉시 봉쇄 조치를 기입");
+      L.push("");
+      L.push("D4. 근본 원인");
+      L.push(why || "○ 근본 원인을 기입 (5 Why · 특성요인도 결과)");
+      L.push("");
+      L.push("D5. 시정 조치(영구 대책)");
+      L.push(perm || "○ 영구 대책을 기입 (임시 조치를 표준 · 설비 · 금형에 반영)");
+      L.push("");
+      L.push("D6. 시정조치 실행 및 유효성 확인");
+      L.push(ver || "○ 확인 방법 · 기간 · 판정 기준을 기입");
+      L.push("");
+      L.push("D7. 재발 방지");
+      L.push("· 작업표준서 · 관리계획서 개정 및 교육, 유사 공정 · 모델에 수평 전개");
+      L.push("");
+      L.push("D8. 종결");
+      L.push("· 상기 유효성 확인 결과 이상 없을 시 종결 (종결일: ○○○)");
+      L.push("");
+      L.push("※ 초안입니다. 고객사 · 협력사 규정 서식과 승인 절차에 따라 제출하세요.");
+    } else {
+      var picked = $$("#g4mPills .pill.on").map(function(b){ return b.getAttribute("data-m"); });
+
+      L.push("[4M 변경 통지서 초안]");
+      L.push("작성일: " + date);
+      L.push("");
+      L.push("■ 기본 정보");
+      L.push("· 대상(품번·Lot): " + (part || "○"));
+      L.push("· 수신: " + (to || "○"));
+      L.push("· 변경 구분: " + (picked.length ? picked.join(" · ") : "○ (작업자 · 설비 · 재료 · 공법 중 표시)"));
+      L.push("");
+      L.push("■ 1. 대상 및 변경 요약");
+      L.push(what || "○ 변경 대상과 바뀐 점을 한 줄로 기입");
+      L.push("");
+      L.push("■ 2. 변경 사유");
+      L.push(why || "○ 변경 사유를 기입 (품질 · 원가 · 설비 · 자재 사정)");
+      L.push("");
+      L.push("■ 3. 변경 내용 및 조치");
+      L.push(fix || "○ 변경 전 → 변경 후를 구체적으로 기입");
+      L.push("");
+      L.push("■ 4. 검증 계획");
+      L.push(ver || "○ 초도품 검사 · Cpk · 신뢰성 등 검증 방법과 판정 기준을 기입");
+      L.push("");
+      L.push("■ 5. 적용 시점 · 재고 처리");
+      L.push("· 적용일: ○○○ (초도 적용 Lot: ○○○)");
+      L.push("· 구자재 · 구재고: 소진 후 전환 / 격리 · 폐기 중 해당 항목 표시");
+      L.push("· 변경 전후 Lot 구분 표시 및 추적성 확보");
+      L.push("");
+      L.push("■ 6. 첨부");
+      L.push("· 도면 · 사양서 Rev. ○○○ / ECN 번호: ○○○");
+      L.push("· 시험 · 성적서, MSA 결과 (해당 시)");
+      L.push("");
+      L.push("※ 초안입니다. 고객사 · 협력사 규정 서식과 승인 절차를 따르세요.");
+    }
+
+    return L.join("\n");
+  }
+
+  function renderGen(){
+    var text = genText();
+    genEmpty = !text;
+    genOut.textContent = genEmpty ? "4칸 중 하나 이상 채우면 초안이 여기에 만들어집니다." : text;
+    genOut.classList.toggle("empty", genEmpty);
+    genChars.textContent = genEmpty ? "0자" : (text.length + "자");
+  }
+
+  [gWhat, gWhy, gFix, gVer, gPart, gTo].forEach(function(el){
+    el.addEventListener("input", renderGen);
+  });
+
+  $("#genCopy").addEventListener("click", function(){
+    if (genEmpty){ toast("4칸 중 하나 이상 채워 주세요"); return; }
+    copyText(genText(), "초안 문구를 복사했습니다");
+  });
+
+  $("#genEg").addEventListener("click", function(){
+    gPart.value = "A-1001 / L-241203";
+    gTo.value = "○○전자 품질팀";
+    gWhat.value = "컨트롤러 하우징 상면 치수 상한 초과 (규격 10.20mm, 최대 10.24mm, 3개 로트)";
+    gWhy.value = "금형 냉각 유로 스케일 막힘으로 수축률이 로트별로 변동";
+    gFix.value = "대상 로트 전수 선별 및 출하 보류\n냉각 유로 세척 주기 단축(1주 → 3일), 금형 온도 일상점검 추가";
+    gVer.value = "관리계획서에 유로 점검 항목 반영, 3개월 Cpk 1.33 이상 및 재발 0건 확인";
+    renderGen();
+    toast("예시 문구를 넣었습니다");
+  });
+
+  $("#genClr").addEventListener("click", function(){
+    [gWhat, gWhy, gFix, gVer, gPart, gTo].forEach(function(el){ el.value = ""; });
+    $$("#g4mPills .pill").forEach(function(b){
+      b.classList.remove("on");
+      b.setAttribute("aria-pressed", "false");
+    });
+    renderGen();
+    gWhat.focus();
+  });
+
+  applyGenMode();
+  renderGen();
+
+  /* ══════════════════════════════════════════
+     4. 4신(4M) 체크리스트
+     ══════════════════════════════════════════ */
+  var CHECKS = [
+    { cat: "신제품", w: 3, t: "신제품·신모델 최초 양산 투입 시 APQP 단계 산출물(DFMEA·PFMEA·관리계획서) 승인본과 고객 승인 일정이 확정되었는가?" },
+    { cat: "신제품", w: 3, t: "PPAP 제출 서류(PSW·치수·재질·성능 성적서·MSA)가 승인 또는 잠정승인 상태이며, 잠정 조건의 완료 일정이 관리되는가?" },
+    { cat: "신공정", w: 3, t: "신규 공정·설비 도입 시 초도품 검사(FAI)와 공정능력(Cpk ≥ 1.33, 초기 Ppk ≥ 1.67) 결과가 확보되었는가?" },
+    { cat: "신공정", w: 2, t: "신규 설비의 예방보전(PM) 기준과 일상점검 항목이 문서화되고, 운전 작업자 교육이 완료되었는가?" },
+    { cat: "신구조", w: 3, t: "형상·치수·공차 등 구조 변경 시 도면 개정번호(Rev.)와 ECN·ECO 발행, 고객 승인 이력이 서로 일치하는가?" },
+    { cat: "신구조", w: 3, t: "구조 변경품의 검사 기준서·검사구(게이지)·측정 프로그램이 변경 후 사양으로 갱신되었는가?" },
+    { cat: "신재료", w: 3, t: "신규 자재·부자재·2nd source 전환 시 CoA·MSDS·RoHS·REACH 성적서와 수입검사 기준이 확보되었는가?" },
+    { cat: "신재료", w: 2, t: "신자재 적용 전 신뢰성 시험·고객 승인이 완료되고, 구자재 격리·표시로 혼입 방지가 되어 있는가?" },
+    { cat: "작업자", w: 3, t: "신규·전환 배치 작업자의 자격인정(OJT·기능인정)과 숙련도 검증이 끝났고, 작업표준서 교육 기록이 남아 있는가?" },
+    { cat: "설비", w: 3, t: "설비 개조·이전·수리 후 첫 제품 확인, 측정시스템(MSA·Gage R&R) 재검증, 안전 인터록 확인을 실시했는가?" },
+    { cat: "공법", w: 3, t: "공법·조건(온도·압력·속도·시간) 변경 시 조건 변경 승인과 관리계획서(CP)·작업표준서(SOP) 개정이 반영되었는가?" },
+    { cat: "공통", w: 3, t: "변경 전후 제품의 Lot 구분·추적성(Traceability)이 확보되고, 고객 변경점 신고 요건을 충족했는가?" }
+  ];
+  var state = CHECKS.map(function(){ return "todo"; });
+  var TOTAL = CHECKS.reduce(function(a, c){ return a + c.w; }, 0);
+
+  var ckList = $("#ckList"), ckSummary = $("#ckSummary"), ckProg = $("#ckProgress");
+
+  function renderCk(){
+    var html = "";
+    CHECKS.forEach(function(c, i){
+      var st = state[i];
+      var isM = ["신제품", "신공정", "신구조", "신재료"].indexOf(c.cat) >= 0;
+      html += '<li class="ckitem" data-st="' + st + '" data-i="' + i + '">'
+        + '<div class="ck-top">'
+        + '<span class="ck-no">' + (i + 1 < 10 ? "0" : "") + (i + 1) + '</span>'
+        + '<span class="tag' + (isM ? " m" : "") + '">' + c.cat + '</span>'
+        + '<span class="w' + (c.w === 3 ? "" : " mid") + '">' + (c.w === 3 ? "상" : "중") + '</span>'
+        + '</div>'
+        + '<p class="ck-txt">' + c.t + '</p>'
+        + '<div class="seg" role="group" aria-label="' + (i + 1) + '번 항목 점검 상태">'
+        + '<button type="button" data-s="todo"' + (st === "todo" ? ' class="on"' : '') + '>미확인</button>'
+        + '<button type="button" data-s="ok"' + (st === "ok" ? ' class="on"' : '') + '>이상없음</button>'
+        + '<button type="button" data-s="na"' + (st === "na" ? ' class="on"' : '') + '>해당없음</button>'
+        + '</div></li>';
+    });
+    ckList.innerHTML = html;
+
+    $$(".ckitem", ckList).forEach(function(li){
+      var i = Number(li.getAttribute("data-i"));
+      $$("button", li).forEach(function(b){
+        b.addEventListener("click", function(){
+          state[i] = b.getAttribute("data-s");
+          renderCk();
+        });
+      });
+    });
+
+    /* 요약 */
+    var score = 0, miss = 0, ok = 0, na = 0, total = 0;
+    var missed = [];
+    CHECKS.forEach(function(c, i){
+      var s = state[i];
+      if (s === "na"){ na++; return; }
+      total += c.w;
+      if (s === "todo"){ score += c.w; miss++; missed.push({ i: i, c: c }); }
+      else ok++;
+    });
+    var gKey, gLabel, gDesc;
+    if (score === 0){ gKey = "low"; gLabel = "낮음"; gDesc = "확인 항목 모두 완료 — 승인 검토 가능"; }
+    else if (score <= 5){ gKey = "mid"; gLabel = "중간"; gDesc = "잔여 항목 확인 후 승인"; }
+    else { gKey = "high"; gLabel = "높음"; gDesc = "핵심 항목 미확인 — 승인 보류·재점검"; }
+
+    var pct = total ? Math.round((1 - score / total) * 100) : 100;
+    var barColor = gKey === "low" ? "var(--ok-fg)" : gKey === "mid" ? "var(--warn-fg)" : "var(--bad-fg)";
+
+    var s = "";
+    s += '<span class="badge ' + gKey + '" style="margin-bottom:2px"><i></i>리스크 ' + gLabel + '</span>';
+    s += '<div class="score"><span class="s-v" style="color:' + (gKey === "low" ? "var(--ok-fg)" : gKey === "mid" ? "var(--warn-fg)" : "var(--bad-fg)") + '">' + score + '</span><span class="s-t">점 / ' + total + '점</span></div>';
+    s += '<p class="verdict" style="font-size:12.5px;margin:0 0 2px;color:#5b677a">' + gDesc + '</p>';
+    s += '<div class="bar"><i style="width:' + pct + '%;background:' + barColor + '"></i></div>';
+    s += '<div class="stat3">'
+      + '<div><span>미확인</span><b style="color:' + (miss ? "var(--warn-fg)" : "var(--ok-fg)") + '">' + miss + '</b></div>'
+      + '<div><span>이상없음</span><b>' + ok + '</b></div>'
+      + '<div><span>해당없음</span><b>' + na + '</b></div></div>';
+
+    if (missed.length){
+      s += '<p class="verdict" style="font-size:12px;margin:0 0 6px;color:#7c8798;font-weight:700">우선 확인</p><ul class="prio">';
+      missed.sort(function(a, b){ return b.c.w - a.c.w; });
+      missed.slice(0, 3).forEach(function(m){
+        s += '<li><span>' + m.c.cat + ' · ' + m.c.t + '</span></li>';
+      });
+      s += '</ul>';
+    }
+
+    s += '<div class="btns" style="margin-top:4px">'
+      + '<button type="button" class="btn primary wide" id="ckCopy">점검 결과 텍스트 복사</button></div>';
+
+    ckSummary.innerHTML = s;
+    $("#ckCopy").addEventListener("click", copyCk);
+    ckProg.textContent = (CHECKS.length - miss) + " / " + CHECKS.length;
+
+    /* 복사용 텍스트도 최신 상태로 보관 */
+    ckStateSnapshot = { score: score, total: total, miss: miss, ok: ok, na: na, label: gLabel, missed: missed };
+  }
+  var ckStateSnapshot = null;
+
+  function buildCkText(){
+    var snap = ckStateSnapshot;
+    var d = new Date();
+    var ymd = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    var target = $("#ckTarget").value.trim() || "미입력";
+    var L = [];
+    L.push("[4신·4M 변경점 점검 결과]");
+    L.push("대상: " + target);
+    L.push("점검일: " + ymd);
+    L.push("리스크 등급: " + snap.label + " (미확인 점수 " + snap.score + " / " + snap.total + ")");
+    L.push("");
+
+    var missed = [], oks = [], nas = [];
+    CHECKS.forEach(function(c, i){
+      if (state[i] === "todo") missed.push({ i: i, c: c });
+      else if (state[i] === "ok") oks.push({ i: i, c: c });
+      else nas.push({ i: i, c: c });
+    });
+
+    L.push("■ 미확인 " + missed.length + "건");
+    if (missed.length === 0) L.push("- 없음");
+    missed.forEach(function(m, k){ L.push((k + 1) + ". [" + m.c.cat + "] " + m.c.t); });
+    L.push("");
+    L.push("■ 확인 완료 " + oks.length + "건");
+    if (oks.length === 0) L.push("- 없음");
+    oks.forEach(function(m){ L.push("- [" + m.c.cat + "] " + m.c.t); });
+    if (nas.length){
+      L.push("");
+      L.push("■ 해당없음 " + nas.length + "건");
+      nas.forEach(function(m){ L.push("- [" + m.c.cat + "] " + m.c.t); });
+    }
+    L.push("");
+    L.push("※ 공개 표준(APQP/PPAP, 4M 변경관리) 기반 자체 점검 체크리스트");
+    return L.join("\n");
+  }
+
+  function copyCk(){
+    copyText(buildCkText(), "점검 결과를 복사했습니다", "복사가 차단되었습니다. 아래 내용을 직접 선택하세요");
+  }
+
+  $("#ckAll").addEventListener("click", function(){
+    state = CHECKS.map(function(){ return "ok"; });
+    renderCk(); toast("모든 항목을 '이상없음'으로 표시했습니다");
+  });
+  $("#ckReset").addEventListener("click", function(){
+    state = CHECKS.map(function(){ return "todo"; });
+    renderCk();
+  });
+
+  /* ══════════════════════════════════════════
+     5. 규격 영어 사전
+     ══════════════════════════════════════════ */
+  var CAT_NAME = { system: "시스템", core: "코어툴", field: "현장검사", cert: "성적서·규제" };
+  var TERMS = [
+    { a: "ISO 9001", f: "Quality management systems — Requirements", k: "품질경영시스템 국제표준 — 회사 전체 품질 관리의 기본 뼈대(2015년판 10개 조항, 리스크 기반 사고).", c: "system", w: "품질경영 QMS 인증 조항" },
+    { a: "IATF 16949", f: "Automotive quality management system", k: "자동차 산업 품질경영시스템 — ISO 9001 + 자동차 특화 요구사항 + 고객 지정 요구사항(CSR).", c: "system", w: "자동차 협력사 인증 CSR" },
+
+    { a: "APQP", f: "Advanced Product Quality Planning", k: "사전 제품 품질 기획 — 신제품 개발 단계부터 양산까지 품질 일정표를 짜는 5단계 프로세스.", c: "core", w: "개발 기획 단계 산출물" },
+    { a: "PPAP", f: "Production Part Approval Process", k: "생산 부품 승인 프로세스 — 양산 전 협력사 초도품과 문서를 승인하는 절차(승인원).", c: "core", w: "승인원 초도품 승인" },
+    { a: "FMEA", f: "Failure Mode and Effects Analysis", k: "고장 모드 및 영향 분석 — 설계(DFMEA)·공정(PFMEA)의 잠재 불량을 미리 막는 위험 분석.", c: "core", w: "위험 분석 DFMEA PFMEA" },
+    { a: "AP (H/M/L)", f: "Action Priority", k: "조치 우선순위 — 최신 AIAG-VDA FMEA에서 옛 RPN 대신 쓰는 상·중·하 판단 기준.", c: "core", w: "RPN 대체 우선순위" },
+    { a: "MSA", f: "Measurement System Analysis", k: "측정 시스템 분석 — 계측기와 측정자가 믿을 만한지 검증(Gage R&R 포함).", c: "core", w: "게이지 R&R 측정기" },
+    { a: "SPC", f: "Statistical Process Control", k: "통계적 공정 관리 — 관리도(Xbar-R)와 공정능력지수(Cp·Cpk)로 산포를 관리.", c: "core", w: "관리도 공정능력" },
+    { a: "CP", f: "Control Plan", k: "관리계획서 — 공정별 관리 항목·주기·측정기·이상 시 조치를 정리한 표.", c: "core", w: "관리계획서 공정별 관리" },
+
+    { a: "IQC / PQC / OQC", f: "Incoming / Process / Outgoing QC", k: "수입검사 / 공정검사 / 출하검사 — 들어올 때, 만들 때, 나갈 때 보는 검사.", c: "field", w: "수입 공정 출하 검사" },
+    { a: "CQE", f: "Customer Quality Engineer", k: "고객 품질 담당 — 고객사 클레임과 VOC 대응 창구.", c: "field", w: "고객 클레임 대응" },
+    { a: "AQL", f: "Acceptable Quality Level", k: "합격품질수준 — 샘플링 검사에서 합격·불합격을 가르는 기준 불량률.", c: "field", w: "샘플링 합격판정" },
+    { a: "4M", f: "Man, Machine, Material, Method", k: "작업자·설비·재료·방법 — 4M 변경 관리는 곧 변경점 신고 대상.", c: "field", w: "변경점 관리 인력 설비" },
+    { a: "ECN / ECO", f: "Engineering Change Notice / Order", k: "설계·사양 변경 통지 — 도면·부품·공법이 바뀔 때 발행하는 공식 통보.", c: "field", w: "설계변경 도면 개정" },
+    { a: "8D Report", f: "8 Disciplines", k: "8단계 대책서 — 임시조치 → 근본원인 → 재발방지 → 유효성 검증 순서.", c: "field", w: "대책서 근본원인" },
+    { a: "CAPA", f: "Corrective & Preventive Action", k: "시정 및 예방조치 — 이미 터진 문제 고치기(CA)와 미리 막기(PA).", c: "field", w: "시정조치 예방조치" },
+    { a: "NCR", f: "Non-Conformance Report", k: "부적합 보고서 — 규격에 못 미치는 자재·제품이 나왔을 때 발행.", c: "field", w: "부적합 보고" },
+    { a: "SCAR", f: "Supplier Corrective Action Request", k: "협력사 시정조치 요구서 — 협력사 귀책 불량에 개선 대책을 요청.", c: "field", w: "협력사 개선 요구" },
+    { a: "OOC / OOS", f: "Out of Control / Out of Spec", k: "관리한계 이탈(OOC)과 규격 이탈(OOS) — 전자는 공정 이상, 후자는 진짜 불량.", c: "field", w: "관리이탈 규격이탈 판정" },
+
+    { a: "CoA / CoC", f: "Certificate of Analysis / Conformity", k: "시험성적서(CoA) / 적합성 선언서(CoC).", c: "cert", w: "성적서 적합성 선언" },
+    { a: "PSW", f: "Part Submission Warrant", k: "부품 제출 보증서 — PPAP(승인원) 맨 앞장에 붙는 최종 요약·서명서.", c: "cert", w: "승인원 표지" },
+    { a: "FAI", f: "First Article Inspection", k: "초도품 검사 — 금형 수정·신규 양산 시 첫 생산품을 전수·치수 정밀 측정.", c: "cert", w: "초도품 치수 측정" },
+    { a: "Spec / Tol", f: "Specification / Tolerance", k: "규격(기준값) / 공차(허용 오차 ±).", c: "cert", w: "도면 공차 기준값" },
+    { a: "Yield", f: "Yield", k: "수율 — 투입 대비 양품 비율(%).", c: "cert", w: "수율 생산성" },
+    { a: "PPM", f: "Parts Per Million", k: "백만 개당 불량 수 — 불량률을 PPM으로 환산해 고객과 주고받는 단위.", c: "cert", w: "불량률 백만개" },
+    { a: "RoHS / REACH", f: "Restriction of Hazardous Substances / Registration, Evaluation, Authorisation and Restriction of Chemicals", k: "유해물질 제한 지침 / 화학물질 등록·평가 — 납·수은 등 미포함 검증(원자재 성적서 필수).", c: "cert", w: "환경규제 유해물질" },
+    { a: "MSDS / SDS", f: "Material Safety Data Sheet / Safety Data Sheet", k: "물질안전보건자료 — 화학물질·접착제·세척제 취급 안전 문서.", c: "cert", w: "화학물질 안전" },
+    { a: "ESD", f: "Electrostatic Discharge", k: "정전기 방전 — 전자·PCB·반도체 현장 필수 관리 항목.", c: "cert", w: "정전기" },
+    { a: "RMA", f: "Return Material Authorization", k: "반품 승인 — 불량품 반송·교환·폐기 처리 절차.", c: "cert", w: "반품 처리" },
+    { a: "Traceability", f: "Traceability (Lot Tracking)", k: "추적성 — 불량 발생 시 언제·어느 설비·어느 자재 Lot인지 역추적하는 관리.", c: "cert", w: "이력 추적 Lot" }
+  ];
+
+  var dictEl = $("#dict"), emptyEl = $("#empty"), dcountEl = $("#dcount"), qEl = $("#q");
+  var curCat = "all";
+
+  function renderDict(){
+    var q = qEl.value.trim().toLowerCase();
+    var out = TERMS.filter(function(t){
+      if (curCat !== "all" && t.c !== curCat) return false;
+      if (!q) return true;
+      var hay = (t.a + " " + t.f + " " + t.k + " " + t.w + " " + CAT_NAME[t.c]).toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+
+    dictEl.innerHTML = out.map(function(t){
+      return '<article class="dcard" data-c="' + t.c + '">'
+        + '<div class="d-top"><span class="ab">' + t.a + '</span><span class="cat">' + CAT_NAME[t.c] + '</span></div>'
+        + '<div class="fu">' + t.f + '</div>'
+        + '<div class="ko">' + t.k + '</div>'
+        + '</article>';
+    }).join("");
+
+    emptyEl.style.display = out.length ? "none" : "block";
+    dcountEl.textContent = out.length + "개 용어" + (q ? ' · "' + qEl.value.trim() + '" 검색' : "");
+  }
+
+  qEl.addEventListener("input", renderDict);
+  $$("#filters .fbtn").forEach(function(b){
+    b.addEventListener("click", function(){
+      $$("#filters .fbtn").forEach(function(x){ x.classList.toggle("on", x === b); });
+      curCat = b.getAttribute("data-cat");
+      renderDict();
+    });
+  });
+
+  /* ══════════════════════════════════════════
+     5.5 신제품 PLC · 부서 R&R
+     ══════════════════════════════════════════ */
+  var PHASES = [
+    { no: "P0", name: "수주·타당성", sub: "RFQ", goal: "고객 요구를 받아 수주 여부와 초기 품질 목표를 정한다." },
+    { no: "P1", name: "설계·시제품", sub: "Proto", goal: "설계를 확정하고 시제품으로 요구 성능을 확인한다." },
+    { no: "P2", name: "개발검증", sub: "ES · DVT", goal: "설계를 동결하고 검증 시험으로 성능을 입증한다." },
+    { no: "P3", name: "양산성 검증", sub: "PVT", goal: "양산 조건에서 품질과 생산성을 확인하고 승인을 받는다." },
+    { no: "P4", name: "양산 이관", sub: "MP", goal: "양산을 안정적으로 운영하고 변경과 클레임에 대응한다." }
+  ];
+  var DEPTS = [
+    { id: "qa", name: "품질(IQC·QE)", short: "품질" },
+    { id: "dev", name: "개발·설계", short: "개발" },
+    { id: "mfg", name: "생기·생산", short: "생기·생산" },
+    { id: "buy", name: "구매·자재", short: "구매" },
+    { id: "sales", name: "영업·PM", short: "영업" }
+  ];
+
+  var PLC = [
+    {
+      qa: { rr: ["고객 규격·AQL·특별특성 요구를 해석해 초기 품질 목표 설정", "과거 유사품 불량 이력과 검사 리스크 검토"],
+            in: "영업·PM", inWhat: "RFQ·도면·고객 사양서", out: "개발·설계", outWhat: "CTQ 후보·검사 요구 (영업에는 품질 견적 의견)",
+            chk: ["AQL·검사수준 합의", "RoHS·REACH 등 규제 요구 확인"], s: "요구 규격·AQL 해석", o: "개발" },
+      dev: { rr: ["기술 타당성 검토와 개념 설계·벤치마킹", "예상 재질·공차와 특별특성 초안 제시"],
+             in: "영업·PM", inWhat: "고객 요구사항 (품질 요구는 품질에서)", out: "영업·PM", outWhat: "기술 제안서 (구매에는 예상 BOM)",
+             chk: ["4신(신제품) 해당 여부 판정", "기존 설계 재사용 범위 명확화"], s: "기술 타당성·개념 설계", o: "영업" },
+      mfg: { rr: ["공정 타당성과 생산능력(CAPA), 설비 투자 개략 검토", "기존 라인 적용 가능성과 제조 제약 정리"],
+             in: "개발·설계", inWhat: "개념안 (물량·납기는 영업에서)", out: "영업·PM", outWhat: "제조 견적 (제조 제약은 개발로)",
+             chk: ["신공정·신설비 필요 여부", "설비 리드타임 역산 일정"], s: "공정 타당성·CAPA", o: "영업" },
+      buy: { rr: ["핵심 자재 조달 가능성·리드타임·예상 단가 조사", "희소·단독 공급원 리스크와 2nd source 계획"],
+             in: "개발·설계", inWhat: "예상 BOM (설비 사양은 생기에서)", out: "영업·PM", outWhat: "자재 원가 (공급사 후보는 등록)",
+             chk: ["장납기 자재 조기 식별", "신규 공급사 사전 심사 필요 여부"], s: "자재 조달성·원가", o: "영업" },
+      sales: { rr: ["RFQ 접수, 요구사항 패키지 정리, 수주 타당성 검토", "고객 창구 단일화와 수주 판단 보고"],
+               in: "고객", inWhat: "RFQ·도면·사양 (견적 의견은 전 부서)", out: "전 부서", outWhat: "요구사항 패키지 (경영진에는 수주 판단)",
+               chk: ["신규/변경(4M) 여부 식별", "고객 요구 변경 시 ECN 절차 합의"], s: "RFQ 접수·수주 판단", o: "전 부서" }
+    },
+    {
+      qa: { rr: ["시제품 신뢰성 시험 계획 수립·실시", "초기 검사 기준서와 측정 방법 초안"],
+            in: "개발·설계", inWhat: "도면·시제품 (고객 시험 요구는 영업에서)", out: "개발·설계", outWhat: "시험 결과 (고객 제출 자료는 영업으로)",
+            chk: ["시험 항목이 규격을 빠짐없이 커버", "시험 성적서·측정 데이터 관리"], s: "시제품 신뢰성 시험", o: "개발" },
+      dev: { rr: ["설계 확정(3D·2D)과 DFMEA 작성·조치", "시제품 제작·시험과 설계 문제점 개선"],
+             in: "품질", inWhat: "CTQ·검사 요구 (자재는 구매에서)", out: "생기·생산", outWhat: "공정 설계 입력 (도면·DFMEA는 품질로)",
+             chk: ["DFMEA 고위험 항목 조치 완료", "규격·공차 확정과 도면 배포"], s: "설계 확정·DFMEA", o: "생기" },
+      mfg: { rr: ["제조 공정 흐름(초안)과 금형·설비 사양 확정", "설비·금형 발주와 제작 일정 관리"],
+             in: "개발·설계", inWhat: "설계안 (검사 요구는 품질에서)", out: "구매·자재", outWhat: "설비·금형 발주",
+             chk: ["설비·금형 리드타임 일정 반영", "시제품 제작 인력·설비 확보"], s: "공정 흐름·설비 발주", o: "구매" },
+      buy: { rr: ["시제품 자재 발주와 납기 관리", "공급사 후보 등록·평가"],
+             in: "개발·설계", inWhat: "BOM (설비 사양은 생기에서)", out: "개발·설계", outWhat: "시제품 자재 (공급사 정보는 품질로)",
+             chk: ["공급사 평가·선정 기준 적용", "신규 자재 성적서(CoA) 확보"], s: "시제품 자재 발주", o: "개발" },
+      sales: { rr: ["고객 커뮤니케이션과 시제품(샘플) 승인 일정 관리", "고객 피드백 수집·전달"],
+               in: "개발·설계", inWhat: "시제품·시험 결과 (품질 결과 포함)", out: "고객", outWhat: "샘플 (피드백은 전 부서로)",
+               chk: ["샘플 승인 일정 역산", "고객 요구 변경은 ECN으로 관리"], s: "고객 샘플 승인", o: "고객" }
+    },
+    {
+      qa: { rr: ["DV·신뢰성 시험 실시와 결과 판정", "MSA 계획, 검사 기준서·측정기 준비"],
+            in: "개발·설계", inWhat: "설계 동결본", out: "개발·설계", outWhat: "검증 결과 (검사 기준은 생기로)",
+            chk: ["특별특성 관리 방법 확정", "게이지 R&R 계획 수립"], s: "DV 시험·MSA 준비", o: "개발" },
+      dev: { rr: ["설계 검증(DV) 실시와 설계 동결(Design Freeze)", "DFMEA 갱신과 설계 변경 통제"],
+             in: "품질", inWhat: "DV 시험 결과 (제조성은 생기에서)", out: "생기·생산", outWhat: "PFMEA·공정 설계 (최종 BOM은 구매로)",
+             chk: ["설계 동결 후 변경은 ECN으로만", "DV 시험 전 항목 합격"], s: "설계 동결·DFMEA 갱신", o: "생기" },
+      mfg: { rr: ["PFMEA 작성과 공정 흐름도 정리", "작업표준서(SOP)·초기 관리계획서 초안"],
+             in: "개발·설계", inWhat: "설계·DFMEA (CTQ는 품질에서)", out: "품질", outWhat: "PFMEA·관리계획서 검토 요청",
+             chk: ["고장모드와 관리항목 연결", "설비·치공구 제작 착수"], s: "PFMEA·작업표준 초안", o: "품질" },
+      buy: { rr: ["최종 BOM 기준 견적·단가 협상", "협력사에 PPAP 요구 통보"],
+             in: "개발·설계", inWhat: "최종 BOM", out: "협력사", outWhat: "PPAP 요구 (공급사 목록은 품질로)",
+             chk: ["신규 자재 규제 성적서 확보", "공급사 PPAP 제출 일정 합의"], s: "단가 협상·PPAP 요구", o: "협력사" },
+      sales: { rr: ["개발 게이트 리뷰 주관과 일정 리스크 관리", "고객 요구 변경 접수·전파"],
+               in: "전 부서", inWhat: "진행 상황·이슈", out: "고객", outWhat: "진행 보고 (변경 사항은 전 부서로)",
+               chk: ["게이트 통과 기준 합의", "일정 지연 리스크 조기 공유"], s: "게이트 리뷰 주관", o: "고객" }
+    },
+    {
+      qa: { rr: ["초도품 검사(FAI)와 PPAP 서류 준비(PSW·MSA·Cpk)", "양산 검사 체계(수입·공정·출하) 구축"],
+            in: "생기·생산", inWhat: "초도품 (PPAP 서류는 협력사에서)", out: "고객", outWhat: "PPAP 제출 (최종 검사 기준은 생산으로)",
+            chk: ["PPAP 승인(또는 잠정) 확보", "게이지 R&R 10% 이내"], s: "FAI·PPAP 제출", o: "고객" },
+      dev: { rr: ["양산 도면 확정과 설계 변경 마무리", "성능 재확인과 기술 이슈 대응"],
+             in: "품질", inWhat: "PVT 결과 (공정 결과는 생기에서)", out: "구매·자재", outWhat: "양산 도면 (최종 사양은 품질로)",
+             chk: ["도면 Rev.와 ECN 이력 일치", "설계 변경분 PPAP 반영"], s: "양산 도면·ECN", o: "구매" },
+      mfg: { rr: ["양산 시운전(PVT), 설비·금형 세팅, 라인 밸런스", "공정능력 확보와 양산 인수인계"],
+             in: "개발·설계", inWhat: "설계 동결 (검사 기준은 품질에서)", out: "품질", outWhat: "초도품 (양산 인수는 생산으로)",
+             chk: ["Cpk ≥ 1.33 (초기 Ppk ≥ 1.67)", "설비 일상점검·PM 기준 확정"], s: "PVT 시운전·Cpk 확보", o: "품질" },
+      buy: { rr: ["양산 자재 확보와 안전재고 설정", "협력사 PPAP 승인 상태 확인"],
+             in: "생기·생산", inWhat: "생산계획 (공급사 승인 현황은 품질에서)", out: "생산", outWhat: "양산 자재 (수입검사 기준은 품질로)",
+             chk: ["수입검사 기준·AQL 합의", "공급사 변경점 신고 접수"], s: "양산 자재·공급사 승인", o: "생산" },
+      sales: { rr: ["양산 승인 일정과 출하 계획 협의", "고객 PPAP 승인 트래킹"],
+               in: "품질", inWhat: "PPAP 진행 상태", out: "고객", outWhat: "승인 요청 (출하 계획은 생산으로)",
+               chk: ["고객 승인 전 출하 금지", "초도 출하 물량·일정 확정"], s: "승인 일정·출하 협의", o: "고객" }
+    },
+    {
+      qa: { rr: ["수입·공정·출하 검사 운영", "고객 클레임 대응(8D)과 공정 감사"],
+            in: "생기·생산", inWhat: "공정 데이터 (클레임·VOC는 고객에서)", out: "고객", outWhat: "8D·성적서 (개선 요구는 생산으로)",
+            chk: ["Cpk 추이 관리와 개선 트리거", "변경점 발생 시 재검증·PPAP 재제출 판단"], s: "검사 운영·클레임 8D", o: "고객" },
+      dev: { rr: ["양산 중 설계 문의 대응", "설계 변경(ECN)과 PPAP 재제출 판단"],
+             in: "품질", inWhat: "불량 분석 (제조 이슈는 생산에서)", out: "품질", outWhat: "변경 사양 (변경 도면은 구매로)",
+             chk: ["설계 변경 영향 범위 검토", "고객 승인 필요 여부 확인"], s: "설계 변경 대응", o: "품질" },
+      mfg: { rr: ["양산 운영과 SPC 관리도 운용", "설비 예방보전(PM)과 4M 변경 관리"],
+             in: "품질", inWhat: "관리계획서 (자재는 구매에서)", out: "품질", outWhat: "공정 데이터 (출하 실적은 영업으로)",
+             chk: ["관리이탈(OOC) 조치 절차", "4M 변경 시 변경점 재점검"], s: "SPC·PM·양산 운영", o: "품질" },
+      buy: { rr: ["자재 안정 공급과 단가 관리", "공급사 정기 평가·개선 요구(SCAR)"],
+             in: "생기·생산", inWhat: "소요량 (공급사 품질 실적은 품질에서)", out: "생산", outWhat: "자재 (평가 결과는 품질로)",
+             chk: ["2nd source 변경 시 품질 승인", "공급사 변경점 통보 체계"], s: "안정 공급·공급사 평가", o: "생산" },
+      sales: { rr: ["고객 대응과 수주 유지", "VOC 수집·전달과 개선 과제 연결"],
+               in: "고객", inWhat: "VOC·불만 (품질 실적은 품질에서)", out: "전 부서", outWhat: "VOC·요구 (고객에는 대응 결과)",
+               chk: ["VOC → 개선 과제 추적", "납기·물량 변동 조기 공유"], s: "VOC 수집·수주 유지", o: "전 부서" }
+    }
+  ];
+
+  /* 단계 × 부서별 '제품에 직접 행하는 조치' (시료 · 초도품 · 양산품) */
+  var ACT = [
+    {
+      qa: "유사품·과거 불량 시료를 실측해 위험 치수 표시",
+      dev: "벤치마킹 시료 분해·실측, 3D 목업 작성",
+      mfg: "기존 라인에서 유사품 모의 생산 1회",
+      buy: "후보 자재 샘플 입수, 성적서 대조",
+      sales: "경쟁품·고객 요구 시료 입수해 전달"
+    },
+    {
+      qa: "Proto 시료 외관·치수 측정, 간이 기능평가",
+      dev: "시제품 제작·조립, 치수·성능 1차 평가",
+      mfg: "시험 금형·지그 제작, 시사출·시가공",
+      buy: "시제품 자재 입고검사, 대체재 시편 비교",
+      sales: "고객 샘플 발송, 승인 피드백 접수"
+    },
+    {
+      qa: "초도품 ISIR 전수·샘플 측정, 신뢰성·환경시험",
+      dev: "DV 시편 제작·시험, 금형 수정 전후 비교 측정",
+      mfg: "시운전 라인 시제품 생산, 치공구 세팅 검증",
+      buy: "협력사 초도품 입고검사, 샘플 측정",
+      sales: "고객 시험 시료 준비·제출"
+    },
+    {
+      qa: "파일럿 초·중·종물 검사, Cpk 1.33 측정, 게이지 R&R",
+      dev: "양산 금형 최종 검증, 변경점 반영 측정",
+      mfg: "파일럿 라인 초·중·종물 생산, 설비능력 측정",
+      buy: "양산 자재 수입검사(AQL 적용) 실시",
+      sales: "양산 승인용 샘플 출하 준비"
+    },
+    {
+      qa: "양산 초기 3개월 전수·강화 샘플링, 신뢰성 정기 모니터링",
+      dev: "설계 변경품 검증 시료 제작·측정",
+      mfg: "양산 초·중·종물 자주검사, SPC 데이터 수집",
+      buy: "정기 수입검사, 공급사 변경품 확인 측정",
+      sales: "고객 요청 시료·성적서 준비"
+    }
+  ];
+
+  var plcState = "all";
+  var plcBody = $("#plcBody");
+
+  function deptName(id){
+    for (var i = 0; i < DEPTS.length; i++) if (DEPTS[i].id === id) return DEPTS[i].name;
+    return id;
+  }
+
+  function phaseHead(p){
+    return '<div class="ph-h"><span class="ph-no">' + p.no + '</span>'
+      + '<div><b>' + p.name + ' <span style="color:var(--faint);font-weight:650">(' + p.sub + ')</span></b>'
+      + '<small>' + p.goal + '</small></div></div>';
+  }
+
+  function focusHTML(id){
+    var d = deptName(id);
+    var h = '<div class="flow">';
+    PHASES.forEach(function(p, i){ h += '<div class="f"><b>' + p.no + '</b><span>' + PLC[i][id].s + '</span></div>'; });
+    h += '</div><div class="phases">';
+
+    PHASES.forEach(function(p, i){
+      var c = PLC[i][id];
+      var act = ACT[i][id];
+      h += '<article class="ph" data-ph="' + i + '">' + phaseHead(p) + '<div class="ph-body">';
+      h += '<div class="mine">';
+      h += '<div class="mine-t"><i></i>' + d + ' · 이 단계에서 하는 일</div>';
+      h += '<div class="step"><span class="sn">1</span><div class="sb"><div class="rk">입력 — 받는 곳</div>'
+        + '<div class="hand"><div><span class="arw">←</span><span class="who">' + c.in + '</span><span>' + c.inWhat + '</span></div></div>'
+        + '</div></div>';
+      h += '<div class="step"><span class="sn">2</span><div class="sb"><div class="rk">내가 할 일</div>'
+        + '<ul class="rlist">';
+      c.rr.forEach(function(x){ h += '<li>' + x + '</li>'; });
+      h += '</ul>'
+        + '<div class="act"><span class="act-b">제품 조치</span><p>' + act + '</p></div>'
+        + '<div class="rblock" style="margin-top:10px"><div class="rk">체크포인트</div><ul class="rlist">';
+      c.chk.forEach(function(x){ h += '<li>' + x + '</li>'; });
+      h += '</ul></div></div></div>';
+      h += '<div class="step last"><span class="sn">3</span><div class="sb"><div class="rk">인계 — 넘기는 곳</div>'
+        + '<div class="hand"><div><span class="arw">→</span><span class="who">' + c.out + '</span><span>' + c.outWhat + '</span></div></div>'
+        + '</div></div>';
+      h += '</div>';
+
+      var others = DEPTS.filter(function(x){ return x.id !== id; });
+      h += '<details class="others"><summary>다른 부서 R&amp;R 보기 (' + others.length + ')</summary><div class="oth">';
+      others.forEach(function(o){
+        var oc = PLC[i][o.id];
+        h += '<div class="row"><b>' + o.name + '</b><p>' + oc.rr[0] + ' → ' + oc.o + '</p></div>';
+      });
+      h += '</div></details></div></article>';
+    });
+    h += '</div>';
+    return h;
+  }
+
+  function groupedHTML(){
+    var h = '<div class="phases">';
+    PHASES.forEach(function(p, i){
+      h += '<article class="ph" data-ph="' + i + '">' + phaseHead(p) + '<div class="ph-body"><div class="mxm">';
+      DEPTS.forEach(function(d){
+        var c = PLC[i][d.id];
+        h += '<div class="row"><b>' + d.name + '</b><p>' + c.s + '</p><span>→ ' + c.o + '</span>'
+          + '<i>제품 · ' + ACT[i][d.id] + '</i></div>';
+      });
+      h += '</div></div></article>';
+    });
+    h += '</div>';
+    return h;
+  }
+
+  function matrixHTML(){
+    var h = '<div class="card" style="padding:14px"><div class="mx">';
+    h += '<div class="hc" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--faint)">단계 \\ 부서</div>';
+    DEPTS.forEach(function(d){ h += '<div class="hc">' + d.name + '</div>'; });
+    PHASES.forEach(function(p, i){
+      h += '<div class="pc" data-ph="' + i + '"><b>' + p.no + '</b><small>' + p.name + '<br>' + p.sub + '</small></div>';
+      DEPTS.forEach(function(d){
+        var c = PLC[i][d.id];
+        h += '<div class="cell ' + d.id + '"><b>' + c.s + '</b><span>→ ' + c.o + '</span><i>제품 · ' + ACT[i][d.id] + '</i></div>';
+      });
+    });
+    h += '</div><p class="note" style="margin-top:12px">셀에는 그 단계에서 그 부서가 맡는 핵심 R&amp;R과, 결과를 넘기는 상대 부서(→)가 들어 있습니다. 부서를 고르면 그 열만 강조됩니다.</p></div>';
+    return h;
+  }
+  function renderPlc(){
+    if (plcState === "all"){
+      plcBody.innerHTML = window.innerWidth >= 900 ? matrixHTML() : groupedHTML();
+    } else {
+      plcBody.innerHTML = focusHTML(plcState);
+    }
+  }
+
+  $$("#deptBar .dept").forEach(function(b){
+    b.addEventListener("click", function(){ setDept(b.getAttribute("data-dept")); });
+  });
+
+  var plcRsz = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(plcRsz);
+    plcRsz = setTimeout(function(){
+      if (document.getElementById("v-plc").classList.contains("active")){
+        renderPlc();
+        drawMap();
+      }
+    }, 160);
+  });
+
+  /* ══════════════════════════════════════════
+     5.6 큰 PLC 지도 (Swimlane Flow Map)
+     ══════════════════════════════════════════ */
+  var MAP_ROWS = ["sales", "dev", "mfg", "buy", "qa"];
+  var LANE_EN = { sales: "SALES · PM", dev: "DESIGN", mfg: "MFG · ENG", buy: "PURCHASE", qa: "IQC · QE" };
+
+  /* 지도용 초압축 제품 조치 (카드의 ACT 전문은 title에 보관) */
+  var MAP_ACTS = [
+    { qa: "불량 시료 실측", dev: "시료 분해·목업", mfg: "모의생산 1회", buy: "자재 샘플 입수", sales: "경쟁품 시료" },
+    { qa: "Proto 치수 측정", dev: "시제품 제작", mfg: "시험금형 시사출", buy: "자재 입고검사", sales: "샘플 발송" },
+    { qa: "ISIR 전수측정", dev: "DV 시편 비교", mfg: "시운전 생산", buy: "협력사 초도검사", sales: "시험 시료 제출" },
+    { qa: "초·중·종물 검사", dev: "금형 최종검증", mfg: "파일럿 생산", buy: "양산 수입검사", sales: "승인 샘플" },
+    { qa: "초기 강화검사", dev: "변경품 검증", mfg: "자주검사·SPC", buy: "정기 수입검사", sales: "요청 시료" }
+  ];
+
+  /* k: V 아래로 · Vu 위로 · H 오른쪽 · R 같은 열의 오른쪽 거터 · U 다음 열 왼쪽 · L 같은 열의 왼쪽 거터 */
+  var MAP_EDGES = [
+    { f: "sales-0", t: "dev-0", k: "V", main: 1 },
+    { f: "sales-0", t: "qa-0", k: "R", off: -6 },
+    { f: "dev-0", t: "mfg-0", k: "V" },
+    { f: "dev-0", t: "dev-1", k: "H", main: 1 },
+    { f: "qa-0", t: "dev-1", k: "U", off: 6 },
+    { f: "dev-1", t: "mfg-1", k: "V", main: 1 },
+    { f: "mfg-1", t: "buy-1", k: "V", main: 1 },
+    { f: "dev-1", t: "qa-1", k: "R", off: 0 },
+    { f: "qa-1", t: "qa-2", k: "H" },
+    { f: "buy-1", t: "buy-2", k: "H", main: 1 },
+    { f: "dev-2", t: "mfg-2", k: "V" },
+    { f: "dev-2", t: "buy-2", k: "R", off: -6 },
+    { f: "mfg-2", t: "qa-2", k: "R", off: 6, main: 1 },
+    { f: "mfg-2", t: "mfg-3", k: "H" },
+    { f: "qa-2", t: "qa-3", k: "H", main: 1 },
+    { f: "mfg-3", t: "qa-3", k: "R", off: -6 },
+    { f: "qa-3", t: "sales-3", k: "R", off: 6, main: 1 },
+    { f: "qa-3", t: "qa-4", k: "H" },
+    { f: "buy-4", t: "mfg-4", k: "Vu" }
+  ];
+
+  var mapGrid = $("#mapGrid"), mapLanes = $("#mapLanes"), mapSvg = $("#mapSvg"), mapInner = $("#mapInner");
+
+  function buildMap(){
+    var lane = '<div class="mcorner"><b>단계 \\ 부서</b><span>SWIMLANE</span></div>';
+    MAP_ROWS.forEach(function(id){
+      var d = DEPTS.filter(function(x){ return x.id === id; })[0];
+      lane += '<button type="button" class="ml" data-dep="' + id + '" title="' + d.name + ' 행만 강조">'
+        + '<b>' + d.name + '</b><small>' + LANE_EN[id] + '</small></button>';
+    });
+    mapLanes.innerHTML = lane;
+
+    var h = '';
+    PHASES.forEach(function(p, i){
+      h += '<button type="button" class="mh" data-goph="' + i + '" title="' + p.no + ' ' + p.name + ' 상세로 이동">'
+        + '<b>' + p.no + '</b><span>' + p.name + ' <em>' + p.sub + '</em></span></button>';
+    });
+    MAP_ROWS.forEach(function(id){
+      PHASES.forEach(function(p, i){
+        var c = PLC[i][id];
+        h += '<button type="button" class="mn" id="n-' + id + '-' + i + '" data-node="' + id + '-' + i + '"'
+          + ' data-dep="' + id + '" data-goph="' + i + '"'
+          + ' title="' + c.s + ' — 제품 조치: ' + ACT[i][id] + '">'
+          + '<span class="mk">' + c.s + '</span>'
+          + '<span class="mt"><i>제품</i>' + MAP_ACTS[i][id] + '</span></button>';
+      });
+    });
+    mapGrid.innerHTML = h;
+    mapSvg.innerHTML = '<defs>'
+      + '<marker id="ah" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
+      + '<path d="M1.2 1.5 L9 5 L1.2 8.5 Z" fill="#8ea2b6"/></marker>'
+      + '<marker id="ahOn" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
+      + '<path d="M1.2 1.5 L9 5 L1.2 8.5 Z" fill="#0f766e"/></marker>'
+      + '</defs><g id="edgeLayer"></g>';
+  }
+
+  function elRect(el){
+    var b = mapInner.getBoundingClientRect(), r = el.getBoundingClientRect();
+    var l = r.left - b.left, t = r.top - b.top, w = r.width, hh = r.height;
+    return { l: l, t: t, r: l + w, b: t + hh, w: w, h: hh, cx: l + w / 2, cy: t + hh / 2 };
+  }
+  function f1(v){ return Math.round(v * 10) / 10; }
+
+  function roundPath(pts, rad){
+    if (!pts || pts.length < 2) return "";
+    var d = "M" + f1(pts[0].x) + " " + f1(pts[0].y);
+    for (var i = 1; i < pts.length - 1; i++){
+      var p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1];
+      var d1 = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+      var d2 = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      if (d1 < 0.6 || d2 < 0.6) continue;
+      var r = Math.min(rad, d1 / 2, d2 / 2);
+      var ax = p1.x - (p1.x - p0.x) / d1 * r, ay = p1.y - (p1.y - p0.y) / d1 * r;
+      var bx = p1.x + (p2.x - p1.x) / d2 * r, by = p1.y + (p2.y - p1.y) / d2 * r;
+      d += " L" + f1(ax) + " " + f1(ay) + " Q" + f1(p1.x) + " " + f1(p1.y) + " " + f1(bx) + " " + f1(by);
+    }
+    var last = pts[pts.length - 1];
+    return d + " L" + f1(last.x) + " " + f1(last.y);
+  }
+
+  function drawMap(){
+    if (!mapInner || !mapGrid) return;
+    if (!document.getElementById("v-plc").classList.contains("active")) return;
+    var W = mapInner.clientWidth, H = mapInner.clientHeight;
+    if (!W || !H) return;
+    mapSvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+
+    var hdr = [], gut = [], i;
+    for (i = 0; i < 5; i++){
+      var he = mapGrid.querySelector('.mh[data-goph="' + i + '"]');
+      if (he) hdr.push(elRect(he));
+    }
+    for (i = 0; i < hdr.length - 1; i++) gut.push((hdr[i].r + hdr[i + 1].l) / 2);
+
+    var R = {};
+    MAP_ROWS.forEach(function(id){
+      for (var k = 0; k < 5; k++){
+        var el = document.getElementById("n-" + id + "-" + k);
+        if (el) R[id + "-" + k] = elRect(el);
+      }
+    });
+
+    var layer = document.getElementById("edgeLayer");
+    if (!layer) return;
+    layer.innerHTML = "";
+
+    MAP_EDGES.forEach(function(e){
+      var a = R[e.f], b = R[e.t];
+      if (!a || !b) return;
+      var col = Number(e.f.split("-")[1]);
+      var off = e.off || 0;
+      var pts;
+      if (e.k === "V") pts = [{ x: a.cx, y: a.b }, { x: b.cx, y: b.t }];
+      else if (e.k === "Vu") pts = [{ x: a.cx, y: a.t }, { x: b.cx, y: b.b }];
+      else if (e.k === "H") pts = [{ x: a.r, y: a.cy }, { x: b.l, y: b.cy }];
+      else if (e.k === "U"){
+        var g = (gut[col] === undefined ? a.r + 8 : gut[col]) + off;
+        pts = [{ x: a.r, y: a.cy }, { x: g, y: a.cy }, { x: g, y: b.t - 8 }, { x: b.cx, y: b.t - 8 }, { x: b.cx, y: b.t }];
+      } else if (e.k === "L"){
+        var gl = (gut[col - 1] === undefined ? a.l - 8 : gut[col - 1]) + off;
+        pts = [{ x: a.l, y: a.cy }, { x: gl, y: a.cy }, { x: gl, y: b.t - 8 }, { x: b.cx, y: b.t - 8 }, { x: b.cx, y: b.t }];
+      } else {
+        var gr = (gut[col] === undefined ? a.r + 8 : gut[col]) + off;
+        pts = [{ x: a.r, y: a.cy }, { x: gr, y: a.cy }, { x: gr, y: b.t - 8 }, { x: b.cx, y: b.t - 8 }, { x: b.cx, y: b.t }];
+      }
+      var p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", roundPath(pts, 7));
+      p.setAttribute("class", e.main ? "edge main" : "edge");
+      p.setAttribute("data-f", e.f);
+      p.setAttribute("data-t", e.t);
+      layer.appendChild(p);
+    });
+
+    applyMapFocus();
+  }
+
+  function applyMapFocus(){
+    if (!mapGrid) return;
+    var sel = plcState;
+    var nodes = $$(".mn", mapGrid), edges = $$(".edge", mapSvg), lanes = $$(".ml", mapLanes);
+    var connect = {};
+
+    if (sel === "all"){
+      nodes.forEach(function(n){ n.classList.remove("on", "io", "dim"); });
+      edges.forEach(function(e){ e.classList.remove("on", "off"); });
+      lanes.forEach(function(l){ l.classList.remove("on"); });
+      return;
+    }
+
+    edges.forEach(function(e){
+      var fd = e.getAttribute("data-f").split("-")[0];
+      var td = e.getAttribute("data-t").split("-")[0];
+      var touch = (fd === sel || td === sel);
+      e.classList.toggle("on", touch);
+      e.classList.toggle("off", !touch);
+      if (touch){
+        if (fd === sel) connect[e.getAttribute("data-t")] = 1;
+        if (td === sel) connect[e.getAttribute("data-f")] = 1;
+      }
+    });
+    nodes.forEach(function(n){
+      var key = n.getAttribute("data-node");
+      var on = key.split("-")[0] === sel;
+      var io = !on && !!connect[key];
+      n.classList.toggle("on", on);
+      n.classList.toggle("io", io);
+      n.classList.toggle("dim", !on && !io);
+    });
+    lanes.forEach(function(l){ l.classList.toggle("on", l.getAttribute("data-dep") === sel); });
+  }
+
+  function setDept(id){
+    plcState = id;
+    $$("#deptBar .dept").forEach(function(x){
+      var on = x.getAttribute("data-dept") === id;
+      x.classList.toggle("on", on);
+      x.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    renderPlc();
+    applyMapFocus();
+  }
+
+  function scrollToPhase(i){
+    var el = document.querySelector('#plcBody .ph[data-ph="' + i + '"]')
+          || document.querySelector('#plcBody .pc[data-ph="' + i + '"]');
+    if (!el) return;
+    setTimeout(function(){
+      try { el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      catch(err){ el.scrollIntoView(); }
+    }, 40);
+  }
+
+  mapInner.addEventListener("click", function(ev){
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var node = t.closest(".mn");
+    if (node){
+      setDept(node.getAttribute("data-dep"));
+      scrollToPhase(Number(node.getAttribute("data-goph")));
+      return;
+    }
+    var ph = t.closest(".mh");
+    if (ph){ scrollToPhase(Number(ph.getAttribute("data-goph"))); return; }
+    var lane = t.closest(".ml");
+    if (lane) setDept(lane.getAttribute("data-dep"));
+  });
+
+  var mapScroll = $("#mapScroll");
+  if (mapScroll){
+    mapScroll.addEventListener("scroll", function(){
+      mapInner.classList.toggle("scrolled", mapScroll.scrollLeft > 2);
+    }, { passive: true });
+  }
+
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then){
+    document.fonts.ready.then(function(){ drawMap(); });
+  }
+
+  /* ══════════════════════════════════════════
+     5.7 핵심표준심사 대응 15선
+     ══════════════════════════════════════════ */
+  var AU_KEY = "qlab.audit.v1";
+  var AU_CATS = { all: "전체", doc: "문서·CP", shop: "현장·초중종물", msr: "계측기·MSA", nc: "부적합·8D", sup: "수입·협력사" };
+  var AU_ST = { ok: "준비 완료", todo: "미비", na: "해당없음" };
+
+  var AUDIT = [
+    { cat: "doc", t: "문서·기록 관리 (최신본·배포)",
+      q: "현장에 있는 검사기준서가 최신 Rev.가 맞습니까? 개정 이력과 배포·회수 기록을 보여주세요.",
+      ng: ["현장에 구 Rev. 기준서가 그대로 비치", "승인 없이 현장에서 기준서를 손으로 고침", "전자문서 배포 기록이 없어 누가 어느 판본을 받았는지 모름"],
+      ev: ["문서 마스터리스트", "개정 이력(Rev. 대장)", "배포·회수 기록", "승인자 서명"] },
+    { cat: "doc", t: "관리계획서(CP)·작업표준서 일치",
+      q: "관리계획서의 특별특성·검사항목·주기·반응계획이 작업표준서와 같습니까?",
+      ng: ["CP와 SOP의 검사 주기·샘플 수가 다름", "이상 발생 시 반응계획(Reaction Plan) 미기재", "설계 변경 후 CP 개정이 누락"],
+      ev: ["관리계획서(CP)", "작업표준서(SOP)", "공정흐름도", "CP 개정 이력"] },
+    { cat: "doc", t: "품질목표·KPI와 경영검토",
+      q: "올해 품질목표와 월별 실적, 미달 때 대책을 보여주세요. 경영검토에 이 실적이 들어갔습니까?",
+      ng: ["목표만 있고 실적 집계가 없음", "미달 원인·대책 없이 숫자만 보고", "경영검토 입력항목(고객만족·부적합·시정조치) 누락"],
+      ev: ["품질목표 관리대장", "월별 KPI 실적", "경영검토 회의록", "미달 항목 개선계획"] },
+
+    { cat: "shop", t: "초물·중물·종물 검사",
+      q: "초중종물 검사 기준(수량·항목)과 실제 기록, 이상 발생 시 조치를 보여주세요.",
+      ng: ["초물만 하고 중·종물을 생략", "검사자·판정자 서명 누락", "기준 초과인데 라인을 멈추지 않고 계속 생산"],
+      ev: ["초중종물 검사일지", "판정 기준(관리계획서)", "이상 조치·재개 기록"] },
+    { cat: "shop", t: "공정순서·작업표준 준수",
+      q: "이 공정 작업자가 표준서대로 작업합니까? 교육·자격 기록도 확인하겠습니다.",
+      ng: ["표준서와 다른 순서로 작업", "미숙련자를 단독 투입", "작업표준서 교육 기록 없음"],
+      ev: ["공정흐름도", "작업표준서", "작업자 교육·자격인정 기록"] },
+    { cat: "shop", t: "4M(4신) 변경점 관리",
+      q: "최근 1년 설비·자재·공법·인원 변경이 있었습니까? 변경 전 승인과 초도품 검증 기록은?",
+      ng: ["고객 승인 없이 변경 후 바로 양산", "변경점 대장 자체가 없음", "변경 후 초도품 검증·재검사 누락"],
+      ev: ["4M 변경점 대장", "변경 승인서·검증 결과", "변경 전후 비교 데이터"] },
+    { cat: "shop", t: "이상 발생 시 정지·격리·재개",
+      q: "불량·설비 이상이 나면 라인 정지와 격리, 재개 판단을 누가 어떤 기준으로 합니까?",
+      ng: ["격리 없이 불량품이 다음 공정으로 흘러감", "재개 기준이 문서에 없음", "이상품을 방치한 채 교대"],
+      ev: ["이상처리 절차서", "격리구역·표시", "재개 승인 기록"] },
+
+    { cat: "msr", t: "계측기 교정·관리대장",
+      q: "이 게이지의 교정 유효기간과 교정 성적서를 보여주세요. 만료된 계측기는 없습니까?",
+      ng: ["교정 만료 게이지 사용", "교정 라벨·식별표시 없음", "교정 범위를 벗어난 측정값 사용"],
+      ev: ["계측기 관리대장", "교정 성적서", "교정 주기 계획", "교정 라벨"] },
+    { cat: "msr", t: "MSA(Gage R&R) 실시·판정",
+      q: "주요 특성 측정의 Gage R&R 결과와, 10%를 넘을 때 조치를 보여주세요.",
+      ng: ["MSA를 아예 실시하지 않음", "%GR&R 30% 초과를 방치", "측정자 3인·시료 10개 조건 미충족"],
+      ev: ["MSA 보고서", "GR&R 측정 데이터", "개선·재측정 결과"] },
+    { cat: "msr", t: "검사·시험 장비 일상점검",
+      q: "일상점검은 매일 합니까? 이상이면 그 설비로 측정한 제품을 어떻게 했습니까?",
+      ng: ["일상점검표를 몰아서 기재", "이상이 있어도 계측기를 계속 사용", "이상 시 소급 재검토 없음"],
+      ev: ["일상점검표", "이상 조치·소급 재검토 기록"] },
+
+    { cat: "nc", t: "부적합품 식별·격리·처리",
+      q: "부적합품은 어디에 어떻게 격리하고, 재작업·폐기 결정은 누가 합니까?",
+      ng: ["격리 없이 현장에 방치", "재작업 후 재검사 기록 없음", "폐기 수량·확인 기록 없음"],
+      ev: ["부적합 보고서(NCR)", "격리구역 표시", "재작업·재검사 기록", "폐기 확인서"] },
+    { cat: "nc", t: "고객 클레임 8D·재발방지",
+      q: "최근 클레임 8D에서 근본원인과 재발방지, 유효성 검증을 보여주세요.",
+      ng: ["임시조치(선별·교체)만 하고 종결", "5Why가 원인 나열에 그침", "유효성 검증 없이 대책 완료 처리"],
+      ev: ["8D 보고서", "5Why·근본원인 분석", "유효성 검증 데이터", "고객 승인"] },
+    { cat: "nc", t: "시정조치(CAPA) 기한·유효성",
+      q: "시정조치가 기한 안에 종결됐습니까? 효과 확인과 수평전개까지 했습니까?",
+      ng: ["기한 초과 미종결", "효과 확인 없이 종결", "다른 라인·공정 수평전개 누락"],
+      ev: ["CAPA 대장", "종결 증빙", "수평전개 기록"] },
+
+    { cat: "sup", t: "수입검사·AQL 운영",
+      q: "수입검사 샘플링 기준과 합격 판정, 불합격 시 반품 절차를 보여주세요.",
+      ng: ["검사 없이 입고·라인 투입", "AQL·샘플 수를 담당자 재량으로 변경", "불합격 자재를 그대로 사용"],
+      ev: ["수입검사 기준서", "검사 성적서·합격 라벨", "부적합 통보(NCR)", "반품·교환 기록"] },
+    { cat: "sup", t: "협력사 평가·SCAR·변경 통보",
+      q: "협력사 정기평가와 SCAR 종결, 2nd source 변경 승인 기록은?",
+      ng: ["정기평가 미실시", "SCAR가 몇 년째 미종결", "공급사 변경 통보 없이 자재 전환"],
+      ev: ["협력사 평가표", "SCAR·개선 요구서", "공급사 변경 통보서", "2nd source 승인"] }
+  ];
+
+  var auState = AUDIT.map(function(){ return "todo"; });
+  var auCat = "all";
+  var auList = $("#auList"), auDash = $("#auDash"), auCount = $("#auCount");
+
+  function auLoad(){
+    try{
+      var raw = localStorage.getItem(AU_KEY);
+      if (!raw) return;
+      var arr = JSON.parse(raw);
+      if (Object.prototype.toString.call(arr) === "[object Array]" && arr.length === AUDIT.length){
+        auState = arr.map(function(s){ return (s === "ok" || s === "na") ? s : "todo"; });
+      }
+    }catch(e){ /* file:// · 저장소 차단 시 기본값 유지 */ }
+  }
+  function auSave(){
+    try{ localStorage.setItem(AU_KEY, JSON.stringify(auState)); }catch(e){}
+  }
+
+  function auStats(){
+    var ok = 0, todo = 0, na = 0;
+    AUDIT.forEach(function(a, i){
+      if (auState[i] === "ok") ok++;
+      else if (auState[i] === "na") na++;
+      else todo++;
+    });
+    var base = AUDIT.length - na;
+    return { ok: ok, todo: todo, na: na, base: base, pct: base ? Math.round(ok / base * 100) : 100 };
+  }
+
+  function renderAuditDash(){
+    var s = auStats();
+    var color = s.pct >= 80 ? "var(--ok-fg)" : s.pct >= 40 ? "var(--warn-fg)" : "var(--bad-fg)";
+    var d = new Date();
+    var ymd = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+
+    var h = '<div>';
+    h += '<div class="aud-pct"><b style="color:' + color + '">' + s.pct + '</b><span>%</span></div>';
+    h += '<div class="aud-pct-k">심사 준비율 · 전체 ' + AUDIT.length + '개 항목</div>';
+    h += '<div class="bar"><i style="width:' + s.pct + '%;background:' + color + '"></i></div>';
+    h += '<p class="aud-sub">' + ymd + ' 기준 · 분모 ' + s.base + '개 (해당없음 ' + s.na + '개 제외)</p>';
+    h += '</div>';
+
+    h += '<div>';
+    h += '<div class="stat3">'
+      + '<div><span>준비 완료</span><b style="color:var(--ok-fg)">' + s.ok + '</b></div>'
+      + '<div><span>미비</span><b style="color:' + (s.todo ? "var(--warn-fg)" : "var(--ok-fg)") + '">' + s.todo + '</b></div>'
+      + '<div><span>해당없음</span><b>' + s.na + '</b></div></div>';
+    h += '<div class="btns"><button type="button" class="btn primary wide" id="auCopy">심사 준비 요약 복사</button></div>';
+    h += '<p class="note" style="margin-top:10px">미비 ' + s.todo + '개가 남았습니다. 체크 상태는 이 브라우저에 저장됩니다.</p>';
+    h += '</div>';
+
+    auDash.innerHTML = h;
+    $("#auCopy").addEventListener("click", copyAudit);
+  }
+
+  function renderAudit(){
+    var h = "";
+    AUDIT.forEach(function(a, i){
+      if (auCat !== "all" && a.cat !== auCat) return;
+      var st = auState[i];
+      h += '<article class="aud" data-i="' + i + '" data-st="' + st + '">';
+      h += '<div class="aud-top"><span class="aud-no">' + (i < 9 ? "0" : "") + (i + 1) + '</span>'
+        + '<span class="aud-cat">' + AU_CATS[a.cat] + '</span>'
+        + '<span class="aud-st ' + st + '">' + AU_ST[st] + '</span></div>';
+      h += '<h3>' + a.t + '</h3>';
+      h += '<div class="aud-q"><b>심사원 질문 · 확인 포인트</b><p>“' + a.q + '”</p></div>';
+      h += '<div class="aud-ng"><p class="aud-k">자주 걸리는 지적 (NG)</p><ul>';
+      a.ng.forEach(function(x){ h += '<li>' + x + '</li>'; });
+      h += '</ul></div>';
+      h += '<p class="aud-k">필요 증빙 서류</p><div class="aud-ev">';
+      a.ev.forEach(function(x){ h += '<span>' + x + '</span>'; });
+      h += '</div>';
+      h += '<div class="seg" role="group" aria-label="' + (i + 1) + '번 항목 준비 상태">';
+      ["ok", "todo", "na"].forEach(function(k){
+        h += '<button type="button" data-s="' + k + '"' + (st === k ? ' class="on"' : '') + '>' + AU_ST[k] + '</button>';
+      });
+      h += '</div></article>';
+    });
+    auList.innerHTML = h;
+
+    $$(".aud", auList).forEach(function(card){
+      var idx = Number(card.getAttribute("data-i"));
+      $$(".seg button", card).forEach(function(b){
+        b.addEventListener("click", function(){
+          auState[idx] = b.getAttribute("data-s");
+          auSave();
+          renderAudit();
+          renderAuditDash();
+        });
+      });
+    });
+
+    var shown = AUDIT.filter(function(a){ return auCat === "all" || a.cat === auCat; }).length;
+    auCount.textContent = shown + "개 항목" + (auCat === "all" ? " · 카테고리 5개" : " · " + AU_CATS[auCat]);
+  }
+
+  function buildAuditText(){
+    var s = auStats();
+    var d = new Date();
+    var ymd = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    var todo = [], ok = [], na = [];
+    AUDIT.forEach(function(a, i){
+      if (auState[i] === "ok") ok.push(a);
+      else if (auState[i] === "na") na.push(a);
+      else todo.push(a);
+    });
+
+    var L = [];
+    L.push("[핵심표준심사 대응 준비 요약]");
+    L.push("점검일: " + ymd);
+    L.push("준비율: " + s.pct + "% (준비 완료 " + s.ok + " / 미비 " + s.todo + " / 해당없음 " + s.na + ")");
+    L.push("");
+    L.push("■ 미비 " + todo.length + "건 (우선 보완)");
+    if (!todo.length) L.push("- 없음");
+    todo.forEach(function(a, k){
+      L.push((k + 1) + ". [" + AU_CATS[a.cat] + "] " + a.t);
+      L.push("   필요 증빙: " + a.ev.join(", "));
+    });
+    L.push("");
+    L.push("■ 준비 완료 " + ok.length + "건");
+    if (!ok.length) L.push("- 없음");
+    ok.forEach(function(a){ L.push("- [" + AU_CATS[a.cat] + "] " + a.t); });
+    if (na.length){
+      L.push("");
+      L.push("■ 해당없음 " + na.length + "건");
+      na.forEach(function(a){ L.push("- [" + AU_CATS[a.cat] + "] " + a.t); });
+    }
+    L.push("");
+    L.push("※ ISO 9001 · IATF 16949 · 고객 공정감사 공통 항목 기반 자체 점검표");
+    return L.join("\n");
+  }
+
+  function copyAudit(){
+    var text = buildAuditText();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? "심사 준비 요약을 복사했습니다" : "복사가 차단되었습니다. 화면에서 직접 선택하세요");
+      if (!ok) window.prompt("아래 내용을 복사하세요", text);
+    }
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ toast("심사 준비 요약을 복사했습니다"); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  $$("#auFilters .fbtn").forEach(function(b){
+    b.addEventListener("click", function(){
+      $$("#auFilters .fbtn").forEach(function(x){ x.classList.toggle("on", x === b); });
+      auCat = b.getAttribute("data-cat");
+      renderAudit();
+    });
+  });
+
+  /* ══════════════════════════════════════════
+     6. 초기 렌더
+     ══════════════════════════════════════════ */
+  renderAQL();
+  renderCpk();
+  renderCk();
+  renderDict();
+  renderPlc();
+  buildMap();
+  drawMap();
+  auLoad();
+  renderAudit();
+  renderAuditDash();
+
+  /* 저장된 테마 적용 (버튼 상태·차트 색 동기화) */
+  applyTheme(document.documentElement.getAttribute("data-theme"), false);
+
+})();
+</script>
+</body>
+</html>
