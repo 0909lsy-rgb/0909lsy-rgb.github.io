@@ -693,6 +693,61 @@
   @media(min-width:1500px){
     main.wrap{max-width:1240px}
   }
+
+  /* ══════════════════════════════════════════════════════════════
+     6번 탭 — 경영진 요약 · COPQ
+     ══════════════════════════════════════════════════════════════ */
+  .copq .num .v{font-size:22px; letter-spacing:-.03em}
+  .copq .nums{grid-template-columns:1fr}
+  @media(min-width:560px){ .copq .nums{grid-template-columns:repeat(3,1fr)} }
+  @media(min-width:1024px){ .copq .num .v{font-size:22px} }
+  .copq .num .s{white-space:normal}
+
+  .riskbox{
+    margin-top:12px; border:1px solid var(--line); border-radius:11px;
+    background:var(--card3); padding:12px 13px;
+  }
+  .riskbox h4{
+    margin:0 0 8px; font-size:12.5px; font-weight:800; color:var(--ink);
+    display:flex; align-items:center; gap:6px; letter-spacing:-.01em;
+  }
+  .riskbox h4::before{
+    content:""; width:7px; height:7px; border-radius:50%; background:var(--accent); flex:0 0 auto;
+  }
+  .riskbox .verdict{font-size:12.5px; margin:0 0 7px; color:var(--ink2)}
+  .riskbox .verdict:last-child{margin-bottom:0}
+  .riskbox .verdict b{color:var(--accent)}
+
+  .vcards{display:grid; gap:12px; grid-template-columns:1fr; margin-top:14px}
+  @media(min-width:860px){ .vcards{grid-template-columns:repeat(3,1fr)} }
+  .vcard{
+    display:flex; flex-direction:column; min-width:0;
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:15px; box-shadow:var(--shadow);
+  }
+  .vcard .vno{
+    display:block; font-size:9.5px; font-weight:800; letter-spacing:.13em;
+    color:var(--accent); text-transform:uppercase; margin-bottom:6px;
+  }
+  .vcard h3{
+    margin:0; font-size:14.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink); line-height:1.35;
+  }
+  .vcard h3 small{
+    display:block; margin-top:3px; font-size:10.5px; font-weight:700; letter-spacing:.04em;
+    color:var(--faint); text-transform:uppercase;
+  }
+  .vcard .vd{margin:9px 0 10px; font-size:12.5px; color:var(--muted); line-height:1.62}
+  .vcard .vd b{color:var(--ink2); font-weight:750}
+  .vcard .vst{
+    margin:0 0 11px; font-size:11px; font-weight:750; letter-spacing:-.005em;
+    color:var(--accent); background:var(--accent-soft); border:1px solid var(--accent-line);
+    border-radius:8px; padding:6px 9px; line-height:1.5;
+  }
+  .vcard .vbtns{margin-top:auto; display:flex; gap:6px; flex-wrap:wrap}
+  .vcard .btn.vgo{font-size:11.5px; padding:7px 10px; text-align:center}
+  @media(max-width:430px){
+    .vcard .vbtns .btn.vgo{flex:1 1 100%}
+  }
 </style>
 <script>
   /* 저장된 테마를 첫 페인트 전에 적용 — 다크/소프트 전환 시 깜빡임 없음 */
@@ -729,6 +784,9 @@
       <button class="tab" id="t-audit" role="tab" aria-selected="false" aria-controls="v-audit" data-view="audit">
         <span class="n">05</span><span class="l">심사 대응</span><span class="e">Audit Readiness</span>
       </button>
+      <button class="tab" id="t-copq" role="tab" aria-selected="false" aria-controls="v-copq" data-view="copq">
+        <span class="n">06</span><span class="l">경영진 요약</span><span class="e">Executive · COPQ</span>
+      </button>
   </nav>
   <a class="spc-link" href="https://claude.ai/artifact/9T1WTtaC6k4ejagZHLQ566" target="_blank" rel="noopener noreferrer">
     <span class="spc-ico" aria-hidden="true">🎛️</span>
@@ -743,7 +801,7 @@
       <button type="button" data-theme="dark" class="on" aria-pressed="true"><span class="dot"></span>🌙 다크 그레이</button>
       <button type="button" data-theme="soft" aria-pressed="false"><span class="dot"></span>☀️ 소프트 그레이</button>
     </div>
-    <p class="side-hint"><b>단축키</b> <kbd>1</kbd>~<kbd>5</kbd> 메뉴 이동</p>
+    <p class="side-hint"><b>단축키</b> <kbd>1</kbd>~<kbd>6</kbd> 메뉴 이동</p>
   </div>
 </aside>
 
@@ -772,6 +830,7 @@
       <button class="mtab" role="tab" aria-selected="false" aria-controls="v-dict" data-view="dict">03 규격 영어</button>
       <button class="mtab" role="tab" aria-selected="false" aria-controls="v-plc" data-view="plc">04 PLC 지도</button>
       <button class="mtab" role="tab" aria-selected="false" aria-controls="v-audit" data-view="audit">05 심사 대응</button>
+      <button class="mtab" role="tab" aria-selected="false" aria-controls="v-copq" data-view="copq">06 경영진</button>
   </nav>
 </header>
 
@@ -1165,6 +1224,134 @@
     </div>
   </section>
 
+  <!-- ══════════ 6. 경영진 요약 · COPQ ══════════ -->
+  <section class="view copq" id="v-copq" role="tabpanel" aria-label="경영진 요약">
+    <div class="sec-head">
+      <p class="eyebrow">06 · Executive Summary · COPQ</p>
+      <h2>경영진 요약 — 품질비용(COPQ) 절감 계산</h2>
+      <p class="sub">사장·임원 보고용 한 장입니다. 월 생산량과 불량률, 개당 손실 단가만 넣으면 연간 절감액이 바로 나오고, 그 근거가 되는 세 가지 도구를 함께 보여 줍니다.</p>
+    </div>
+
+    <div class="grid2">
+      <article class="card" id="copqCalc">
+        <h3 class="card-t">품질비용(COPQ) 절감 계산기 <span class="hint">입력하면 바로</span></h3>
+        <p class="card-d">불량 1개가 만드는 손실(폐기·재작업·선별·반품 운송·클레임 대응)을 개당 단가로 넣으세요. 숫자를 바꾸면 오른쪽 결과가 즉시 갱신됩니다.</p>
+
+        <div class="field">
+          <label for="cqQty">월 생산량 <span>(EA / 월)</span></label>
+          <div class="inwrap">
+            <input id="cqQty" type="number" inputmode="numeric" min="1" step="1000" value="500000">
+            <span class="unit">EA</span>
+          </div>
+          <div class="quick" id="cqQtyQuick">
+            <button type="button" data-q="100000">10만</button>
+            <button type="button" data-q="300000">30만</button>
+            <button type="button" data-q="500000">50만</button>
+            <button type="button" data-q="1000000">100만</button>
+          </div>
+        </div>
+
+        <div class="two">
+          <div class="field">
+            <label for="cqPpm">현재 불량률 <span>(PPM)</span></label>
+            <div class="inwrap">
+              <input id="cqPpm" type="number" inputmode="numeric" min="0" step="100" value="2000">
+              <span class="unit">PPM</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cqCost">개당 손실·클레임 단가 <span>(원)</span></label>
+            <div class="inwrap">
+              <input id="cqCost" type="number" inputmode="numeric" min="0" step="100" value="3000">
+              <span class="unit">원</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cqRate">목표 개선율 <span>(%)</span></label>
+          <div class="inwrap">
+            <input id="cqRate" type="number" inputmode="numeric" min="0" max="100" step="1" value="30">
+            <span class="unit">%</span>
+          </div>
+          <div class="pills" id="cqRatePills" role="group" aria-label="목표 개선율 빠른 선택" style="margin-top:9px">
+            <button type="button" class="pill" data-r="10">10%</button>
+            <button type="button" class="pill" data-r="20">20%</button>
+            <button type="button" class="pill on" data-r="30">30%</button>
+            <button type="button" class="pill" data-r="50">50%</button>
+          </div>
+        </div>
+
+        <p class="note">개당 손실 단가는 <b>불량 1개 처리에 실제로 나가는 돈</b> 기준입니다. 사내 실적이 있으면 그 값으로 바꿔 넣으세요.</p>
+      </article>
+
+      <article class="card out" id="copqOut" aria-live="polite">
+        <div class="chips" id="cqChips"></div>
+        <div class="nums">
+          <div class="num">
+            <span class="k">월간 손실 방지액</span>
+            <span class="v ok" id="cqSaveM">-</span>
+            <span class="s" id="cqSaveMs">-</span>
+          </div>
+          <div class="num">
+            <span class="k">연간 절감액</span>
+            <span class="v ok" id="cqSaveY">-</span>
+            <span class="s" id="cqSaveYs">× 12개월</span>
+          </div>
+          <div class="num">
+            <span class="k">개선 후 불량</span>
+            <span class="v" id="cqDefA">-</span>
+            <span class="s" id="cqDefAs">개 / 월</span>
+          </div>
+        </div>
+
+        <div class="kv" id="cqKv"></div>
+
+        <div class="riskbox" id="cqRisk"></div>
+
+        <div class="btns" style="margin-top:12px">
+          <button type="button" class="btn primary wide" id="cqCopy">사장 보고용 1장 요약 복사</button>
+        </div>
+      </article>
+    </div>
+
+    <div class="vcards">
+      <article class="vcard">
+        <span class="vno">01 · Prevention</span>
+        <h3>예방비용 차단<small>양산 전에 막는다</small></h3>
+        <p class="vd"><b>PLC 큰 지도</b>로 양산 전 P0~P2 단계의 부서별 책임을 못 박습니다. 양산 후에 드러나는 설계·금형 수정이 가장 비싼 실패비용이라, 그 전에 막는 것이 절감의 출발점입니다.</p>
+        <p class="vst">5개 부서 × 5단계 = 25칸 책임 매트릭스</p>
+        <div class="vbtns"><button type="button" class="btn primary vgo" data-go="plc">04 큰 PLC 지도 열기</button></div>
+      </article>
+
+      <article class="vcard">
+        <span class="vno">02 · Appraisal</span>
+        <h3>평가·검출 속도<small>30분 엑셀을 10초로</small></h3>
+        <p class="vd"><b>AQL · 자동 Cpk · 단위 변환기</b>로 시료 수·판정 기준·공정능력을 즉시 뽑습니다. 측정값을 붙여넣으면 Cpk까지 한 번에 계산해 출하 유출(Escape)과 라인스톱 배상을 줄입니다.</p>
+        <p class="vst">로트 수량 → 시료 수·Ac/Re 즉시 · 측정값 붙여넣기 → Cpk</p>
+        <div class="vbtns"><button type="button" class="btn primary vgo" data-go="aql">01 AQL·Cpk 열기</button></div>
+      </article>
+
+      <article class="vcard">
+        <span class="vno">03 · Audit &amp; Claim</span>
+        <h3>외부 리스크 방어<small>심사·클레임 회신</small></h3>
+        <p class="vd"><b>핵심표준심사 15선 + 8D 초안기</b>로 고객사 Audit 지적과 회신 지연을 줄입니다. 지적·회신 지연이 반복되면 물량 축소·거래 정지로 이어지므로, 증빙과 답변을 미리 갖춰 둡니다.</p>
+        <p class="vst">심사 15선 증빙 체크 · 8D 8단계 초안 즉시 생성</p>
+        <div class="vbtns">
+          <button type="button" class="btn primary vgo" data-go="audit">05 심사 대응 열기</button>
+          <button type="button" class="btn vgo" data-go="ck">02 8D 초안기</button>
+        </div>
+      </article>
+    </div>
+
+    <article class="card" style="margin-top:14px">
+      <h3 class="card-t">이 숫자를 그대로 쓰지 마세요 — 계산 근거</h3>
+      <p class="verdict" style="margin-bottom:6px"><b>산식은 단순합니다.</b> 월 불량 수량 = 월 생산량 × 불량률(PPM) ÷ 1,000,000. 월 손실액 = 월 불량 수량 × 개당 손실 단가. 절감액 = 월 손실액 × 목표 개선율.</p>
+      <p class="verdict" style="margin-bottom:6px"><b>절감액의 범위는 실패비용입니다.</b> COPQ 전체(예방·평가·실패비용)가 아니라 불량·클레임으로 새는 실패비용 감소분만 계산합니다. 예방·평가에 쓰는 비용은 늘어날 수 있습니다.</p>
+      <p class="note">보고 전에 개당 손실 단가를 사내 실적(폐기·재작업·선별·반품·클레임 대응)으로 바꿔 다시 계산하세요. 이 화면은 입력값 기준 참고 계산이며, 회계·원가 기준을 대신하지 않습니다.</p>
+    </article>
+  </section>
+
   <footer class="foot">
     공개 국제 표준(ISO 2859-1 등) 기반 실무 참고용 도구입니다. (Made by KindHour Studio)<br>
     <b>사내 규정·고객 승인 서식은 포함되어 있지 않습니다.</b> 판정 기준은 적용 표준과 고객 요구사항, 계약 문서가 우선합니다.
@@ -1242,6 +1429,9 @@
     if (name === "plc"){
       requestAnimationFrame(function(){ setTimeout(drawMap, 30); });
     }
+    if (name === "copq"){
+      renderCopq();
+    }
   }
   navItems.forEach(function(t){
     t.addEventListener("click", function(){ showView(t.getAttribute("data-view")); });
@@ -1269,13 +1459,13 @@
     b.addEventListener("click", function(){ applyTheme(b.getAttribute("data-theme"), true); });
   });
 
-  /* 키보드 단축키 1~5 */
+  /* 키보드 단축키 1~6 (메뉴 개수만큼) */
   document.addEventListener("keydown", function(ev){
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
     var t = ev.target;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
     var k = ev.key;
-    if (k >= "1" && k <= "5"){
+    if (k >= "1" && k <= String(VIEWS.length)){
       ev.preventDefault();
       showView(VIEWS[Number(k) - 1]);
     }
@@ -2932,7 +3122,173 @@
   });
 
   /* ══════════════════════════════════════════
-     6. 초기 렌더
+     6. 경영진 요약 · COPQ (간이 품질비용 절감 계산기)
+     ══════════════════════════════════════════ */
+  var CQ_FIELDS = ["#cqQty", "#cqPpm", "#cqCost", "#cqRate"];
+
+  function cqNum(v){
+    if (!isFinite(v)) return "-";
+    return Math.round(v).toLocaleString("ko-KR");
+  }
+  /* 금액 표기 — 90만 원 / 1,080만 원 / 22.5만 원 / 1.2억 원 */
+  function cqWon(v){
+    if (!isFinite(v)) return "-";
+    var n = Math.round(v);
+    if (n < 0) return "-";
+    if (n >= 100000000){
+      var e = Math.round(n / 10000000) / 10;
+      return (e % 1 === 0 ? cqNum(e) : e.toFixed(1)) + "억 원";
+    }
+    if (n >= 10000){
+      var w = n / 10000;
+      var s = (w >= 100) ? cqNum(w) : String(Math.round(w * 10) / 10);
+      return s + "만 원";
+    }
+    return cqNum(n) + "원";
+  }
+
+  function cqValues(){
+    var qty = Number(($("#cqQty") || {}).value);
+    var ppm = Number(($("#cqPpm") || {}).value);
+    var cost = Number(($("#cqCost") || {}).value);
+    var rate = Number(($("#cqRate") || {}).value);
+    var bad = [];
+
+    if (!isFinite(qty) || qty <= 0) bad.push("월 생산량은 1 EA 이상이어야 합니다");
+    if (!isFinite(ppm) || ppm < 0 || ppm > 1000000) bad.push("불량률(PPM)은 0 ~ 1,000,000 사이여야 합니다");
+    if (!isFinite(cost) || cost < 0) bad.push("개당 손실 단가는 0원 이상이어야 합니다");
+    if (!isFinite(rate) || rate < 0 || rate > 100) bad.push("목표 개선율은 0 ~ 100% 사이여야 합니다");
+
+    var defNow = (isFinite(qty) && isFinite(ppm)) ? qty * ppm / 1000000 : NaN;
+    var lossNow = defNow * cost;
+    var defAfter = defNow * (1 - rate / 100);
+    var saveMonth = defNow * (rate / 100) * cost;
+
+    return {
+      qty: qty, ppm: ppm, cost: cost, rate: rate, bad: bad,
+      defNow: defNow, lossNow: lossNow, defAfter: defAfter,
+      saveMonth: saveMonth, saveYear: saveMonth * 12,
+      cut: defNow - defAfter
+    };
+  }
+
+  function renderCopq(){
+    if (!$("#copqOut")) return;
+    var v = cqValues();
+
+    /* 기준 칩 */
+    $("#cqChips").innerHTML = [
+      '월 생산 <b>' + cqNum(v.qty) + '</b> EA',
+      '불량률 <b>' + cqNum(v.ppm) + '</b> PPM',
+      '개당 손실 <b>' + cqNum(v.cost) + '</b>원',
+      '목표 개선 <b>' + (isFinite(v.rate) ? v.rate : "-") + '</b>%'
+    ].map(function(t){ return '<span class="chip">' + t + '</span>'; }).join("");
+
+    /* 빠른 선택 pill 동기화 */
+    $$("#cqRatePills .pill").forEach(function(b){
+      b.classList.toggle("on", Number(b.getAttribute("data-r")) === v.rate);
+    });
+
+    /* 3대 숫자 */
+    if (v.bad.length){
+      ["cqSaveM", "cqSaveY", "cqDefA"].forEach(function(id){ $("#" + id).textContent = "-"; });
+      $("#cqSaveMs").textContent = "입력 확인";
+      $("#cqSaveYs").textContent = "입력 확인";
+      $("#cqDefAs").textContent = "개 / 월";
+      $("#cqKv").innerHTML = ["현재 월 품질손실", "현재 연 품질손실", "현재 월 불량", "연간 불량 감소"]
+        .map(function(k){ return '<div><span>' + k + '</span><b>-</b></div>'; }).join("");
+      $("#cqRisk").innerHTML = '<h4>대형 클레임 · Audit 리스크 방어</h4>'
+        + '<p class="verdict">' + v.bad[0] + '. 입력값을 고치면 계산이 다시 됩니다.</p>';
+      return;
+    }
+
+    $("#cqSaveM").textContent = cqWon(v.saveMonth);
+    $("#cqSaveMs").textContent = "월 " + cqNum(v.saveMonth) + "원";
+    $("#cqSaveY").textContent = cqWon(v.saveYear);
+    $("#cqSaveYs").textContent = "연 " + cqNum(v.saveYear) + "원";
+    $("#cqDefA").textContent = cqNum(v.defAfter) + "개";
+    $("#cqDefAs").textContent = "월 " + cqNum(v.cut) + "개 감소";
+
+    /* 보조 수치 */
+    $("#cqKv").innerHTML = [
+      ["현재 월 품질손실", isFinite(v.lossNow) ? cqNum(v.lossNow) + "원" : "-"],
+      ["현재 연 품질손실", isFinite(v.lossNow) ? cqNum(v.lossNow * 12) + "원" : "-"],
+      ["현재 월 불량", isFinite(v.defNow) ? cqNum(v.defNow) + "개" : "-"],
+      ["연간 불량 감소", isFinite(v.cut) ? cqNum(v.cut * 12) + "개" : "-"]
+    ].map(function(p){
+      return '<div><span>' + p[0] + '</span><b>' + p[1] + '</b></div>';
+    }).join("");
+
+    /* 리스크 방어 요약 */
+    var s = auStats();
+    var r = '<h4>대형 클레임 · Audit 리스크 방어</h4>'
+      + '<p class="verdict">월 <b>' + cqNum(v.cut) + '개</b> · 연 <b>' + cqNum(v.cut * 12) + '개</b>의 불량이 줄어듭니다. '
+      + '유출(Escape) 1건이 라인스톱·전수선별·특급운송·고객 신뢰 손실로 번지는 접점이 그만큼 줄어듭니다.</p>'
+      + '<p class="verdict">대형 클레임은 개당 단가를 배상·특급운송·전수선별까지 포함한 <b>' + cqNum(v.cost)
+      + '원</b> 기준으로 잡아 다시 계산하세요. 단가를 올리면 같은 개선율이라도 절감액이 그만큼 커집니다.</p>'
+      + '<p class="verdict">지금 이 브라우저 기준 심사 대응 준비율 <b>' + s.pct + '%</b> · 미비 <b>' + s.todo + '건</b> (전체 '
+      + AUDIT.length + '개 중 해당없음 ' + s.na + '건 제외). '
+      + (s.todo ? '미비 항목부터 처리하면 준비율이 그대로 올라갑니다.' : '15개 항목이 모두 정리됐습니다.')
+      + '</p>';
+    $("#cqRisk").innerHTML = r;
+  }
+
+  function cqText(){
+    var v = cqValues();
+    if (v.bad.length) return "";
+    var s = auStats();
+    var L = [];
+    L.push("[경영진 요약 · COPQ 절감 계산]");
+    L.push("기준: 월 생산 " + cqNum(v.qty) + " EA · 불량률 " + cqNum(v.ppm) + " PPM · 개당 손실 " + cqNum(v.cost) + "원 · 목표 개선 " + v.rate + "%");
+    L.push("");
+    L.push("■ 현재");
+    L.push("- 월 불량 " + cqNum(v.defNow) + "개 · 월 품질손실 " + cqNum(v.lossNow) + "원 (연 " + cqNum(v.lossNow * 12) + "원)");
+    L.push("■ 개선 후 (목표 " + v.rate + "%)");
+    L.push("- 월 불량 " + cqNum(v.defAfter) + "개 (" + cqNum(v.cut) + "개 감소 · 연 " + cqNum(v.cut * 12) + "개)");
+    L.push("- 월 손실 방지 " + cqNum(v.saveMonth) + "원");
+    L.push("- 연간 절감 " + cqNum(v.saveYear) + "원");
+    L.push("");
+    L.push("■ 3대 가치");
+    L.push("1) 예방 — PLC 큰 지도: 양산 전 P0~P2 부서별 책임 고정, 양산 후 설계·금형 수정 차단");
+    L.push("2) 평가 — AQL·자동 Cpk·단위 변환기: 시료 수·판정·Cpk 즉시 계산, 출하 유출(Escape)과 라인스톱 배상 감소");
+    L.push("3) 방어 — 핵심표준심사 15선 + 8D 초안기: Audit 지적·회신 지연으로 인한 물량 축소·거래 정지 리스크 감소");
+    L.push("");
+    L.push("■ 현재 방어 상태");
+    L.push("- 심사 대응 준비율 " + s.pct + "% (준비 " + s.ok + " / 미비 " + s.todo + " / 해당없음 " + s.na + " · 전체 " + AUDIT.length + "개)");
+    L.push("");
+    L.push("※ 절감액은 실패비용(불량·클레임) 감소분입니다. 개당 손실 단가는 사내 실적 기준으로 대체해 재계산하세요.");
+    return L.join("\n");
+  }
+
+  CQ_FIELDS.forEach(function(sel){
+    var el = $(sel);
+    if (el) el.addEventListener("input", renderCopq);
+  });
+  $$("#cqRatePills .pill").forEach(function(b){
+    b.addEventListener("click", function(){
+      $("#cqRate").value = b.getAttribute("data-r");
+      renderCopq();
+    });
+  });
+  $$("#cqQtyQuick button").forEach(function(b){
+    b.addEventListener("click", function(){
+      $("#cqQty").value = b.getAttribute("data-q");
+      renderCopq();
+    });
+  });
+  $$("#v-copq .vgo").forEach(function(b){
+    b.addEventListener("click", function(){ showView(b.getAttribute("data-go")); });
+  });
+  if ($("#cqCopy")){
+    $("#cqCopy").addEventListener("click", function(){
+      var t = cqText();
+      if (!t){ toast("입력값을 먼저 확인해 주세요"); return; }
+      copyText(t, "경영진 요약을 복사했습니다", "복사가 차단되었습니다. 화면에서 직접 선택하세요");
+    });
+  }
+
+  /* ══════════════════════════════════════════
+     7. 초기 렌더
      ══════════════════════════════════════════ */
   renderAQL();
   renderCpk();
@@ -2947,6 +3303,7 @@
 
   /* 저장된 테마 적용 (버튼 상태·차트 색 동기화) */
   applyTheme(document.documentElement.getAttribute("data-theme"), false);
+  renderCopq();
 
 })();
 </script>
