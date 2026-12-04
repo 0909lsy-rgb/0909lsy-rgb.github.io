@@ -85,18 +85,6 @@
   }
   .theme-mini button.on{background:var(--card3); color:var(--ink); box-shadow:inset 0 0 0 1px var(--line2)}
   .top-right{display:flex; align-items:center; gap:7px; flex:0 0 auto}
-  /* 3D 시뮬레이터 — 모바일 상단 미니 링크 */
-  .spc-mini{
-    display:inline-flex; align-items:center; gap:3px; height:32px; padding:0 10px;
-    border:1px solid var(--accent-line); border-radius:999px; background:var(--accent-soft);
-    color:var(--ink); font-size:11px; font-weight:800; letter-spacing:-.01em; line-height:1;
-    white-space:nowrap; text-decoration:none; flex:0 0 auto;
-    transition:background .15s, border-color .15s, transform .2s cubic-bezier(.34,1.56,.64,1);
-  }
-  .spc-mini .em{font-size:12px; line-height:1}
-  .spc-mini .arw{font-size:10px; font-weight:800; color:var(--muted)}
-  .spc-mini:active{transform:scale(.965)}
-  .spc-mini:focus-visible{outline:2px solid var(--accent-line); outline-offset:2px}
   .mtabs{display:flex; gap:5px; padding:0 12px 9px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}
   .mtabs::-webkit-scrollbar{display:none}
   .mtab{
@@ -281,10 +269,10 @@
   .theme button:active,.tab:active,.theme-mini button:active{transform:scale(.965)}
   @media (prefers-reduced-motion: reduce){
     .btn,.pill,.mtab,.dept,.fbtn,.seg button,.quick button,.convquick button,.paste-toggle,.gen-mode button,
-    .theme button,.tab,.theme-mini button,.spc-link,.spc-mini,.toast,body{transition:none !important}
+    .theme button,.tab,.theme-mini button,.toast,body{transition:none !important}
     .btn:active,.pill:active,.mtab:active,.dept:active,.fbtn:active,.seg button:active,
     .quick button:active,.convquick button:active,.paste-toggle:active,.gen-mode button:active,
-    .theme button:active,.tab:active,.theme-mini button:active,.spc-link:active,.spc-mini:active{transform:none !important}
+    .theme button:active,.tab:active,.theme-mini button:active{transform:none !important}
   }
 
   /* ── 사전 ──────────────────────────────── */
@@ -650,24 +638,6 @@
     .tab.on .e{color:var(--muted)}
     .tab:focus-visible{outline:2px solid var(--accent-line); outline-offset:2px}
 
-    /* 3D 시뮬레이터 — 메뉴 바로 아래 링크 */
-    .spc-link{
-      display:flex; align-items:center; gap:9px; margin-top:14px; padding:9px 10px;
-      border:1px solid var(--accent-line); border-radius:10px; background:var(--accent-soft);
-      text-decoration:none; color:var(--ink);
-      transition:background .15s, border-color .15s, transform .2s cubic-bezier(.34,1.56,.64,1);
-    }
-    .spc-link .spc-ico{
-      width:26px; height:26px; flex:0 0 auto; display:grid; place-items:center;
-      border-radius:7px; background:var(--card2); border:1px solid var(--line); font-size:14px; line-height:1;
-    }
-    .spc-link .spc-tx{min-width:0}
-    .spc-link b{display:block; font-size:11.5px; font-weight:780; letter-spacing:-.015em; line-height:1.3; color:var(--ink)}
-    .spc-link small{display:block; margin-top:1px; font-size:9px; font-weight:750; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); line-height:1.3}
-    .spc-link:hover{border-color:var(--accent); background:var(--pri-bg)}
-    .spc-link:active{transform:scale(.965)}
-    .spc-link:focus-visible{outline:2px solid var(--accent-line); outline-offset:2px}
-
     .side-foot{margin-top:auto; padding-top:14px; border-top:1px solid var(--line)}
     .side-k{font-size:9px; font-weight:800; letter-spacing:.15em; color:var(--faint); margin:0 0 7px; text-transform:uppercase}
     .theme{display:grid; gap:5px}
@@ -748,6 +718,216 @@
   @media(max-width:430px){
     .vcard .vbtns .btn.vgo{flex:1 1 100%}
   }
+
+  /* ══════════════════════════════════════════════════════════════
+     0번 탭 — 전체 품질 흐름 (E2E Closed Loop)
+     ══════════════════════════════════════════════════════════════ */
+  .sec-mid{
+    margin:22px 0 10px; font-size:14px; font-weight:800; letter-spacing:-.02em; color:var(--ink);
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  }
+  .sec-mid small{font-size:10px; font-weight:800; letter-spacing:.12em; color:var(--faint); text-transform:uppercase}
+  .sec-mid::before{content:""; width:4px; height:15px; border-radius:2px; background:var(--accent); flex:0 0 auto}
+
+  /* ── 6단계 파이프라인 ───────────────────── */
+  .pipecard{padding:16px}
+  .pipegrid{display:grid; gap:7px; grid-template-columns:repeat(2,minmax(0,1fr)); margin:2px 0 13px}
+  @media(min-width:720px){ .pipegrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  @media(min-width:1120px){ .pipegrid{grid-template-columns:repeat(6,minmax(0,1fr))} }
+  .pstage{
+    display:flex; flex-direction:column; gap:2px; text-align:left; min-width:0;
+    border:1px solid var(--line2); border-radius:10px; background:var(--card2);
+    padding:8px 10px; font:inherit; cursor:pointer; color:var(--ink2);
+    transition:background .15s, border-color .15s, transform .2s cubic-bezier(.34,1.56,.64,1);
+  }
+  .pstage .pn{font-size:11px; font-weight:800; color:var(--accent); letter-spacing:.04em; line-height:1.2}
+  .pstage b{font-size:12.5px; font-weight:780; color:var(--ink); letter-spacing:-.015em; line-height:1.3}
+  .pstage .pe{font-size:8.5px; font-weight:750; letter-spacing:.09em; text-transform:uppercase; color:var(--faint); line-height:1.3}
+  .pstage:hover{border-color:var(--line3); background:var(--card3)}
+  .pstage.on{border-color:var(--accent); background:var(--accent-soft); box-shadow:inset 0 0 0 1.5px var(--accent)}
+  .pstage.on .pn,.pstage.on .pe{color:var(--accent)}
+  .pstage:focus-visible{outline:2px solid var(--accent-line); outline-offset:1px}
+  .pstage:active{transform:scale(.965)}
+
+  .pipedetail{border:1px solid var(--line); border-radius:12px; background:var(--card2); padding:13px 14px}
+  .pd-top{display:flex; gap:10px; align-items:flex-start; margin-bottom:7px}
+  .pd-no{
+    flex:0 0 auto; width:34px; height:34px; border-radius:9px; background:var(--panel); color:var(--badge-fg);
+    display:grid; place-items:center; font-size:13px; font-weight:800;
+  }
+  .pd-h{min-width:0}
+  .pd-t{display:block; font-size:14.5px; font-weight:800; color:var(--ink); letter-spacing:-.02em; line-height:1.35}
+  .pd-en{display:block; font-size:8.5px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); margin-top:1px}
+  .pd-sum{margin:0 0 10px; font-size:12.5px; color:var(--muted); line-height:1.62}
+  .pd-kv{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-bottom:11px}
+  .pd-kv div{background:var(--card3); border:1px solid var(--line); border-radius:9px; padding:7px 9px; min-width:0}
+  .pd-kv span{display:block; font-size:9.5px; font-weight:750; color:var(--muted); line-height:1.35}
+  .pd-kv b{display:block; font-size:12px; font-weight:800; color:var(--ink); line-height:1.4; margin-top:1px}
+  .pd-grid{display:grid; gap:13px; grid-template-columns:1fr}
+  @media(min-width:880px){ .pd-grid{grid-template-columns:1.4fr .6fr} }
+  .pd-k{font-size:9.5px; font-weight:800; color:var(--faint); letter-spacing:.08em; margin:0 0 6px; text-transform:uppercase}
+  .pd-l{list-style:none; margin:0; padding:0; display:grid; gap:5px}
+  .pd-l li{position:relative; padding-left:15px; font-size:12px; line-height:1.6; color:var(--ink2)}
+  .pd-l li::before{content:"→"; position:absolute; left:0; top:0; color:var(--accent); font-weight:800; font-size:11px}
+  .pd-out{display:flex; flex-wrap:wrap; gap:5px}
+  .pd-out span{font-size:10.5px; font-weight:700; color:var(--slate); background:var(--card3); border:1px solid var(--line); border-radius:6px; padding:3px 7px}
+  .pd-loop{
+    margin:11px 0 0; border:1px dashed var(--accent-line); background:var(--accent-soft); color:var(--accent);
+    border-radius:9px; padding:7px 10px; font-size:11.5px; font-weight:750; line-height:1.55;
+  }
+  .pd-jump{display:flex; gap:6px; flex-wrap:wrap; margin-top:11px}
+  .pd-jump .btn{font-size:11.5px; padding:7px 11px}
+
+  /* ── 개발 4대 모듈 ─────────────────────── */
+  .modgrid{display:grid; gap:12px; grid-template-columns:1fr}
+  @media(min-width:900px){ .modgrid{grid-template-columns:1fr 1fr} }
+  .mod{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:15px; box-shadow:var(--shadow); min-width:0;
+  }
+  .mod-h{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; margin-bottom:3px}
+  .mod-no{font-size:9.5px; font-weight:800; color:var(--accent); letter-spacing:.08em}
+  .mod h3{margin:0; font-size:13.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink); line-height:1.4}
+  .mod .men{display:block; font-size:8.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); margin-bottom:6px}
+  .mod-d{margin:0 0 10px; font-size:12px; color:var(--muted); line-height:1.6}
+
+  .numlist{list-style:none; margin:0; padding:0; display:grid; gap:7px; counter-reset:nn}
+  .numlist li{position:relative; padding-left:26px; font-size:12px; line-height:1.6; color:var(--ink2); min-width:0}
+  .numlist li::before{
+    counter-increment:nn; content:counter(nn);
+    position:absolute; left:0; top:1px; width:18px; height:18px; border-radius:50%;
+    background:var(--accent-soft); border:1px solid var(--accent-line); color:var(--accent);
+    display:grid; place-items:center; font-size:9.5px; font-weight:800; line-height:1;
+  }
+  .numlist li b{color:var(--ink); font-weight:780}
+
+  .axes{display:grid; gap:7px; grid-template-columns:1fr}
+  @media(min-width:560px){ .axes{grid-template-columns:1fr 1fr} }
+  .ax{border:1px solid var(--line); background:var(--card2); border-radius:10px; padding:8px 10px; min-width:0}
+  .ax b{display:block; font-size:11.5px; font-weight:800; color:var(--ink); line-height:1.4}
+  .ax span{display:block; font-size:10.5px; color:var(--muted); line-height:1.55; margin-top:2px}
+
+  .duo{display:grid; gap:6px; margin:8px 0 10px}
+  .duo .r{display:grid; grid-template-columns:46px minmax(0,1fr); gap:8px; border:1px solid var(--line); background:var(--card2); border-radius:9px; padding:7px 9px}
+  .duo .r b{font-size:10.5px; font-weight:800; color:var(--accent); letter-spacing:.02em; line-height:1.5}
+  .duo .r p{margin:0; font-size:11.5px; color:var(--ink2); line-height:1.55}
+  .duo .r p em{font-style:normal; color:var(--faint)}
+
+  .chain{display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:2px 0 4px}
+  .chain span{
+    font-size:10px; font-weight:750; color:var(--ink2); background:var(--card3);
+    border:1px solid var(--line2); border-radius:6px; padding:3px 7px;
+  }
+  .chain i{font-style:normal; color:var(--accent); font-weight:800; font-size:10px}
+
+  /* ── Lesson Learned 체크 ───────────────── */
+  .ll{display:grid; gap:8px}
+  .llrow{border:1px solid var(--line); background:var(--card2); border-radius:10px; padding:9px 10px; transition:border-color .15s, background .15s}
+  .llrow[data-st="ok"]{border-color:var(--ok-line); background:var(--ok-bg)}
+  .llrow[data-st="na"]{border-color:var(--line); background:var(--card3)}
+  .llrow .lt{display:flex; align-items:baseline; gap:6px; margin-bottom:2px}
+  .llrow .ln{font-size:9.5px; font-weight:800; color:var(--faint); letter-spacing:.05em}
+  .llrow .lb{font-size:12px; font-weight:780; color:var(--ink); line-height:1.45}
+  .llrow p{margin:0 0 7px; font-size:11px; color:var(--muted); line-height:1.55}
+  .llrow .seg button{padding:5px 9px; font-size:10.5px}
+  .llsum{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:9px; padding-top:9px; border-top:1px dashed var(--line)}
+  .llsum .badge{font-size:11.5px}
+
+  /* ── 11개 모듈 아코디언 ────────────────── */
+  .e2efilter{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px}
+  .accwrap{display:grid; gap:8px}
+  .acc{border:1px solid var(--line); border-radius:11px; background:var(--card); overflow:hidden}
+  .acc summary{
+    display:flex; align-items:center; gap:8px; padding:10px 12px; cursor:pointer;
+    list-style:none; background:var(--card2); font:inherit;
+  }
+  .acc summary::-webkit-details-marker{display:none}
+  .acc summary .ano{flex:0 0 auto; font-size:9.5px; font-weight:800; color:var(--accent); letter-spacing:.06em}
+  .acc summary .at{flex:1 1 auto; min-width:0; font-size:12.5px; font-weight:750; color:var(--ink); letter-spacing:-.01em; line-height:1.4}
+  .acc summary .atag{
+    flex:0 0 auto; font-size:9px; font-weight:750; color:var(--slate);
+    background:var(--card3); border:1px solid var(--line); border-radius:6px; padding:2px 6px;
+  }
+  .acc summary .aar{flex:0 0 auto; color:var(--faint); font-size:10px; font-weight:800}
+  .acc summary .aar::after{content:"▾"}
+  .acc[open] summary{border-bottom:1px solid var(--line)}
+  .acc[open] summary .aar::after{content:"▴"}
+  .acc summary:focus-visible{outline:2px solid var(--accent-line); outline-offset:-2px}
+  .acc-b{padding:11px 13px 12px}
+  .acc-b .numlist li{font-size:12px}
+  .acc-b .cnote{margin:9px 0 0; font-size:11px; color:var(--faint); line-height:1.55}
+  .acc-b .cnote b{color:var(--muted)}
+
+  /* ── RTY 위젯 ──────────────────────────── */
+  .rtyline{border:1px solid var(--line); border-radius:11px; background:var(--card2); padding:10px 11px; margin-top:9px}
+  .rty-h{display:flex; align-items:center; gap:8px; margin-bottom:7px; flex-wrap:wrap}
+  .rty-h b{font-size:12.5px; font-weight:800; color:var(--ink)}
+  .rty-h span{font-size:10.5px; color:var(--muted)}
+  .rty-ins{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px}
+  @media(min-width:640px){ .rty-ins{grid-template-columns:repeat(4,minmax(0,1fr))} }
+  .rty-in{min-width:0}
+  .rty-in label{display:block; font-size:9.5px; font-weight:750; color:var(--muted); margin-bottom:3px; line-height:1.3}
+  .rty-in input{height:36px; font-size:13.5px; padding:0 8px; text-align:right; font-variant-numeric:tabular-nums}
+  .rty-res{display:flex; align-items:baseline; gap:8px; margin-top:9px; flex-wrap:wrap}
+  .rty-res .rv{font-size:23px; font-weight:800; letter-spacing:-.03em; color:var(--accent); font-variant-numeric:tabular-nums}
+  .rty-res .rs{font-size:11px; color:var(--muted); line-height:1.5; min-width:0}
+  .rtyline.best{border-color:var(--accent-line); background:var(--accent-soft)}
+  .rtyline.best .rty-h b{color:var(--accent)}
+  .rtycmp{
+    display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:10px;
+    border:1px solid var(--accent-line); background:var(--accent-soft); border-radius:9px;
+    padding:8px 11px; font-size:11.5px; font-weight:700; color:var(--accent); line-height:1.55;
+  }
+  .rtycmp b{color:var(--ink)}
+
+  /* ── 얼리 워닝 ─────────────────────────── */
+  .ewdays{display:flex; gap:7px}
+  .ewmeter{height:8px; background:var(--card3); border-radius:99px; overflow:hidden; margin:11px 0 7px}
+  .ewmeter i{display:block; height:100%; width:0; background:var(--ok-fg); border-radius:99px; transition:width .25s, background .25s}
+  .ewgrade{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:2px}
+  .ewgrade .badge{font-size:12px}
+  .ewact{margin:8px 0 0; font-size:12px; color:var(--ink2); line-height:1.62}
+  .ewact b{color:var(--ink)}
+  .trend{display:grid; gap:7px; grid-template-columns:1fr; margin-top:4px}
+  @media(min-width:680px){ .trend{grid-template-columns:1fr 1fr} }
+  .trend label{
+    display:flex; gap:8px; align-items:flex-start; font-size:11.5px; color:var(--ink2);
+    border:1px solid var(--line); background:var(--card2); border-radius:9px; padding:7px 9px;
+    line-height:1.5; cursor:pointer; min-width:0;
+  }
+  .trend input{margin:3px 0 0; accent-color:var(--accent); color:var(--ink); flex:0 0 auto; width:15px; height:15px}
+  .trend label.on{border-color:var(--accent-line); background:var(--accent-soft)}
+  .trendsum{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px;
+    padding-top:9px; border-top:1px dashed var(--line); font-size:11.5px; color:var(--muted); line-height:1.55;
+  }
+  .trendsum b{color:var(--ink); font-weight:800}
+
+  /* ── 클레임 프로토콜 ───────────────────── */
+  .proto{display:grid; gap:9px; counter-reset:pp}
+  .proto .p{display:grid; grid-template-columns:22px minmax(0,1fr); gap:9px}
+  .proto .p::before{
+    counter-increment:pp; content:counter(pp);
+    width:22px; height:22px; border-radius:50%; background:var(--panel); color:var(--badge-fg);
+    display:grid; place-items:center; font-size:10px; font-weight:800; margin-top:1px;
+  }
+  .proto .p b{display:block; font-size:12px; font-weight:800; color:var(--ink); line-height:1.45}
+  .proto .p span{display:block; font-size:11px; color:var(--muted); line-height:1.55; margin-top:1px}
+  .trace{display:flex; flex-wrap:wrap; gap:5px; margin:10px 0 2px}
+  .trace span{font-size:10px; font-weight:700; color:var(--slate); background:var(--card3); border:1px solid var(--line); border-radius:6px; padding:3px 7px}
+  .protojump{display:flex; gap:6px; flex-wrap:wrap; margin-top:11px}
+
+  @media(max-width:600px){
+    .sec-mid{font-size:13px; margin:18px 0 9px}
+    .pipecard{padding:14px}
+    .pipedetail{padding:12px}
+    .pd-kv{grid-template-columns:1fr}
+    .pd-kv div{padding:6px 9px}
+    .mod{padding:14px}
+    .rty-res .rv{font-size:21px}
+    .acc summary{padding:9px 11px}
+    .acc summary .at{font-size:12px}
+  }
 </style>
 <script>
   /* 저장된 테마를 첫 페인트 전에 적용 — 다크/소프트 전환 시 깜빡임 없음 */
@@ -769,39 +949,35 @@
     </span>
   </div>
   <nav class="snav" role="tablist" aria-label="도구 선택" aria-orientation="vertical">
-      <button class="tab on" id="t-aql" role="tab" aria-selected="true" aria-controls="v-aql" data-view="aql">
+      <button class="tab on" id="t-e2e" role="tab" aria-selected="true" aria-controls="v-e2e" data-view="e2e" data-key="0">
+        <span class="n">00</span><span class="l">전체 품질 흐름 (E2E)</span><span class="e">E2E Closed Loop</span>
+      </button>
+      <button class="tab" id="t-aql" role="tab" aria-selected="false" aria-controls="v-aql" data-view="aql" data-key="1">
         <span class="n">01</span><span class="l">AQL·Cpk</span><span class="e">Sampling · Capability</span>
       </button>
-      <button class="tab" id="t-ck" role="tab" aria-selected="false" aria-controls="v-ck" data-view="ck">
+      <button class="tab" id="t-ck" role="tab" aria-selected="false" aria-controls="v-ck" data-view="ck" data-key="2">
         <span class="n">02</span><span class="l">4신·8D·4M</span><span class="e">Change Point</span>
       </button>
-      <button class="tab" id="t-dict" role="tab" aria-selected="false" aria-controls="v-dict" data-view="dict">
+      <button class="tab" id="t-dict" role="tab" aria-selected="false" aria-controls="v-dict" data-view="dict" data-key="3">
         <span class="n">03</span><span class="l">규격 영어</span><span class="e">Quality English</span>
       </button>
-      <button class="tab" id="t-plc" role="tab" aria-selected="false" aria-controls="v-plc" data-view="plc">
+      <button class="tab" id="t-plc" role="tab" aria-selected="false" aria-controls="v-plc" data-view="plc" data-key="4">
         <span class="n">04</span><span class="l">큰 PLC 지도</span><span class="e">Swimlane Map</span>
       </button>
-      <button class="tab" id="t-audit" role="tab" aria-selected="false" aria-controls="v-audit" data-view="audit">
+      <button class="tab" id="t-audit" role="tab" aria-selected="false" aria-controls="v-audit" data-view="audit" data-key="5">
         <span class="n">05</span><span class="l">심사 대응</span><span class="e">Audit Readiness</span>
       </button>
-      <button class="tab" id="t-copq" role="tab" aria-selected="false" aria-controls="v-copq" data-view="copq">
+      <button class="tab" id="t-copq" role="tab" aria-selected="false" aria-controls="v-copq" data-view="copq" data-key="6">
         <span class="n">06</span><span class="l">경영진 요약</span><span class="e">Executive · COPQ</span>
       </button>
   </nav>
-  <a class="spc-link" href="https://claude.ai/artifact/9T1WTtaC6k4ejagZHLQ566" target="_blank" rel="noopener noreferrer">
-    <span class="spc-ico" aria-hidden="true">🎛️</span>
-    <span class="spc-tx">
-      <b>3D 프레스 SPC 시뮬레이터 ↗</b>
-      <small>Punching · New tab</small>
-    </span>
-  </a>
   <div class="side-foot">
     <p class="side-k">화면 테마</p>
     <div class="theme" id="themeBar" role="group" aria-label="화면 테마 선택">
       <button type="button" data-theme="dark" class="on" aria-pressed="true"><span class="dot"></span>🌙 다크 그레이</button>
       <button type="button" data-theme="soft" aria-pressed="false"><span class="dot"></span>☀️ 소프트 그레이</button>
     </div>
-    <p class="side-hint"><b>단축키</b> <kbd>1</kbd>~<kbd>6</kbd> 메뉴 이동</p>
+    <p class="side-hint"><b>단축키</b> <kbd>0</kbd>~<kbd>6</kbd> 메뉴 이동</p>
   </div>
 </aside>
 
@@ -815,9 +991,6 @@
       </span>
     </div>
     <div class="top-right">
-      <a class="spc-mini" href="https://claude.ai/artifact/9T1WTtaC6k4ejagZHLQ566" target="_blank" rel="noopener noreferrer" aria-label="3D 프레스 SPC 시뮬레이터 — 새 창">
-        <span class="em" aria-hidden="true">🎛️</span><span>3D SPC</span><span class="arw" aria-hidden="true">↗</span>
-      </a>
       <div class="theme-mini" id="themeMini" role="group" aria-label="화면 테마 선택">
         <button type="button" data-theme="dark" class="on" aria-label="다크 그레이 테마" title="다크 그레이">🌙</button>
         <button type="button" data-theme="soft" aria-label="소프트 그레이 테마" title="소프트 그레이">☀️</button>
@@ -825,19 +998,245 @@
     </div>
   </div>
   <nav class="mtabs" role="tablist" aria-label="도구 선택">
-      <button class="mtab on" role="tab" aria-selected="true" aria-controls="v-aql" data-view="aql">01 AQL·Cpk</button>
-      <button class="mtab" role="tab" aria-selected="false" aria-controls="v-ck" data-view="ck">02 4신·8D·4M</button>
-      <button class="mtab" role="tab" aria-selected="false" aria-controls="v-dict" data-view="dict">03 규격 영어</button>
-      <button class="mtab" role="tab" aria-selected="false" aria-controls="v-plc" data-view="plc">04 PLC 지도</button>
-      <button class="mtab" role="tab" aria-selected="false" aria-controls="v-audit" data-view="audit">05 심사 대응</button>
-      <button class="mtab" role="tab" aria-selected="false" aria-controls="v-copq" data-view="copq">06 경영진</button>
+      <button class="mtab on" role="tab" aria-selected="true" aria-controls="v-e2e" data-view="e2e" data-key="0">00 E2E 전체 흐름</button>
+      <button class="mtab" role="tab" aria-selected="false" aria-controls="v-aql" data-view="aql" data-key="1">01 AQL·Cpk</button>
+      <button class="mtab" role="tab" aria-selected="false" aria-controls="v-ck" data-view="ck" data-key="2">02 4신·8D·4M</button>
+      <button class="mtab" role="tab" aria-selected="false" aria-controls="v-dict" data-view="dict" data-key="3">03 규격 영어</button>
+      <button class="mtab" role="tab" aria-selected="false" aria-controls="v-plc" data-view="plc" data-key="4">04 PLC 지도</button>
+      <button class="mtab" role="tab" aria-selected="false" aria-controls="v-audit" data-view="audit" data-key="5">05 심사 대응</button>
+      <button class="mtab" role="tab" aria-selected="false" aria-controls="v-copq" data-view="copq" data-key="6">06 경영진</button>
   </nav>
 </header>
 
 <main class="wrap">
 
   <!-- ══════════ 1. AQL · Cpk ══════════ -->
-  <section class="view active" id="v-aql" role="tabpanel" aria-label="AQL·Cpk">
+  <!-- ══════════ 0. 전체 품질 흐름 (E2E) ══════════ -->
+  <section class="view active e2e" id="v-e2e" role="tabpanel" aria-label="전체 품질 흐름 (E2E)">
+    <div class="sec-head">
+      <p class="eyebrow">00 · End-to-End Closed Loop</p>
+      <h2>전체 품질 흐름 — 개발부터 시장 클레임까지 한 바퀴</h2>
+      <p class="sub">개발 → 양산·IQC → 출하 → 시장출시 → 얼리 워닝 → 시장 클레임이 다시 ①의 과거차 실패사례(Lesson Learned)로 돌아오는 Closed Loop입니다. 단계를 누르면 그 단계에서 실제로 하는 일·산출물·이동할 도구가 아래에 나옵니다.</p>
+    </div>
+
+    <!-- ── 1. 6단계 파이프라인 ── -->
+    <article class="card pipecard">
+      <h3 class="card-t">6단계 E2E Closed-Loop 파이프라인 <span class="hint">단계를 누르면 상세가 바뀝니다</span></h3>
+      <p class="card-d">한 단계만 잘해도 루프가 끊기면 같은 불량이 다음 모델에서 반복됩니다. ⑥에서 나온 클레임 결과가 ①의 도면·DFMEA·PFMEA로 다시 들어와야 루프가 닫힙니다.</p>
+      <div class="pipegrid" id="pipeGrid" role="tablist" aria-label="E2E 6단계"></div>
+      <div class="pipedetail" id="pipeDetail" aria-live="polite"></div>
+    </article>
+
+    <!-- ── 2. 개발 4대 모듈 ── -->
+    <h3 class="sec-mid">개발 단계 — 4대 핵심 실무 모듈 <small>Design &amp; Development</small></h3>
+    <div class="modgrid">
+
+      <article class="mod" id="llCard">
+        <div class="mod-h"><span class="mod-no">D1</span><h3>과거차·이전모델 실패사례(Lesson Learned) 점검</h3></div>
+        <span class="men">Lesson Learned Review</span>
+        <p class="mod-d">신규 개발 착수 시 이전·유사 모델의 수입불량·공정트러블·시장클레임·고객 Audit 지적 이력을 도면·DFMEA·PFMEA에 사전 대조해 재발방지 반영 여부를 확인합니다. 4항목 모두 확인해야 개발 착수가 닫힙니다.</p>
+        <div class="ll" id="llList">
+          <div class="llrow" data-i="0" data-st="todo">
+            <div class="lt"><span class="ln">01</span><span class="lb">수입불량·공정트러블 이력 대조</span></div>
+            <p>이전·유사 모델의 IQC 수입불량과 라인 트러블 이력을 뽑아, 같은 특성이 이번 도면·DFMEA에 재발방지로 반영됐는지 확인.</p>
+            <div class="seg" role="group" aria-label="01 반영 여부">
+              <button type="button" data-s="ok">반영</button><button type="button" data-s="todo" class="on">미확인</button><button type="button" data-s="na">해당없음</button>
+            </div>
+          </div>
+          <div class="llrow" data-i="1" data-st="todo">
+            <div class="lt"><span class="ln">02</span><span class="lb">시장 클레임·고객 Audit 지적 대조</span></div>
+            <p>클레임 8D·고객 Audit 지적사항을 PFMEA·관리계획서(Control Plan)에 반영하고, 검사기준서까지 내려갔는지 확인.</p>
+            <div class="seg" role="group" aria-label="02 반영 여부">
+              <button type="button" data-s="ok">반영</button><button type="button" data-s="todo" class="on">미확인</button><button type="button" data-s="na">해당없음</button>
+            </div>
+          </div>
+          <div class="llrow" data-i="2" data-st="todo">
+            <div class="lt"><span class="ln">03</span><span class="lb">도면 · FMEA · 관리계획서 3종 정합</span></div>
+            <p>같은 CTQ/CTF 특성이 도면(풍선번호) → FMEA → 관리계획서 → 검사기준서에 같은 번호·같은 기준으로 연결되는지.</p>
+            <div class="seg" role="group" aria-label="03 반영 여부">
+              <button type="button" data-s="ok">반영</button><button type="button" data-s="todo" class="on">미확인</button><button type="button" data-s="na">해당없음</button>
+            </div>
+          </div>
+          <div class="llrow" data-i="3" data-st="todo">
+            <div class="lt"><span class="ln">04</span><span class="lb">신규 4M 변경 사전 검증 계획</span></div>
+            <p>신규 원소재·도금업체·금형 수리/이관 등 4M 변경이 있으면 사전 승인과 특별 재검증(신뢰성·ISIR) 계획이 잡혔는지.</p>
+            <div class="seg" role="group" aria-label="04 반영 여부">
+              <button type="button" data-s="ok">반영</button><button type="button" data-s="todo" class="on">미확인</button><button type="button" data-s="na">해당없음</button>
+            </div>
+          </div>
+        </div>
+        <div class="llsum" id="llSum" aria-live="polite"></div>
+      </article>
+
+      <article class="mod" id="relCard">
+        <div class="mod-h"><span class="mod-no">D2</span><h3>개발 단계 신뢰성 시험 4대 축</h3></div>
+        <span class="men">Design Verification · DVP</span>
+        <p class="mod-d">양산 전에 설계가 버티는 한계를 숫자로 남깁니다. 4대 축을 모두 통과해야 ISIR·양산 이관을 열 수 있습니다.</p>
+        <div class="axes">
+          <div class="ax"><b>환경 Environment</b><span>열충격 · 항온항습 85℃/85% · 염수분무 · IP 방수방진</span></div>
+          <div class="ax"><b>기계 Mechanical</b><span>진동 · 낙하 · 삽발력 · 굴곡/마모</span></div>
+          <div class="ax"><b>전기·수명 Electrical</b><span>접촉저항 LLCR · 내전압 · 통전발열 · 가속수명 ALT/HALT</span></div>
+          <div class="ax"><b>규제·초도 Regulatory</b><span>RoHS/REACH · UL94 · ISIR 전수치수 · Ppk ≥ 1.67 · MSA GRR</span></div>
+        </div>
+        <p class="cnote" style="margin:9px 0 0;font-size:11px;color:var(--faint);line-height:1.55">시험 조건·판정 기준은 고객 사양과 과거차 실패 이력으로 정하고, 단축 시험은 <b style="color:var(--muted)">가속계수 근거</b>를 남깁니다.</p>
+      </article>
+
+      <article class="mod" id="drawCard">
+        <div class="mod-h"><span class="mod-no">D3</span><h3>도면 검증(Drawing Review) &amp; CTQ·CTF 선정</h3></div>
+        <span class="men">CTQ · CTF · GD&amp;T</span>
+        <p class="mod-d">도면 한 장이 검사기준서·성적서·측정기까지 이어지도록 5가지를 확인하고, 관리할 특성을 CTQ/CTF로 못 박습니다.</p>
+        <ul class="numlist">
+          <li><b>도번·Rev 일치 및 구도면 회수</b> — 작업장·검사대·협력사에 도는 도면이 모두 최신 Rev인지, 구도면은 회수됐는지.</li>
+          <li><b>CTQ·CTF 4대 선정 기준</b> — 고객 SC/CC · 조립/기능 간섭 · 과거 유사 클레임 · 공정 산포 다발 부위. 선정한 CTQ/CTF를 <b>CTP(공정핵심인자) → PFMEA → 관리계획서(Control Plan) → 검사기준서</b>로 연결.</li>
+          <li><b>GD&amp;T·데이텀(A-B-C)</b> — 도면의 데이텀과 실제 지그·CMM 측정 기준이 일치하는지(측정 자세가 다르면 같은 치수도 다른 값).</li>
+          <li><b>풍선번호(Ballooning) 1:1 매칭</b> — 풍선번호 ↔ 성적서 항목 ↔ 측정기(1/10 법칙·GRR) 가 1:1로 맞는지.</li>
+          <li><b>재질·도금두께·버(Burr)·주석 확인</b> — 도금 두께/밀착력, 버 발생 부위, 주석/얼룩 등 외관 항목을 도면과 대조.</li>
+        </ul>
+        <div class="duo">
+          <div class="r"><b>CTQ</b><p>품질핵심 — 핵심치수 · 도금(두께·밀착력) · 외관 <em>(Cpk·전수/샘플링)</em></p></div>
+          <div class="r"><b>CTF</b><p>기능핵심 — 삽발력 · 접촉저항 · 기밀 · 락킹강도 <em>(기능검사·ORT)</em></p></div>
+        </div>
+        <div class="chain">
+          <span>CTQ·CTF</span><i>→</i><span>CTP</span><i>→</i><span>PFMEA</span><i>→</i><span>Control Plan</span><i>→</i><span>검사기준서</span>
+        </div>
+      </article>
+
+      <article class="mod" id="capexCard">
+        <div class="mod-h"><span class="mod-no">D4</span><h3>개발·공정 증설 및 캐파(Run-at-Rate) 검증 5단계</h3></div>
+        <span class="men">Capacity · Run-at-Rate</span>
+        <p class="mod-d">증설·신규 금형은 "돌아간다"가 아니라 "계획한 속도로 계속 나온다"를 실측으로 증명해야 양산 승인됩니다.</p>
+        <ul class="numlist">
+          <li><b>연속 4~8시간 풀가동 실측</b> — OEE와 실효 UPH를 실제 가동으로 측정(이론 UPH 아님).</li>
+          <li><b>설비·금형/캐비티별 독립 Cpk</b> — 신규 설비·캐비티마다 Cpk ≥ 1.33(초기 Ppk ≥ 1.67) 및 설비 간 편차 확인.</li>
+          <li><b>병목 공정 밸런싱</b> — 세척·도금·비전검사 등 병목의 사이클타임과 검사 캐파를 앞뒤 공정에 맞춤.</li>
+          <li><b>스페어 치공구·유틸리티 여유율</b> — 전력·에어·물류·치공구 예비가 실제 여유율로 확보됐는지.</li>
+          <li><b>증설 교대 인력 자격인증 및 고객 4M 승인</b> — 신규 인력 Skill 인증과 고객사 4M 변경 승인 완료.</li>
+        </ul>
+      </article>
+
+    </div>
+
+    <!-- ── 3. 양산·공정·현장 통제 11개 모듈 ── -->
+    <h3 class="sec-mid">양산 · 공정 · 현장 통제 — 11개 실무 모듈 <small>Production Control</small></h3>
+    <div class="e2efilter" id="e2eFilter" role="group" aria-label="모듈 분류 필터">
+      <button type="button" class="fbtn on" data-cat="all">전체 <span class="c">11</span></button>
+      <button type="button" class="fbtn" data-cat="rel">신뢰성 <span class="c">1</span></button>
+      <button type="button" class="fbtn" data-cat="proc">공정·프로세스 <span class="c">6</span></button>
+      <button type="button" class="fbtn" data-cat="gate">게이트·승인 <span class="c">2</span></button>
+      <button type="button" class="fbtn" data-cat="people">사람·자격 <span class="c">1</span></button>
+    </div>
+    <div class="accwrap" id="e2eAcc"></div>
+
+    <!-- ── RTY 위젯 ── -->
+    <article class="card" id="rtyCard" style="margin-top:12px">
+      <h3 class="card-t">라인별 RTY(Rolled Throughput Yield) 계산·비교 위젯 <span class="hint">공정별 직행률 입력</span></h3>
+      <p class="card-d">공정별 직행률(FPY)을 넣으면 라인 전체의 실제 누적 직행률 <b>RTY = ∏ FPYᵢ</b> 와 숨은 공장(Hidden Factory: 재작업·폐기 손실률)이 즉시 계산됩니다. 출하 검사만 보면 보이지 않는 손실을 라인끼리 비교하세요.</p>
+      <div class="rtyline" data-line="A" id="rtyA">
+        <div class="rty-h"><b>라인 A</b><span>기존 라인 · 출하 100,000 EA 기준</span></div>
+        <div class="rty-ins">
+          <div class="rty-in"><label for="rtyA0">프레스 FPY %</label><input id="rtyA0" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="99.0"></div>
+          <div class="rty-in"><label for="rtyA1">도금 FPY %</label><input id="rtyA1" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="98.5"></div>
+          <div class="rty-in"><label for="rtyA2">조립 FPY %</label><input id="rtyA2" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="99.2"></div>
+          <div class="rty-in"><label for="rtyA3">검사 FPY %</label><input id="rtyA3" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="99.6"></div>
+        </div>
+        <div class="rty-res"><span class="rv" id="rtyAout">-</span><span class="rs" id="rtyAsub">-</span></div>
+      </div>
+      <div class="rtyline" data-line="B" id="rtyB">
+        <div class="rty-h"><b>라인 B</b><span>신규 라인 · 출하 100,000 EA 기준</span></div>
+        <div class="rty-ins">
+          <div class="rty-in"><label for="rtyB0">프레스 FPY %</label><input id="rtyB0" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="99.6"></div>
+          <div class="rty-in"><label for="rtyB1">도금 FPY %</label><input id="rtyB1" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="99.4"></div>
+          <div class="rty-in"><label for="rtyB2">조립 FPY %</label><input id="rtyB2" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="98.8"></div>
+          <div class="rty-in"><label for="rtyB3">검사 FPY %</label><input id="rtyB3" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="99.8"></div>
+        </div>
+        <div class="rty-res"><span class="rv" id="rtyBout">-</span><span class="rs" id="rtyBsub">-</span></div>
+      </div>
+      <div class="rtycmp" id="rtyCmp"></div>
+    </article>
+
+    <!-- ── 4. 얼리 워닝 & 시장 클레임 ── -->
+    <h3 class="sec-mid">얼리 워닝 · 시장 클레임 대응 <small>Early Warning &amp; Claim</small></h3>
+
+    <div class="grid2">
+      <article class="card" id="ewCard">
+        <h3 class="card-t">얼리 워닝 조기경보 판정기 <span class="hint">출시 30·90일</span></h3>
+        <p class="card-d">출시 경과 기간, 출하 수량, 초기 불량 건수를 넣으면 FFR(초기 불량률, %/PPM)과 경보 등급이 바로 나옵니다.</p>
+
+        <div class="field">
+          <label>출시 경과 기간 <span>(일)</span></label>
+          <div class="ewdays" id="ewDays" role="group" aria-label="출시 경과 기간">
+            <button type="button" class="pill on" data-d="30">30일</button>
+            <button type="button" class="pill" data-d="90">90일</button>
+          </div>
+        </div>
+
+        <div class="two">
+          <div class="field">
+            <label for="ewQty">출하 수량 <span>(EA)</span></label>
+            <div class="inwrap"><input id="ewQty" type="number" inputmode="numeric" min="1" step="1000" value="200000"><span class="unit">EA</span></div>
+          </div>
+          <div class="field">
+            <label for="ewDef">초기 불량 건수 <span>(EA)</span></label>
+            <div class="inwrap"><input id="ewDef" type="number" inputmode="numeric" min="0" step="10" value="300"><span class="unit">건</span></div>
+          </div>
+        </div>
+
+        <p class="note" id="ewThr"></p>
+      </article>
+
+      <article class="card out" id="ewOut" aria-live="polite">
+        <div class="ewgrade" id="ewGrade"></div>
+        <div class="big2" style="margin-top:0">
+          <div class="num"><span class="k">FFR (초기 불량률)</span><span class="v" id="ewFfr">-</span><span class="s">건수 ÷ 출하 수량</span></div>
+          <div class="num"><span class="k">PPM</span><span class="v" id="ewPpm">-</span><span class="s">백만 개당 불량</span></div>
+        </div>
+        <div class="ewmeter"><i id="ewBar"></i></div>
+        <div class="kv" id="ewKv"></div>
+        <p class="ewact" id="ewAct"></p>
+      </article>
+    </div>
+
+    <article class="card" style="margin-top:12px">
+      <h3 class="card-t">7점 추세 체크리스트 <span class="hint">해당 항목에 체크</span></h3>
+      <p class="card-d">숫자가 기준 안이어도 <b>추세</b>가 나쁘면 먼저 봉쇄를 준비합니다. 3개 이상이면 경보를 한 단계 올리고, 5개 이상이면 FFR과 무관하게 즉시 봉쇄 검토입니다.</p>
+      <div class="trend" id="ewTrend">
+        <label><input type="checkbox" value="1"><span>최근 7일 연속 FFR이 상승하고 있다</span></label>
+        <label><input type="checkbox" value="1"><span>특정 로트(LOT) 한 곳에서 스파이크가 터졌다</span></label>
+        <label><input type="checkbox" value="1"><span>특정 라인·설비에 불량이 몰린다</span></label>
+        <label><input type="checkbox" value="1"><span>4M 변경(원소재·금형·업체) 직후부터 발생했다</span></label>
+        <label><input type="checkbox" value="1"><span>특정 공정·치수 항목 한 곳에 집중된다</span></label>
+        <label><input type="checkbox" value="1"><span>야간조·특정 교대에 편중된다</span></label>
+        <label><input type="checkbox" value="1"><span>NTF(무결함) 비율이 급감하고 있다 (진성 불량 증가 신호)</span></label>
+      </div>
+      <div class="trendsum" id="ewTrendSum" aria-live="polite"></div>
+    </article>
+
+    <article class="card" id="claimCard" style="margin-top:12px">
+      <h3 class="card-t">시장 클레임 대응 프로토콜 <span class="hint">재현 → 분리 → 봉쇄 → 8D</span></h3>
+      <p class="card-d">클레임이 들어오면 원인 추정부터 하지 않습니다. 재현시험으로 <b>진성 불량</b>과 <b>NTF(No Trouble Found)</b>를 먼저 분리하고, 추적성으로 봉쇄 범위를 핀셋처럼 좁힙니다.</p>
+      <div class="proto">
+        <div class="p"><div><b>재현시험</b><span>고객이 본 현상을 사내에서 같은 조건(온도·습도·조립 자세·측정기)으로 재현. 재현율과 조건을 기록.</span></div></div>
+        <div class="p"><div><b>진성 불량 vs NTF 분리</b><span>진성 = 실제 불량(설계·재료·공정) / NTF = 고객 라인·검사 오판·취급 문제. NTF로 몰면 진성 불량을 놓칩니다.</span></div></div>
+        <div class="p"><div><b>식별·추적성·MES 기반 핀셋 로트 봉쇄</b><span>원자재 LOT ↔ 개체 QR/바코드·Cell ID를 1:1로 매핑해 영향 로트만 좁게 잠급니다.</span></div></div>
+        <div class="p"><div><b>8D · COPQ 연동</b><span>봉쇄(D3) → 근본원인(D4) → 영구대책(D5) → 재발방지(D7). 손실은 COPQ로 계산하고, 결과는 Lesson Learned로 ①에 재유입.</span></div></div>
+      </div>
+      <div class="trace">
+        <span>전 공정 OK 미스캔 시 Bypass 차단 인터락</span>
+        <span>마킹 등급·내구성(레지스트리·열경화)</span>
+        <span>부적합품 적색 격리</span>
+        <span>4M 변경품 태그</span>
+        <span>모의 역추적 테스트</span>
+        <span>개체 QR ↔ LOT 족보 매핑</span>
+      </div>
+      <div class="protojump">
+        <button type="button" class="btn primary pgo" data-go="ck">02 8D 초안 작성</button>
+        <button type="button" class="btn pgo" data-go="copq">06 COPQ 손실 계산</button>
+        <button type="button" class="btn pgo" data-go="aql">01 AQL·Cpk 재확인</button>
+      </div>
+    </article>
+  </section>
+
+  <section class="view" id="v-aql" role="tabpanel" aria-label="AQL·Cpk">
     <div class="sec-head">
       <p class="eyebrow">01 · Sampling &amp; Capability</p>
       <h2>AQL 샘플링 · Cpk 공정능력 계산</h2>
@@ -1432,6 +1831,9 @@
     if (name === "copq"){
       renderCopq();
     }
+    if (name === "e2e"){
+      renderE2E();
+    }
   }
   navItems.forEach(function(t){
     t.addEventListener("click", function(){ showView(t.getAttribute("data-view")); });
@@ -1459,15 +1861,19 @@
     b.addEventListener("click", function(){ applyTheme(b.getAttribute("data-theme"), true); });
   });
 
-  /* 키보드 단축키 1~6 (메뉴 개수만큼) */
+  /* 키보드 단축키 — 메뉴 번호와 같은 키 (0: E2E, 1~6: 01~06) */
   document.addEventListener("keydown", function(ev){
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
     var t = ev.target;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
     var k = ev.key;
-    if (k >= "1" && k <= String(VIEWS.length)){
+    var hit = null;
+    navItems.forEach(function(x){
+      if (hit === null && x.getAttribute("data-key") === k) hit = x.getAttribute("data-view");
+    });
+    if (hit){
       ev.preventDefault();
-      showView(VIEWS[Number(k) - 1]);
+      showView(hit);
     }
   });
 
@@ -3122,6 +3528,478 @@
   });
 
   /* ══════════════════════════════════════════
+     0-0. 전체 품질 흐름 (E2E) — 6단계 파이프라인
+     ══════════════════════════════════════════ */
+  var E2E_STAGES = [
+    {
+      no: "①", title: "개발 · 설계", en: "Design & Development",
+      sum: "도면·사양으로 요구를 고정하고, 과거 실패를 미리 대조해 CTQ/CTF를 뽑은 뒤 신뢰성 시험과 캐파 검증으로 양산 이관 여부를 결정합니다. 여기서 놓친 것이 양산 후 가장 비싼 실패비용이 됩니다.",
+      kpi: [["설계검증(DVP)", "완료율 100%"], ["ISIR 초도", "Ppk ≥ 1.67"], ["미해결 리스크", "0건"]],
+      items: [
+        "PLC 초기 단계에서 고객 요구·SC/CC·법규 요구를 도면·사양서로 확정 (P0~P2)",
+        "과거차·이전모델 실패사례(Lesson Learned)를 도면·DFMEA·PFMEA에 사전 대조",
+        "CTQ(핵심치수·도금·외관) / CTF(삽발력·접촉저항·기밀·락킹강도) 선정 → CTP → PFMEA → 관리계획서",
+        "GD&T·데이텀(A-B-C)과 실제 지그/CMM 측정 기준 일치, 풍선번호 ↔ 성적서 ↔ 측정기 1:1",
+        "신뢰성 시험 4대 축(환경·기계·전기·수명·규제)으로 DVP 수행",
+        "금형·설비 증설 시 Run-at-Rate로 실효 UPH·캐파·캐비티별 Cpk 검증",
+        "ISIR 전수치수·Ppk ≥ 1.67·MSA GRR 통과 후 양산 이관"
+      ],
+      out: ["도면(Rev 관리)", "DFMEA · PFMEA", "CTQ·CTF 목록", "신뢰성 시험 성적서", "ISIR · PPAP", "Run-at-Rate 결과"],
+      loop: "→ ②로 넘기는 조건: ISIR 승인 + 신뢰성 시험 합격 + 관리계획서 확정. 하나라도 비면 양산 이관을 열지 않습니다.",
+      jump: [["plc", "04 큰 PLC 지도"], ["ck", "02 4신·8D·4M"]]
+    },
+    {
+      no: "②", title: "양산 · IQC", en: "SOP & Incoming",
+      sum: "양산 초기 3개월은 가장 위험한 구간입니다. 초기유동을 강화검사로 잡고, IQC·AQL·Cpk와 양산 신뢰성(ORT)으로 공정이 설계 상태를 유지하는지 확인합니다.",
+      kpi: [["초기 3개월", "강화검사 유지"], ["공정능력", "Cpk ≥ 1.33"], ["IQC 수입검사", "AQL 합격"]],
+      items: [
+        "PPAP/ISIR 승인 후 초기 3개월 강화검사 → 정상 전환 기준(불량률·Cpk·클레임 0) 사전 합의",
+        "IQC 수입검사: AQL 샘플링·Cpk 확인, 원소재·도금 코일 로트 관리",
+        "초기유동 관리: 초도 로트 전수/강화 검사, 초기 불량 추이 일별 추적",
+        "양산 신뢰성(ORT) 정기 샘플링: 열충격·항온항습·염수분무·낙하",
+        "Cpk ≥ 1.33 유지, 1.33 미만이면 즉시 100% 전수검사로 전환",
+        "4M 변경점 발생 시 특별 재검증(특별 ORT·ISIR)과 고객 승인"
+      ],
+      out: ["관리계획서(Control Plan)", "IQC 성적서", "ORT 결과 보고서", "초기유동 추이"],
+      loop: "→ ③으로 넘기는 조건: 초기 로트가 기준선 안에서 안정(3일 연속 이상)되고, ORT·기능검사가 합격할 때.",
+      jump: [["aql", "01 AQL·Cpk"], ["ck", "02 4신·8D·4M"]]
+    },
+    {
+      no: "③", title: "출하 · OQC", en: "Outgoing QC",
+      sum: "고객에게 나가는 마지막 관문입니다. 성적서 숫자와 실제 측정이 1:1로 맞고, 실수방지(Fool-Proof)가 작동하며, 포장·라벨이 맞아야 유출이 0이 됩니다.",
+      kpi: [["출하 유출", "0건"], ["성적서 오류", "0건"], ["OQC 합격률", "100%"]],
+      items: [
+        "OQC 출하검사: AQL 샘플링 + 기능검사(도통·접촉저항·내전압·체결·기밀·Go/No-Go)",
+        "Cpk 기반 전수/샘플링 전환 기준 적용 (≥1.67 완화, 1.33~1.67 정상, <1.33 전수)",
+        "Fool-Proof: 오삽방지 지그, NG 시 강제 인터락 정지, 바코드 이종혼입 차단",
+        "교대별 NG 마스터 샘플 검증 — 검사기 기준이 교대마다 흔들리지 않는지 확인",
+        "출하 성적서(CoA) 발행·판정, 풍선번호 ↔ 측정값 1:1 대조",
+        "포장·팔레트 결속·라벨(바코드·중량) 최종 확인 후 출하"
+      ],
+      out: ["출하 성적서(CoA)", "검사 기록", "포장 검증 기록", "출하 로트 추적표"],
+      loop: "→ ④로 넘기는 조건: 성적서·라벨·포장이 모두 맞고, 출하 로트의 추적성이 확보된 상태.",
+      jump: [["aql", "01 AQL·Cpk"], ["ck", "02 4신·8D·4M"]]
+    },
+    {
+      no: "④", title: "시장 출시", en: "Launch",
+      sum: "출시 직후는 고객 라인에서 처음으로 대량 조건을 만나는 구간입니다. 초도 대응 체계와 추적성을 미리 깔아 두어야 문제가 생겼을 때 하루 안에 움직입니다.",
+      kpi: [["출시 후 30일", "클레임 0건"], ["초도 대응", "24시간 이내"], ["초도 로트", "추적성 확보"]],
+      items: [
+        "초도 출하 대응 체계: 고객 라인 투입일·초도 물량·비상 연락망·대응 인력 고정",
+        "고객 초기 모니터링: 고객 라인 불량·수입검사 결과를 주간으로 공유",
+        "재고·물류: 초도 로트 추적성 확보(개체·LOT), 특급 대응 재고 확보",
+        "4M 변경·설계변경 발생 시 고객 승인과 문서 갱신을 출하 전에 완료",
+        "출시 후 첫 불량은 원인 미확정이어도 24시간 내 현물과 로트를 확보"
+      ],
+      out: ["초도 대응 계획", "주간 모니터링 리포트", "초도 로트 추적표"],
+      loop: "→ ⑤로 넘기는 조건: 초도 로트가 고객 라인에 안착하고, 일별 불량 데이터가 들어오기 시작할 때.",
+      jump: [["audit", "05 심사 대응"], ["copq", "06 경영진 요약"]]
+    },
+    {
+      no: "⑤", title: "얼리 워닝", en: "Early Warning",
+      sum: "출시 30·90일의 FFR(초기 불량률)을 기준선과 비교하고, 7점 추세로 숫자보다 먼저 이상을 잡습니다. 여기서 잡으면 리콜·라인스톱 전에 봉쇄할 수 있습니다.",
+      kpi: [["30일 FFR", "0.10% 미만"], ["경보 대응", "24시간 이내"], ["로트 봉쇄", "영향 범위 한정"]],
+      items: [
+        "출시 30일·90일 FFR(%/PPM)을 일별·주별로 추적",
+        "7점 추세(연속 상승·로트 스파이크·라인 편중·4M 직후 등) 감시",
+        "기준선 초과 시 24시간 내 층별화 원인 조사와 로트 봉쇄 검토",
+        "고객 클레임 접수 전 선제 봉쇄(출하 Hold·선별·선제 통보)",
+        "4M 변경 직후 로트는 별도 강화 모니터링"
+      ],
+      out: ["FFR 추이 기록", "경보 판정 기록", "선제 봉쇄 기록"],
+      loop: "→ ⑥으로 넘어가는 경우: FFR이 기준선을 넘거나, 진성 불량이 확인되어 고객 클레임으로 접수될 때.",
+      jump: [["copq", "06 경영진 요약"], ["aql", "01 AQL·Cpk"]]
+    },
+    {
+      no: "⑥", title: "시장 클레임", en: "Claim & Feed-back",
+      sum: "클레임은 끝이 아니라 다음 모델의 입력입니다. 진성/NTF를 분리하고 추적성으로 봉쇄한 뒤 8D·COPQ로 손실을 계산해, 그 결과를 ①의 과거차 실패사례(Lesson Learned) DB로 되돌립니다.",
+      kpi: [["8D 종결", "30일 이내"], ["재발률", "0건"], ["COPQ", "손실 산정·환류"]],
+      items: [
+        "재현시험 → 진성 불량 vs NTF(No Trouble Found) 분리",
+        "식별·추적성·MES 연계: 원자재 LOT ↔ 개체 QR/바코드·Cell ID 1:1 매핑",
+        "전 공정 OK 미스캔 시 Bypass 차단 인터락, 부적합품 적색 격리, 4M 변경품 태그",
+        "핀셋 로트 봉쇄(Containment) 후 8D: D3 봉쇄 → D4 근본원인 → D5 영구대책 → D7 재발방지",
+        "COPQ 산정: 폐기·재작업·선별·특급운송·배상까지 포함",
+        "고객 Audit 대응용 증빙 정리(추적성·봉쇄·8D)",
+        "Lesson Learned DB 등록 → ① 개발 단계의 도면·DFMEA·PFMEA·관리계획서로 재유입"
+      ],
+      out: ["8D 보고서", "봉쇄 기록", "COPQ 계산서", "Lesson Learned 등록", "모의 역추적 결과"],
+      loop: "↻ Closed Loop: ⑥의 결과(Lesson Learned)가 ①의 과거차 실패사례 점검 항목으로 들어가 다음 개발의 도면·FMEA를 바꿉니다. 이 환류가 없으면 같은 불량이 다음 모델에서 반복됩니다.",
+      jump: [["ck", "02 8D 초안기"], ["copq", "06 COPQ 계산"], ["dict", "03 규격 영어"]]
+    }
+  ];
+
+  /* ── 양산·공정·현장 통제 11개 모듈 ── */
+  var E2E_MODULES = [
+    {
+      no: "M1", cat: "rel", tag: "신뢰성", title: "양산 신뢰성(ORT · Ongoing Reliability Test) 4대 항목",
+      items: [
+        ["정기 샘플링 신뢰성", "월/분기/로트 주기로 열충격·항온항습·염수분무·낙하 단축 재시험을 돌려 양산품이 설계 검증 상태를 유지하는지 확인"],
+        ["금형·도금 열화 추적", "누적 타발 수별 삽발력 변화, 도금 두께/밀착력, 단면 Cross-section을 주기 측정해 열화 곡선 관리"],
+        ["4M 변경점 특별 재검증", "원소재·도금업체·금형 수리/이관 시 재승인(특별 ORT) 없이는 출하하지 않음"],
+        ["공정 연계", "접촉저항·내전압 Trend와 Cpk ≥ 1.33 유지를 확인하고, 하락 시 01 AQL·Cpk로 즉시 연결"]
+      ],
+      note: "정기 ORT는 합격/불합격만 보지 말고 <b>열화 추세</b>를 남기세요. 삽발력이 매 주기 조금씩 떨어지는 것이 금형 수명의 신호입니다."
+    },
+    {
+      no: "M2", cat: "proc", tag: "공정", title: "양산 산포 공정 점검 4원칙",
+      items: [
+        ["설비·금형 캐비티·레인별 층별화 산포 분리", "전체 평균만 보면 설비 간 편차가 묻힙니다. 캐비티·레인별로 나눠 봐야 범인 설비가 보임"],
+        ["원자재/코일 로트 간 계단 변동(Shift) 감시", "로트가 바뀔 때 평균이 계단식으로 이동하는지 관리도로 감시"],
+        ["누적 타발·공구 마모 드리프트(Trend) 추적", "시간에 따라 완만하게 흐르는 마모성 변동을 Trend 규칙으로 감시"],
+        ["Cp vs Cpk 갭(중심 치우침) 감시", "갭이 벌어지면 산포가 아니라 설정값이 틀어진 것 — 01 AQL·Cpk에서 재계산"]
+      ]
+    },
+    {
+      no: "M3", cat: "gate", tag: "게이트", title: "양산이관·초기유동 &amp; 출하(OQC) 게이트",
+      items: [
+        ["PPAP/ISIR 승인과 초기 3개월 강화검사", "정상 전환 기준(불량률·Cpk·클레임)을 사전에 합의하고, 기준을 채웠을 때만 정상 검사로 전환"],
+        ["Cpk 기반 전수/샘플링 전환 기준", "≥1.67 완화 / 1.33~1.67 정상 AQL / <1.33 즉시 100% 전수검사"],
+        ["기능검사", "도통·접촉저항·내전압·체결·기밀·Go/No-Go를 출하 전 100% 또는 샘플링으로 확인"],
+        ["Fool-Proof(실수방지)", "오삽방지 지그, NG 시 강제 인터락 정지, 바코드 이종혼입 차단, 교대별 NG 마스터 샘플 검증"]
+      ]
+    },
+    {
+      no: "M4", cat: "proc", tag: "공정", title: "중요 기능불량 일별 분석 프로세스 (QRQC 5단계)",
+      items: [
+        ["전일 주·야간 기능불량 파레토 Top 3 및 PPM 집계", "아침 QRQC에서 숫자 하나로 시작 — 파레토 Top 3와 PPM"],
+        ["설비·금형·시간대·원자재 로트 층별화 분리", "어디에 몰렸는지 나누기 전에는 원인을 말하지 않음"],
+        ["3현주의 현물 재현", "현물·현장·현상으로 진성 불량과 검사기 오판을 분리"],
+        ["기준선 초과/급등 시 즉시 로트 봉쇄", "원인 확정 전이라도 영향 로트는 먼저 잠금"],
+        ["3일 연속·Top 1 반복 불량은 02 8D로 즉시 승격", "일일 대응으로 끝내지 않고 8D 대책서로 올림"]
+      ]
+    },
+    {
+      no: "M5", cat: "proc", tag: "공정", title: "일반 공정불량 처리 프로세스 (MRB 4종 분기)",
+      items: [
+        ["발견 즉시 적색 태그·격리함 분리", "양품 혼입을 먼저 막고, 그다음 원인을 봄"],
+        ["자사 공정 vs 외주/원자재 귀책 분리", "귀책에 따라 처분과 비용 부담이 달라짐"],
+        ["MRB 4종 처분 판정", "폐기(Scrap) / 승인 재작업(Rework) / 서면 특채(Concession) / 외주 반품(RTV·SCAR)"],
+        ["작업자 원포인트 레슨(OPL) 전파 및 06 COPQ 반영", "같은 자리에서 반복되지 않게 하고, 손실은 COPQ로 집계"]
+      ]
+    },
+    {
+      no: "M6", cat: "proc", tag: "공정", title: "재작업(Rework)품 관리 프로세스",
+      items: [
+        ["사전 승인 없는 임의 재작업 금지", "품질(및 고객) 승인 없는 재작업 금지, 최대 횟수 제한(예: 1회 한정)"],
+        ["별도 재작업 SOP·전용 식별 태그/로트", "정상품과 섞이지 않게 태그·로트를 분리"],
+        ["재작업 후 전 항목 100% 재검사", "2차 손상(스크래치·변형·도금 손상)까지 확인"],
+        ["직행률(FPY)과 재작업률·COPQ 분리 집계", "재작업을 정상 공정에 섞으면 RTY가 실제보다 좋아 보임"]
+      ]
+    },
+    {
+      no: "M7", cat: "gate", tag: "게이트", title: "로트 특채(Deviation/Concession) 5원칙",
+      items: [
+        ["안전·법규·SC/CC·기능 불량은 특채 절대 불가", "이 4가지는 협상 대상이 아님"],
+        ["조립·신뢰성 영향성 평가 데이터 첨부", "영향성 평가 없이 서류만 올리지 않음"],
+        ["고객·품질책임자 서면 승인 필수", "구두 승인 금지 — 반드시 서면"],
+        ["승인 로트·수량·유효기간 한정", "특별 식별 라벨과 추적성 분리"],
+        ["CAPA 기한 동반·동일 항목 연속 특채 금지", "특채가 상시화되면 그것이 곧 만성 불량"]
+      ]
+    },
+    {
+      no: "M8", cat: "proc", tag: "공정", title: "장기재고 재사용 프로세스 5단계",
+      items: [
+        ["보관기한 초과 시 출고 자동 Hold", "품목별 보관기한(도금/수지 6~12개월 등)을 넘기면 시스템에서 잠금"],
+        ["변질 점검", "도금 산화·변색·흡습·고무 경화 등 육안·측정 점검"],
+        ["기능 재검증", "납땜성(Solderability)·접촉저항·삽발력 재측정"],
+        ["1회 한정 유효기간 연장 라벨·우선 소진", "불합격·재열화 로트는 폐기"],
+        ["재검증 로트 추적성 별도 마킹", "고객 규정을 넘는 기한이면 사전 승인"]
+      ]
+    },
+    {
+      no: "M9", cat: "proc", tag: "공정", title: "포장·보관 기준 프로세스 5단계",
+      items: [
+        ["포장 표준 및 운송 시험", "릴·트레이·완충재 표준과 운송 낙하·진동(ISTA) 검증 — 핀 휨·스크래치 방지"],
+        ["ESD·방습·방청", "ESD 차폐, MSL 방습(실리카겔·HIC), 방청 포장"],
+        ["바코드·중량 체크", "내/외박스 바코드 일치 스캔 및 전자저울 중량(과부족) 확인"],
+        ["창고 환경 관리", "온·습도 관리, 바닥 적재 금지, 적재 단수 제한(압착 방지), FIFO"],
+        ["출하 전 팔레트 결속 OQC 확인", "결속·라벨·수량을 출하 직전에 다시 확인"]
+      ]
+    },
+    {
+      no: "M10", cat: "people", tag: "사람", title: "검사·작업자 적격성 및 다기능공 승격 프로세스",
+      items: [
+        ["SOP·기준서 교육 및 시력·색각 검사", "검사원은 교육 이수와 시력·색각 확인 후 배치"],
+        ["외관 Attribute MSA·Gage R&R 실기 인증", "블라인드 샘플 일치율/Kappa와 측정 Gage R&R로 실기 인증"],
+        ["Skill Matrix 4단계 운영", "L1 교육 → L2 지도 → L3 단독 → L4 마스터, 핵심 공정은 다기능공 복수 백업"],
+        ["연 1회 재인증·자격 정지", "불량 유출 시 즉시 자격 정지 후 재시험으로 복귀"]
+      ],
+      note: "핵심 공정의 다기능공이 1명뿐이면 그 사람이 쉬는 날 라인이 멈춥니다. <b>복수 백업</b>이 캐파의 일부입니다."
+    }
+  ];
+
+  var e2eCur = 0;
+  var e2eFilter = "all";
+
+  function e2eRenderPipe(){
+    if (!$("#pipeGrid")) return;
+    $("#pipeGrid").innerHTML = E2E_STAGES.map(function(s, i){
+      var on = (i === e2eCur);
+      return '<button type="button" class="pstage' + (on ? " on" : "") + '" role="tab" aria-selected="' + on + '" data-i="' + i + '">'
+        + '<span class="pn">' + s.no + '</span><b>' + s.title + '</b><span class="pe">' + s.en + '</span></button>';
+    }).join("");
+
+    $$("#pipeGrid .pstage").forEach(function(b){
+      b.addEventListener("click", function(){
+        e2eCur = Number(b.getAttribute("data-i"));
+        e2eRenderPipe();
+      });
+    });
+
+    var s = E2E_STAGES[e2eCur];
+    var html = '<div class="pd-top"><span class="pd-no">' + s.no + '</span>'
+      + '<div class="pd-h"><span class="pd-t">' + s.title + '</span><span class="pd-en">' + s.en + '</span></div></div>'
+      + '<p class="pd-sum">' + s.sum + '</p>'
+      + '<div class="pd-kv">' + s.kpi.map(function(k){
+          return '<div><span>' + k[0] + '</span><b>' + k[1] + '</b></div>';
+        }).join("") + '</div>'
+      + '<div class="pd-grid">'
+      + '  <div><p class="pd-k">이 단계에서 하는 일</p><ul class="pd-l">'
+      + s.items.map(function(t){ return "<li>" + t + "</li>"; }).join("")
+      + '  </ul></div>'
+      + '  <div><p class="pd-k">산출물 · 넘기는 문서</p><div class="pd-out">'
+      + s.out.map(function(t){ return "<span>" + t + "</span>"; }).join("")
+      + '  </div></div>'
+      + '</div>'
+      + '<p class="pd-loop">' + s.loop + '</p>'
+      + '<div class="pd-jump">' + s.jump.map(function(j){
+          return '<button type="button" class="btn primary pgo" data-go="' + j[0] + '">' + j[1] + ' ↗</button>';
+        }).join("") + '</div>';
+    $("#pipeDetail").innerHTML = html;
+
+    $$("#pipeDetail .pgo").forEach(function(b){
+      b.addEventListener("click", function(){ showView(b.getAttribute("data-go")); });
+    });
+  }
+
+  function e2eRenderAcc(){
+    if (!$("#e2eAcc")) return;
+    $$("#e2eFilter .fbtn").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-cat") === e2eFilter);
+    });
+    var list = E2E_MODULES.filter(function(m){
+      return e2eFilter === "all" || m.cat === e2eFilter;
+    });
+    $("#e2eAcc").innerHTML = list.map(function(m){
+      return '<details class="acc" data-cat="' + m.cat + '">'
+        + '<summary><span class="ano">' + m.no + '</span><span class="at">' + m.title + '</span>'
+        + '<span class="atag">' + m.tag + '</span><span class="aar" aria-hidden="true"></span></summary>'
+        + '<div class="acc-b"><ul class="numlist">'
+        + m.items.map(function(it){ return '<li><b>' + it[0] + '</b> — ' + it[1] + '</li>'; }).join("")
+        + '</ul>' + (m.note ? '<p class="cnote">' + m.note + '</p>' : '') + '</div></details>';
+    }).join("");
+  }
+
+  /* ── Lesson Learned 체크리스트 ── */
+  function e2eLLRender(){
+    if (!$("#llSum")) return;
+    var ok = 0, todo = 0, na = 0;
+    $$("#llList .llrow").forEach(function(row){
+      var st = row.getAttribute("data-st");
+      if (st === "ok") ok++; else if (st === "na") na++; else todo++;
+      $$(".seg button", row).forEach(function(b){
+        var on = b.getAttribute("data-s") === st;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    });
+    var badge, msg;
+    if (todo > 0){
+      badge = '<span class="badge high"><i></i>미확인 ' + todo + '건</span>';
+      msg = '착수 전 확인이 남았습니다. 반영 ' + ok + ' · 미확인 ' + todo + ' · 해당없음 ' + na + '.';
+    } else {
+      badge = '<span class="badge low"><i></i>4/4 확인 완료</span>';
+      msg = '과거차 대조가 닫혔습니다. 반영 ' + ok + ' · 해당없음 ' + na + '. 이 결과를 DFMEA·PFMEA 개정 이력에 남기세요.';
+    }
+    $("#llSum").innerHTML = badge + '<span style="font-size:11.5px;color:var(--muted);line-height:1.55">' + msg + '</span>';
+  }
+
+  /* ── RTY 위젯 ── */
+  function e2eRtyOne(prefix){
+    var vals = [0, 1, 2, 3].map(function(i){
+      var el = $("#" + prefix + i);
+      return el ? Number(el.value) : NaN;
+    });
+    var bad = vals.some(function(v){ return !isFinite(v) || v <= 0 || v > 100; });
+    if (bad) return null;
+    var r = vals.reduce(function(a, v){ return a * v / 100; }, 1);
+    return r * 100;
+  }
+  function e2eRtyView(prefix, outId, subId){
+    var x = e2eRtyOne(prefix);
+    var out = $("#" + outId), sub = $("#" + subId);
+    if (!out) return null;
+    if (x === null){
+      out.textContent = "—";
+      sub.textContent = "각 공정 FPY는 0보다 크고 100 이하로 입력하세요";
+      return null;
+    }
+    var hidden = 100 - x;
+    var loss = Math.round(hidden / 100 * 100000);
+    out.textContent = (Math.round(x * 10) / 10).toFixed(1) + "%";
+    sub.textContent = "숨은 공장 " + (Math.round(hidden * 10) / 10).toFixed(1) + "% · 재작업·폐기 약 "
+      + loss.toLocaleString("ko-KR") + " EA";
+    return x;
+  }
+  function e2eRtyRender(){
+    if (!$("#rtyAout")) return;
+    var a = e2eRtyView("rtyA", "rtyAout", "rtyAsub");
+    var b = e2eRtyView("rtyB", "rtyBout", "rtyBsub");
+    $("#rtyA").classList.toggle("best", a !== null && b !== null && a > b);
+    $("#rtyB").classList.toggle("best", a !== null && b !== null && a < b);
+    var cmp = $("#rtyCmp");
+    if (a === null || b === null){
+      cmp.innerHTML = "<b>비교하려면</b> 양쪽 라인의 FPY를 모두 채워 주세요.";
+      return;
+    }
+    var d = a - b;
+    var gap = (Math.round(Math.abs(d) * 10) / 10).toFixed(1);
+    var units = Math.round(Math.abs(d) / 100 * 100000).toLocaleString("ko-KR");
+    if (Math.abs(d) < 0.05){
+      cmp.innerHTML = "<b>두 라인이 사실상 같습니다.</b> 출하 100,000 EA 기준 손실 차이가 거의 없습니다.";
+    } else if (d > 0){
+      cmp.innerHTML = "<b>라인 A가 " + gap + "%p 우수</b> — 같은 출하 100,000 EA에서 라인 B는 약 " + units + " EA를 더 재작업·폐기합니다.";
+    } else {
+      cmp.innerHTML = "<b>라인 B가 " + gap + "%p 우수</b> — 같은 출하 100,000 EA에서 라인 A는 약 " + units + " EA를 더 재작업·폐기합니다.";
+    }
+  }
+
+  /* ── 얼리 워닝 ── */
+  var e2eDays = 30;
+  function e2eThr(){ return e2eDays === 30 ? { w: 0.10, b: 0.30 } : { w: 0.15, b: 0.45 }; }
+  function e2eTrendCount(){
+    return $$("#ewTrend input").filter(function(i){ return i.checked; }).length;
+  }
+  function e2eTrendRender(){
+    if (!$("#ewTrendSum")) return;
+    $$("#ewTrend label").forEach(function(l){
+      var inp = $("input", l);
+      l.classList.toggle("on", !!(inp && inp.checked));
+    });
+    var n = e2eTrendCount();
+    var s;
+    if (n === 0) s = "체크 0건 — 추세 신호 없음. 일별 FFR과 로트 편차만 계속 보세요.";
+    else if (n < 3) s = "체크 <b>" + n + "건</b> — 아직 주의 단계는 아니지만, 같은 항목이 반복되는지 3일간 보세요.";
+    else if (n < 5) s = "체크 <b>" + n + "건</b> — 경보를 한 단계 올립니다. 원인 층별화와 로트 추적을 시작하세요.";
+    else s = "체크 <b>" + n + "건</b> — FFR과 무관하게 <b>즉시 봉쇄 검토</b>. 영향 로트를 잠그고 고객 통보를 준비하세요.";
+    $("#ewTrendSum").innerHTML = s;
+  }
+  function e2eEWRender(){
+    if (!$("#ewGrade")) return;
+    var qty = Number($("#ewQty").value);
+    var def = Number($("#ewDef").value);
+    var th = e2eThr();
+    var trend = e2eTrendCount();
+    $("#ewThr").innerHTML = "<b>" + e2eDays + "일 기준</b> — FFR " + th.w.toFixed(2) + "% 미만 정상 / "
+      + th.w.toFixed(2) + "~" + th.b.toFixed(2) + "% 주의 / " + th.b.toFixed(2) + "% 이상 즉시 봉쇄 검토. "
+      + "(90일은 0.15 / 0.45%) 참고 기본값이므로 고객 사양·제품 등급에 맞춰 조정하세요.";
+    $$("#ewDays .pill").forEach(function(b){
+      b.classList.toggle("on", Number(b.getAttribute("data-d")) === e2eDays);
+    });
+
+    var bad = (!isFinite(qty) || qty <= 0) ? "출하 수량은 1 EA 이상이어야 합니다"
+            : (!isFinite(def) || def < 0) ? "초기 불량 건수는 0건 이상이어야 합니다"
+            : (def > qty) ? "불량 건수가 출하 수량보다 클 수 없습니다" : "";
+    if (bad){
+      $("#ewGrade").innerHTML = '<span class="badge mid"><i></i>입력 확인</span>';
+      $("#ewFfr").textContent = "-";
+      $("#ewPpm").textContent = "-";
+      $("#ewKv").innerHTML = "";
+      $("#ewAct").innerHTML = bad + ". 입력값을 고치면 바로 다시 계산됩니다.";
+      $("#ewBar").style.width = "0%";
+      return;
+    }
+
+    var ffr = def / qty * 100;          /* % */
+    var ppm = def / qty * 1000000;
+    var grade = ffr >= th.b ? "bad" : ffr >= th.w ? "warn" : "ok";
+    if (trend >= 5) grade = "bad";
+    else if (trend >= 3 && grade === "ok") grade = "warn";
+
+    var label, cls, act;
+    if (grade === "ok"){
+      label = "정상 · 모니터링 유지"; cls = "low";
+      act = "현재 FFR은 기준선(" + th.w.toFixed(2) + "%) 이내입니다. 일별 추세와 로트별 편차를 계속 보세요. 7점 체크가 3개 이상이면 숫자와 무관하게 한 단계 올립니다.";
+    } else if (grade === "warn"){
+      label = "주의 · 원인 조사"; cls = "mid";
+      act = "기준선을 넘었습니다. 24시간 내 설비·금형·로트·교대 층별화로 원인을 좁히고, 의심 로트는 출하 전 선별·격리하세요. 3일 반복이면 02 8D로 승격합니다.";
+    } else {
+      label = "즉시 봉쇄 검토"; cls = "high";
+      act = "즉시 봉쇄 등급입니다. 영향 로트를 추적성으로 잠그고, 고객 통보·선별·재고 Hold를 동시에 진행하세요. 손실은 06 COPQ로 계산하고 02 8D를 엽니다.";
+    }
+    if (trend >= 3){
+      act += " (7점 체크 " + trend + "건 반영)";
+    }
+
+    $("#ewGrade").innerHTML = '<span class="badge ' + cls + '"><i></i>' + label + '</span>'
+      + '<span style="font-size:11px;color:var(--faint)">' + e2eDays + '일 · 추세 ' + trend + '건</span>';
+    $("#ewFfr").textContent = ffr.toFixed(2) + "%";
+    $("#ewPpm").textContent = Math.round(ppm).toLocaleString("ko-KR");
+    $("#ewKv").innerHTML = [
+      ["출하 수량", qty.toLocaleString("ko-KR") + " EA"],
+      ["초기 불량", def.toLocaleString("ko-KR") + " 건"],
+      ["정상 상한", th.w.toFixed(2) + "%"],
+      ["봉쇄 기준", th.b.toFixed(2) + "%"]
+    ].map(function(p){
+      return '<div><span>' + p[0] + '</span><b>' + p[1] + '</b></div>';
+    }).join("");
+    $("#ewAct").innerHTML = act;
+    var w = Math.min(100, (ffr / th.b) * 100);
+    $("#ewBar").style.width = w.toFixed(1) + "%";
+    $("#ewBar").style.background = grade === "ok" ? "var(--ok-fg)" : grade === "warn" ? "var(--warn-fg)" : "var(--bad-fg)";
+    $("#ewOut").setAttribute("data-grade", grade);
+  }
+
+  function renderE2E(){
+    if (!$("#v-e2e")) return;
+    e2eRenderPipe();
+    e2eRenderAcc();
+    e2eLLRender();
+    e2eRtyRender();
+    e2eEWRender();
+    e2eTrendRender();
+  }
+
+  /* 필터·체크 상태·입력 이벤트 (한 번만 연결) */
+  $$("#e2eFilter .fbtn").forEach(function(b){
+    b.addEventListener("click", function(){
+      e2eFilter = b.getAttribute("data-cat");
+      e2eRenderAcc();
+    });
+  });
+  $$("#llList .seg button").forEach(function(b){
+    b.addEventListener("click", function(){
+      var row = b.closest(".llrow");
+      if (row) row.setAttribute("data-st", b.getAttribute("data-s"));
+      e2eLLRender();
+    });
+  });
+  ["rtyA0", "rtyA1", "rtyA2", "rtyA3", "rtyB0", "rtyB1", "rtyB2", "rtyB3"].forEach(function(id){
+    var el = $("#" + id);
+    if (el) el.addEventListener("input", e2eRtyRender);
+  });
+  ["#ewQty", "#ewDef"].forEach(function(sel){
+    var el = $(sel);
+    if (el) el.addEventListener("input", e2eEWRender);
+  });
+  $$("#ewDays .pill").forEach(function(b){
+    b.addEventListener("click", function(){
+      e2eDays = Number(b.getAttribute("data-d"));
+      e2eEWRender();
+    });
+  });
+  $$("#ewTrend input").forEach(function(i){
+    i.addEventListener("change", function(){
+      e2eTrendRender();
+      e2eEWRender();
+    });
+  });
+  $$("#claimCard .pgo").forEach(function(b){
+    b.addEventListener("click", function(){ showView(b.getAttribute("data-go")); });
+  });
+
+  /* ══════════════════════════════════════════
      6. 경영진 요약 · COPQ (간이 품질비용 절감 계산기)
      ══════════════════════════════════════════ */
   var CQ_FIELDS = ["#cqQty", "#cqPpm", "#cqCost", "#cqRate"];
@@ -3304,6 +4182,7 @@
   /* 저장된 테마 적용 (버튼 상태·차트 색 동기화) */
   applyTheme(document.documentElement.getAttribute("data-theme"), false);
   renderCopq();
+  renderE2E();
 
 })();
 </script>
