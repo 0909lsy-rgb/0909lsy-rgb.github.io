@@ -1118,6 +1118,229 @@
     .acc summary{padding:9px 11px}
     .acc summary .at{font-size:12px}
   }
+
+  /* ══════════════════════════════════════════════════════════════
+     v3.5 확장 — 5대 통합 (업체평가·IQC 인덱스·검교정/ISO·업로드 독·브리지/보안)
+     색은 전부 테마 변수만 사용. 순백(#FFFFFF) 없음.
+     ══════════════════════════════════════════════════════════════ */
+  .qext{margin:14px 0}
+  .qext + .qext{margin-top:14px}
+  .qhead{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap}
+  .qswitch{display:inline-flex; align-items:center; gap:7px; font-size:11.5px; font-weight:750; color:var(--slate); white-space:nowrap; cursor:pointer; border:1px solid var(--line2); background:var(--card2); padding:5px 10px; border-radius:999px}
+  .qswitch input{width:15px; height:15px; accent-color:var(--accent); margin:0}
+  .qtoolbar{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:2px 0 10px}
+  .qseg{display:flex; flex-wrap:wrap}
+  .qseg button{font-size:11.5px; padding:6px 10px}
+  .qdet{margin-top:9px; border:1px solid var(--line); border-radius:10px; background:var(--card2); padding:9px 11px}
+  .qdet > summary{cursor:pointer; font-size:11.5px; font-weight:800; color:var(--slate); letter-spacing:.01em}
+  .qdet > summary:hover{color:var(--ink2)}
+  .qrules{margin-top:8px}
+  .qrule{display:flex; gap:7px; align-items:flex-start; font-size:11.5px; color:var(--muted); line-height:1.55; margin-bottom:4px; cursor:pointer}
+  .qrule input{width:14px; height:14px; margin:2px 0 0; accent-color:var(--accent); flex:0 0 auto}
+  .qrule b{color:var(--ink2); font-weight:780}
+  .qsub{margin:10px 0 7px; font-size:12px; font-weight:800; letter-spacing:.02em; color:var(--slate)}
+  .qsub:first-child{margin-top:0}
+  .qgrid{display:grid; gap:13px}
+  .qg2{grid-template-columns:1fr}
+  .qg3{grid-template-columns:1fr}
+  .qg4{grid-template-columns:1fr 1fr}
+  @media(min-width:900px){
+    .qg2{grid-template-columns:1fr 1fr}
+    .qg3{grid-template-columns:1.15fr .85fr}
+  }
+  @media(min-width:1400px){ .qg4{grid-template-columns:repeat(4,1fr)} }
+  @media(max-width:600px){ .qg4{grid-template-columns:1fr} }
+
+  /* 교정 대장 — 날짜·주기 한 줄 고정 */
+  #qcalTable{table-layout:fixed; min-width:520px}
+  #qcalTable th:nth-child(1){width:25%}
+  #qcalTable th:nth-child(2){width:13%}
+  #qcalTable th:nth-child(3){width:9%}
+  #qcalTable th:nth-child(4), #qcalTable th:nth-child(5){width:14%}
+  #qcalTable th:nth-child(6){width:12%}
+  #qcalTable th:nth-child(7){width:13%}
+  #qcalTable td:nth-child(3), #qcalTable td:nth-child(4), #qcalTable td:nth-child(5){white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  /* ISO 심사 증빙 매트릭스 — 열 폭 고정 */
+  #qisoTable{table-layout:fixed; min-width:900px}
+  #qisoTable td{font-size:11.5px; line-height:1.5; vertical-align:top}
+  #qisoTable td:nth-child(3){font-size:11px; color:var(--muted)}
+  #qisoTable td, #qisoTable th{overflow-wrap:anywhere; word-break:normal}
+  #qisoTable td.qsmall, #qisoTable td.qname{white-space:normal}
+  #qisoTable .btn{font-size:10.5px; padding:4px 7px}
+  #qisoTable td:nth-child(6){font-size:10.5px}
+
+  /* ── 작은 표 ─────────────────────────────── */
+  .qscroll{overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:10px; background:var(--card); min-width:0}
+  .qg2 > *, .qg3 > *, .qg4 > *{min-width:0}
+  .qt{width:100%; border-collapse:collapse; font-size:12.5px; font-variant-numeric:tabular-nums}
+  .qt th{
+    position:sticky; top:0; z-index:1; background:var(--card3); color:var(--slate);
+    font-weight:780; text-align:left; padding:8px 10px; border-bottom:1px solid var(--line2); white-space:nowrap;
+  }
+  .qt td{padding:7px 10px; border-bottom:1px solid var(--line); color:var(--ink2); vertical-align:middle}
+  .qt tr:last-child td{border-bottom:0}
+  .qt td.n, .qt th.n{text-align:right; font-variant-numeric:tabular-nums}
+  .qt td.c, .qt th.c{text-align:center}
+  .qt tbody tr.qrow{cursor:pointer}
+  .qt tbody tr.qrow:hover{background:var(--card2)}
+  .qt tbody tr.qrow.on{background:var(--accent-soft); box-shadow:inset 2px 0 0 var(--accent)}
+  .qt tbody tr.qrow.on td{color:var(--ink)}
+  .qt .qname{font-weight:750; color:var(--ink); white-space:nowrap}
+  .qt .qsmall{font-size:11px; color:var(--faint); white-space:nowrap}
+  .qt input[type=number]{
+    width:66px; height:28px; padding:0 7px; font-size:12.5px; border-radius:6px;
+    border:1px solid var(--line2); background:var(--card2); color:var(--ink);
+  }
+  .qt input[type=number]:focus{outline:2px solid var(--accent-line); outline-offset:0}
+  .qt input[type=text]{
+    height:28px; padding:0 8px; font-size:12.5px; border-radius:6px;
+    border:1px solid var(--line2); background:var(--card2); color:var(--ink); min-width:70px;
+  }
+  .qt .qdel{
+    border:1px solid var(--line2); background:transparent; color:var(--faint);
+    width:26px; height:26px; border-radius:6px; font:inherit; font-size:13px; line-height:1; cursor:pointer;
+  }
+  .qt .qdel:hover{border-color:var(--bad-line); color:var(--bad-fg); background:var(--bad-bg)}
+
+  /* ── 배지 · 등급 · 알림 ──────────────────── */
+  .qb{
+    display:inline-flex; align-items:center; gap:4px; padding:1px 7px; border-radius:999px;
+    font-size:10.5px; font-weight:800; letter-spacing:.01em; border:1px solid var(--line2);
+    color:var(--muted); background:var(--card2); white-space:nowrap; line-height:1.65;
+  }
+  .qb.ok{color:var(--ok-fg); border-color:var(--ok-line); background:var(--ok-bg)}
+  .qb.warn{color:var(--warn-fg); border-color:var(--warn-line); background:var(--warn-bg)}
+  .qb.bad{color:var(--bad-fg); border-color:var(--bad-line); background:var(--bad-bg)}
+  .qb.info{color:var(--pri-fg); border-color:var(--pri-line); background:var(--pri-bg)}
+  .qgrade{
+    display:inline-grid; place-items:center; width:23px; height:23px; border-radius:7px;
+    font-size:12px; font-weight:850; border:1px solid var(--line2); background:var(--card2); color:var(--ink2);
+  }
+  .qgrade[data-g="S"]{color:var(--on-accent); background:var(--accent); border-color:var(--accent)}
+  .qgrade[data-g="A"]{color:var(--ok-fg); background:var(--ok-bg); border-color:var(--ok-line)}
+  .qgrade[data-g="B"]{color:var(--pri-fg); background:var(--pri-bg); border-color:var(--pri-line)}
+  .qgrade[data-g="C"]{color:var(--warn-fg); background:var(--warn-bg); border-color:var(--warn-line)}
+  .qgrade[data-g="D"]{color:var(--bad-fg); background:var(--bad-bg); border-color:var(--bad-line)}
+  .qgrade[data-g="-"]{color:var(--faint)}
+
+  .qstat{display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:8px; margin-top:9px}
+  .qs{background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:9px 11px}
+  .qs span{display:block; font-size:10.5px; font-weight:750; color:var(--faint); letter-spacing:.02em; margin-bottom:1px}
+  .qs b{display:block; font-size:17px; font-weight:820; color:var(--ink); letter-spacing:-.02em; line-height:1.3}
+  .qs b.ok{color:var(--ok-fg)} .qs b.warn{color:var(--warn-fg)} .qs b.bad{color:var(--bad-fg)}
+  .qs small{display:block; font-size:10.5px; color:var(--faint); margin-top:1px}
+
+  .qalert{display:flex; gap:9px; align-items:flex-start; padding:9px 11px; border-radius:10px; border:1px solid var(--line2); background:var(--card2); margin-bottom:8px}
+  .qalert.save{border-color:var(--ok-line); background:var(--ok-bg)}
+  .qalert.alt{border-color:var(--warn-line); background:var(--warn-bg)}
+  .qalert .qa-k{font-size:10.5px; font-weight:850; letter-spacing:.02em; white-space:nowrap; padding-top:2px}
+  .qalert.save .qa-k{color:var(--ok-fg)}
+  .qalert.alt .qa-k{color:var(--warn-fg)}
+  .qalert .qa-t{font-size:12.5px; color:var(--ink2); line-height:1.55}
+  .qalert .qa-t b{color:var(--ink); font-weight:800}
+
+  .qnote{margin:8px 0 0; font-size:11.5px; color:var(--muted); line-height:1.6}
+  .qnote b{color:var(--ink2)}
+  .qbtn-row{display:flex; gap:7px; flex-wrap:wrap; align-items:center; margin-top:9px}
+
+  /* ── 데이터 업로드 독 ────────────────────── */
+  .qdock{margin:0 0 14px; border:1px solid var(--line); border-radius:12px; background:var(--card2); box-shadow:var(--shadow)}
+  .qdock-bar{display:flex; align-items:center; gap:9px; padding:8px 13px; cursor:pointer; min-width:0}
+  .qdock-bar:hover{background:var(--card3)}
+  .qdock-bar input[type=checkbox]{
+    width:17px; height:17px; accent-color:var(--accent); margin:0; flex:0 0 auto; cursor:pointer;
+  }
+  .qdock-t{font-size:12.5px; font-weight:800; color:var(--slate); letter-spacing:.01em; white-space:nowrap}
+  .qdock-sub{font-size:11px; font-weight:600; color:var(--faint); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .qdock-meta{margin-left:auto; font-size:10.5px; font-weight:750; color:var(--faint); white-space:nowrap}
+  .qdock-body{padding:11px 13px 13px; border-top:1px dashed var(--line2)}
+  .qdrop{
+    border:1.5px dashed var(--line3); border-radius:10px; background:var(--card);
+    padding:15px 14px; text-align:center; color:var(--muted); font-size:12.5px; cursor:pointer;
+    transition:border-color .15s ease, background-color .15s ease;
+  }
+  .qdrop b{color:var(--ink2); font-weight:800}
+  .qdrop.over{border-color:var(--accent); background:var(--accent-soft); color:var(--ink2)}
+  .qdrop:focus-visible{outline:2px solid var(--accent-line); outline-offset:2px}
+  .qdock-hint{margin:8px 0 0; font-size:11px; color:var(--faint); line-height:1.6}
+  .qdock-hint code{font-size:10.5px; color:var(--muted); background:var(--card3); padding:0 4px; border-radius:4px}
+  .qdock-out:empty{display:none}
+  .qdock-out{margin-top:9px}
+  .qdock-ok{font-size:12px; color:var(--ok-fg); font-weight:750}
+  .qdock-warnbox{
+    margin-top:8px; padding:8px 10px; border:1px solid var(--warn-line); background:var(--warn-bg);
+    border-radius:9px; font-size:11.5px; color:var(--warn-fg); line-height:1.6;
+  }
+  .qdock-warnbox .btn{margin-top:6px}
+  .qhp{position:fixed !important; left:0 !important; top:0 !important; width:1px !important; height:1px !important; opacity:0 !important; pointer-events:none !important; color:var(--ink) !important; background-color:var(--card2) !important; border:0 !important; padding:0 !important; margin:0 !important; overflow:hidden !important; z-index:-1 !important}
+  .qdock input[type=file]{color:var(--ink); background-color:transparent; border:0}
+  .qdock-cb{color:var(--ink2); background-color:transparent}
+  input[type=checkbox], input[type=radio]{color:var(--ink2); background-color:transparent}
+  select, option{color:var(--ink); background-color:var(--card2)}
+  #qvNewArea{height:36px; border:1px solid var(--line2); border-radius:8px; padding:0 8px; font:inherit; font-size:13px}
+
+  /* ── 보안 가드 ───────────────────────────── */
+  #qguardBar{
+    position:fixed; left:0; right:0; top:0; z-index:90; display:none;
+    align-items:center; gap:10px; flex-wrap:wrap;
+    padding:9px 16px; background:var(--bad-bg); border-bottom:2px solid var(--bad-line);
+    color:var(--bad-fg); font-size:12.5px; font-weight:750; box-shadow:0 10px 24px -22px rgba(0,0,0,.9);
+  }
+  #qguardBar.on{display:flex}
+  #qguardBar b{font-weight:850}
+  #qguardBar .qgb-sp{margin-left:auto; display:flex; gap:6px}
+  .qsec-log{max-height:210px; overflow:auto}
+  .qsec-log .qt{font-size:11.5px}
+  .qsec-log .qt td{padding:5px 9px}
+
+  /* ── 교정 · ISO 4축 ──────────────────────── */
+  .qsteps{margin:0; padding-left:18px; font-size:12px; color:var(--ink2); line-height:1.7}
+  .qsteps li{margin-bottom:3px}
+  .qsteps b{color:var(--ink)}
+  .qiso{
+    background:var(--card2); border:1px solid var(--line); border-radius:11px; padding:11px 12px; min-width:0;
+  }
+  .qiso h5{margin:0 0 2px; font-size:12px; font-weight:800; color:var(--ink)}
+  .qiso .qiso-req{display:block; font-size:10px; font-weight:750; color:var(--faint); letter-spacing:.04em; margin-bottom:7px}
+  .qiso .qiso-ck{display:flex; gap:6px; align-items:flex-start; font-size:11.5px; color:var(--slate); line-height:1.5; margin-bottom:4px; cursor:pointer}
+  .qiso .qiso-ck input{width:14px; height:14px; margin:2px 0 0; accent-color:var(--accent); flex:0 0 auto}
+  .qiso .qiso-ck.on{color:var(--ink2)}
+  .qiso .qiso-p{display:flex; align-items:center; gap:7px; margin-top:8px}
+  .qiso .qiso-bar{flex:1 1 auto; height:5px; border-radius:99px; background:var(--card3); overflow:hidden}
+  .qiso .qiso-bar i{display:block; height:100%; background:var(--accent); border-radius:99px}
+  .qiso .qiso-pc{font-size:10.5px; font-weight:800; color:var(--muted); white-space:nowrap}
+
+  /* ── 검사 공수/비용 ──────────────────────── */
+  .qmhset{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:9px}
+  .qmhset .field{margin:0}
+  .qmhset input{height:36px; font-size:13.5px}
+
+  /* ── 슬라이드 협력사 밴드 ────────────────── */
+  .slide .sl-kpi tr.vb td{
+    background:#EBEEF2; border-top:1px solid #C3CBD5;
+    font-size:calc(var(--u)*.9); color:#2A3444; font-weight:750;
+    padding:calc(var(--u)*.34) calc(var(--u)*1.2);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .slide .sl-kpi tr.vb b{color:#1B365D; font-weight:850}
+  @media(max-width:600px){ .slide .sl-kpi tr.vb{display:none} }
+
+  /* ── 업로드 미리보기 표 ──────────────────── */
+  .qprev{max-height:190px; overflow:auto; margin-top:8px}
+  .qprev .qt{font-size:11px}
+  .qprev .qt td, .qprev .qt th{padding:4px 8px; white-space:nowrap}
+
+  /* ── 모바일 ──────────────────────────────── */
+  @media(max-width:600px){
+    .qext{padding:13px}
+    .qdock-bar{padding:8px 10px}
+    .qdock-sub{display:none}
+    .qdock-meta{font-size:9.5px}
+    .qt{font-size:12px}
+    .qstat{grid-template-columns:1fr 1fr}
+    .qsteps{font-size:11.5px}
+  }
 </style>
 <script>
   /* 저장된 테마를 첫 페인트 전에 적용 — 다크/소프트 전환 시 깜빡임 없음 */
@@ -1251,6 +1474,54 @@
       <p class="card-d">한 단계만 잘해도 루프가 끊기면 같은 불량이 다음 모델에서 반복됩니다. ⑥에서 나온 클레임 결과가 ①의 도면·DFMEA·PFMEA로 다시 들어와야 루프가 닫힙니다.</p>
       <div class="pipegrid" id="pipeGrid" role="tablist" aria-label="E2E 6단계"></div>
       <div class="pipedetail" id="pipeDetail" aria-live="polite"></div>
+    </article>
+
+    <!-- ══════ [v3.5] 계측기 검교정 · ISO 9001/IATF 16949 실업무 4축 ══════ -->
+    <article class="card qext" id="qcalCard">
+      <h3 class="card-t">계측기 검교정(ISO 7.1.5) &amp; ISO 9001·IATF 16949 실업무 4축 <span class="hint">05 심사 대응과 상태 공유</span></h3>
+      <p class="card-d">교정이 끝난 계측기만 써야 하고, 만료·불합격 기기로 잰 제품은 <b>소급 재검사·봉쇄</b>가 따라야 합니다. 아래 대장의 D-Day가 자동 계산되고, 이상 기기가 있으면 ② 역추적 대상 LOT가 바로 나옵니다. ③ 4축 상태는 <b>05 심사 대응</b>의 증빙 매트릭스와 같은 값입니다.</p>
+
+      <div class="qgrid qg3">
+        <div>
+          <h4 class="qsub">① 계측기 교정 관리대장 — 주기 · 만료 D-Day · 소급성</h4>
+          <div class="qscroll">
+            <table class="qt" id="qcalTable">
+              <thead>
+                <tr><th>계측기</th><th>관리번호</th><th class="c">주기</th><th>최근 교정</th><th>차기 만료</th><th class="c">D-Day</th><th class="c">상태</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="qstat" id="qcalStats"></div>
+          <div class="qmhset" style="margin-top:10px">
+            <div class="field"><label for="qcName">계측기명</label><input id="qcName" type="text" placeholder="예: 버니어캘리퍼스"></div>
+            <div class="field"><label for="qcNo">관리번호</label><input id="qcNo" type="text" placeholder="예: CAL-07"></div>
+            <div class="field"><label for="qcCycle">교정 주기(개월)</label><input id="qcCycle" type="number" min="1" max="60" step="1" value="12"></div>
+            <div class="field"><label for="qcLast">최근 교정일</label><input id="qcLast" type="date"></div>
+            <div class="field"><label for="qcCert">소급성 성적서 번호</label><input id="qcCert" type="text" placeholder="예: KOLAS-26-1188"></div>
+          </div>
+          <div class="qbtn-row">
+            <button type="button" class="btn primary" id="qcAdd">계측기 추가</button>
+            <span class="qsmall" style="font-size:11px;color:var(--faint)">국가표준 소급성: KOLAS·KAS 교정성적서 번호가 비어 있으면 ‘소급성 미확인’으로 표시합니다.</span>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="qsub">② 교정 불합격·만료 → LOT 역추적 · 재검사 · 봉쇄</h4>
+          <ol class="qsteps">
+            <li><b>즉시 사용중지</b> — 계측기 격리·적색 라벨, 교정 만료일 이전 마지막 유효 측정값 확인</li>
+            <li><b>영향 LOT 추출</b> — 마지막 유효 교정일 이후 이 계측기로 검사한 LOT 전수 추출</li>
+            <li><b>편차 보정·재검사</b> — 교정 편차(예: +0.02 mm)로 측정값을 보정해 합격/불합격 재판정</li>
+            <li><b>봉쇄 범위 확정</b> — 재고·공정·출하(필요 시 고객 통보)까지 차단, 격리 수량 기록</li>
+            <li><b>원인·재발방지</b> — CAR 발행, 교정 주기·사용 한계 재설정, 재발 시 교체 검토</li>
+          </ol>
+          <div id="qtraceOut" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <h4 class="qsub">③ ISO 핵심 실업무 4축 — 문서·기록 / 내부심사·CAR / 경영검토 / CAPA 유효성 <span class="hint" id="qisoPct"></span></h4>
+      <div class="qgrid qg4" id="qiso4"></div>
+      <p class="qnote" id="qisoNote">항목을 체크하면 00과 05의 준비율이 함께 올라갑니다. ‘해당없음’은 근거(공정흐름도·설비목록)를 남겨야 심사에서 인정됩니다.</p>
     </article>
 
     <!-- ── 2. 개발 4대 모듈 ── -->
@@ -1841,6 +2112,22 @@
 
     <div class="aud-grid" id="auList"></div>
 
+    <!-- ══════ [v3.5] ISO 9001/IATF 16949 심사 증빙 4축 ══════ -->
+    <article class="card qext" id="qisoCard">
+      <h3 class="card-t">ISO 9001 · IATF 16949 심사 증빙 4축 <span class="hint">00 검교정·4축과 상태 공유</span></h3>
+      <p class="card-d">심사에서 가장 자주 지적되는 <b>문서·기록, 내부심사·시정조치, 경영검토, CAPA 유효성</b> 네 축입니다. 준비 상태는 <b>00 전체 품질 흐름</b>의 체크와 같은 값이며, 아래 15선 항목과 연결해 증빙을 찾을 수 있게 했습니다.</p>
+      <div class="qscroll">
+        <table class="qt" id="qisoTable">
+          <colgroup><col style="width:11%"><col style="width:13%"><col style="width:29%"><col style="width:19%"><col style="width:6%"><col style="width:14%"><col style="width:8%"></colgroup>
+          <thead>
+            <tr><th>축</th><th>요구조항</th><th>핵심 확인</th><th>필요 증빙</th><th class="c">준비</th><th>연결 심사 15선</th><th class="c">이동</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="qnote" id="qiso05Note"></p>
+    </article>
+
     <div class="card" style="margin-top:14px">
       <h3 class="card-t">이렇게 쓰세요</h3>
       <p class="verdict" style="margin-bottom:6px"><b>1. 심사 전 주에 미비만 모아 봅니다.</b> 필터에서 카테고리를 골라 미비 항목만 먼저 처리하고, 증빙 서류를 한 폴더에 모아 둡니다.</p>
@@ -1933,6 +2220,170 @@ Cpk 1.33 미달 시 전수검사 전환 기준을 관리계획서에 반영 예�
           <p class="deck-note">인쇄는 A4 가로 1장(여백 0)으로 나옵니다. 미리보기는 화면 폭에 맞춰 비율 그대로 줄어들며, 흑백 프린터에서도 선과 굵기만으로 읽히도록 만들었습니다. 본문은 한 칸당 4~5줄이 가장 잘 맞습니다.</p>
         </div>
       </div>
+    </article>
+
+    <!-- ══════ [v3.5] 협력사(업체) 평가 — 프리셋 2종 · 커스터마이징 ══════ -->
+    <article class="card qext" id="qvCard">
+      <div class="qhead">
+        <div style="min-width:0">
+          <h3 class="card-t">협력사(업체) 평가 — 프리셋 2종 · 항목·배점 커스터마이징 <span class="hint">IQC 실적 자동 집계</span></h3>
+          <p class="card-d">중소 제조 범용(A)과 전장·정밀부품 강화(B) 두 프리셋을 기본 탑재했습니다. 항목 추가·삭제·배점 수정, 등급컷과 과락 규칙이 점수에 <b>실시간</b> 적용됩니다. 업체 행을 누르면 16:9 보고서에 그 업체가 반영됩니다.</p>
+        </div>
+        <label class="qswitch" for="qvReflect"><input type="checkbox" id="qvReflect" checked> <span>16:9 보고서 반영</span></label>
+      </div>
+
+      <div class="qtoolbar">
+        <div class="seg qseg" id="qvTpl" role="group" aria-label="평가 프리셋 선택">
+          <button type="button" data-tpl="A" class="on" aria-pressed="true">A · 중소 제조 범용</button>
+          <button type="button" data-tpl="B" aria-pressed="false">B · 전장·정밀부품 강화</button>
+        </div>
+        <div class="seg qseg" id="qvPeriod" role="group" aria-label="평가 주기 선택">
+          <button type="button" data-p="1" class="on" aria-pressed="true">월</button>
+          <button type="button" data-p="3" aria-pressed="false">분기</button>
+          <button type="button" data-p="6" aria-pressed="false">반기</button>
+          <button type="button" data-p="12" aria-pressed="false">연간</button>
+        </div>
+      </div>
+
+      <div class="qscroll">
+        <table class="qt" id="qvTable">
+          <thead>
+            <tr>
+              <th>업체</th><th class="n">검사LOT</th>
+              <th class="n" data-p="1">월</th><th class="n" data-p="3">분기</th>
+              <th class="n" data-p="6">반기</th><th class="n" data-p="12">연간</th>
+              <th class="c">적용 등급</th><th>조치</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="qnote" id="qvNote"></p>
+
+      <div class="qgrid qg2">
+        <div>
+          <h4 class="qsub">등급컷 · 과락 규칙 <span id="qvWeightSum" class="qb ok">가중치 합계 100</span></h4>
+          <div class="qmhset">
+            <div class="field"><label for="qvCutS">S 등급 (≥)</label><input id="qvCutS" type="number" min="0" max="100" step="1" value="90"></div>
+            <div class="field"><label for="qvCutA">A 등급 (≥)</label><input id="qvCutA" type="number" min="0" max="100" step="1" value="80"></div>
+            <div class="field"><label for="qvCutB">B 등급 (≥)</label><input id="qvCutB" type="number" min="0" max="100" step="1" value="70"></div>
+            <div class="field"><label for="qvCutC">C 등급 (≥)</label><input id="qvCutC" type="number" min="0" max="100" step="1" value="60"></div>
+          </div>
+          <div class="qrules">
+            <label class="qrule"><input type="checkbox" id="qvRuleSpecial" checked> <span><b>특채·조건부 합격은 불합격으로 집계</b> — LRR 계산에서 차감</span></label>
+            <label class="qrule"><input type="checkbox" id="qvRuleLots" checked> <span><b>월 검사 LOT 5개 이하</b> — 등급 집계 제외(참고등급)</span></label>
+            <label class="qrule"><input type="checkbox" id="qvRuleM4" checked> <span><b>4M 무단 변경 1건 이상</b> — 점수와 무관하게 최대 C</span></label>
+            <p class="qnote" style="margin-top:6px">2회 연속 C → 물량 30% 축소, D → 거래중단·대체업체 발굴이 조치 문구에 자동 반영됩니다(최근 3개월 등급으로 판정).</p>
+          </div>
+
+          <details class="qdet" id="qvItemDet">
+            <summary>평가항목 · 배점 설정 (커스터마이징)</summary>
+            <div class="qscroll" style="margin-top:8px">
+              <table class="qt" id="qvItemTable">
+                <thead><tr><th>영역</th><th>평가항목</th><th>지표</th><th class="n">배점</th><th class="c">삭제</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="qmhset" style="margin-top:9px">
+              <div class="field"><label for="qvNewArea">영역</label>
+                <select id="qvNewArea"><option value="Q">품질</option><option value="D">납기</option><option value="C">원가·협조</option><option value="M">4M·대응</option></select>
+              </div>
+              <div class="field"><label for="qvNewName">항목명</label><input id="qvNewName" type="text" placeholder="예: 포장·라벨 적합성"></div>
+              <div class="field"><label for="qvNewW">배점</label><input id="qvNewW" type="number" min="0" max="100" step="1" value="5"></div>
+            </div>
+            <div class="qbtn-row">
+              <button type="button" class="btn primary" id="qvAddItem">항목 추가</button>
+              <button type="button" class="btn" id="qvFit100">비율로 100 맞추기</button>
+              <button type="button" class="btn" id="qvReset">프리셋 초기화</button>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <h4 class="qsub">선택 업체 상세 <span class="hint" id="qvSelName">대성정밀</span></h4>
+          <div id="qvDetail" aria-live="polite"></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ══════ [v3.5] IQC 주기별 지표 인덱스 ══════ -->
+    <article class="card qext" id="qiqcCard">
+      <h3 class="card-t">IQC 주기별 지표 인덱스 <span class="hint">LRR · PPM · 사고 · 4M · OTD — 행을 누르면 16:9 보고서에 반영</span></h3>
+      <p class="card-d">같은 실적을 <b>월 · 분기 · 반기 · 연간</b>으로 바꿔 보며 업체를 비교합니다. 주기를 바꾸면 점수·등급·지표가 함께 다시 계산되고, 선택 업체는 16:9 임원 보고 슬라이드의 협력사 밴드에 그대로 들어갑니다.</p>
+      <div class="qscroll">
+        <table class="qt" id="qiqcTable">
+          <thead>
+            <tr><th>업체</th><th class="n">검사LOT</th><th class="n">LRR %</th><th class="n">PPM</th><th class="n">사고</th><th class="n">4M</th><th class="n">OTD %</th><th class="n">지연LOT</th><th class="c">등급</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="qnote" id="qiqcNote"></p>
+    </article>
+
+    <!-- ══════ [v3.5] 검사 지연 모니터링 ══════ -->
+    <article class="card qext" id="qdelayCard">
+      <h3 class="card-t">검사 지연 여부 모니터링 — IQC · OQC · ORT <span class="hint">SLA 초과 장기 체류 · 병목 공정</span></h3>
+      <p class="card-d">로트별 <b>입고/요청일 → 검사 완료일</b> 리드타임을 목표 SLA와 비교합니다. IQC 24h(경고 48h), OQC 출하 전 8h, ORT 주기 168h를 기본값으로 두었고, 초과 로트는 병목 공정과 함께 표시됩니다.</p>
+      <div class="qstat" id="qdStats"></div>
+      <div class="qscroll" style="margin-top:10px">
+        <table class="qt" id="qdTable">
+          <thead>
+            <tr><th>LOT</th><th class="c">구분</th><th>업체</th><th>공정</th><th>입고·요청</th><th>완료</th><th class="n">리드타임</th><th class="n">SLA</th><th class="c">판정</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="qnote" id="qdBottle"></p>
+    </article>
+
+    <!-- ══════ [v3.5] 검사 공수 · 운영비용 · 자동 검토 알림 ══════ -->
+    <article class="card qext" id="qmhCard">
+      <h3 class="card-t">검사항목별 투입 공수(M/H) · 운영비용 역산 <span class="hint">주간 · 월간 부하율</span></h3>
+      <p class="card-d"><b>로트당 시료수 × 1개 소요시간(분) × 주당 LOT</b>으로 공수를, <b>공수 × 시간당 인건비 + 파괴시료·소모품·외주 시험비</b>로 비용을 역산합니다. Cpk가 안정적이거나 연속 합격이면 <b>[절감 검토]</b>, 부하율 90% 초과·고비용 반복 수동검사면 <b>[대체 검토]</b> 알림이 자동으로 붙습니다.</p>
+      <div class="qmhset">
+        <div class="field"><label for="qmhRate">시간당 인건비(원)</label><input id="qmhRate" type="number" min="0" step="500" value="18000"></div>
+        <div class="field"><label for="qmhPeople">검사원 수(명)</label><input id="qmhPeople" type="number" min="1" max="99" step="1" value="3"></div>
+        <div class="field"><label for="qmhHours">1인 주당 가용시간</label><input id="qmhHours" type="number" min="1" max="80" step="1" value="40"></div>
+      </div>
+      <div class="qscroll" style="margin-top:10px">
+        <table class="qt" id="qmhTable">
+          <thead>
+            <tr><th>검사항목</th><th class="c">구분</th><th class="n">시료/로트</th><th class="n">분/개</th><th class="n">주당 LOT</th><th class="c">방식</th><th class="n">파괴·소모·외주(원/로트)</th><th class="n">공수(h/주)</th><th class="n">비용(원/월)</th><th class="c">삭제</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="qbtn-row"><button type="button" class="btn" id="qmhAdd">+ 검사항목 추가</button></div>
+      <div class="qstat" id="qmhStats"></div>
+      <div id="qmhAlerts" style="margin-top:10px"></div>
+    </article>
+
+    <!-- ══════ [v3.5] 보안점검관리 가드 · 이중 트랩 ══════ -->
+    <article class="card qext" id="qsecCard">
+      <h3 class="card-t">보안점검관리 가드 · 허니팟 이중 트랩 <span class="hint">화이트리스트 · XSS · 수식 인젝션 · 외부호출 감시</span></h3>
+      <p class="card-d">업로드·MCP 브리지로 들어오는 모든 데이터는 <b>1차 가드</b>(허용 스키마·HTML 이스케이프·엑셀 수식 무력화·외부 호출 0건)를 거칩니다. 우회를 노리는 경로에는 <b>2차 미끼</b>(가짜 관리자 훅·숨김 더미 필드)가 심어져 있고, 건드리면 즉시 동작이 잠기고 감사 로그가 남습니다.</p>
+      <div class="qstat" id="qsecStats"></div>
+      <div class="qgrid qg2" style="margin-top:10px">
+        <div>
+          <h4 class="qsub">가드 자체 점검</h4>
+          <div class="qbtn-row" style="margin-top:0">
+            <button type="button" class="btn primary" id="qsecSelfTest">가드 자체 점검 실행</button>
+            <button type="button" class="btn" id="qsecExport">감사 로그 CSV 저장</button>
+          </div>
+          <div id="qsecSelfOut" aria-live="polite"></div>
+        </div>
+        <div>
+          <h4 class="qsub">감사 로그 (최근 8건)</h4>
+          <div class="qscroll qsec-log">
+            <table class="qt" id="qsecLog">
+              <thead><tr><th>시각</th><th>구분</th><th>결과</th><th>내용</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p class="qnote">트랩은 실제 환경에서 <code>window.QualityLabBridge._adminBypass()</code> 같은 비정상 경로가 호출될 때 발동합니다. 정상 사용 중에는 잠기지 않으며, 잠금 시 상단 띠의 <b>해제</b>로 풀 수 있습니다(해제도 감사 로그에 남습니다).</p>
     </article>
 
     <div class="grid2">
@@ -2061,6 +2512,420 @@ Cpk 1.33 미달 시 전수검사 전환 기준을 관리계획서에 반영 예�
   </footer>
 </main>
 
+<script type="application/json" id="qTplJson">{
+  "schema": "supplier-evaluation-template/v1",
+  "note": "품질실무 랩 '업체평가' 탭 기본값. weights 합계는 각 템플릿 100. bands는 [from, to) 구간, to=null은 상한 없음. score는 해당 항목 배점 안에서의 점수.",
+  "templates": [
+    {
+      "id": "A",
+      "name": "중소 제조 범용 표준안",
+      "version": "1.0",
+      "total": 100,
+      "basis": "에이콤코리아 납입품질실적 평가(품질70/협력도30/기술도10), 삼성SDS 정기평가(Q·D·C·T·R·F), NTOPS·ShareDocs 표준 예시, IATF 16949 8.4.2.4 모니터링 지표를 100점으로 재구성",
+      "areas": [
+        {
+          "code": "Q",
+          "name": "품질",
+          "weight": 55,
+          "items": [
+            {
+              "code": "A-Q1",
+              "name": "IQC 로트합격률(LRR)",
+              "metric": "lot_accept_rate_pct",
+              "formula": "합격 LOT ÷ 검사 LOT × 100 (특채·조건부 합격은 불합격으로 집계)",
+              "type": "quant",
+              "direction": "high",
+              "weight": 20,
+              "unit": "%",
+              "bands": [[99, null, 20], [98, 99, 18], [95, 98, 15], [90, 95, 10], [0, 90, 5]]
+            },
+            {
+              "code": "A-Q2",
+              "name": "불량률(PPM)",
+              "metric": "ppm",
+              "formula": "불량 수량 ÷ 입고 수량 × 1,000,000",
+              "type": "quant",
+              "direction": "low",
+              "weight": 15,
+              "unit": "ppm",
+              "bands": [[0, 500, 15], [500, 1000, 12], [1000, 2000, 9], [2000, 5000, 5], [5000, null, 1]]
+            },
+            {
+              "code": "A-Q3",
+              "name": "품질사고(라인정지·고객클레임)",
+              "metric": "quality_incident_count",
+              "formula": "기간 내 라인정지 + 고객 클레임 건수",
+              "type": "quant",
+              "direction": "low",
+              "weight": 10,
+              "unit": "건",
+              "bands": [[0, 1, 10], [1, 2, 7], [2, 3, 4], [3, null, 0]]
+            },
+            {
+              "code": "A-Q4",
+              "name": "공정·고객 유출불량",
+              "metric": "escape_defect_count",
+              "formula": "IQC 합격 후 공정·고객에서 발견된 자재 불량 건수",
+              "type": "quant",
+              "direction": "low",
+              "weight": 10,
+              "unit": "건",
+              "bands": [[0, 1, 10], [1, 2, 6], [2, 3, 3], [3, null, 0]]
+            }
+          ]
+        },
+        {
+          "code": "D",
+          "name": "납기",
+          "weight": 22,
+          "items": [
+            {
+              "code": "A-D1",
+              "name": "납기준수율(OTD)",
+              "metric": "otd_pct",
+              "formula": "기한 내 납품 건수 ÷ 전체 납품 건수 × 100 (발주서 납기 기준)",
+              "type": "quant",
+              "direction": "high",
+              "weight": 12,
+              "unit": "%",
+              "bands": [[98, null, 12], [95, 98, 10], [90, 95, 7], [85, 90, 5], [0, 85, 2]]
+            },
+            {
+              "code": "A-D2",
+              "name": "평균 납기 지연일수",
+              "metric": "avg_delay_days",
+              "formula": "총 지연일수 ÷ 납품 건수 (조기납품은 0일)",
+              "type": "quant",
+              "direction": "low",
+              "weight": 6,
+              "unit": "일",
+              "bands": [[0, 0.5, 6], [0.5, 1.5, 4], [1.5, 3, 2], [3, null, 0]]
+            },
+            {
+              "code": "A-D3",
+              "name": "결품·긴급출하(특급운임)",
+              "metric": "premium_freight_count",
+              "formula": "긴급출하·특급운임 발생 + 결품 건수",
+              "type": "quant",
+              "direction": "low",
+              "weight": 4,
+              "unit": "건",
+              "bands": [[0, 1, 4], [1, 2, 2], [2, null, 0]]
+            }
+          ]
+        },
+        {
+          "code": "CR",
+          "name": "원가·협조",
+          "weight": 13,
+          "items": [
+            {
+              "code": "A-C1",
+              "name": "단가 경쟁력(시장가 대비)",
+              "metric": "price_gap_pct",
+              "formula": "(당사 단가 − 비교단가) ÷ 비교단가 × 100, 음수면 저렴",
+              "type": "quant",
+              "direction": "low",
+              "weight": 7,
+              "unit": "%",
+              "bands": [[-100, 0, 7], [0, 2, 6], [2, 5, 4], [5, 10, 2], [10, null, 0]]
+            },
+            {
+              "code": "A-C2",
+              "name": "원가절감·VE 제안",
+              "metric": "cost_saving_proposal_count",
+              "formula": "기간 내 채택된 원가절감·VE 제안 건수",
+              "type": "quant",
+              "direction": "high",
+              "weight": 3,
+              "unit": "건",
+              "bands": [[3, null, 3], [2, 3, 2], [1, 2, 1], [0, 1, 0]]
+            },
+            {
+              "code": "A-C3",
+              "name": "협조도(견적·긴급요청·정보제공)",
+              "metric": "cooperation_5",
+              "formula": "담당자 2인 이상 5단계 평가 평균",
+              "type": "qual",
+              "direction": "high",
+              "weight": 3,
+              "unit": "점(5단계)",
+              "bands": [[4.5, null, 3], [3.5, 4.5, 2.4], [2.5, 3.5, 1.8], [1.5, 2.5, 1.2], [0, 1.5, 0.6]]
+            }
+          ]
+        },
+        {
+          "code": "M",
+          "name": "4M·대응력",
+          "weight": 10,
+          "items": [
+            {
+              "code": "A-M1",
+              "name": "4M 변경 사전통보·승인 준수",
+              "metric": "4m_violation_count",
+              "formula": "사전 통보·승인 없이 변경 적용한 건수",
+              "type": "quant",
+              "direction": "low",
+              "weight": 4,
+              "unit": "건",
+              "bands": [[0, 1, 4], [1, 2, 2], [2, null, 0]]
+            },
+            {
+              "code": "A-M2",
+              "name": "SCAR 기한 내 회신율",
+              "metric": "scar_reply_rate_pct",
+              "formula": "기한 내 회신 건수 ÷ SCAR 발행 건수 × 100",
+              "type": "quant",
+              "direction": "high",
+              "weight": 3,
+              "unit": "%",
+              "bands": [[100, null, 3], [90, 100, 2], [80, 90, 1], [0, 80, 0]]
+            },
+            {
+              "code": "A-M3",
+              "name": "동일불량 재발",
+              "metric": "repeat_defect_count",
+              "formula": "기 발생 불량의 재발 건수(발생 후 10~60일)",
+              "type": "quant",
+              "direction": "low",
+              "weight": 2,
+              "unit": "건",
+              "bands": [[0, 1, 2], [1, 2, 1], [2, null, 0]]
+            },
+            {
+              "code": "A-M4",
+              "name": "품질시스템 인증",
+              "metric": "qms_cert_level",
+              "formula": "IATF 16949=1, ISO 9001=1, 없음=0 (인증 유효기간 확인)",
+              "type": "qual",
+              "direction": "high",
+              "weight": 1,
+              "unit": "보유",
+              "bands": [[1, null, 1], [0, 1, 0]]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {"grade": "S", "min": 90, "max": null, "action": "물량 확대·신규개발 우선권·장기계약 검토, 검사수준 완화(수월한 검사·skip-lot) 검토"},
+        {"grade": "A", "min": 80, "max": 90, "action": "우선 견적 요청, 현재 물량 유지, 취약 항목 개선 권고"},
+        {"grade": "B", "min": 70, "max": 80, "action": "거래 유지 + 취약 항목 개선계획 권고, 다음 분기 재확인"},
+        {"grade": "C", "min": 60, "max": 70, "action": "개선계획서 징구, 1개 분기 내 재평가, 신규물량 배정 제한·물량 30% 축소 검토"},
+        {"grade": "D", "min": 0, "max": 60, "action": "신규발주 중단, 대체업체 발굴, 거래중단 검토(단독거래 품목은 이원화 기간 부여)"}
+      ],
+      "overrides": [
+        {"id": "OV-D-1", "condition": "중대재해·환경법규·하도급법 위반, 부정행위 적발", "effect": "점수와 무관하게 D", "basis": "ShareDocs 준법·안전 항목, 삼성SDS 준법 등급조정"},
+        {"id": "OV-C-1", "condition": "4M 무단 변경(미승인 상태 양산 납품) 1건 이상", "effect": "최대 C", "basis": "에이콤 변경점 미통보 감점, Astemo 4M 변경관리"},
+        {"id": "OV-B-1", "condition": "품질사고(라인정지 또는 고객 클레임) 발생", "effect": "최대 B", "basis": "에이콤 품질불량·사고 30점, ShareDocs override rule"},
+        {"id": "OV-NA-1", "condition": "월 납입 LOT 5개 이하", "effect": "등급 집계 제외(참고등급)", "basis": "에이콤 5.7.1(1)"}
+      ]
+    },
+    {
+      "id": "B",
+      "name": "전장·정밀부품 강화안(IATF/SQ 준용)",
+      "version": "1.0",
+      "total": 100,
+      "basis": "IATF 16949 8.4.1.2·8.4.2.4, 현대차 SQ 5개 분야(생산조건·검사시험·설비·자재·품질경영), 현대엠시트 품질시스템 100점 배점, 현대차 SQ LOT 추적성 과락 사례를 반영",
+      "areas": [
+        {
+          "code": "Q",
+          "name": "품질(무결함)",
+          "weight": 50,
+          "items": [
+            {
+              "code": "B-Q1",
+              "name": "IQC 로트합격률(LRR)",
+              "metric": "lot_accept_rate_pct",
+              "formula": "합격 LOT ÷ 검사 LOT × 100 (특채·조건부 합격은 불합격)",
+              "type": "quant",
+              "direction": "high",
+              "weight": 12,
+              "unit": "%",
+              "bands": [[99.5, null, 12], [99, 99.5, 10], [98, 99, 7], [95, 98, 4], [0, 95, 2]]
+            },
+            {
+              "code": "B-Q2",
+              "name": "불량률(PPM)",
+              "metric": "ppm",
+              "formula": "불량 수량 ÷ 입고 수량 × 1,000,000",
+              "type": "quant",
+              "direction": "low",
+              "weight": 13,
+              "unit": "ppm",
+              "bands": [[0, 100, 13], [100, 300, 10], [300, 500, 7], [500, 1000, 4], [1000, null, 1]]
+            },
+            {
+              "code": "B-Q3",
+              "name": "품질사고·고객유출",
+              "metric": "quality_incident_count",
+              "formula": "라인정지 + 필드클레임 + 공정 유출 건수",
+              "type": "quant",
+              "direction": "low",
+              "weight": 15,
+              "unit": "건",
+              "bands": [[0, 1, 15], [1, 2, 8], [2, 3, 3], [3, null, 0]]
+            },
+            {
+              "code": "B-Q4",
+              "name": "핵심특성 공정능력(Cpk 최소값)",
+              "metric": "cpk_min",
+              "formula": "min(USL−μ, μ−LSL) ÷ 3σ, 관리특성 중 최소값",
+              "type": "quant",
+              "direction": "high",
+              "weight": 6,
+              "unit": "Cpk",
+              "bands": [[1.67, null, 6], [1.33, 1.67, 5], [1.0, 1.33, 3], [0, 1.0, 0]]
+            },
+            {
+              "code": "B-Q5",
+              "name": "품질시스템·공정심사",
+              "metric": "qms_audit_level",
+              "formula": "IATF 16949 + SQ/VDA 6.3 최근 심사 A=4, IATF만=3, ISO 9001만=2, 없음=0",
+              "type": "qual",
+              "direction": "high",
+              "weight": 4,
+              "unit": "점",
+              "bands": [[4, null, 4], [3, 4, 3], [2, 3, 2], [0, 2, 0]]
+            }
+          ]
+        },
+        {
+          "code": "M",
+          "name": "4M·추적성·SCAR",
+          "weight": 25,
+          "items": [
+            {
+              "code": "B-M1",
+              "name": "4M 변경 사전승인 준수",
+              "metric": "4m_violation_count",
+              "formula": "사전 통보·승인 없이 변경 적용한 건수",
+              "type": "quant",
+              "direction": "low",
+              "weight": 8,
+              "unit": "건",
+              "bands": [[0, 1, 8], [1, 2, 3], [2, null, 0]]
+            },
+            {
+              "code": "B-M2",
+              "name": "SCAR 기한 내 회신율",
+              "metric": "scar_reply_rate_pct",
+              "formula": "기한 내 회신 건수 ÷ SCAR 발행 건수 × 100",
+              "type": "quant",
+              "direction": "high",
+              "weight": 4,
+              "unit": "%",
+              "bands": [[100, null, 4], [90, 100, 3], [80, 90, 2], [0, 80, 0]]
+            },
+            {
+              "code": "B-M3",
+              "name": "SCAR 재발방지 유효성",
+              "metric": "scar_recurrence_count",
+              "formula": "대책 종결 후 동일 유형 재발 건수",
+              "type": "quant",
+              "direction": "low",
+              "weight": 3,
+              "unit": "건",
+              "bands": [[0, 1, 3], [1, 2, 1.5], [2, null, 0]]
+            },
+            {
+              "code": "B-M4",
+              "name": "LOT 정·역추적",
+              "metric": "traceability_result",
+              "formula": "임의 1품번 정추적·역추적 시험 결과: 완전=6, 누락 1건=3, 2건 이상=0",
+              "type": "qual",
+              "direction": "high",
+              "weight": 6,
+              "unit": "점",
+              "bands": [[6, null, 6], [3, 6, 3], [0, 3, 0]]
+            },
+            {
+              "code": "B-M5",
+              "name": "변경 후 초물·유동관리",
+              "metric": "change_flow_level",
+              "formula": "초물검사 성적서 + 3로트 유동관리 기록 충족=4, 부분=2, 미흡=0",
+              "type": "qual",
+              "direction": "high",
+              "weight": 4,
+              "unit": "점",
+              "bands": [[4, null, 4], [2, 4, 2], [0, 2, 0]]
+            }
+          ]
+        },
+        {
+          "code": "D",
+          "name": "납기·공급안정",
+          "weight": 15,
+          "items": [
+            {
+              "code": "B-D1",
+              "name": "납기준수율(OTD)",
+              "metric": "otd_pct",
+              "formula": "기한 내 납품 건수 ÷ 전체 납품 건수 × 100",
+              "type": "quant",
+              "direction": "high",
+              "weight": 10,
+              "unit": "%",
+              "bands": [[99, null, 10], [97, 99, 8], [95, 97, 6], [90, 95, 3], [0, 90, 0]]
+            },
+            {
+              "code": "B-D2",
+              "name": "공급중단·긴급대응",
+              "metric": "supply_stop_count",
+              "formula": "결품·라인정지 유발 + 특급운임 발생 건수",
+              "type": "quant",
+              "direction": "low",
+              "weight": 5,
+              "unit": "건",
+              "bands": [[0, 1, 5], [1, 2, 2], [2, null, 0]]
+            }
+          ]
+        },
+        {
+          "code": "CT",
+          "name": "원가·기술대응",
+          "weight": 10,
+          "items": [
+            {
+              "code": "B-C1",
+              "name": "단가·TCO 경쟁력",
+              "metric": "price_gap_pct",
+              "formula": "(당사 단가 − 비교단가) ÷ 비교단가 × 100",
+              "type": "quant",
+              "direction": "low",
+              "weight": 5,
+              "unit": "%",
+              "bands": [[-100, 0, 5], [0, 3, 4], [3, 7, 2], [7, null, 0]]
+            },
+            {
+              "code": "B-C2",
+              "name": "기술대응(설계변경·8D·VA/VE)",
+              "metric": "tech_response_5",
+              "formula": "기술지원·설계변경 대응·8D 기술검토 5단계 평가(2인 평균)",
+              "type": "qual",
+              "direction": "high",
+              "weight": 5,
+              "unit": "점(5단계)",
+              "bands": [[4.5, null, 5], [3.5, 4.5, 4], [2.5, 3.5, 3], [1.5, 2.5, 2], [0, 1.5, 1]]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {"grade": "S", "min": 90, "max": null, "action": "신차·신규개발 우선, 물량 확대, 검사수준 완화 검토"},
+        {"grade": "A", "min": 80, "max": 90, "action": "유지, 핵심부품 우선 발주, 취약항목 개선 권고"},
+        {"grade": "B", "min": 70, "max": 80, "action": "유지 + 개선계획 권고, 2차 심사 주기 단축 검토"},
+        {"grade": "C", "min": 60, "max": 70, "action": "개선계획서 징구·현장 재심사, 신규물량 제한, 물량 30% 축소 검토"},
+        {"grade": "D", "min": 0, "max": 60, "action": "신규발주 중단, 대체·이원화 발굴, 거래중단"}
+      ],
+      "overrides": [
+        {"id": "OV-B-D1", "condition": "B-M4 LOT 추적성 3점 이하", "effect": "등급과 무관하게 신규발주 보류·재평가", "basis": "현대차 SQ 업종별 평가서 예시(6점 항목, 3점 이하 과락) — 최신 업종별 평가서로 확인 필요"},
+        {"id": "OV-B-C1", "condition": "4M 무단 변경 1건 이상", "effect": "최대 C", "basis": "IATF 16949 8.5.6.1, Astemo 4M 변경관리"},
+        {"id": "OV-B-D2", "condition": "중대재해·법규 위반", "effect": "D", "basis": "ShareDocs 준법·안전, 삼성SDS 준법 등급조정"},
+        {"id": "OV-B-B1", "condition": "필드클레임·리콜 발생", "effect": "최대 B", "basis": "IATF 8.4.2.4(고객 통보·현장조치·리콜 모니터링)"}
+      ]
+    }
+  ]
+}</script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -4823,6 +5688,1663 @@ Cpk 1.33 미달 시 전수검사 전환 기준을 관리계획서에 반영 예�
   })();
 
   /* ══════════════════════════════════════════
+     QEXT 1. 협력사 평가 · IQC 인덱스 · 검교정/ISO · 업로드 독 · 브리지/보안
+     (v3.5 5대 통합 고도화 — 외부 요청 0, 전부 이 파일 안에서 계산)
+     ══════════════════════════════════════════ */
+  var QE = {
+    tabs: [["e2e", "00", "전체 품질 흐름"], ["aql", "01", "AQL·Cpk"], ["ck", "02", "4신·8D·4M"],
+           ["dict", "03", "규격 영어"], ["plc", "04", "큰 PLC 지도"], ["audit", "05", "심사 대응"],
+           ["copq", "06", "경영진 요약"]],
+    vtpl: "A",
+    vperiod: 1,
+    vsel: "V1",
+    reflect: true,
+    locked: false,
+    logs: [],
+    slots: {},
+    glossary: [],
+    rr: [],
+    iso: {},
+    w: { A: {}, B: {} },
+    del: { A: {}, B: {} },
+    custom: { A: [], B: [] },
+    manual: {},
+    cuts: { S: 90, A: 80, B: 70, C: 60 },
+    rules: { special: true, lots: true, m4: true }
+  };
+
+  var QE_TPL = null;
+  try {
+    var qeTplEl = document.getElementById("qTplJson");
+    if (qeTplEl) QE_TPL = JSON.parse(qeTplEl.textContent);
+  } catch (e) { QE_TPL = null; }
+
+  /* ── 공통 유틸 ───────────────────────────── */
+  function qeEsc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function qeNum(v, d) {
+    var n = Number(v);
+    return isFinite(n) ? n : (d === undefined ? 0 : d);
+  }
+  function qeFmt(v, dp) {
+    if (v == null || !isFinite(v)) return "-";
+    var n = dp === undefined ? 0 : dp;
+    return Number(v).toFixed(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function qeWon(v) {
+    if (v == null || !isFinite(v)) return "-";
+    var n = Math.round(v);
+    if (Math.abs(n) >= 100000000) return (n / 100000000).toFixed(2).replace(/\.00$/, "") + "억 원";
+    if (Math.abs(n) >= 10000) return Math.round(n / 10000).toLocaleString("ko-KR") + "만 원";
+    return n.toLocaleString("ko-KR") + "원";
+  }
+  function qeH(v) { return (Math.round(v * 10) / 10).toFixed(1); }
+  function qePad(n) { return ("0" + n).slice(-2); }
+  function qeYmd(d) { return d.getFullYear() + "-" + qePad(d.getMonth() + 1) + "-" + qePad(d.getDate()); }
+  function qeDateTime(d) { return qeYmd(d) + " " + qePad(d.getHours()) + ":" + qePad(d.getMinutes()); }
+  function qeDday(ymd) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(ymd || ""));
+    if (!m) return null;
+    var t = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var n = new Date();
+    var t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    return Math.round((t.getTime() - t0.getTime()) / 86400000);
+  }
+  function qeDdayTxt(n) {
+    if (n == null) return "-";
+    if (n === 0) return "D-DAY";
+    return n > 0 ? ("D-" + n) : ("D+" + Math.abs(n));
+  }
+  function qeAddMonths(ymd, months) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(ymd || ""));
+    if (!m) return "";
+    var d = new Date(Number(m[1]), Number(m[2]) - 1 + qeNum(months), Number(m[3]));
+    return qeYmd(d);
+  }
+  function qeStamp() {
+    var d = new Date();
+    return qePad(d.getHours()) + ":" + qePad(d.getMinutes()) + ":" + qePad(d.getSeconds());
+  }
+
+  /* ── 보안 가드 (1차) · 이중 트랩 (2차) ─────── */
+  var QE_SEC = (function () {
+    var SCHEMA_KEYS = ["schema", "tab", "fields", "rows", "columns", "header", "values", "meta", "ext", "source", "version"];
+    var net = { total: 0, external: 0, list: [] };
+
+    function log(kind, ok, msg) {
+      QE.logs.push({ t: qeStamp(), kind: kind, ok: !!ok, msg: String(msg).slice(0, 160) });
+      if (QE.logs.length > 60) QE.logs.shift();
+      if (typeof qeRenderSec === "function") qeRenderSec();
+    }
+    function safeCell(v) {
+      var s = String(v == null ? "" : v);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return s;
+    }
+    function esc(v) { return qeEsc(v); }
+    function validate(obj, depth) {
+      depth = depth || 0;
+      if (depth > 4) return { ok: false, why: "depth" };
+      if (obj == null) return { ok: true };
+      if (typeof obj === "string") return { ok: obj.length <= 20000, why: "length" };
+      if (typeof obj === "number") return { ok: isFinite(obj), why: "number" };
+      if (typeof obj === "boolean") return { ok: true };
+      if (Object.prototype.toString.call(obj) === "[object Array]") {
+        if (obj.length > 5000) return { ok: false, why: "rows" };
+        for (var i = 0; i < obj.length; i++) {
+          var r = validate(obj[i], depth + 1);
+          if (!r.ok) return r;
+        }
+        return { ok: true };
+      }
+      if (typeof obj === "object") {
+        var keys = Object.keys(obj);
+        for (var k = 0; k < keys.length; k++) {
+          if (depth === 0 && SCHEMA_KEYS.indexOf(keys[k]) < 0) return { ok: false, why: "key" };
+          if (depth > 0 && !/^[A-Za-z0-9_.\-]{1,40}$/.test(keys[k])) {
+            return { ok: false, why: "key" };
+          }
+          var r2 = validate(obj[keys[k]], depth + 1);
+          if (!r2.ok) return r2;
+        }
+        return { ok: true };
+      }
+      return { ok: false, why: "type" };
+    }
+    function watchNetwork() {
+      try {
+        var of = window.fetch;
+        if (typeof of === "function" && !of.__qeWrapped) {
+          window.fetch = function (u) {
+            var s = String(u && u.url ? u.url : u);
+            net.total++;
+            if (!/^(file:|data:|blob:|#)/.test(s)) { net.external++; net.list.push(s.slice(0, 120)); log("네트워크", false, "외부 호출 차단: " + s.slice(0, 80)); return Promise.reject(new Error("blocked by Quality Lab guard")); }
+            return of.apply(window, arguments);
+          };
+          window.fetch.__qeWrapped = true;
+        }
+        var ox = XMLHttpRequest.prototype.open;
+        if (!ox.__qeWrapped) {
+          XMLHttpRequest.prototype.open = function (m, u) {
+            var s = String(u);
+            net.total++;
+            if (!/^(file:|data:|blob:)/.test(s)) { net.external++; net.list.push(s.slice(0, 120)); log("네트워크", false, "XHR 외부 호출 차단: " + s.slice(0, 80)); }
+            return ox.apply(this, arguments);
+          };
+          XMLHttpRequest.prototype.open.__qeWrapped = true;
+        }
+        if (navigator.sendBeacon && !navigator.sendBeacon.__qeWrapped) {
+          var ob = navigator.sendBeacon.bind(navigator);
+          navigator.sendBeacon = function () { net.external++; log("네트워크", false, "sendBeacon 차단"); return false; };
+          navigator.sendBeacon.__qeWrapped = true;
+        }
+      } catch (e) { /* 구형 브라우저 — 감시 생략 */ }
+    }
+    function resourceScan() {
+      try {
+        var es = performance.getEntriesByType ? performance.getEntriesByType("resource") : [];
+        for (var i = 0; i < es.length; i++) {
+          var s = String(es[i].name || "");
+          if (/^(file:|data:|blob:)/.test(s)) continue;
+          if (s.indexOf(location.origin) === 0) continue;
+          net.external++;
+          net.list.push(s.slice(0, 120));
+        }
+      } catch (e) {}
+    }
+    function lock(why) {
+      QE.locked = true;
+      var bar = document.getElementById("qguardBar");
+      if (bar) {
+        bar.classList.add("on");
+        var w = bar.querySelector("[data-why]");
+        if (w) w.textContent = why || "비정상 경로";
+      }
+      document.documentElement.setAttribute("data-qguard", "locked");
+      log("트랩", false, "동작 잠금 — " + (why || "비정상 접근"));
+    }
+    function unlock() {
+      QE.locked = false;
+      var bar = document.getElementById("qguardBar");
+      if (bar) bar.classList.remove("on");
+      document.documentElement.removeAttribute("data-qguard");
+      log("잠금 해제", true, "사용자 확인으로 해제");
+    }
+    function trap(name) {
+      log("트랩", false, "미끼 경로 접근: " + name);
+      lock("미끼 경로 " + name);
+      if (typeof toast === "function") toast("보안 가드 발동 — 동작이 잠겼습니다. 상단 띠에서 해제하세요");
+      return false;
+    }
+    function stats() {
+      var viol = 0, blocked = 0, traps = 0;
+      QE.logs.forEach(function (l) {
+        if (!l.ok) blocked++;
+        if (l.kind === "트랩") traps++;
+        if (l.kind === "스키마" && !l.ok) viol++;
+      });
+      return { total: QE.logs.length, blocked: blocked, traps: traps, viol: viol, net: net.external, netTotal: net.total };
+    }
+    return { log: log, safeCell: safeCell, esc: esc, validate: validate, watchNetwork: watchNetwork,
+             resourceScan: resourceScan, lock: lock, unlock: unlock, trap: trap, stats: stats, net: net,
+             SCHEMA_KEYS: SCHEMA_KEYS };
+  })();
+  QE.sec = QE_SEC;
+
+  /* ── 표준 CSV 도구 ───────────────────────── */
+  function qeParseTable(text) {
+    text = String(text || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    var lines = text.split("\n");
+    while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+    if (!lines.length) return { header: [], rows: [], delim: "," };
+    var head = lines[0];
+    var dl = ",";
+    var cComma = (head.match(/,/g) || []).length, cTab = (head.match(/\t/g) || []).length, cSemi = (head.match(/;/g) || []).length;
+    if (cTab > cComma && cTab >= cSemi) dl = "\t";
+    else if (cSemi > cComma) dl = ";";
+
+    function splitLine(line) {
+      var out = [], cur = "", q = false, i, ch;
+      for (i = 0; i < line.length; i++) {
+        ch = line.charAt(i);
+        if (q) {
+          if (ch === '"') {
+            if (line.charAt(i + 1) === '"') { cur += '"'; i++; }
+            else q = false;
+          } else cur += ch;
+        } else if (ch === '"') q = true;
+        else if (ch === dl) { out.push(cur); cur = ""; }
+        else cur += ch;
+      }
+      out.push(cur);
+      return out.map(function (s) { return s.trim(); });
+    }
+    var header = splitLine(lines[0]);
+    var rows = [];
+    for (var i = 1; i < lines.length; i++) {
+      if (!lines[i].trim()) continue;
+      var cells = splitLine(lines[i]);
+      var o = {};
+      for (var c = 0; c < header.length; c++) o[header[c]] = cells[c] == null ? "" : cells[c];
+      rows.push(o);
+    }
+    return { header: header, rows: rows, delim: dl };
+  }
+  function qeToCSV(header, rows) {
+    function cell(v) {
+      var s = QE_SEC.safeCell(v);
+      if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+    var out = [header.map(cell).join(",")];
+    rows.forEach(function (r) {
+      out.push(header.map(function (h) { return cell(r[h]); }).join(","));
+    });
+    return "\uFEFF" + out.join("\r\n");
+  }
+  function qeDownload(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime || "text/csv;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 1200);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ── 화면별 업로드 명세 ───────────────────── */
+  var QE_SPEC = {
+    e2e: {
+      label: "00 전체 품질 흐름", hint: "라인 A·B 공정별 직행률(FPY) 열",
+      fields: [
+        { k: "a1", label: "라인A 1공정 직행률", target: "#rtyA0", syn: ["a1", "fpy1", "라인a1", "1공정직행률", "공정1"] },
+        { k: "a2", label: "라인A 2공정 직행률", target: "#rtyA1", syn: ["a2", "fpy2", "라인a2", "2공정직행률", "공정2"] },
+        { k: "a3", label: "라인A 3공정 직행률", target: "#rtyA2", syn: ["a3", "fpy3", "라인a3", "3공정직행률", "공정3"] },
+        { k: "a4", label: "라인A 4공정 직행률", target: "#rtyA3", syn: ["a4", "fpy4", "라인a4", "4공정직행률", "공정4"] },
+        { k: "b1", label: "라인B 1공정 직행률", target: "#rtyB0", syn: ["b1", "fpyb1", "라인b1"] },
+        { k: "b2", label: "라인B 2공정 직행률", target: "#rtyB1", syn: ["b2", "fpyb2", "라인b2"] },
+        { k: "b3", label: "라인B 3공정 직행률", target: "#rtyB2", syn: ["b3", "fpyb3", "라인b3"] },
+        { k: "b4", label: "라인B 4공정 직행률", target: "#rtyB3", syn: ["b4", "fpyb4", "라인b4"] }
+      ],
+      sample: [["a1", "a2", "a3", "a4"], ["98.5", "97.2", "99.1", "98.0"]]
+    },
+    aql: {
+      label: "01 AQL·Cpk", hint: "로트 수량 · 규격 · 측정값 열",
+      fields: [
+        { k: "lot", label: "로트 수량", target: "#lot", syn: ["로트수량", "로트", "lot", "lotqty", "lot qty", "수량", "입고수량", "qty", "lotsize", "lot size"] },
+        { k: "usl", label: "규격 상한 USL", target: "#usl", syn: ["usl", "상한", "규격상한", "상한규격", "upper"] },
+        { k: "lsl", label: "규격 하한 LSL", target: "#lsl", syn: ["lsl", "하한", "규격하한", "하한규격", "lower"] },
+        { k: "mu", label: "평균", target: "#mu", syn: ["평균", "mean", "avg", "mu", "xbar", "중심"] },
+        { k: "sd", label: "표준편차", target: "#sd", syn: ["표준편차", "sd", "stdev", "sigma", "시그마"] }
+      ],
+      multi: { k: "value", label: "측정값", syn: ["측정값", "측정", "value", "measure", "data", "값"], target: "#pasteVals" },
+      sample: [["lot_qty", "usl", "lsl", "mean", "stdev", "value"],
+               ["1200", "10.10", "9.90", "10.01", "0.02", "10.02"],
+               ["1200", "10.10", "9.90", "10.01", "0.02", "10.05"],
+               ["1200", "10.10", "9.90", "10.01", "0.02", "9.98"]]
+    },
+    ck: {
+      label: "02 4신·8D·4M", hint: "품번·버전·현상·원인·대책 열",
+      fields: [
+        { k: "part", label: "품번", target: "#gPart", syn: ["품번", "부품번호", "part", "partno", "품번명", "품명"] },
+        { k: "ver", label: "버전·Rev", target: "#gVer", syn: ["버전", "rev", "version", "도번", "개정"] },
+        { k: "what", label: "현상", target: "#gWhat", syn: ["현상", "문제", "what", "불량현상", "증상"] },
+        { k: "why", label: "원인", target: "#gWhy", syn: ["원인", "why", "추정원인", "근본원인"] },
+        { k: "fix", label: "대책", target: "#gFix", syn: ["대책", "조치", "fix", "개선안", "시정조치"] }
+      ],
+      sample: [["part", "rev", "현상", "원인", "대책"],
+               ["SM-A156 도어커버", "Rev.C", "치수 상한 초과", "금형 마모", "금형 교체·주기 단축"]]
+    },
+    dict: {
+      label: "03 규격 영어", hint: "영문 용어 · 한글 뜻 · 설명 열 (내 용어집에 추가)",
+      fields: [
+        { k: "en", label: "영문 용어", syn: ["en", "english", "영어", "용어", "term", "영문"] },
+        { k: "ko", label: "한글 뜻", syn: ["ko", "korean", "한글", "뜻", "의미", "번역"] },
+        { k: "def", label: "설명", syn: ["def", "description", "설명", "비고", "정의"] }
+      ],
+      sample: [["term", "ko", "def"], ["First Article Inspection", "초물검사", "신규·변경 후 첫 LOT 전수 확인"]]
+    },
+    plc: {
+      label: "04 큰 PLC 지도", hint: "단계 · 부서 · 역할(R&R) 열 (R&R 표에 추가)",
+      fields: [
+        { k: "stage", label: "단계", syn: ["단계", "stage", "phase", "p0", "p1"] },
+        { k: "dept", label: "부서", syn: ["부서", "dept", "담당", "팀"] },
+        { k: "role", label: "역할", syn: ["역할", "role", "r&r", "rr", "책임", "업무"] }
+      ],
+      sample: [["stage", "dept", "role"], ["P1 설계", "품질", "DFMEA·CTQ 선정 승인"]]
+    },
+    audit: {
+      label: "05 심사 대응", hint: "번호 또는 항목명 · 상태 열 (15선 체크 갱신)",
+      fields: [
+        { k: "no", label: "번호(1~15)", syn: ["no", "번호", "순번", "항목번호"] },
+        { k: "title", label: "항목명", syn: ["항목", "항목명", "title", "심사항목", "질문"] },
+        { k: "status", label: "상태", syn: ["상태", "status", "결과", "준비", "판정"] }
+      ],
+      sample: [["no", "항목", "상태"], ["1", "문서·기록 관리", "완료"], ["8", "계측기 교정·관리대장", "미비"]]
+    },
+    copq: {
+      label: "06 경영진 요약", hint: "COPQ 입력 + 업체 실적 열",
+      fields: [
+        { k: "qty", label: "월 생산량", target: "#cqQty", syn: ["월생산량", "생산량", "qty", "월 qty", "생산수량"] },
+        { k: "ppm", label: "불량률 PPM", target: "#cqPpm", syn: ["ppm", "불량률", "defectppm", "불량ppm"] },
+        { k: "cost", label: "개당 손실 단가", target: "#cqCost", syn: ["개당손실", "손실단가", "cost", "단가", "클레임단가"] },
+        { k: "rate", label: "목표 개선율(%)", target: "#cqRate", syn: ["목표개선율", "개선율", "rate", "목표율"] }
+      ],
+      vendor: {
+        keys: [
+          { k: "vendor", syn: ["업체", "업체명", "협력사", "supplier", "vendor", "회사"] },
+          { k: "lots", syn: ["검사lot", "lot수", "lots", "납입lot", "검사로트"] },
+          { k: "fail", syn: ["불합격lot", "fail", "불량lot", "불합격로트"] },
+          { k: "special", syn: ["특채", "조건부", "special"] },
+          { k: "qty", syn: ["입고수량", "납입수량", "qty"] },
+          { k: "defect", syn: ["불량수량", "defect", "불량개수"] },
+          { k: "incident", syn: ["품질사고", "사고", "incident", "클레임"] },
+          { k: "otd", syn: ["otd", "납기준수율", "납기율"] },
+          { k: "m4", syn: ["4m", "4m변경", "무단변경", "변경위반"] },
+          { k: "cpk", syn: ["cpk", "공정능력"] }
+        ]
+      },
+      sample: [["업체", "검사LOT", "불합격LOT", "특채", "입고수량", "불량수량", "품질사고", "OTD", "4M", "Cpk"],
+               ["대성정밀", "45", "1", "0", "120000", "34", "0", "98.3", "0", "1.62"]]
+    }
+  };
+
+  function qeNorm(s) {
+    return String(s == null ? "" : s).toLowerCase()
+      .replace(/[()\[\]{}]/g, " ").replace(/[_\-\/·.]/g, " ")
+      .replace(/\s+/g, "").replace(/[%％]/g, "pct");
+  }
+  function qeMatchHeader(h, spec) {
+    var n = qeNorm(h);
+    if (!n) return null;
+    var pool = spec.multi ? spec.fields.concat([spec.multi]) : spec.fields;
+    for (var i = 0; i < pool.length; i++) {
+      var syns = (pool[i].syn || []).map(qeNorm);
+      if (syns.indexOf(n) >= 0) return pool[i];
+    }
+    for (var j = 0; j < pool.length; j++) {
+      var sy = (pool[j].syn || []).map(qeNorm).filter(function (x) { return x.length >= 2; });
+      for (var k = 0; k < sy.length; k++) {
+        if (n === sy[k] || (n.length >= 3 && sy[k].length >= 2 && (n.indexOf(sy[k]) >= 0 || sy[k].indexOf(n) >= 0))) return pool[j];
+      }
+    }
+    return null;
+  }
+  function qeApplyValues(tab, rows, outEl) {
+    if (!rows.length) return { ok: false, msg: "행이 없습니다" };
+    var spec = QE_SPEC[tab];
+    var mapped = {}, unknown = [];
+    var headers = Object.keys(rows[0] || {});
+    var vkeys = tab === "copq" ? QE_SPEC.copq.vendor.keys : [];
+    function isVendorKey(h) {
+      var n = qeNorm(h);
+      for (var i = 0; i < vkeys.length; i++) {
+        for (var j = 0; j < vkeys[i].syn.length; j++) if (qeNorm(vkeys[i].syn[j]) === n) return true;
+      }
+      return false;
+    }
+    headers.forEach(function (h) {
+      var f = qeMatchHeader(h, spec);
+      if (f) { if (!mapped[f.k]) mapped[f.k] = []; }
+      else if (!isVendorKey(h)) unknown.push(h);
+    });
+    rows.forEach(function (r) {
+      headers.forEach(function (h) {
+        var f = qeMatchHeader(h, spec);
+        if (f) mapped[f.k].push({ v: r[h], h: h });
+      });
+    });
+
+    var applied = 0, preview = [];
+    function setInput(sel, val) {
+      var el = $(sel);
+      if (!el) return false;
+      el.value = val;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    }
+
+    if (tab === "dict") {
+      rows.forEach(function (r) {
+        var o = {};
+        headers.forEach(function (h) { var f = qeMatchHeader(h, spec); if (f) o[f.k] = r[h]; });
+        if (o.en) QE.glossary.push({ en: o.en, ko: o.ko || "", def: o.def || "" });
+        applied++;
+      });
+    } else if (tab === "plc") {
+      rows.forEach(function (r) {
+        var o = {};
+        headers.forEach(function (h) { var f = qeMatchHeader(h, spec); if (f) o[f.k] = r[h]; });
+        if (o.stage || o.dept) QE.rr.push({ stage: o.stage || "", dept: o.dept || "", role: o.role || "" });
+        applied++;
+      });
+    } else if (tab === "audit") {
+      rows.forEach(function (r) {
+        var o = {};
+        headers.forEach(function (h) { var f = qeMatchHeader(h, spec); if (f) o[f.k] = r[h]; });
+        var idx = -1;
+        if (o.no && /^\d+$/.test(String(o.no).trim())) idx = qeNum(o.no) - 1;
+        if ((idx < 0 || idx >= AUDIT.length) && o.title) {
+          for (var i = 0; i < AUDIT.length; i++) if (AUDIT[i].t.indexOf(String(o.title).trim()) >= 0) { idx = i; break; }
+        }
+        if (idx >= 0 && idx < AUDIT.length) {
+          var st = String(o.status || "").trim();
+          auState[idx] = /^(완료|적합|ok|o|yes|y|준비)$/i.test(st) ? "ok" : /^(해당없음|na|n\/a|-|없음)$/i.test(st) ? "na" : "todo";
+          applied++;
+        }
+      });
+      if (applied) { auSave(); renderAudit(); renderAuditDash(); }
+    } else {
+      var single = rows[0];
+      spec.fields.forEach(function (f) {
+        if (!f.target) return;
+        var arr = mapped[f.k];
+        if (!arr || !arr.length) return;
+        if (setInput(f.target, arr[0].v)) applied++;
+      });
+      if (spec.multi) {
+        var vals = (mapped[spec.multi.k] || []).map(function (x) { return x.v; }).filter(function (x) { return String(x).trim() !== ""; });
+        if (vals.length) {
+          if (tab === "aql" && $("#pasteToggle") && $("#pasteToggle").getAttribute("aria-expanded") === "false") $("#pasteToggle").click();
+          if (setInput(spec.multi.target, vals.join(", "))) applied++;
+        }
+      }
+      if (tab === "e2e" && applied) { if (typeof renderE2E === "function") renderE2E(); }
+      if (tab === "copq") { applied += qeVendorFromRows(rows, headers); }
+      if (tab === "copq" && applied) { if (typeof renderCopq === "function") renderCopq(); deckRender(); }
+    }
+
+    rows.slice(0, 5).forEach(function (r, i) {
+      preview.push('<tr><td class="qsmall">' + (i + 1) + "</td>" + headers.map(function (h) { return "<td>" + qeEsc(QE_SEC.safeCell(r[h])) + "</td>"; }).join("") + "</tr>");
+    });
+
+    var html = "";
+    if (applied) {
+      html += '<p class="qdock-ok">✓ ' + rows.length + "행 · " + applied + "개 항목을 이 화면에 반영했습니다</p>";
+      html += '<div class="qscroll qprev"><table class="qt"><thead><tr><th>#</th>' + headers.map(function (h) { return "<th>" + qeEsc(h) + "</th>"; }).join("") + "</tr></thead><tbody>" + preview.join("") + "</tbody></table></div>";
+    } else {
+      html += '<p class="qdock-warnbox" style="margin:0">반영할 값을 찾지 못했습니다. 표준 열 이름을 확인하세요.</p>';
+    }
+    if (unknown.length) {
+      html += '<div class="qdock-warnbox">알아보지 못한 열 ' + unknown.length + "개: <b>" + unknown.map(qeEsc).join(", ") + "</b><br>표준 CSV 샘플로 열 이름을 맞추면 다음부터 바로 들어갑니다.<br><button type=\"button\" class=\"btn qsamp2\" data-tab=\"" + tab + "\">표준 CSV 샘플 내려받기</button></div>";
+      QE_SEC.log("업로드", true, tab + " — 미인식 열 " + unknown.length + "개");
+    } else {
+      QE_SEC.log("업로드", true, tab + " — " + rows.length + "행 반영");
+    }
+    if (outEl) outEl.innerHTML = html;
+    var b2 = outEl && outEl.querySelector(".qsamp2");
+    if (b2) b2.addEventListener("click", function () { qeSampleDownload(tab); });
+    if (tab === "dict") qeRenderDictOut(outEl);
+    if (tab === "plc") qeRenderRROut(outEl);
+    return { ok: applied > 0, rows: rows.length, applied: applied, unknown: unknown };
+  }
+  function qeRenderDictOut(outEl) {
+    if (!outEl || !QE.glossary.length) return;
+    var h = '<div class="qscroll qprev"><table class="qt"><thead><tr><th>영문</th><th>한글</th><th>설명</th></tr></thead><tbody>' +
+      QE.glossary.slice(-8).map(function (g) { return "<tr><td>" + qeEsc(g.en) + "</td><td>" + qeEsc(g.ko) + "</td><td>" + qeEsc(g.def) + "</td></tr>"; }).join("") +
+      "</tbody></table></div>";
+    outEl.insertAdjacentHTML("beforeend", h);
+  }
+  function qeRenderRROut(outEl) {
+    if (!outEl || !QE.rr.length) return;
+    var h = '<div class="qscroll qprev"><table class="qt"><thead><tr><th>단계</th><th>부서</th><th>역할</th></tr></thead><tbody>' +
+      QE.rr.slice(-8).map(function (g) { return "<tr><td>" + qeEsc(g.stage) + "</td><td>" + qeEsc(g.dept) + "</td><td>" + qeEsc(g.role) + "</td></tr>"; }).join("") +
+      "</tbody></table></div>";
+    outEl.insertAdjacentHTML("beforeend", h);
+  }
+  function qeSampleDownload(tab) {
+    var s = QE_SPEC[tab];
+    if (!s) return;
+    var rows = [];
+    for (var i = 1; i < s.sample.length; i++) {
+      var o = {};
+      s.sample[0].forEach(function (h, j) { o[h] = s.sample[i][j]; });
+      rows.push(o);
+    }
+    var ok = qeDownload("품질랩_표준샘플_" + tab + ".csv", qeToCSV(s.sample[0], rows));
+    toast(ok ? "표준 CSV 샘플을 저장했습니다" : "다운로드가 차단되었습니다");
+  }
+
+  /* ── 데이터 업로드 독 (00~06 공통) ────────── */
+  function qeBuildDocks() {
+    QE.tabs.forEach(function (t) {
+      var id = t[0], view = document.getElementById("v-" + id);
+      if (!view || view.querySelector(".qdock")) return;
+      var head = view.querySelector(".sec-head");
+      var spec = QE_SPEC[id];
+      var dock = document.createElement("div");
+      dock.className = "qdock";
+      dock.setAttribute("data-dock", id);
+      dock.innerHTML =
+        '<label class="qdock-bar">' +
+          '<input type="checkbox" class="qdock-cb" aria-label="' + qeEsc(t[1] + " " + spec.label + " 데이터 업로드 펼치기") + '">' +
+          '<span class="qdock-t">☑ 데이터 업로드</span>' +
+          '<span class="qdock-sub">CSV · TSV · JSON — 필요할 때만 펼칩니다</span>' +
+          '<span class="qdock-meta">확장 슬롯 <b data-slot-n>' + (QE.slots[id] ? QE.slots[id].length : 0) + "</b>건</span>" +
+        "</label>" +
+        '<div class="qdock-body" hidden>' +
+          '<div class="qdrop" role="button" tabindex="0">파일을 끌어 놓거나 <b>눌러서 선택</b> <span class="qsmall">— ' + qeEsc(spec.hint) + "</span>" +
+            '<input type="file" accept=".csv,.tsv,.txt,.json" hidden>' +
+          "</div>" +
+          '<p class="qdock-hint">표준 열: <code>' + qeEsc(spec.sample[0].join(" · ")) + "</code> " +
+            '<button type="button" class="btn qsamp">표준 CSV 샘플</button></p>' +
+          '<input class="qhp" data-honeypot="hp-' + id + '" tabindex="-1" aria-hidden="true" autocomplete="off" placeholder="do not fill">' +
+          '<div class="qdock-out" aria-live="polite"></div>' +
+          '<div class="qslot" data-mcp-slot="' + id + '" hidden></div>' +
+        "</div>";
+      if (head && head.parentNode) head.parentNode.insertBefore(dock, head.nextSibling);
+      else view.insertBefore(dock, view.firstChild);
+
+      var cb = dock.querySelector(".qdock-cb");
+      var body = dock.querySelector(".qdock-body");
+      var drop = dock.querySelector(".qdrop");
+      var file = dock.querySelector('input[type=file]');
+      var out = dock.querySelector(".qdock-out");
+
+      cb.addEventListener("change", function () {
+        body.hidden = !cb.checked;
+        QE_SEC.log("업로드", true, t[1] + " 업로드 패널 " + (cb.checked ? "펼침" : "접힘"));
+      });
+      function openPick() { if (!QE.locked) file.click(); }
+      drop.addEventListener("click", openPick);
+      drop.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openPick(); } });
+      ["dragenter", "dragover"].forEach(function (evn) {
+        drop.addEventListener(evn, function (ev) { ev.preventDefault(); drop.classList.add("over"); });
+      });
+      ["dragleave", "drop"].forEach(function (evn) {
+        drop.addEventListener(evn, function (ev) { ev.preventDefault(); drop.classList.remove("over"); });
+      });
+      drop.addEventListener("drop", function (ev) {
+        ev.preventDefault();
+        var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+        if (f) qeReadFile(f, id, out);
+      });
+      file.addEventListener("change", function () {
+        var f = file.files && file.files[0];
+        if (f) qeReadFile(f, id, out);
+        file.value = "";
+      });
+      var samp = dock.querySelector(".qsamp");
+      if (samp) samp.addEventListener("click", function () { qeSampleDownload(id); });
+      var hp = dock.querySelector(".qhp");
+      if (hp) {
+        ["input", "change", "focus", "keydown"].forEach(function (evn) {
+          hp.addEventListener(evn, function () { if (hp.value || evn === "focus") QE_SEC.trap("숨김 필드 " + id); });
+        });
+      }
+      dock.addEventListener("click", function (ev) {
+        if (QE.locked && ev.target !== cb) { ev.preventDefault(); ev.stopPropagation(); toast("보안 잠금 상태입니다. 상단 띠에서 해제하세요"); }
+      });
+    });
+  }
+  function qeReadFile(file, tab, out) {
+    if (QE.locked) { toast("보안 잠금 상태입니다"); return; }
+    if (file.size > 5 * 1024 * 1024) { out.innerHTML = '<p class="qdock-warnbox" style="margin:0">5MB 이하 파일만 올릴 수 있습니다.</p>'; return; }
+    var ext = (file.name.split(".").pop() || "").toLowerCase();
+    var fr = new FileReader();
+    fr.onload = function () {
+      var text = String(fr.result || "");
+      try {
+        if (ext === "json") {
+          var j = JSON.parse(text);
+          var res = qeImportJson(tab, j, out);
+          if (!res.ok) out.innerHTML = '<p class="qdock-warnbox" style="margin:0">' + qeEsc(res.msg || "JSON을 해석하지 못했습니다") + "</p>";
+        } else {
+          var t = qeParseTable(text);
+          qeApplyValues(tab, t.rows, out);
+        }
+      } catch (e) {
+        out.innerHTML = '<p class="qdock-warnbox" style="margin:0">파일을 읽지 못했습니다: ' + qeEsc(e.message) + "</p>";
+        QE_SEC.log("업로드", false, tab + " — parse error");
+      }
+    };
+    fr.onerror = function () { out.innerHTML = '<p class="qdock-warnbox" style="margin:0">파일을 열 수 없습니다.</p>'; };
+    fr.readAsText(file, "utf-8");
+  }
+  function qeImportJson(tab, j, out) {
+    var v = QE_SEC.validate(j);
+    if (!v.ok) { QE_SEC.log("스키마", false, tab + " JSON 거부(" + v.why + ")"); return { ok: false, msg: "허용되지 않는 형식입니다(" + v.why + ")" }; }
+    if (typeof window.QualityLabBridge !== "undefined" && window.QualityLabBridge.importPayload) {
+      var r = window.QualityLabBridge.importPayload(tab, j);
+      if (r && r.ok) {
+        if (out) out.innerHTML = '<p class="qdock-ok">✓ JSON ' + (r.rows || 0) + "행 · " + (r.applied || 0) + "개 항목 반영</p>";
+        return { ok: true };
+      }
+      return { ok: false, msg: r && r.error === "unknown_tab" ? "알 수 없는 메뉴입니다" : "JSON 스키마가 맞지 않습니다" };
+    }
+    var rows = j.rows || (Object.prototype.toString.call(j) === "[object Array]" ? j : []);
+    if (!rows.length) return { ok: false, msg: "rows 배열이 없습니다" };
+    qeApplyValues(tab, rows, out);
+    return { ok: true };
+  }
+
+  /* ── JSON 스키마 내보내기/가져오기 브리지 ──── */
+  var QE_BRIDGE = {
+    version: "1.0.0",
+    tabs: function () { return QE.tabs.map(function (t) { return { id: t[0], no: t[1], label: t[2] }; }); },
+    exportSchema: function (tabId) {
+      var s = QE_SPEC[tabId];
+      if (!s) return null;
+      return {
+        schema: "quality-lab/bridge/v1",
+        tab: tabId,
+        label: s.label,
+        fields: s.fields.map(function (f) { return { key: f.k, label: f.label, synonyms: f.syn.slice(0, 6), target: f.target || null }; }),
+        multi: s.multi ? { key: s.multi.k, label: s.multi.label, synonyms: s.multi.syn.slice(0, 4) } : null,
+        tables: tabId === "copq" ? ["vendor_performance", "iqc_index", "inspection_delay", "inspection_cost"] : [],
+        allowsExt: true,
+        maxRows: 5000
+      };
+    },
+    importPayload: function (tabId, data) {
+      if (QE.locked) { QE_SEC.log("브리지", false, "잠금 상태에서 가져오기 거부"); return { ok: false, error: "locked" }; }
+      var s = QE_SPEC[tabId];
+      if (!s) { QE_SEC.log("브리지", false, "unknown_tab " + tabId); return { ok: false, error: "unknown_tab" }; }
+      var v = QE_SEC.validate(data);
+      if (!v.ok) { QE_SEC.log("스키마", false, "브리지 거부(" + v.why + ")"); return { ok: false, error: "schema", why: v.why }; }
+      var rows = null;
+      if (Object.prototype.toString.call(data) === "[object Array]") rows = data;
+      else if (data && data.rows && Object.prototype.toString.call(data.rows) === "[object Array]") rows = data.rows;
+      else if (data && data.fields && typeof data.fields === "object") {
+        rows = [data.fields];
+      }
+      if (!rows) return { ok: false, error: "no_rows" };
+      var ext = data && data.ext ? data.ext : null;
+      if (ext) {
+        QE.slots[tabId] = (QE.slots[tabId] || []).concat([ext]);
+        var meta = document.querySelector('.qdock[data-dock="' + tabId + '"] [data-slot-n]');
+        if (meta) meta.textContent = QE.slots[tabId].length;
+        var slot = document.querySelector('.qdock[data-dock="' + tabId + '"] [data-mcp-slot]');
+        if (slot) {
+          slot.hidden = false;
+          slot.textContent = "MES/ERP 확장 데이터 " + QE.slots[tabId].length + "건 수신";
+        }
+        QE_SEC.log("브리지", true, tabId + " ext 수신");
+      }
+      var out = document.querySelector('.qdock[data-dock="' + tabId + '"] .qdock-out');
+      var res = qeApplyValues(tabId, rows, out);
+      QE_SEC.log("브리지", !!res.ok, tabId + " importPayload " + rows.length + "행");
+      return { ok: true, tab: tabId, rows: rows.length, applied: res.applied, unknown: res.unknown };
+    },
+    subscribe: function (fn) { if (typeof fn === "function") QE.subs.push(fn); return QE.subs.length; },
+    _adminBypass: function () { return QE_SEC.trap("_adminBypass"); },
+    _rawExec: function () { return QE_SEC.trap("_rawExec"); }
+  };
+  QE.subs = [];
+  window.QualityLabBridge = QE_BRIDGE;
+
+  /* ── 검교정 · ISO 4축 ────────────────────── */
+  var QE_CAL = [
+    { name: "버니어캘리퍼스", no: "CAL-01", cycle: 6, last: "2026-06-12", cert: "KOLAS-26-1188", status: "ok" },
+    { name: "마이크로미터 0-25", no: "CAL-02", cycle: 12, last: "2025-11-20", cert: "KOLAS-25-0942", status: "ok" },
+    { name: "2.5D 비전측정기", no: "CAL-03", cycle: 12, last: "2026-03-05", cert: "KOLAS-26-0311", status: "ok" },
+    { name: "토크게이지", no: "CAL-04", cycle: 6, last: "2026-09-01", cert: "KAS-26-0182", status: "ok" },
+    { name: "인장시험기", no: "CAL-05", cycle: 12, last: "2026-02-15", cert: "", status: "ok" },
+    { name: "항온항습조", no: "CAL-06", cycle: 12, last: "2025-12-01", cert: "KOLAS-25-1201", status: "ok" }
+  ];
+  var QE_ISO_DEF = [
+    { id: "doc", name: "문서·기록 관리", req: "ISO 9001 7.5 · IATF 7.5.3.2",
+      checks: ["제·개정 이력(Rev)과 승인 기록", "현장 구버전 회수·폐기 확인", "보존연한·보관 장소 목록", "외부문서(고객 도면·규격) 최신본"],
+      ev: "문서목록·개정이력·회수기록·보존연한표", audits: [1, 2] },
+    { id: "ia", name: "연간 내부심사 & CAR", req: "ISO 9.2 · IATF 9.2.2.3",
+      checks: ["연간 심사 계획(공정·교대조·제품)", "심사원 자격·독립성", "부적합 보고서·시정조치(CAR)", "CAR 기한 준수·종결"],
+      ev: "심사계획서·체크리스트·부적합보고서·종결기록", audits: [13] },
+    { id: "mr", name: "경영검토 인풋/아웃풋", req: "ISO 9.3 · IATF 9.3.2",
+      checks: ["인풋 6종(심사·고객·성과·부적합·시정·이전검토)", "아웃풋(개선·변경·자원) 기록", "품질목표·KPI 달성도", "회의록 승인·배포"],
+      ev: "경영검토 회의록·인풋자료·조치계획", audits: [3] },
+    { id: "capa", name: "CAPA 유효성 재확인", req: "ISO 10.2 · IATF 10.2.3",
+      checks: ["종결 후 유효성 검증(재발 여부)", "수평전개(다른 라인·공정)", "재발 시 재분석·8D 승격", "유효성 확인 기록·기한"],
+      ev: "CAPA 대장·유효성 데이터·수평전개 기록", audits: [12, 13] }
+  ];
+  QE_ISO_DEF.forEach(function (a, i) {
+    var st = {};
+    a.checks.forEach(function (c, j) { st[j] = (i === 0 && j < 2) || (i === 3 && j === 3); });
+    QE.iso[a.id] = st;
+  });
+  function qeIsoStats() {
+    var ok = 0, tot = 0;
+    QE_ISO_DEF.forEach(function (a) {
+      a.checks.forEach(function (c, j) { tot++; if (QE.iso[a.id][j]) ok++; });
+    });
+    return { ok: ok, tot: tot, pct: tot ? Math.round(ok / tot * 100) : 0 };
+  }
+  function qeRenderIso4() {
+    var box = $("#qiso4");
+    if (!box) return;
+    box.innerHTML = QE_ISO_DEF.map(function (a) {
+      var ok = a.checks.filter(function (c, j) { return QE.iso[a.id][j]; }).length;
+      var pct = Math.round(ok / a.checks.length * 100);
+      return '<div class="qiso">' +
+        "<h5>" + qeEsc(a.name) + "</h5>" +
+        '<span class="qiso-req">' + qeEsc(a.req) + "</span>" +
+        a.checks.map(function (c, j) {
+          return '<label class="qiso-ck' + (QE.iso[a.id][j] ? " on" : "") + '"><input type="checkbox" data-iso="' + a.id + '" data-j="' + j + '"' + (QE.iso[a.id][j] ? " checked" : "") + "><span>" + qeEsc(c) + "</span></label>";
+        }).join("") +
+        '<div class="qiso-p"><span class="qiso-bar"><i style="width:' + pct + '%"></i></span><span class="qiso-pc">' + ok + "/" + a.checks.length + " · " + pct + "%</span></div>" +
+        "</div>";
+    }).join("");
+    var s = qeIsoStats();
+    var lab = $("#qisoPct");
+    if (lab) lab.textContent = "준비 " + s.ok + "/" + s.tot + " (" + s.pct + "%)";
+    $$("#qiso4 input[type=checkbox]").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        QE.iso[cb.getAttribute("data-iso")][qeNum(cb.getAttribute("data-j"))] = cb.checked;
+        qeRenderIso4();
+        qeRenderIso05();
+      });
+    });
+    qeRenderIso05();
+  }
+  function qeRenderIso05() {
+    var tbody = $("#qisoTable tbody");
+    if (!tbody) return;
+    var s = qeIsoStats();
+    tbody.innerHTML = QE_ISO_DEF.map(function (a, i) {
+      var ok = a.checks.filter(function (c, j) { return QE.iso[a.id][j]; }).length;
+      var pct = Math.round(ok / a.checks.length * 100);
+      var tone = pct >= 100 ? "ok" : pct >= 50 ? "warn" : "bad";
+      return '<tr><td class="qname">' + qeEsc(a.name) + "</td><td class=\"qsmall\">" + qeEsc(a.req) + "</td>" +
+        "<td>" + a.checks.map(function (c, j) { return (QE.iso[a.id][j] ? "✓ " : "○ ") + qeEsc(c); }).join("<br>") + "</td>" +
+        '<td class="qsmall">' + qeEsc(a.ev) + "</td>" +
+        '<td class="c"><span class="qb ' + tone + '">' + ok + "/" + a.checks.length + "</span></td>" +
+        '<td class="qsmall">' + a.audits.map(function (n) { return n + ". " + qeEsc((AUDIT[n - 1] || { t: "" }).t); }).join("<br>") + "</td>" +
+        '<td class="c"><button type="button" class="btn qiso-go" data-i="' + i + '">00 점검</button></td></tr>';
+    }).join("");
+    var note = $("#qiso05Note");
+    if (note) note.innerHTML = "4축 준비율 <b>" + s.pct + "%</b> (" + s.ok + "/" + s.tot + ") — 00 전체 품질 흐름의 ③과 같은 값입니다. 항목을 눌러 증빙을 확인하세요.";
+    $$("#qisoTable .qiso-go").forEach(function (b) {
+      b.addEventListener("click", function () {
+        showView("e2e");
+        setTimeout(function () {
+          var c = $("#qcalCard");
+          if (c) c.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 120);
+      });
+    });
+  }
+  function qeCalRows() {
+    return QE_CAL.map(function (g) {
+      var due = qeAddMonths(g.last, g.cycle);
+      var dd = qeDday(due);
+      var st = "ok", lab = "적합";
+      if (!g.cert) { st = "warn"; lab = "소급성 미확인"; }
+      if (dd != null && dd < 0) { st = "bad"; lab = "교정 만료"; }
+      if (g.status === "fail") { st = "bad"; lab = "교정 불합격"; }
+      return { g: g, due: due, dd: dd, st: st, lab: lab };
+    });
+  }
+  function qeCalSummary() {
+    var rows = qeCalRows();
+    return {
+      total: rows.length,
+      overdue: rows.filter(function (r) { return r.dd != null && r.dd < 0; }).length,
+      soon: rows.filter(function (r) { return r.dd != null && r.dd >= 0 && r.dd <= 30; }).length,
+      nocert: rows.filter(function (r) { return !r.g.cert; }).length,
+      rows: rows
+    };
+  }
+  function qeRenderCal() {
+    var tb = $("#qcalTable tbody");
+    if (!tb) return;
+    var rows = qeCalRows();
+    tb.innerHTML = rows.map(function (r) {
+      return '<tr><td class="qname">' + qeEsc(r.g.name) + '</td><td class="qsmall">' + qeEsc(r.g.no) + "</td>" +
+        '<td class="c">' + r.g.cycle + "개월</td><td>" + qeEsc(r.g.last) + "</td><td>" + qeEsc(r.due) + "</td>" +
+        '<td class="c"><span class="qb ' + (r.dd < 0 ? "bad" : r.dd <= 30 ? "warn" : "ok") + '">' + qeDdayTxt(r.dd) + "</span></td>" +
+        '<td class="c"><span class="qb ' + r.st + '">' + r.lab + "</span></td></tr>";
+    }).join("");
+    var s = qeCalSummary();
+    var box = $("#qcalStats");
+    if (box) {
+      box.innerHTML =
+        '<div class="qs"><span>관리 계측기</span><b>' + s.total + "</b><small>주기·소급성 포함</small></div>" +
+        '<div class="qs"><span>교정 만료</span><b class="' + (s.overdue ? "bad" : "ok") + '">' + s.overdue + "</b><small>사용중지·소급 재검토</small></div>" +
+        '<div class="qs"><span>30일 내 도래</span><b class="' + (s.soon ? "warn" : "ok") + '">' + s.soon + "</b><small>교정 일정 확보</small></div>" +
+        '<div class="qs"><span>소급성 미확인</span><b class="' + (s.nocert ? "warn" : "ok") + '">' + s.nocert + "</b><small>성적서 번호 누락</small></div>";
+    }
+    qeRenderTrace();
+  }
+  function qeRenderTrace() {
+    var box = $("#qtraceOut");
+    if (!box) return;
+    var bad = qeCalRows().filter(function (r) { return r.dd < 0 || r.g.status === "fail"; });
+    if (!bad.length) {
+      box.innerHTML = '<div class="qalert save"><span class="qa-k">[이상 없음]</span><span class="qa-t">만료·불합격 계측기가 없습니다. 현재 역추적 대상 LOT 0건.</span></div>';
+      return;
+    }
+    var names = bad.map(function (r) { return r.g.name; });
+    var affected = QE_LOTS.filter(function (l) { return names.indexOf(l.gauge) >= 0; });
+    var h = '<div class="qalert alt"><span class="qa-k">[역추적 발동]</span><span class="qa-t"><b>' + qeEsc(names.join(" · ")) + "</b> — 마지막 유효 교정일 이후 이 기기로 검사한 LOT <b>" + affected.length + "건</b>을 재검사·봉쇄 대상으로 올립니다.</span></div>";
+    if (affected.length) {
+      h += '<div class="qscroll qprev"><table class="qt"><thead><tr><th>LOT</th><th>업체</th><th>공정</th><th class="c">판정</th><th>조치</th></tr></thead><tbody>' +
+        affected.map(function (l) {
+          return "<tr><td>" + qeEsc(l.id) + "</td><td>" + qeEsc(l.vendor) + "</td><td>" + qeEsc(l.process) + "</td><td class=\"c\">" + qeEsc(l.verdict) + '</td><td class="qsmall">격리 후 편차 보정 재검사</td></tr>';
+        }).join("") + "</tbody></table></div>";
+    }
+    h += '<p class="qnote">봉쇄 범위는 재고·공정·출하 순으로 확정하고, 고객 출하분이면 통보 시점과 창고 수량을 기록합니다.</p>';
+    box.innerHTML = h;
+  }
+  function qeCalAdd() {
+    var name = ($("#qcName") || {}).value || "";
+    if (!name.trim()) { toast("계측기명을 입력하세요"); return; }
+    QE_CAL.push({
+      name: name.trim().slice(0, 24), no: (($("#qcNo") || {}).value || "CAL-" + (QE_CAL.length + 1)).trim(),
+      cycle: Math.max(1, qeNum(($("#qcCycle") || {}).value, 12)),
+      last: (($("#qcLast") || {}).value || qeYmd(new Date())), cert: (($("#qcCert") || {}).value || "").trim(), status: "ok"
+    });
+    if ($("#qcName")) $("#qcName").value = "";
+    if ($("#qcNo")) $("#qcNo").value = "";
+    if ($("#qcCert")) $("#qcCert").value = "";
+    qeRenderCal();
+    QE_SEC.log("교정", true, "계측기 추가 " + name.trim().slice(0, 20));
+    toast("계측기를 대장에 추가했습니다");
+  }
+
+  /* ── 업체 평가 엔진 ──────────────────────── */
+  var QE_MONTHS = ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06",
+                   "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
+  function qeHist(o) {
+    var out = [];
+    for (var i = 0; i < QE_MONTHS.length; i++) {
+      out.push({
+        ym: QE_MONTHS[i],
+        lots: o.lots[i], fail: o.fail[i], special: o.special ? o.special[i] : 0,
+        qty: o.qty[i], defect: o.defect[i], incident: o.incident[i], escape: o.escape[i],
+        otd: o.otd[i], delay: o.delay[i], premium: o.premium[i], priceGap: o.priceGap,
+        ve: o.ve ? o.ve[i] : 0, coop: o.coop[i], m4: o.m4[i], scar: o.scar[i],
+        repeat: o.repeat[i], cert: o.cert, cpk: o.cpk[i], qmsAudit: o.qmsAudit,
+        trace: o.trace, flow: o.flow, tech: o.tech, supplyStop: o.supplyStop ? o.supplyStop[i] : 0
+      });
+    }
+    return out;
+  }
+  var QE_VENDORS = [
+    { id: "V1", name: "대성정밀", part: "프레스·사출", h: qeHist({
+      lots: [42, 44, 40, 46, 41, 45, 43, 47, 44, 42, 46, 45],
+      fail: [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], special: [0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0],
+      qty: [120000, 120000, 118000, 122000, 119000, 121000, 120000, 123000, 120000, 118000, 122000, 121000],
+      defect: [30, 42, 25, 33, 58, 31, 28, 47, 35, 39, 52, 34],
+      incident: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], escape: [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+      otd: [98, 97.5, 98.5, 96.8, 97.2, 98, 99, 97.4, 98.1, 96.9, 97.8, 98.3],
+      delay: [0.4, 0.5, 0.3, 0.7, 0.6, 0.4, 0.2, 0.5, 0.4, 0.6, 0.5, 0.3],
+      premium: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+      priceGap: 1.2, ve: [0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+      coop: [4.2, 4.1, 4.3, 4.2, 4.4, 4.2, 4.3, 4.1, 4.4, 4.2, 4.3, 4.4],
+      m4: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      scar: [100, 95, 100, 90, 95, 100, 95, 100, 90, 100, 95, 100], repeat: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+      cert: 1, cpk: [1.52, 1.48, 1.55, 1.42, 1.35, 1.45, 1.58, 1.50, 1.47, 1.44, 1.55, 1.62],
+      qmsAudit: 3, trace: 6, flow: 4, tech: 4.3, supplyStop: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    }), manual: {} },
+    { id: "V2", name: "한빛전자", part: "FPCB·SMT", h: qeHist({
+      lots: [30, 31, 32, 30, 31, 32, 31, 30, 32, 31, 33, 32],
+      fail: [1, 1, 0, 2, 1, 1, 0, 2, 1, 1, 2, 1], special: [0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+      qty: [80000, 81000, 79000, 80000, 80500, 80000, 79500, 80000, 80500, 80000, 81000, 80000],
+      defect: [90, 110, 70, 150, 95, 120, 80, 160, 100, 130, 170, 105],
+      incident: [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], escape: [0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0],
+      otd: [95, 94, 96, 93, 95, 94, 97, 92, 95, 94, 93, 96],
+      delay: [0.8, 1.0, 0.7, 1.4, 1.1, 0.9, 0.6, 1.6, 1.0, 1.2, 1.5, 0.9],
+      premium: [1, 0, 0, 2, 1, 0, 0, 2, 1, 1, 2, 0],
+      priceGap: 2.4, ve: [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+      coop: [3.9, 4.0, 4.1, 3.8, 4.0, 3.9, 4.1, 3.8, 4.0, 3.9, 3.8, 4.0],
+      m4: [0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      scar: [90, 85, 95, 80, 90, 85, 95, 75, 85, 90, 80, 85], repeat: [1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0],
+      cert: 1, cpk: [1.20, 1.15, 1.28, 1.10, 1.18, 1.25, 1.30, 1.12, 1.22, 1.16, 1.10, 1.26],
+      qmsAudit: 3, trace: 3, flow: 2, tech: 3.8, supplyStop: [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0]
+    }), manual: {} },
+    { id: "V3", name: "정우금속", part: "도금 (월 5LOT 이하)", h: qeHist({
+      lots: [4, 4, 3, 4, 4, 3, 4, 4, 3, 4, 4, 4],
+      fail: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], special: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      qty: [8000, 8000, 6000, 8000, 8000, 6000, 8000, 8000, 6000, 8000, 8000, 8000],
+      defect: [2, 0, 1, 3, 0, 1, 2, 0, 1, 2, 0, 1],
+      incident: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], escape: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      otd: [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
+      delay: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], premium: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      priceGap: -3.2, ve: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      coop: [4.5, 4.4, 4.5, 4.6, 4.4, 4.5, 4.5, 4.4, 4.6, 4.5, 4.4, 4.5],
+      m4: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      scar: [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100], repeat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      cert: 1, cpk: [1.70, 1.72, 1.68, 1.75, 1.70, 1.66, 1.74, 1.71, 1.69, 1.73, 1.70, 1.72],
+      qmsAudit: 3, trace: 6, flow: 4, tech: 4.2, supplyStop: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    }), manual: {} },
+    { id: "V4", name: "세경테크", part: "커넥터·조립", h: qeHist({
+      lots: [22, 23, 22, 24, 22, 23, 22, 24, 23, 22, 23, 22],
+      fail: [1, 2, 1, 2, 1, 2, 1, 2, 1, 1, 2, 1], special: [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0],
+      qty: [60000, 61000, 60000, 60500, 60000, 61000, 60000, 60500, 60000, 61000, 60000, 60000],
+      defect: [80, 110, 90, 120, 85, 100, 95, 115, 88, 92, 118, 96],
+      incident: [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], escape: [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],
+      otd: [94, 93, 95, 92, 94, 93, 95, 92, 94, 93, 92, 95],
+      delay: [0.7, 0.9, 0.6, 1.0, 0.8, 0.7, 0.5, 1.1, 0.7, 0.9, 1.0, 0.6],
+      premium: [0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0],
+      priceGap: 2.0, ve: [0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0],
+      coop: [3.8, 3.7, 3.9, 3.6, 3.8, 3.7, 3.9, 3.6, 3.8, 3.7, 3.6, 3.9],
+      m4: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1],
+      scar: [85, 80, 90, 75, 85, 80, 90, 75, 85, 80, 75, 85], repeat: [1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0],
+      cert: 1, cpk: [1.22, 1.18, 1.25, 1.15, 1.20, 1.24, 1.28, 1.16, 1.21, 1.19, 1.14, 1.23],
+      qmsAudit: 2, trace: 6, flow: 2, tech: 3.4, supplyStop: [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]
+    }), manual: {} }
+  ];
+  /* 검사 LOT — 교정 영향 추적·지연 모니터 공용 */
+  var QE_LOTS = [
+    { id: "IQC-2612-011", type: "IQC", vendor: "대성정밀", process: "프레스", inH: 31, outH: 19, gauge: "버니어캘리퍼스", verdict: "합격" },
+    { id: "IQC-2612-012", type: "IQC", vendor: "한빛전자", process: "SMT", inH: 62, outH: 12, gauge: "2.5D 비전측정기", verdict: "합격" },
+    { id: "IQC-2612-013", type: "IQC", vendor: "세경테크", process: "도금", inH: 120, outH: null, gauge: "마이크로미터 0-25", verdict: "진행" },
+    { id: "OQC-2612-004", type: "OQC", vendor: "대성정밀", process: "출하", inH: 22, outH: 16, gauge: "버니어캘리퍼스", verdict: "합격" },
+    { id: "OQC-2612-005", type: "OQC", vendor: "한빛전자", process: "출하", inH: 30, outH: null, gauge: "2.5D 비전측정기", verdict: "진행" },
+    { id: "ORT-2612-001", type: "ORT", vendor: "대성정밀", process: "신뢰성", inH: 200, outH: 32, gauge: "항온항습조", verdict: "합격" },
+    { id: "IQC-2612-014", type: "IQC", vendor: "정우금속", process: "프레스", inH: 26, outH: 3, gauge: "버니어캘리퍼스", verdict: "합격" },
+    { id: "IQC-2612-015", type: "IQC", vendor: "세경테크", process: "조립", inH: 80, outH: 26, gauge: "토크게이지", verdict: "합격" },
+    { id: "ORT-2612-002", type: "ORT", vendor: "한빛전자", process: "신뢰성", inH: 100, outH: null, gauge: "항온항습조", verdict: "진행" },
+    { id: "IQC-2612-016", type: "IQC", vendor: "대성정밀", process: "압출", inH: 14, outH: null, gauge: "2.5D 비전측정기", verdict: "진행" },
+    { id: "IQC-2612-017", type: "IQC", vendor: "세경테크", process: "도금", inH: 70, outH: 10, gauge: "마이크로미터 0-25", verdict: "합격" }
+  ];
+  var QE_SLA = { IQC: { target: 24, warn: 48 }, OQC: { target: 8, warn: 8 }, ORT: { target: 168, warn: 168 } };
+
+  function qeTpl(id) {
+    if (!QE_TPL || !QE_TPL.templates) return null;
+    for (var i = 0; i < QE_TPL.templates.length; i++) if (QE_TPL.templates[i].id === id) return QE_TPL.templates[i];
+    return null;
+  }
+  function qeItems(tplId) {
+    var t = qeTpl(tplId);
+    if (!t) return [];
+    var out = [];
+    t.areas.forEach(function (a) {
+      a.items.forEach(function (it) {
+        if (QE.del[tplId][it.code]) return;
+        out.push({ code: it.code, area: a.code, areaName: a.name, name: it.name, metric: it.metric,
+                   type: it.type, bands: it.bands, baseWeight: it.weight, unit: it.unit });
+      });
+    });
+    (QE.custom[tplId] || []).forEach(function (c) { out.push(c); });
+    return out;
+  }
+  function qeWeight(tplId, it) {
+    var w = QE.w[tplId][it.code];
+    return w == null ? it.baseWeight : qeNum(w);
+  }
+  function qeWeightSum(tplId) {
+    return qeItems(tplId).reduce(function (s, it) { return s + qeWeight(tplId, it); }, 0);
+  }
+  function qeAgg(v, months) {
+    var h = v.h.slice(Math.max(0, v.h.length - months));
+    var sum = function (k) { return h.reduce(function (s, x) { return s + qeNum(x[k]); }, 0); };
+    var mean = function (k) { return h.length ? sum(k) / h.length : 0; };
+    var wmean = function (k, wk) {
+      var s = 0, w = 0;
+      h.forEach(function (x) { var ww = qeNum(x[wk], 1) || 1; s += qeNum(x[k]) * ww; w += ww; });
+      return w ? s / w : 0;
+    };
+    var lots = sum("lots"), fail = sum("fail"), special = QE.rules.special ? sum("special") : 0;
+    var qty = sum("qty"), defect = sum("defect");
+    var last = h[h.length - 1] || {};
+    return {
+      months: h.length,
+      lots: lots,
+      lrr: lots ? Math.max(0, (lots - fail - special) / lots * 100) : 0,
+      ppm: qty ? defect / qty * 1000000 : 0,
+      incident: sum("incident"),
+      escape: sum("escape"),
+      otd: wmean("otd", "lots"),
+      delay: wmean("delay", "lots"),
+      premium: sum("premium"),
+      priceGap: qeNum(last.priceGap),
+      ve: sum("ve"),
+      coop: mean("coop"),
+      m4: sum("m4"),
+      scar: mean("scar"),
+      repeat: sum("repeat"),
+      cert: qeNum(last.cert),
+      cpk: h.length ? Math.min.apply(null, h.map(function (x) { return qeNum(x.cpk); })) : 0,
+      qmsAudit: qeNum(last.qmsAudit),
+      trace: qeNum(last.trace),
+      flow: qeNum(last.flow),
+      tech: mean("tech"),
+      supplyStop: sum("supplyStop")
+    };
+  }
+  var QE_METRIC = {
+    lot_accept_rate_pct: "lrr", ppm: "ppm", quality_incident_count: "incident", escape_defect_count: "escape",
+    otd_pct: "otd", avg_delay_days: "delay", premium_freight_count: "premium", price_gap_pct: "priceGap",
+    cost_saving_proposal_count: "ve", cooperation_5: "coop", "4m_violation_count": "m4", scar_reply_rate_pct: "scar",
+    repeat_defect_count: "repeat", qms_cert_level: "cert", cpk_min: "cpk", qms_audit_level: "qmsAudit",
+    scar_recurrence_count: "repeat", traceability_result: "trace", change_flow_level: "flow",
+    supply_stop_count: "supplyStop", tech_response_5: "tech"
+  };
+  function qeBandScore(bands, val) {
+    if (!bands) return null;
+    for (var i = 0; i < bands.length; i++) {
+      var b = bands[i];
+      if (val >= b[0] && (b[1] == null || val < b[1])) return b[2];
+    }
+    return 0;
+  }
+  function qeGradeOf(score) {
+    var c = QE.cuts;
+    if (score >= c.S) return "S";
+    if (score >= c.A) return "A";
+    if (score >= c.B) return "B";
+    if (score >= c.C) return "C";
+    return "D";
+  }
+  function qeRank(g) { return { S: 5, A: 4, B: 3, C: 2, D: 1, "-": 0 }[g] || 0; }
+  function qeVendorById(id) {
+    for (var i = 0; i < QE_VENDORS.length; i++) if (QE_VENDORS[i].id === id) return QE_VENDORS[i];
+    return QE_VENDORS[0];
+  }
+  function qeScoreVendor(v, tplId, months, raw) {
+    var m = qeAgg(v, months);
+    var items = qeItems(tplId);
+    var total = 0, detail = [];
+    items.forEach(function (it) {
+      var w = qeWeight(tplId, it);
+      if (w <= 0) { detail.push({ it: it, w: w, val: null, score: 0 }); return; }
+      var val = null, sc = 0;
+      if (it.type === "manual" || !it.bands) {
+        var pct = qeNum(v.manual[it.code], 80);
+        sc = w * pct / 100;
+      } else {
+        val = m[QE_METRIC[it.metric] || it.metric];
+        var base = qeBandScore(it.bands, val);
+        sc = (base == null ? 0 : base) * (w / (it.baseWeight || w || 1));
+      }
+      total += sc;
+      detail.push({ it: it, w: w, val: val, score: sc });
+    });
+    var score = Math.round(total * 10) / 10;
+    var excluded = QE.rules.lots && (m.lots / Math.max(1, months)) <= 5;
+    var grade = excluded ? "-" : qeGradeOf(score);
+    var caps = [];
+    if (!excluded && QE.rules.m4 && m.m4 > 0 && qeRank(grade) > qeRank("C")) { grade = "C"; caps.push("4M 무단변경 " + m.m4 + "건 → 최대 C"); }
+    if (!excluded && tplId === "B" && m.trace <= 3) caps.push("LOT 추적성 " + m.trace + "점 → 신규발주 보류 검토");
+    var streak = raw ? 0 : qeStreak(v, tplId);
+    var tpl = qeTpl(tplId);
+    var gRow = (tpl && tpl.grades || []).filter(function (g) { return g.grade === grade; })[0];
+    var action = excluded ? "월 검사 LOT 5개 이하 — 등급 집계 제외(참고등급)" : (gRow ? gRow.action : "");
+    if (!excluded && grade === "C" && streak >= 2) action += " · 2회 연속 C: 물량 30% 축소·신규물량 제한";
+    if (!excluded && grade === "D") action += " · 거래중단·대체업체 발굴";
+    return { m: m, score: score, grade: grade, detail: detail, excluded: excluded, caps: caps, action: action, streak: streak, items: items };
+  }
+  function qeStreak(v, tplId) {
+    var n = 0;
+    for (var i = 0; i < 3; i++) {
+      var end = v.h.length - i;
+      var slice = { id: v.id, name: v.name, h: v.h.slice(0, end), manual: v.manual };
+      var r = qeScoreVendor(slice, tplId, 1, true);
+      if (r.grade === "C") n++;
+      else break;
+    }
+    return n;
+  }
+  function qePeriodLabel(p) { return p === 1 ? "월" : p === 3 ? "분기" : p === 6 ? "반기" : "연간"; }
+
+  function qeRenderVendor() {
+    var tbody = $("#qvTable tbody");
+    if (!tbody) return;
+    var tplId = QE.vtpl;
+    var ps = [1, 3, 6, 12];
+    var html = QE_VENDORS.map(function (v) {
+      var cur = qeScoreVendor(v, tplId, QE.vperiod);
+      var cells = ps.map(function (p) {
+        var r = qeScoreVendor(v, tplId, p);
+        var g = r.grade === "-" ? "-" : r.grade;
+        return '<td class="n' + (p === QE.vperiod ? ' style="background:var(--accent-soft)"' : "") + '">' +
+          (r.excluded ? '<span class="qb">제외</span>' : qeFmt(r.score, 1) + ' <span class="qgrade" data-g="' + g + '">' + g + "</span>") + "</td>";
+      }).join("");
+      return '<tr class="qrow' + (v.id === QE.vsel ? " on" : "") + '" data-v="' + v.id + '">' +
+        '<td class="qname">' + qeEsc(v.name) + '<div class="qsmall">' + qeEsc(v.part) + "</div></td>" +
+        '<td class="n">' + qeFmt(cur.m.lots) + "</td>" + cells +
+        '<td class="c"><span class="qgrade" data-g="' + (cur.grade === "-" ? "-" : cur.grade) + '">' + cur.grade + "</span></td>" +
+        '<td class="qsmall" style="white-space:normal;min-width:190px">' + qeEsc(cur.action) + "</td></tr>";
+    }).join("");
+    tbody.innerHTML = html;
+    $$("#qvTable tbody tr.qrow").forEach(function (tr) {
+      tr.addEventListener("click", function () {
+        QE.vsel = tr.getAttribute("data-v");
+        qeRenderVendor(); qeRenderIqc(); qeRenderDelay(); qeRenderCal();
+        if (QE.reflect) { deckRender(); }
+      });
+    });
+    var sum = qeWeightSum(tplId);
+    var badge = $("#qvWeightSum");
+    if (badge) {
+      badge.textContent = "가중치 합계 " + (Math.round(sum * 10) / 10);
+      badge.className = "qb " + (Math.abs(sum - 100) < 0.01 ? "ok" : "warn");
+    }
+    var note = $("#qvNote");
+    if (note) {
+      var t = qeTpl(tplId);
+      note.innerHTML = "<b>" + qeEsc(t ? t.name : "") + "</b> — " + qeEsc(t ? t.basis : "") +
+        " · 주기 전환은 위 표의 월/분기/반기/연간 열에 동시에 표시됩니다." +
+        " 과락: " + (QE.rules.m4 ? "4M 최대 C" : "4M 규칙 꺼짐") + " · " + (QE.rules.special ? "특채 불합격 집계" : "특채 별도") + " · " + (QE.rules.lots ? "5LOT 이하 제외" : "저물량 포함") + ".";
+    }
+    var sel = qeVendorById(QE.vsel);
+    var sn = $("#qvSelName");
+    if (sn) sn.textContent = sel.name;
+    qeRenderVendorDetail();
+  }
+  function qeRenderVendorDetail() {
+    var box = $("#qvDetail");
+    if (!box) return;
+    var v = qeVendorById(QE.vsel);
+    var r = qeScoreVendor(v, QE.vtpl, QE.vperiod);
+    var h = '<div class="qstat" style="margin-top:0">' +
+      '<div class="qs"><span>점수 · 등급</span><b class="' + (r.grade === "S" || r.grade === "A" ? "ok" : r.grade === "D" ? "bad" : "") + '">' + (r.excluded ? "제외" : qeFmt(r.score, 1)) + " · " + r.grade + "</b><small>" + qePeriodLabel(QE.vperiod) + " 집계</small></div>" +
+      '<div class="qs"><span>LRR</span><b>' + qeFmt(r.m.lrr, 1) + '</b><small>PPM ' + qeFmt(r.m.ppm) + "</small></div>" +
+      '<div class="qs"><span>사고 · 4M</span><b>' + r.m.incident + " · " + r.m.m4 + '</b><small>OTD ' + qeFmt(r.m.otd, 1) + "%</small></div>" +
+      '<div class="qs"><span>연속 C</span><b class="' + (r.streak >= 2 ? "warn" : "") + '">' + r.streak + "</b><small>2회부터 물량 30%↓</small></div>" +
+      "</div>";
+    if (r.caps.length) h += '<p class="qnote" style="color:var(--warn-fg)">과락 적용: ' + r.caps.map(qeEsc).join(" · ") + "</p>";
+    h += '<div class="qscroll qprev" style="max-height:230px"><table class="qt"><thead><tr><th>항목</th><th class="n">배점</th><th class="n">실적</th><th class="n">점수</th></tr></thead><tbody>' +
+      r.detail.map(function (d) {
+        var valT = d.val == null ? "정성" : (d.it.unit === "%" ? qeFmt(d.val, 1) : qeFmt(d.val, 2));
+        var manual = d.it.type === "manual" ?
+          '<input type="number" min="0" max="100" step="1" value="' + qeNum(v.manual[d.it.code], 80) + '" data-manual="' + d.it.code + '" title="정성 점수(%)">' : valT;
+        return "<tr><td>" + qeEsc(d.it.name) + "</td><td class=\"n\">" + qeFmt(d.w, 1) + "</td><td class=\"n\">" + manual + "</td><td class=\"n\">" + qeFmt(d.score, 1) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+    h += '<p class="qnote"><b>조치</b> ' + qeEsc(r.action) + "</p>";
+    box.innerHTML = h;
+    $$("#qvDetail [data-manual]").forEach(function (inp) {
+      inp.addEventListener("change", function () {
+        v.manual[inp.getAttribute("data-manual")] = Math.max(0, Math.min(100, qeNum(inp.value, 80)));
+        qeRenderVendor(); qeRenderIqc(); qeRenderDelay(); if (QE.reflect) deckRender();
+      });
+    });
+  }
+  function qeRenderItems() {
+    var tbody = $("#qvItemTable tbody");
+    if (!tbody) return;
+    var tplId = QE.vtpl;
+    var items = qeItems(tplId);
+    tbody.innerHTML = items.map(function (it) {
+      return '<tr><td class="qsmall">' + qeEsc(it.areaName || it.area) + '</td><td class="qname">' + qeEsc(it.name) + "</td>" +
+        '<td class="qsmall">' + qeEsc(it.metric || "정성(수동)") + "</td>" +
+        '<td class="n"><input type="number" min="0" max="100" step="1" value="' + qeWeight(tplId, it) + '" data-w="' + it.code + '"></td>' +
+        '<td class="c"><button type="button" class="qdel" data-del="' + it.code + '" aria-label="' + qeEsc(it.name) + ' 삭제">✕</button></td></tr>';
+    }).join("");
+    $$("#qvItemTable [data-w]").forEach(function (inp) {
+      inp.addEventListener("change", function () {
+        QE.w[tplId][inp.getAttribute("data-w")] = Math.max(0, qeNum(inp.value));
+        qeRenderVendor(); qeRenderIqc(); if (QE.reflect) deckRender();
+      });
+    });
+    $$("#qvItemTable [data-del]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var code = b.getAttribute("data-del");
+        var isCustom = (QE.custom[tplId] || []).some(function (c) { return c.code === code; });
+        if (isCustom) QE.custom[tplId] = QE.custom[tplId].filter(function (c) { return c.code !== code; });
+        else QE.del[tplId][code] = true;
+        qeRenderItems(); qeRenderVendor(); qeRenderIqc(); if (QE.reflect) deckRender();
+      });
+    });
+  }
+  function qeVendorFromRows(rows, headers) {
+    var vk = QE_SPEC.copq.vendor.keys;
+    var applied = 0;
+    rows.forEach(function (row) {
+      var o = {};
+      headers.forEach(function (h) {
+        var n = qeNorm(h);
+        for (var i = 0; i < vk.length; i++) {
+          var syn = vk[i].syn.map(qeNorm);
+          if (syn.indexOf(n) >= 0) { o[vk[i].k] = row[h]; break; }
+        }
+      });
+      if (!o.vendor) return;
+      var v = QE_VENDORS.filter(function (x) { return x.name === String(o.vendor).trim(); })[0];
+      if (!v) {
+        v = { id: "V" + (QE_VENDORS.length + 1), name: String(o.vendor).trim().slice(0, 20), part: "업로드", h: [], manual: {} };
+        for (var i = 0; i < QE_MONTHS.length; i++) {
+          v.h.push({ ym: QE_MONTHS[i], lots: 0, fail: 0, special: 0, qty: 0, defect: 0, incident: 0, escape: 0,
+                     otd: 0, delay: 0, premium: 0, priceGap: 0, ve: 0, coop: 3, m4: 0, scar: 100, repeat: 0,
+                     cert: 1, cpk: 1.33, qmsAudit: 3, trace: 6, flow: 4, tech: 3, supplyStop: 0 });
+        }
+        QE_VENDORS.push(v);
+      }
+      var last = v.h[v.h.length - 1];
+      if (o.lots != null) last.lots = qeNum(o.lots);
+      if (o.fail != null) last.fail = qeNum(o.fail);
+      if (o.special != null) last.special = qeNum(o.special);
+      if (o.qty != null) last.qty = qeNum(o.qty);
+      if (o.defect != null) last.defect = qeNum(o.defect);
+      if (o.incident != null) last.incident = qeNum(o.incident);
+      if (o.otd != null) last.otd = qeNum(o.otd);
+      if (o.m4 != null) last.m4 = qeNum(o.m4);
+      if (o.cpk != null) last.cpk = qeNum(o.cpk);
+      applied++;
+    });
+    if (applied) { qeRenderVendor(); qeRenderItems(); qeRenderIqc(); deckRender(); }
+    return applied;
+  }
+
+  /* ── IQC 지표 인덱스 ─────────────────────── */
+  function qeRenderIqc() {
+    var tb = $("#qiqcTable tbody");
+    if (!tb) return;
+    tb.innerHTML = QE_VENDORS.map(function (v) {
+      var r = qeScoreVendor(v, QE.vtpl, QE.vperiod);
+      var delayed = QE_LOTS.filter(function (l) { return l.vendor === v.name && qeLotOver(l) === "bad"; }).length;
+      return '<tr class="qrow' + (v.id === QE.vsel ? " on" : "") + '" data-v="' + v.id + '">' +
+        '<td class="qname">' + qeEsc(v.name) + "</td>" +
+        '<td class="n">' + qeFmt(r.m.lots) + "</td>" +
+        '<td class="n">' + qeFmt(r.m.lrr, 1) + "</td>" +
+        '<td class="n">' + qeFmt(r.m.ppm) + "</td>" +
+        '<td class="n">' + r.m.incident + "</td>" +
+        '<td class="n">' + r.m.m4 + "</td>" +
+        '<td class="n">' + qeFmt(r.m.otd, 1) + "</td>" +
+        '<td class="n">' + (delayed ? '<span class="qb bad">' + delayed + "</span>" : "0") + "</td>" +
+        '<td class="c"><span class="qgrade" data-g="' + (r.grade === "-" ? "-" : r.grade) + '">' + r.grade + "</span></td></tr>";
+    }).join("");
+    $$("#qiqcTable tbody tr.qrow").forEach(function (tr) {
+      tr.addEventListener("click", function () {
+        QE.vsel = tr.getAttribute("data-v");
+        QE.reflect = true;
+        var rf = $("#qvReflect"); if (rf) rf.checked = true;
+        qeRenderVendor(); qeRenderIqc(); qeRenderDelay(); deckRender();
+      });
+    });
+    var note = $("#qiqcNote");
+    if (note) {
+      var sel = qeVendorById(QE.vsel);
+      var r = qeScoreVendor(sel, QE.vtpl, QE.vperiod);
+      note.innerHTML = "<b>" + qePeriodLabel(QE.vperiod) + "</b> 집계 · 선택 업체 <b>" + qeEsc(sel.name) + "</b> " + r.grade + "(" + (r.excluded ? "제외" : qeFmt(r.score, 1)) + ") — 행을 누르면 16:9 보고서 협력사 밴드에 반영됩니다.";
+    }
+  }
+
+  /* ── 검사 지연 모니터 ────────────────────── */
+  function qeLead(l) { return l.outH == null ? l.inH : (l.inH - l.outH); }
+  function qeLotOver(l) {
+    var sla = QE_SLA[l.type] || QE_SLA.IQC;
+    var h = qeLead(l);
+    if (h > sla.warn) return "bad";
+    if (h > sla.target) return "warn";
+    return "ok";
+  }
+  function qeDelaySummary() {
+    var done = QE_LOTS.filter(function (l) { return l.outH != null; });
+    var over = QE_LOTS.filter(function (l) { return qeLotOver(l) === "bad"; });
+    var byProc = {};
+    over.forEach(function (l) { byProc[l.process] = (byProc[l.process] || 0) + 1; });
+    var top = Object.keys(byProc).sort(function (a, b) { return byProc[b] - byProc[a]; })[0] || "-";
+    var avg = done.length ? done.reduce(function (s, l) { return s + qeLead(l); }, 0) / done.length : 0;
+    var max = QE_LOTS.reduce(function (s, l) { return Math.max(s, qeLead(l)); }, 0);
+    return { total: QE_LOTS.length, active: QE_LOTS.filter(function (l) { return l.outH == null; }).length,
+             over: over.length, avg: avg, max: max, bottleneck: top, bottleneckN: byProc[top] || 0, byProc: byProc };
+  }
+  function qeRenderDelay() {
+    var tb = $("#qdTable tbody");
+    if (!tb) return;
+    tb.innerHTML = QE_LOTS.map(function (l) {
+      var sla = QE_SLA[l.type] || QE_SLA.IQC;
+      var over = qeLotOver(l);
+      var lead = qeLead(l);
+      var inD = new Date(Date.now() - l.inH * 3600000);
+      var outD = l.outH == null ? null : new Date(Date.now() - l.outH * 3600000);
+      return "<tr><td class=\"qname\">" + qeEsc(l.id) + '</td><td class="c"><span class="qb">' + l.type + "</span></td>" +
+        "<td>" + qeEsc(l.vendor) + "</td><td>" + qeEsc(l.process) + "</td>" +
+        '<td class="qsmall">' + qeDateTime(inD) + "</td>" +
+        '<td class="qsmall">' + (outD ? qeDateTime(outD) : "진행 중") + "</td>" +
+        '<td class="n"><b>' + qeH(lead) + "h</b></td>" +
+        '<td class="n qsmall">' + sla.target + (sla.warn !== sla.target ? "/" + sla.warn : "") + "h</td>" +
+        '<td class="c"><span class="qb ' + (over === "bad" ? "bad" : over === "warn" ? "warn" : "ok") + '">' +
+          (over === "bad" ? "초과" : over === "warn" ? "경고" : "적합") + "</span></td></tr>";
+    }).join("");
+    var s = qeDelaySummary();
+    var box = $("#qdStats");
+    if (box) {
+      box.innerHTML =
+        '<div class="qs"><span>추적 LOT</span><b>' + s.total + "</b><small>진행 중 " + s.active + "</small></div>" +
+        '<div class="qs"><span>SLA 초과</span><b class="' + (s.over ? "bad" : "ok") + '">' + s.over + "</b><small>장기 체류</small></div>" +
+        '<div class="qs"><span>평균 리드타임</span><b>' + qeH(s.avg) + "h</b><small>완료 LOT 기준</small></div>" +
+        '<div class="qs"><span>최장 체류</span><b class="' + (s.max > 48 ? "warn" : "") + '">' + qeH(s.max) + "h</b><small>병목 " + qeEsc(s.bottleneck) + "</small></div>";
+    }
+    var b = $("#qdBottle");
+    if (b) {
+      var parts = Object.keys(s.byProc).sort(function (x, y) { return s.byProc[y] - s.byProc[x]; })
+        .map(function (k) { return k + " " + s.byProc[k] + "건"; });
+      b.innerHTML = s.over
+        ? "<b>병목 공정</b> " + qeEsc(s.bottleneck) + "(" + s.bottleneckN + "건) — " + parts.map(qeEsc).join(" · ") + ". 초과 LOT는 작업 우선순위를 올리고, 반복되면 검사 인력·설비를 재배치하세요."
+        : "SLA 초과 LOT가 없습니다.";
+    }
+  }
+
+  /* ── 검사 공수 · 비용 · 자동 알림 ─────────── */
+  var QE_MH = [
+    { name: "외관 검사", cat: "외관", sample: 32, min: 1.2, lots: 90, method: "수동", extra: 1500, cpk: 1.82, streak: 14 },
+    { name: "치수 측정", cat: "치수", sample: 10, min: 2.5, lots: 60, method: "수동", extra: 0, cpk: 1.45, streak: 6 },
+    { name: "기능 검사", cat: "기능", sample: 8, min: 3.0, lots: 40, method: "수동", extra: 0, cpk: 1.22, streak: 3 },
+    { name: "파괴 인장시험", cat: "파괴/신뢰성", sample: 3, min: 15, lots: 6, method: "수동", extra: 12000, cpk: null, streak: 0 },
+    { name: "ORT 신뢰성", cat: "파괴/신뢰성", sample: 5, min: 40, lots: 2, method: "외주", extra: 80000, cpk: null, streak: 0 },
+    { name: "비전 외관검사", cat: "외관", sample: 32, min: 0.05, lots: 90, method: "자동", extra: 500, cpk: 1.95, streak: 20 }
+  ];
+  var QE_MH_SET = { rate: 18000, people: 3, hours: 40 };
+  function qeMHRow(it) {
+    var mh = it.sample * it.min * it.lots / 60;
+    return { mh: mh, costW: mh * QE_MH_SET.rate + it.extra * it.lots, costM: (mh * QE_MH_SET.rate + it.extra * it.lots) * 4.345 };
+  }
+  function qeMHTotal() {
+    var mh = 0, costW = 0, costM = 0;
+    QE_MH.forEach(function (it) { var r = qeMHRow(it); mh += r.mh; costW += r.costW; costM += r.costM; });
+    var cap = QE_MH_SET.people * QE_MH_SET.hours;
+    return { mh: mh, costW: costW, costM: costM, cap: cap, load: cap ? mh / cap * 100 : 0 };
+  }
+  function qeMHAlerts() {
+    var out = [];
+    QE_MH.forEach(function (it) {
+      if (it.extra == null) return;
+      if (it.cpk != null && it.cpk >= 1.67 && it.streak >= 10) {
+        var r = qeMHRow(it);
+        var saveMh = r.mh * 0.3, saveWon = saveMh * QE_MH_SET.rate * 4.345;
+        out.push({ type: "save", item: it.name,
+          text: "Cpk " + it.cpk.toFixed(2) + " · 연속 " + it.streak + "회 합격 — 전수→AQL 완화/스킵 전환 시 월 <b>" + qeH(saveMh) + " M/H</b>, <b>" + qeWon(saveWon) + "</b> 절감 검토" });
+      }
+    });
+    var t = qeMHTotal();
+    if (t.load >= 90) {
+      out.push({ type: "alt", item: "전체 부하",
+        text: "부하율 <b>" + qeH(t.load) + "%</b> — 검사 지그·비전 자동화·설비 인터락·외주 전환 중 1안 검토 (가용 " + t.cap + "h/주)" });
+    }
+    var manualTop = QE_MH.filter(function (it) { return it.method === "수동" && it.cpk != null && it.cpk < 1.67; })
+      .sort(function (a, b) { return qeMHRow(b).costM - qeMHRow(a).costM; })[0];
+    if (manualTop && qeMHRow(manualTop).costM > 1000000 && t.load < 90) {
+      out.push({ type: "alt", item: manualTop.name, text: "고비용 반복 수동검사 — 월 <b>" + qeWon(qeMHRow(manualTop).costM) + "</b> · 전용 지그·자동화 검토" });
+    }
+    return out;
+  }
+  function qeRenderMH() {
+    var tb = $("#qmhTable tbody");
+    if (!tb) return;
+    tb.innerHTML = QE_MH.map(function (it, i) {
+      var r = qeMHRow(it);
+      return "<tr><td class=\"qname\">" + qeEsc(it.name) + "</td><td class=\"c qsmall\">" + qeEsc(it.cat) + "</td>" +
+        '<td class="n"><input type="number" min="1" max="200" step="1" value="' + it.sample + '" data-mh="sample" data-i="' + i + '"></td>' +
+        '<td class="n"><input type="number" min="0.01" max="240" step="0.01" value="' + it.min + '" data-mh="min" data-i="' + i + '"></td>' +
+        '<td class="n"><input type="number" min="0" max="5000" step="1" value="' + it.lots + '" data-mh="lots" data-i="' + i + '"></td>' +
+        '<td class="c"><select data-mh="method" data-i="' + i + '" style="height:28px;font-size:12px;background:var(--card2);color:var(--ink);border:1px solid var(--line2);border-radius:6px">' +
+          ["수동", "자동", "외주"].map(function (m) { return '<option' + (m === it.method ? " selected" : "") + ">" + m + "</option>"; }).join("") + "</select></td>" +
+        '<td class="n"><input type="number" min="0" step="500" value="' + it.extra + '" data-mh="extra" data-i="' + i + '"></td>' +
+        '<td class="n">' + qeH(r.mh) + '</td><td class="n">' + qeWon(r.costM) + "</td>" +
+        '<td class="c"><button type="button" class="qdel" data-mhdel="' + i + '" aria-label="삭제">✕</button></td></tr>';
+    }).join("");
+    $$("#qmhTable [data-mh]").forEach(function (el) {
+      el.addEventListener("change", function () {
+        var i = qeNum(el.getAttribute("data-i")), k = el.getAttribute("data-mh");
+        QE_MH[i][k] = (k === "method") ? el.value : Math.max(0, qeNum(el.value));
+        qeRenderMH();
+      });
+    });
+    $$("#qmhTable [data-mhdel]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        QE_MH.splice(qeNum(b.getAttribute("data-mhdel")), 1);
+        qeRenderMH();
+      });
+    });
+    var t = qeMHTotal();
+    var box = $("#qmhStats");
+    if (box) {
+      box.innerHTML =
+        '<div class="qs"><span>주간 투입 공수</span><b>' + qeH(t.mh) + " M/H</b><small>가용 " + t.cap + " M/H</small></div>" +
+        '<div class="qs"><span>부하율</span><b class="' + (t.load > 100 ? "bad" : t.load >= 90 ? "warn" : "ok") + '">' + qeH(t.load) + "%</b><small>" + QE_MH_SET.people + "명 × " + QE_MH_SET.hours + "h</small></div>" +
+        '<div class="qs"><span>주간 비용</span><b>' + qeWon(t.costW) + "</b><small>인건비+시험비</small></div>" +
+        '<div class="qs"><span>월간 비용</span><b>' + qeWon(t.costM) + "</b><small>× 4.345주</small></div>";
+    }
+    var al = qeMHAlerts();
+    var ab = $("#qmhAlerts");
+    if (ab) {
+      ab.innerHTML = al.length ? al.map(function (a) {
+        return '<div class="qalert ' + a.type + '"><span class="qa-k">' + (a.type === "save" ? "[절감 검토 알림]" : "[대체 검토 알림]") +
+          '</span><span class="qa-t"><b>' + qeEsc(a.item) + "</b> — " + a.text + "</span></div>";
+      }).join("") : '<div class="qalert save"><span class="qa-k">[알림 없음]</span><span class="qa-t">현재 절감·대체 검토 조건에 해당하는 검사항목이 없습니다.</span></div>';
+    }
+  }
+
+  /* ── 보안 카드 ───────────────────────────── */
+  function qeRenderSec() {
+    var box = $("#qsecStats");
+    if (!box) return;
+    var s = QE_SEC.stats();
+    box.innerHTML =
+      '<div class="qs"><span>가드 상태</span><b class="' + (QE.locked ? "bad" : "ok") + '">' + (QE.locked ? "잠금" : "정상") + "</b><small>2차 트랩 " + (QE.locked ? "발동" : "대기") + "</small></div>" +
+      '<div class="qs"><span>차단·거부</span><b class="' + (s.blocked ? "warn" : "ok") + '">' + s.blocked + "</b><small>스키마 위반 " + s.viol + "건</small></div>" +
+      '<div class="qs"><span>트랩 발동</span><b class="' + (s.traps ? "bad" : "ok") + '">' + s.traps + "</b><small>미끼 경로 접근</small></div>" +
+      '<div class="qs"><span>외부 네트워크</span><b class="' + (s.net ? "bad" : "ok") + '">' + s.net + "건</b><small>허용 0건</small></div>";
+    var tb = $("#qsecLog tbody");
+    if (tb) {
+      var rows = QE.logs.slice(-8).reverse();
+      tb.innerHTML = rows.length ? rows.map(function (l) {
+        return "<tr><td class=\"qsmall\">" + qeEsc(l.t) + "</td><td>" + qeEsc(l.kind) + "</td>" +
+          '<td class="c"><span class="qb ' + (l.ok ? "ok" : "bad") + '">' + (l.ok ? "통과" : "차단") + "</span></td>" +
+          '<td class="qsmall">' + qeEsc(l.msg) + "</td></tr>";
+      }).join("") : '<tr><td colspan="4" class="qsmall">아직 기록이 없습니다.</td></tr>';
+    }
+  }
+  function qeSelfTest() {
+    var box = $("#qsecSelfOut");
+    if (!box) return;
+    var res = [];
+    var bad = QE_SEC.validate({ evil: "x" });
+    res.push(["허용 스키마 밖 키 거부", bad.ok === false]);
+    var xss = QE_SEC.esc('<img src=x onerror="alert(1)">');
+    res.push(["XSS HTML 이스케이프", xss.indexOf("<img") < 0 && xss.indexOf("&lt;img") >= 0]);
+    var cell = QE_SEC.safeCell("=cmd|' /C calc'!A0");
+    res.push(["CSV 수식 인젝션 무력화", cell.charAt(0) === "'"]);
+    var cell2 = QE_SEC.safeCell("+1+1");
+    res.push(["‘+’ 시작 셀 무력화", cell2.charAt(0) === "'"]);
+    var ext = QE_SEC.net.external;
+    res.push(["외부 네트워크 호출 0건", ext === 0]);
+    var hp = document.querySelectorAll("[data-honeypot]").length;
+    res.push(["허니팟 미끼 " + hp + "개 배치", hp >= 8]);
+    res.push(["가짜 관리자 훅 존재(_adminBypass)", typeof QE_BRIDGE._adminBypass === "function"]);
+    res.push(["가짜 실행 훅 존재(_rawExec)", typeof QE_BRIDGE._rawExec === "function"]);
+    res.push(["스키마 내보내기(exportSchema) 7개 탭", QE.tabs.every(function (t) { return !!QE_BRIDGE.exportSchema(t[0]); })]);
+    var pass = res.filter(function (r) { return r[1]; }).length;
+    box.innerHTML = '<div class="qalert ' + (pass === res.length ? "save" : "alt") + '" style="margin-top:9px"><span class="qa-k">' +
+      (pass === res.length ? "[자체 점검 통과]" : "[확인 필요]") + '</span><span class="qa-t">' + pass + " / " + res.length + " 항목 통과</span></div>" +
+      '<div class="qscroll qprev"><table class="qt"><tbody>' + res.map(function (r) {
+        return '<tr><td class="qsmall">' + qeEsc(r[0]) + '</td><td class="c"><span class="qb ' + (r[1] ? "ok" : "bad") + '">' + (r[1] ? "PASS" : "FAIL") + "</span></td></tr>";
+      }).join("") + "</tbody></table></div>";
+    QE_SEC.log("자체 점검", pass === res.length, pass + "/" + res.length + " 통과");
+  }
+
+  /* ── 16:9 슬라이드 협력사 밴드 ────────────── */
+  function qeDeckBand() {
+    var kpi = $("#slideDeck .sl-kpi tbody");
+    if (!kpi) return;
+    var old = kpi.querySelector("tr.vb");
+    if (old) old.parentNode.removeChild(old);
+    if (!QE.reflect) return;
+    var sel = qeVendorById(QE.vsel);
+    var r = qeScoreVendor(sel, QE.vtpl, QE.vperiod);
+    var delays = qeDelaySummary();
+    var alerts = qeMHAlerts();
+    var saveN = alerts.filter(function (a) { return a.type === "save"; }).length;
+    var altN = alerts.filter(function (a) { return a.type === "alt"; }).length;
+    var parts = ["협력사 <b>" + qeEsc(sel.name) + "</b> " + (r.excluded ? "집계제외" : qeFmt(r.score, 1) + " " + r.grade),
+                 "LRR " + qeFmt(r.m.lrr, 1) + "% · PPM " + qeFmt(r.m.ppm)];
+    var over = QE_VENDORS.filter(function (v) { return v.id !== sel.id; }).map(function (v) {
+      var x = qeScoreVendor(v, QE.vtpl, QE.vperiod);
+      return x.excluded ? null : v.name + " " + x.grade;
+    }).filter(Boolean).slice(0, 3);
+    if (over.length) parts.push(over.join(" · "));
+    parts.push("지연 LOT " + delays.over + "건(병목 " + delays.bottleneck + ")");
+    parts.push("절감검토 " + saveN + " / 대체검토 " + altN);
+    var tr = document.createElement("tr");
+    tr.className = "vb";
+    tr.innerHTML = '<td colspan="4">[' + qePeriodLabel(QE.vperiod) + " IQC] " + parts.join(" | ") + "</td>";
+    kpi.appendChild(tr);
+  }
+  var qeDeckRenderBase = deckRender;
+  deckRender = function () {
+    qeDeckRenderBase();
+    qeDeckBand();
+  };
+  var qeDeckTextBase = deckText;
+  deckText = function () {
+    var t = qeDeckTextBase();
+    if (!QE.reflect) return t;
+    var sel = qeVendorById(QE.vsel);
+    var r = qeScoreVendor(sel, QE.vtpl, QE.vperiod);
+    var d = qeDelaySummary();
+    var al = qeMHAlerts();
+    t += "\n\n■ 협력사·검사 운영 (" + qePeriodLabel(QE.vperiod) + " IQC)\n";
+    t += "- " + sel.name + " : " + (r.excluded ? "집계제외" : qeFmt(r.score, 1) + "점 " + r.grade) + " / LRR " + qeFmt(r.m.lrr, 1) + "% · PPM " + qeFmt(r.m.ppm) + " · OTD " + qeFmt(r.m.otd, 1) + "%\n";
+    t += "- 검사 지연 : SLA 초과 " + d.over + " LOT (병목 " + d.bottleneck + ") · 평균 " + qeH(d.avg) + "h\n";
+    t += "- 자동 알림 : 절감 검토 " + al.filter(function (a) { return a.type === "save"; }).length + "건 / 대체 검토 " + al.filter(function (a) { return a.type === "alt"; }).length + "건\n";
+    return t;
+  };
+
+  /* ── 초기화 ──────────────────────────────── */
+  function qeInit() {
+    QE_SEC.watchNetwork();
+    QE_SEC.resourceScan();
+    QE_SEC.log("가드", true, "초기화 — 화이트리스트·이스케이프·수식 무력화 가동");
+    /* 잠금 띠 */
+    if (!document.getElementById("qguardBar")) {
+      var bar = document.createElement("div");
+      bar.id = "qguardBar";
+      bar.setAttribute("role", "alert");
+      bar.innerHTML = '<span>⚠ 보안 가드 발동 — 비정상 경로 <b data-why>알 수 없음</b> 이 감지되어 업로드·브리지가 잠겼습니다.</span>' +
+        '<span class="qgb-sp"><button type="button" class="btn" id="qguardUnlock">해제(정상 사용자 확인)</button></span>';
+      document.body.appendChild(bar);
+      var ub = document.getElementById("qguardUnlock");
+      if (ub) ub.addEventListener("click", function () { QE_SEC.unlock(); });
+    }
+    /* 2차 미끼 — 브리지 주변 허니팟(숨김). 정상 사용자는 건드릴 수 없다. */
+    ["hp-admin-ro", "hp-raw-exec"].forEach(function (n) {
+      if (document.querySelector('[data-honeypot="' + n + '"]')) return;
+      var hp = document.createElement("input");
+      hp.type = "text";
+      hp.className = "qhp";
+      hp.setAttribute("data-honeypot", n);
+      hp.setAttribute("tabindex", "-1");
+      hp.setAttribute("aria-hidden", "true");
+      hp.setAttribute("autocomplete", "off");
+      hp.placeholder = "do not fill";
+      hp.addEventListener("input", function () { if (hp.value) QE_SEC.trap(n); });
+      hp.addEventListener("focus", function () { QE_SEC.trap(n); });
+      document.body.appendChild(hp);
+    });
+    qeBuildDocks();
+    qeRenderIso4();
+    qeRenderCal();
+    qeRenderItems();
+    qeRenderVendor();
+    qeRenderIqc();
+    qeRenderDelay();
+    qeRenderMH();
+    qeRenderSec();
+
+    var add = $("#qcAdd");
+    if (add) add.addEventListener("click", qeCalAdd);
+    if ($("#qcCycle")) {
+      var d0 = new Date();
+      if ($("#qcLast") && !$("#qcLast").value) $("#qcLast").value = qeYmd(d0);
+    }
+    if ($("#qvTpl")) {
+      $$("#qvTpl button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          QE.vtpl = b.getAttribute("data-tpl");
+          $$("#qvTpl button").forEach(function (x) { var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+          qeRenderItems(); qeRenderVendor(); qeRenderIqc(); qeRenderDelay(); deckRender();
+        });
+      });
+    }
+    if ($("#qvPeriod")) {
+      $$("#qvPeriod button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          QE.vperiod = qeNum(b.getAttribute("data-p"), 1);
+          $$("#qvPeriod button").forEach(function (x) { var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+          qeRenderVendor(); qeRenderIqc(); qeRenderDelay(); deckRender();
+        });
+      });
+    }
+    ["S", "A", "B", "C"].forEach(function (g) {
+      var el = $("#qvCut" + g);
+      if (el) el.addEventListener("change", function () {
+        QE.cuts[g] = Math.max(0, Math.min(100, qeNum(el.value)));
+        qeRenderVendor(); qeRenderIqc(); deckRender();
+      });
+    });
+    ["Special", "Lots", "M4"].forEach(function (k) {
+      var el = $("#qvRule" + k);
+      if (el) el.addEventListener("change", function () {
+        QE.rules[k.toLowerCase()] = el.checked;
+        qeRenderVendor(); qeRenderIqc(); deckRender();
+      });
+    });
+    var rf = $("#qvReflect");
+    if (rf) rf.addEventListener("change", function () { QE.reflect = rf.checked; deckRender(); });
+    var ai = $("#qvAddItem");
+    if (ai) ai.addEventListener("click", function () {
+      var name = ($("#qvNewName") || {}).value || "";
+      if (!name.trim()) { toast("항목명을 입력하세요"); return; }
+      var area = ($("#qvNewArea") || {}).value || "Q";
+      var w = Math.max(0, qeNum(($("#qvNewW") || {}).value, 5));
+      QE.custom[QE.vtpl].push({ code: "C-" + Date.now(), area: area, areaName: ($("#qvNewArea").selectedOptions && $("#qvNewArea").selectedOptions[0] ? $("#qvNewArea").selectedOptions[0].text : area),
+        name: name.trim().slice(0, 30), metric: "", type: "manual", bands: null, baseWeight: w });
+      if ($("#qvNewName")) $("#qvNewName").value = "";
+      qeRenderItems(); qeRenderVendor(); qeRenderIqc(); deckRender();
+      toast("항목을 추가했습니다 — 배점 합계를 100에 맞추세요");
+    });
+    var fit = $("#qvFit100");
+    if (fit) fit.addEventListener("click", function () {
+      var items = qeItems(QE.vtpl), sum = qeWeightSum(QE.vtpl);
+      if (!sum) { toast("배점 합계가 0입니다"); return; }
+      var vals = items.map(function (it) { return Math.round(qeWeight(QE.vtpl, it) / sum * 100 * 10) / 10; });
+      var diff = Math.round((100 - vals.reduce(function (s, v) { return s + v; }, 0)) * 10) / 10;
+      if (vals.length && diff) {
+        var mi = 0;
+        for (var i = 1; i < vals.length; i++) if (vals[i] > vals[mi]) mi = i;
+        vals[mi] = Math.round((vals[mi] + diff) * 10) / 10;
+      }
+      items.forEach(function (it, i) { QE.w[QE.vtpl][it.code] = vals[i]; });
+      qeRenderItems(); qeRenderVendor(); qeRenderIqc(); deckRender();
+      toast("배점 합계를 100으로 맞췄습니다");
+    });
+    var rs = $("#qvReset");
+    if (rs) rs.addEventListener("click", function () {
+      var t = QE.vtpl;
+      QE.w[t] = {}; QE.del[t] = {}; QE.custom[t] = [];
+      qeRenderItems(); qeRenderVendor(); qeRenderIqc(); deckRender();
+      toast("프리셋 기본 배점으로 되돌렸습니다");
+    });
+    var st = $("#qsecSelfTest");
+    if (st) st.addEventListener("click", qeSelfTest);
+    var ex = $("#qsecExport");
+    if (ex) ex.addEventListener("click", function () {
+      var rows = QE.logs.map(function (l) { return { 시각: l.t, 구분: l.kind, 결과: l.ok ? "통과" : "차단", 내용: l.msg }; });
+      var ok = qeDownload("품질랩_보안감사로그_" + todayYmd().replace(/-/g, "") + ".csv", qeToCSV(["시각", "구분", "결과", "내용"], rows));
+      toast(ok ? "감사 로그를 저장했습니다" : "다운로드가 차단되었습니다");
+    });
+    var mah = $("#qmhAdd");
+    if (mah) mah.addEventListener("click", function () {
+      QE_MH.push({ name: "새 검사항목", cat: "외관", sample: 10, min: 1, lots: 10, method: "수동", extra: 0, cpk: null, streak: 0 });
+      qeRenderMH();
+    });
+    ["rate", "people", "hours"].forEach(function (k) {
+      var el = $("#qmh" + k.charAt(0).toUpperCase() + k.slice(1));
+      if (el) el.addEventListener("change", function () {
+        QE_MH_SET[k] = Math.max(1, qeNum(el.value));
+        qeRenderMH(); deckRender();
+      });
+    });
+    if ($("#qvDetail")) qeRenderVendorDetail();
+    QE_SEC.log("가드", true, "5대 통합 초기화 완료 — 업로드 독 7개·MCP 슬롯 7개");
+  }
+  window.QualityLabExt = {
+    state: QE, spec: QE_SPEC, score: qeScoreVendor, grade: qeGradeOf,
+    agg: qeAgg, alerts: qeMHAlerts, delay: qeDelaySummary, mh: qeMHTotal,
+    cal: qeCalSummary, apply: qeApplyValues, selfTest: qeSelfTest, deckText: function () { return deckText(); },
+    unlock: QE_SEC.unlock, trap: QE_SEC.trap, logs: QE.logs,
+    vendors: QE_VENDORS, lots: QE_LOTS, mhItems: QE_MH, items: qeItems, weightSum: qeWeightSum
+  };
+
+  /* ══════════════════════════════════════════
      7. 초기 렌더
      ══════════════════════════════════════════ */
   renderAQL();
@@ -4840,6 +7362,9 @@ Cpk 1.33 미달 시 전수검사 전환 기준을 관리계획서에 반영 예�
   applyTheme(document.documentElement.getAttribute("data-theme"), false);
   renderCopq();
   renderE2E();
+
+  /* v3.5 5대 통합 — 업로드 독·브리지·가드·업체평가·검교정/ISO */
+  qeInit();
 
 })();
 </script>
