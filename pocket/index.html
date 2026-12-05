@@ -11,7 +11,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%2314171A'/%3E%3Cpath d='M14 33V15h9a6 6 0 0 1 0 12h-4' fill='none' stroke='%235BC8A6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='33' cy='31' r='3' fill='%235BC8A6'/%3E%3C/svg%3E">
 <style>
   /* ═══════════════════════════════════════════════════════════
-     품질 포켓 v1.0 — 눈부심 없는 다크 그레이 / 소프트 그레이
+     품질 포켓 v1.1 — 눈부심 없는 다크 그레이 / 소프트 그레이
      단일 HTML · 외부 요청 0건 · 로컬 연산 전용
      ═══════════════════════════════════════════════════════════ */
   :root{
@@ -188,7 +188,7 @@
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .field{display:flex;flex-direction:column;gap:6px;min-width:0}
   .field>span{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.01em}
-  input[type="number"],input[type="text"],input[type="search"],select{
+  input[type="number"],input[type="text"],input[type="search"],input[type="date"],select{
     width:100%;min-width:0;min-height:52px;
     background:var(--surface2);color:var(--text);
     border:1px solid var(--line2);border-radius:13px;
@@ -217,7 +217,7 @@
     margin-top:12px;border-radius:15px;border:1px solid var(--line2);
     background:var(--surface2);padding:13px;
   }
-  .result-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .result-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;row-gap:6px}
   .result-top .k{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
   .verdict{
     display:inline-flex;align-items:center;justify-content:center;
@@ -323,6 +323,51 @@
   .switch[aria-checked="true"]::after{transform:translateX(20px);background:var(--ok-text)}
   .disclaimer{font-size:11px;line-height:1.65;color:var(--muted);text-align:center;padding:6px 8px 0}
   .disclaimer b{color:var(--text2);font-weight:700}
+  /* ── v1.1 신입 / 관리자 모드 ─────────────────────────── */
+  .modebar{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:10px}
+  .modebar button{
+    min-height:50px;padding:7px 6px;border-radius:13px;cursor:pointer;
+    border:1px solid var(--line2);background:var(--surface2);color:var(--text2);
+    font-family:inherit;font-size:13px;font-weight:800;line-height:1.25;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    transition:background .15s,border-color .15s,color .15s;
+  }
+  .modebar button small{font-size:10px;font-weight:600;color:var(--muted)}
+  .modebar button[aria-selected="true"]{background:var(--mid-bg);border-color:var(--accent);color:var(--accent2)}
+  body.soft .modebar button[aria-selected="true"]{color:var(--mid-text)}
+  .modebar button[aria-selected="true"] small{color:var(--mid-text);opacity:.85}
+  .modebar button:active{transform:scale(.98)}
+  .modehint{margin:8px 0 0;font-size:11px;line-height:1.45;color:var(--muted)}
+  .mgr-only{display:none}
+  body.manager .mgr-only{display:block}
+  body.manager .rookie-only{display:none}
+  /* ── v1.1 근거 · 경고 · 보고 박스 ────────────────────── */
+  .badge.alert{border-color:var(--bad-line);background:var(--bad-bg);color:var(--bad-text);font-weight:800}
+  .why{margin-top:12px;border-radius:14px;border:1px solid var(--line2);background:var(--surface);padding:12px 13px}
+  .why-head{font-size:13px;font-weight:800;color:var(--text);margin-bottom:7px;letter-spacing:-.01em}
+  .why-head b{color:var(--accent2)}
+  .why ol{margin:0;padding-left:17px;font-size:11.5px;line-height:1.55;color:var(--text2)}
+  .why ol li{margin-bottom:3px}
+  .why-fixed{margin:9px 0 0;padding:8px 10px;border-radius:10px;background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-text);font-size:11.5px;font-weight:700;line-height:1.5}
+  .warnbox{margin:10px 0 0;padding:10px 12px;border-radius:12px;border:1px solid var(--warn-line);background:var(--warn-bg);color:var(--warn-text);font-size:12px;font-weight:700;line-height:1.5}
+  .warnbox ul{margin:6px 0 0;padding-left:16px;font-size:11.5px;font-weight:600;line-height:1.55}
+  .okbox{margin:10px 0 0;padding:10px 12px;border-radius:12px;border:1px solid var(--ok-line);background:var(--ok-bg);color:var(--ok-text);font-size:12px;font-weight:700;line-height:1.5}
+  .sum1{margin:10px 0 0;padding:11px 12px;border-radius:12px;border:1px solid var(--mid-line);background:var(--mid-bg);color:var(--mid-text);font-size:12.5px;font-weight:700;line-height:1.6;overflow-wrap:anywhere}
+  .suggest{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+  .suggest button{min-height:48px;padding:8px 6px;border-radius:11px;cursor:pointer;border:1px solid var(--line2);background:var(--surface3);color:var(--text);font-family:inherit;font-size:11.5px;font-weight:800;line-height:1.3}
+  .suggest button:active{transform:scale(.98)}
+  .checkrow{display:flex;align-items:flex-start;gap:10px;min-height:52px;padding:12px;border-radius:12px;border:1px solid var(--line2);background:var(--surface2);cursor:pointer;font-size:12.5px;font-weight:700;line-height:1.45;color:var(--text2);margin-bottom:7px}
+  .checkrow input[type="checkbox"]{width:24px;height:24px;flex:0 0 24px;margin:0;padding:0;accent-color:#C0655A;color:var(--text2);border-color:var(--line2);background:var(--surface3)}
+  .checkrow span{min-width:0}
+  textarea{
+    width:100%;min-width:0;min-height:88px;
+    background:var(--surface2);color:var(--text);
+    border:1px solid var(--line2);border-radius:13px;
+    padding:11px 13px;font-family:inherit;font-size:15px;font-weight:600;line-height:1.5;
+    resize:vertical;letter-spacing:0;
+  }
+  textarea::placeholder{color:var(--muted);font-weight:500;opacity:.75}
+  textarea:focus{outline:none;border-color:var(--accent);background:var(--surface3)}
   /* ── 하단 탭바 ────────────────────────────────────────── */
   nav.tabbar{
     flex:0 0 auto;
@@ -436,8 +481,17 @@
           100% 오프라인 · 서버 전송 0%
         </span>
         <span class="badge pro" id="proBadge" hidden>PRO</span>
-        <span class="badge version">체험판 v1.0</span>
+        <span class="badge version" id="verBadge">체험판 v1.1</span>
       </div>
+      <div class="modebar" role="tablist" aria-label="사용 모드: 신입 / 관리자">
+        <button type="button" role="tab" id="modeRookie" aria-selected="true" data-mode="rookie">
+          신입<small>실수·독박 방지</small>
+        </button>
+        <button type="button" role="tab" id="modeManager" aria-selected="false" data-mode="manager">
+          관리자<small>보고·협력사 통제</small>
+        </button>
+      </div>
+      <p class="modehint" id="modeHint">신입 모드 — 판정 근거 3줄·실수 방지 경고·경계값 확인을 함께 보여줍니다.</p>
     </header>
 
     <!-- ══ 본문 ══ -->
@@ -497,6 +551,16 @@
             </div>
             <div class="verdict big" id="aqlVerdict">불량 수를 입력하면 판정합니다</div>
             <p class="hint" id="aqlHint">일반검사 수준 II · 코드 J · ISO 2859-1 표 2-A(정상검사)</p>
+            <div class="why" id="aqlWhy">
+              <div class="why-head">왜 <b id="aqlWhyN">80</b>개를 보나요?</div>
+              <ol>
+                <li id="aqlWhy1">로트 1,000개 → 로트 구간 501~1,200 → 일반검사 II 코드 J</li>
+                <li id="aqlWhy2">코드 J × AQL 1.0 → 시료 80개, 합격 Ac 2 / 불합격 Re 3</li>
+                <li id="aqlWhy3">불량이 Ac(2) 이하면 합격, Re(3) 이상이면 불합격입니다.</li>
+              </ol>
+              <p class="why-fixed" id="aqlWhyFixed">AQL은 허용 불량률이 아닙니다 — 로트가 계속 들어올 때의 공정 평균에 대한 기준입니다. "AQL 1.0이니까 불량 1%까지는 괜찮다"는 해석은 틀렸습니다.</p>
+              <p class="warnbox" id="aqlArrowWarn" hidden>화살표 규칙이 적용됐습니다 — <b id="aqlArrowTxt">코드 F 칸에서 아래로 내려가 코드 G 계획을 씁니다.</b> 화살표를 무시하고 원래 시료 수만 보고 판정하는 것이 현장에서 가장 흔한 실수입니다.</p>
+            </div>
           </div>
         </div>
 
@@ -525,6 +589,7 @@
           <div class="result">
             <div class="result-top">
               <span class="k">Capability</span>
+              <span class="badge alert" id="cpkBoundary" hidden>경계값 · 혼자 판정 금지</span>
               <span class="badge version">양산 판정</span>
             </div>
             <div class="metrics two">
@@ -533,6 +598,20 @@
             </div>
             <div class="verdict big" id="cpkVerdict">1.33 ~ 1.67 정상</div>
             <p class="hint" id="cpkHint">Cp = (USL−LSL) ÷ 6σ · Cpk = min(USL−X̄, X̄−LSL) ÷ 3σ</p>
+            <p class="warnbox" id="cpkBoundaryNote" hidden><b>경계값 — 혼자 판정 금지, 팀장·상위자 확인.</b> 규격 폭 대비 여유가 5% 이내이거나 Cpk가 1.33±0.05 구간입니다. 측정값을 다시 확인하고 확인자·시각을 기록에 남기세요.</p>
+            <button type="button" class="switch-row" id="grrSwitch" role="switch" aria-checked="false" style="margin-top:10px">
+              <span>GRR(MSA) 확인 <span style="display:block;font-size:11px;font-weight:600;color:var(--muted)" id="grrState">미확인 · 판정 보류 권고</span></span>
+              <span class="switch" aria-hidden="true"></span>
+            </button>
+            <p class="warnbox" id="grrWarn">GRR 미확인 — 판정 보류 권고. 측정기 R&amp;R(%GRR·ndc 5 이상)을 실제 검사원으로 확인하고 판정에 쓰세요. 같은 모델·설치 보고서 서명만으로는 근거가 되지 않습니다.</p>
+            <div class="why rookie-only" id="cpkWhy">
+              <div class="why-head">Cpk 3줄 근거</div>
+              <ol>
+                <li><b>Cp</b>는 규격 폭을 산포로 나눈 값 — 치우침은 보지 않습니다.</li>
+                <li><b>Cpk</b>는 평균이 한쪽으로 치우친 것까지 반영합니다. 그래서 Cpk ≤ Cp입니다.</li>
+                <li>1.33 미만은 전수·개선 검토, 1.33~1.67 정상, 1.67 이상은 완화 검토 — 사내 기준이 우선입니다.</li>
+              </ol>
+            </div>
           </div>
         </div>
 
@@ -560,6 +639,14 @@
               <div class="metric"><b id="rtyLoss" class="bad">9.68%</b><span>숨은 공장 손실</span></div>
             </div>
             <p class="hint" id="rtyHint">평균 FPY 97.50% · 재작업·폐기로 사라지는 손실이 숨은 공장입니다.</p>
+            <div class="why rookie-only" id="rtyWhy">
+              <div class="why-head">RTY 3줄 근거</div>
+              <ol>
+                <li>FPY는 <b>재작업 없이 한 번에 합격</b>한 비율입니다. 검사 후 재작업해 살린 수량은 FPY에 들어가지 않습니다.</li>
+                <li>RTY는 공정별 FPY를 <b>모두 곱한</b> 값 — 중간에 숨은 재작업·폐기가 드러납니다.</li>
+                <li>최종 불량률이 0%여도 RTY가 90%면 <b>10%는 어디서든 다시 만들어진 것</b>입니다.</li>
+              </ol>
+            </div>
           </div>
         </div>
 
@@ -592,7 +679,55 @@
             </div>
             <div class="verdict big ok" id="ffrVerdict">정상</div>
             <p class="hint" id="ffrHint">기본 임계값 — 정상 0.3% 미만 · 주의 1.0% 미만 · 즉시 봉쇄 1.0% 이상</p>
+            <div class="why rookie-only" id="ffrWhy">
+              <div class="why-head">FFR 3줄 근거</div>
+              <ol>
+                <li>FFR은 <b>출하·판매 뒤 초기 불량</b> ÷ 출하 수량입니다. 공장 안 불량률과 다른 지표입니다.</li>
+                <li>0.3%·1.0%는 일반적 기본값입니다. <b>사내·고객 기준이 있으면 그 기준이 우선</b>입니다.</li>
+                <li>임계값을 넘으면 판정보다 <b>봉쇄·선별·고객 통보</b>가 먼저입니다.</li>
+              </ol>
+            </div>
           </div>
+        </div>
+
+        <div class="card mgr-only" id="copqCard">
+          <div class="card-head">
+            <h2 class="card-title"><span class="idx">원</span>임원 보고 1줄 · 월 손실액</h2>
+            <span class="badge version" id="copqMetricTag">Cpk 기준</span>
+          </div>
+          <p class="card-sub" style="margin-bottom:10px">
+            지금 보고 있는 지표(Cpk · RTY · FFR)를 <b>돈 · 원인 · 조치 · 기한</b>으로 바꿉니다.
+            경영진은 숫자보다 결정을 봅니다.
+          </p>
+          <div class="grid2" style="margin-bottom:10px">
+            <label class="field"><span>로트 단가 (원/로트)</span>
+              <input id="copqPrice" type="number" inputmode="numeric" min="0" step="10000" value="5000000">
+            </label>
+            <label class="field"><span>월 로트 수</span>
+              <input id="copqQty" type="number" inputmode="numeric" min="1" step="1" value="20">
+            </label>
+          </div>
+          <div class="grid2" style="margin-bottom:10px">
+            <label class="field"><span>원인</span>
+              <input id="copqCause" type="text" autocomplete="off" placeholder="예: 상한 쪽 쏠림">
+            </label>
+            <label class="field"><span>기한</span>
+              <input id="copqDue" type="date">
+            </label>
+          </div>
+          <label class="field"><span>조치</span>
+            <input id="copqAct" type="text" autocomplete="off" placeholder="예: 공정 조건 재설정">
+          </label>
+          <div class="metrics two" style="margin-top:11px">
+            <div class="metric"><b id="copqRate">—</b><span>적용 손실률</span></div>
+            <div class="metric"><b id="copqLoss">—</b><span>월 예상 손실</span></div>
+          </div>
+          <p class="sum1" id="copqLine">—</p>
+          <button type="button" class="btn-ghost" id="copqCopy" style="margin-top:8px">1줄 요약 복사</button>
+          <p class="hint">
+            손실액은 <b>손실률 × 로트 단가 × 월 로트 수</b> 추정입니다(Cpk는 정규분포 규격 이탈률).
+            재작업·선별·클레임 비용은 따로 더해야 합니다. 원인·조치·기한이 없는 지표는 보고서에서 빼는 편이 낫습니다.
+          </p>
         </div>
 
         <div class="card">
@@ -615,6 +750,10 @@
             <button type="button" role="tab" aria-selected="true" data-doc="8d">8D 불량 대책</button>
             <button type="button" role="tab" aria-selected="false" data-doc="4m">4M 변경점 통보</button>
           </div>
+          <p class="warnbox mgr-only" style="margin:0 0 12px">
+            <b>4M 변경은 사전 승인·통보 대상입니다.</b> 자재·설비·방법·사람 변경이 통보 없이 진행되면 중대 품질사고로 이어집니다(아스테모 가이드북 집계 83%).
+            하위 협력사 변경도 고객 통보 범위인지 확인하고, 승인 없는 변경은 납품 보류로 다룹니다.
+          </p>
 
           <p class="card-sub" style="margin-bottom:7px;font-weight:700;color:var(--text2)">현상 선택</p>
           <div class="chips" id="phenChips" role="group" aria-label="현상 선택">
@@ -632,15 +771,64 @@
             <label class="field"><span>로트 번호</span>
               <input id="dLot" type="text" value="LOT-2612-A17" placeholder="예: LOT-2612-A17" autocomplete="off">
             </label>
-            <label class="field"><span>핵심 원인 키워드</span>
+            <label class="field"><span>원인 키워드 (D4)</span>
               <input id="dKw" type="text" value="금형 마모" placeholder="예: 금형 마모" autocomplete="off">
             </label>
           </div>
         </div>
 
+        <div class="card" id="guardCard">
+          <div class="card-head">
+            <h2 class="card-title"><span class="idx">2</span>8D 작성 가드</h2>
+            <span class="badge version">현상 ≠ 원인</span>
+          </div>
+
+          <label class="field" style="margin-bottom:2px"><span>D2 현상 — 관찰 사실만</span>
+            <textarea id="dObs" rows="2" placeholder="예: 외관 검사에서 버 3개 발견 (로트 끝단, 2교대)"></textarea>
+          </label>
+          <div class="warnbox" id="d2Warn" hidden>
+            <b>현상과 원인이 한 줄에 섮였습니다.</b> 「원인·때문에·추정·미흡」 같은 표현을 D2에 두면,
+            그 뒤 분석이 정해 놓은 결론을 정당화하는 절차가 됩니다.
+            <ul>
+              <li>D2에는 <b>무엇이·어디에·몇 개</b>만 적습니다.</li>
+              <li>원인으로 보이는 문장은 D4 발생원인으로 옮깁니다.</li>
+              <li>옮긴 뒤 D2에는 관찰 사실만 남깁니다.</li>
+            </ul>
+            <button type="button" class="btn-ghost" id="d2Move" style="margin-top:9px">원인 표현 D4로 보내기</button>
+          </div>
+
+          <div class="split"></div>
+          <p class="card-sub" style="margin-bottom:8px;font-weight:700;color:var(--text2)">D4 원인 — 발생 / 유출 2열</p>
+          <div class="grid2" style="margin-bottom:2px">
+            <label class="field"><span>발생원인 (왜 만들어졌나)</span>
+              <textarea id="dOcc" rows="2" placeholder="예: 냉각 부족으로 금형 온도 상승"></textarea>
+            </label>
+            <label class="field"><span>유출원인 (왜 못 걸렀나)</span>
+              <textarea id="dEsc" rows="2" placeholder="예: 끝단 외관 미검사"></textarea>
+            </label>
+          </div>
+          <p class="warnbox" id="d4Warn">발생원인·유출원인 두 칸을 모두 채워야 D4가 완성됩니다. 유출원인이 비면 검사 계획의 구멍이 그대로 남습니다.</p>
+
+          <div class="split"></div>
+          <label class="field"><span>D5 영구 대책</span>
+            <textarea id="dFix" rows="2" placeholder="예: 포카요케 핀 추가 — 오결합 시 조립 불가"></textarea>
+          </label>
+          <div class="warnbox" id="d5Warn" hidden>
+            <b>「재교육」만으로는 대책이 아닙니다.</b> 빨리 닫히고 반대하는 사람도 없지만, 원인이 그대로라 같은 불량이 다시 나옵니다.
+            원인이 재발하지 않도록 구조를 바꾸세요.
+            <div class="suggest" id="d5Suggest" role="group" aria-label="대체 대책 추천">
+              <button type="button" data-fix="pokayoke">포카요케</button>
+              <button type="button" data-fix="jig">지그·섬서</button>
+              <button type="button" data-fix="interlock">인터락</button>
+              <button type="button" data-fix="checklist">체크리스트</button>
+            </div>
+          </div>
+          <p class="hint" id="d5Hint">대책은 구조로 씁니다 — 포카요케 · 지그·섬서 · 인터락 · 체크리스트. 「재교육」만 적으면 경고가 뜨고 대체 대책을 추천합니다.</p>
+        </div>
+
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title"><span class="idx">2</span>초안 · 언어</h2>
+            <h2 class="card-title"><span class="idx">3</span>초안 · 언어</h2>
             <span class="badge version" id="draftMeta">8D · 한국어</span>
           </div>
           <div class="lang-tabs" role="tablist" aria-label="초안 언어" id="langTabs">
@@ -654,6 +842,54 @@
             복사하기
           </button>
           <p class="hint">카톡·메일에 그대로 붙여 넣고 괄호 안 항목만 채우면 됩니다. 초안은 자동 저장되지 않습니다.</p>
+        </div>
+
+        <div class="card mgr-only" id="scarCard">
+          <div class="card-head">
+            <h2 class="card-title"><span class="idx">4</span>SCAR 리뷰 4문항</h2>
+            <span class="badge version">대책서 심사</span>
+          </div>
+          <p class="card-sub" style="margin-bottom:9px">
+            양식을 채점하는 것이 아니라 <b>이 계획이 작동하는가</b>를 봅니다. 보이면 체크하세요.
+          </p>
+          <label class="checkrow"><input type="checkbox" id="scar1" data-scar><span>복붙 흔적 — 이슈만 바뀌고 데이터·사진·공정 변경이 없다</span></label>
+          <label class="checkrow"><input type="checkbox" id="scar2" data-scar><span>단일 로트만 언급 — 거부 로트만 다루고 재고·타 로트가 빠졌다</span></label>
+          <label class="checkrow"><input type="checkbox" id="scar3" data-scar><span>효과검증 없음 — 재발 확인 계획·책임·기한이 없다</span></label>
+          <label class="checkrow"><input type="checkbox" id="scar4" data-scar><span>인적오류가 원인 — "작업자 실수"로 끝나고 구조 대책이 없다</span></label>
+          <p class="okbox" id="scarOk">4문항 모두 해당 없음 — 리뷰 통과 후보. 유출점(검사 계획의 구멍)은 따로 확인하세요.</p>
+          <p class="warnbox" id="scarNo" hidden>반려 — 보완 요청. <span id="scarList"></span></p>
+        </div>
+
+        <div class="card mgr-only" id="concessionCard">
+          <div class="card-head">
+            <h2 class="card-title"><span class="idx">5</span>특채 5칸 체크</h2>
+            <span class="badge version">구두 승인 방지</span>
+          </div>
+          <p class="card-sub" style="margin-bottom:9px">
+            특채번호·수량·유효기간·LOT·서면승인자 5칸이 모두 있어야 추적됩니다.
+          </p>
+          <div class="grid2" style="margin-bottom:9px">
+            <label class="field"><span>특채번호</span>
+              <input id="ccNo" type="text" autocomplete="off" placeholder="예: CC-26-012">
+            </label>
+            <label class="field"><span>수량</span>
+              <input id="ccQty" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 120">
+            </label>
+          </div>
+          <div class="grid2" style="margin-bottom:9px">
+            <label class="field"><span>유효기간</span>
+              <input id="ccUntil" type="date">
+            </label>
+            <label class="field"><span>LOT</span>
+              <input id="ccLot" type="text" autocomplete="off" placeholder="예: LOT-2612-A17">
+            </label>
+          </div>
+          <label class="field"><span>서면 승인자</span>
+            <input id="ccSign" type="text" autocomplete="off" placeholder="예: 품질부서장 김OO">
+          </label>
+          <p class="warnbox" id="ccWarn">특채가 아니라 <b>구두 승인</b>입니다 — 5칸 중 빈 칸을 모두 채우세요. <span id="ccMissing"></span> 기한 없는 승인은 검토 없이 조용히 영구 변경이 됩니다.</p>
+          <p class="okbox" id="ccOk" hidden>5칸 충족 — 추적 가능. 성적서에 특채번호를 적고 승인자를 남기세요.</p>
+          <p class="hint">같은 항목으로 특채가 2회를 넘으면 ECN 또는 CAPA 전환을 검토하세요.</p>
         </div>
       </section>
 
@@ -804,6 +1040,25 @@
     try { if (window.localStorage) localStorage.setItem('qcp-theme', soft ? 'soft' : 'dark'); } catch (e) {}
   });
 
+  /* ══════════ v1.1 신입 / 관리자 모드 ══════════ */
+  var modeBtns = [].slice.call(document.querySelectorAll('.modebar button'));
+  var modeHint = $('modeHint');
+  var MODE_TEXT = {
+    rookie: '신입 모드 — 판정 근거 3줄·실수 방지 경고·경계값 확인을 함께 보여줍니다.',
+    manager: '관리자 모드 — 임원 보고 1줄(월 손실액)과 협력사 SCAR·4M·특채 통제를 보여줍니다.'
+  };
+  function setMode(m){
+    modeBtns.forEach(function(b){
+      b.setAttribute('aria-selected', b.getAttribute('data-mode') === m ? 'true' : 'false');
+    });
+    document.body.classList.toggle('manager', m === 'manager');
+    modeHint.textContent = MODE_TEXT[m] || MODE_TEXT.rookie;
+    if (m === 'manager' && currentMetric === 'aql') selectMetric('cpk');
+  }
+  modeBtns.forEach(function(b){
+    b.addEventListener('click', function(){ setMode(b.getAttribute('data-mode')); });
+  });
+
   /* ══════════ 하단 탭 ══════════ */
   var tabButtons = [].slice.call(document.querySelectorAll('nav.tabbar button'));
   var panels = { judge: $('panel-judge'), draft: $('panel-draft'), tools: $('panel-tools') };
@@ -826,12 +1081,15 @@
   /* ══════════ 판정 세그먼트 ══════════ */
   var metricButtons = [].slice.call(document.querySelectorAll('.seg [data-metric]'));
   var metricPanels = { aql: $('panel-aql'), cpk: $('panel-cpk'), rty: $('panel-rty'), ffr: $('panel-ffr') };
+  var currentMetric = 'aql';
+  function selectMetric(key){
+    currentMetric = key;
+    metricButtons.forEach(function(x){ x.setAttribute('aria-selected', x.getAttribute('data-metric') === key ? 'true' : 'false'); });
+    Object.keys(metricPanels).forEach(function(k){ metricPanels[k].hidden = (k !== key); });
+    renderCopq();
+  }
   metricButtons.forEach(function(b){
-    b.addEventListener('click', function(){
-      var key = b.getAttribute('data-metric');
-      metricButtons.forEach(function(x){ x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
-      Object.keys(metricPanels).forEach(function(k){ metricPanels[k].hidden = (k !== key); });
-    });
+    b.addEventListener('click', function(){ selectMetric(b.getAttribute('data-metric')); });
   });
 
   /* ══════════════════════════════════════════════════════════
@@ -889,6 +1147,15 @@
 
   var aqlN = $('aqlN'), aqlAc = $('aqlAc'), aqlRe = $('aqlRe'), aqlCode = $('aqlCode');
   var aqlVerdict = $('aqlVerdict'), aqlHint = $('aqlHint'), aqlBand = $('aqlBand');
+  var aqlWhyN = $('aqlWhyN'), aqlWhy1 = $('aqlWhy1'), aqlWhy2 = $('aqlWhy2'), aqlWhy3 = $('aqlWhy3');
+  var aqlArrowWarn = $('aqlArrowWarn'), aqlArrowTxt = $('aqlArrowTxt');
+
+  function lotBandLabel(bandIdx){
+    var b = LOT_BANDS[bandIdx];
+    if (!b) return '—';
+    if (!isFinite(b[1])) return fmtInt(b[0]) + '개 이상';
+    return fmtInt(b[0]) + ' ~ ' + fmtInt(b[1]) + '개';
+  }
 
   function setVerdict(el, cls, text, sub){
     el.className = 'verdict big ' + (cls || '');
@@ -908,8 +1175,16 @@
   function renderAQL(){
     var lot = Math.floor(numVal('aqlLot'));
     var level = $('aqlLevel').value;
-    var aql = Number($('aqlAql').value);
+    var aqlTxt = ($('aqlAql').selectedOptions && $('aqlAql').selectedOptions[0])
+      ? $('aqlAql').selectedOptions[0].textContent.trim()
+      : $('aqlAql').value;
+    var aql = Number(aqlTxt);
     var manual = rawVal('aqlDefect') !== '';
+    aqlWhyN.textContent = '—';
+    aqlWhy1.textContent = '로트 수량을 입력하면 ISO 2859-1 로트 구간이 정해집니다.';
+    aqlWhy2.textContent = '코드 문자와 AQL 값이 만나 시료 수·Ac·Re가 정해집니다.';
+    aqlWhy3.textContent = '화살표가 있으면 표의 화살표를 따라 내려간 계획을 씁니다.';
+    aqlArrowWarn.hidden = true;
 
     if (!isFinite(lot) || lot < 2){
       aqlN.textContent = '—'; aqlAc.textContent = '—'; aqlRe.textContent = '—'; aqlCode.textContent = '—';
@@ -960,26 +1235,46 @@
     }
     aqlHint.textContent = hint;
 
+    /* v1.1 — 왜 이 시료 수인가 · 화살표 규칙 경고 */
+    aqlWhyN.textContent = fmtInt(nShow);
+    aqlWhy1.textContent = '로트 ' + fmtInt(lot) + '개 → 구간 ' + lotBandLabel(bandIdx) + ' → 일반검사 ' + level + ' 코드 ' + bandCode;
+    aqlWhy2.textContent = '코드 ' + bandCode + ' × AQL ' + aqlTxt + ' → 시료 ' + fmtInt(nShow) + '개, 합격 Ac ' + acShow + ' / 불합격 Re ' + reShow;
+    if (plan.moved){
+      aqlArrowTxt.textContent = '코드 ' + bandCode + ' 칸에서 화살표를 따라 내려가 코드 ' + plan.usedCode + ' 계획(시료 ' + fmtInt(plan.n) + '개, Ac ' + plan.ac + ' / Re ' + plan.re + ')을 씁니다.';
+      aqlArrowWarn.hidden = false;
+    } else {
+      aqlArrowWarn.hidden = true;
+    }
+    if (full){
+      aqlWhy3.textContent = '표의 시료 수(' + fmtInt(plan.n) + '개)가 로트보다 커서 전수검사로 전환합니다.';
+    }
+
     if (!manual){
       setVerdict(aqlVerdict, '', '불량 수를 입력하면 판정합니다');
+      if (!full) aqlWhy3.textContent = '불량이 Ac(' + acShow + ') 이하면 합격, Re(' + reShow + ') 이상이면 불합격입니다.';
       return;
     }
     var def = Math.floor(numVal('aqlDefect'));
     if (!isFinite(def) || def < 0){
       setVerdict(aqlVerdict, '', '불량 수를 확인하세요');
+      aqlWhy3.textContent = '불량 수를 정수로 입력하세요.';
       return;
     }
     if (def > nShow){
       setVerdict(aqlVerdict, 'bad', 'REJECT · 불합격', '100% 전수검사 후 재판정');
       aqlHint.className = 'hint error';
       aqlHint.textContent = '불량 수가 검사 수량(' + fmtInt(nShow) + '개)보다 많습니다. 100% 전수검사 후 재판정하세요.';
+      aqlWhy3.textContent = '불량이 검사 수량보다 많습니다 — 100% 전수검사 후 재판정입니다.';
       return;
     }
     if (def <= acShow){
       setVerdict(aqlVerdict, 'ok', 'ACCEPT · 합격', '불량 ' + def + '개 / Ac ' + acShow + '개 이하');
+      aqlWhy3.textContent = '불량 ' + def + '개는 Ac ' + acShow + ' 이하이므로 이 번 로트는 합격입니다. 다음 로트가 자동으로 합격한다는 뜻은 아닙니다.';
     } else {
       setVerdict(aqlVerdict, 'bad', 'REJECT · 불합격', '100% 전수검사 후 재판정');
+      aqlWhy3.textContent = '불량 ' + def + '개는 Re ' + reShow + ' 이상이므로 불합격입니다. 100% 전수검사 후 재판정하세요.';
     }
+    renderCopq();
   }
 
   ['aqlLot','aqlLevel','aqlAql','aqlDefect'].forEach(function(id){
@@ -990,7 +1285,22 @@
 
   /* ══════════ Cpk ══════════ */
   var cpValue = $('cpValue'), cpkValue = $('cpkValue'), cpkVerdict = $('cpkVerdict'), cpkHint = $('cpkHint');
+  var cpkBoundary = $('cpkBoundary'), cpkBoundaryNote = $('cpkBoundaryNote');
+  var grrSwitch = $('grrSwitch'), grrState = $('grrState'), grrWarn = $('grrWarn');
+  var grrChecked = false;
+  function setGrr(on){
+    grrChecked = !!on;
+    grrSwitch.setAttribute('aria-checked', on ? 'true' : 'false');
+    var sw = grrSwitch.querySelector('.switch');
+    if (sw) sw.setAttribute('aria-checked', on ? 'true' : 'false');
+    grrState.textContent = on ? '확인됨 · Cpk 판정에 사용 가능' : '미확인 · 판정 보류 권고';
+    grrWarn.hidden = !!on;
+  }
+  grrSwitch.addEventListener('click', function(){ setGrr(!grrChecked); });
+
   function renderCpk(){
+    cpkBoundary.hidden = true;
+    cpkBoundaryNote.hidden = true;
     var usl = numVal('cpkUsl'), lsl = numVal('cpkLsl'), mean = numVal('cpkMean'), sigma = numVal('cpkSigma');
     if (!isFinite(usl) || !isFinite(lsl) || !isFinite(mean) || !isFinite(sigma)){
       cpValue.textContent = '—'; cpkValue.textContent = '—';
@@ -1028,6 +1338,17 @@
     } else {
       setVerdict(cpkVerdict, 'bad', '즉시 100% 전수 · Cpk < 1.33');
     }
+
+    /* v1.1 — 경계값 판정: Cpk 1.33±0.05 또는 규격 폭 대비 여유 5% 이내 */
+    var width = usl - lsl;
+    var margin = Math.min(usl - mean, mean - lsl);
+    var nearIndex = Math.abs(cpk - 1.33) <= 0.05;
+    var nearEdge = margin > 0 && width > 0 && margin <= width * 0.05;
+    if (nearIndex || nearEdge){
+      cpkBoundary.hidden = false;
+      cpkBoundaryNote.hidden = false;
+    }
+    renderCopq();
   }
   ['cpkUsl','cpkLsl','cpkMean','cpkSigma'].forEach(function(id){
     $(id).addEventListener('input', renderCpk);
@@ -1036,6 +1357,7 @@
   /* ══════════ RTY ══════════ */
   var rtyValue = $('rtyValue'), rtyLoss = $('rtyLoss'), rtyHint = $('rtyHint');
   function renderRty(){
+    renderCopq();
     var vals = ['rty1','rty2','rty3','rty4'].map(function(id){
       var v = numVal(id);
       return isFinite(v) ? Math.min(100, Math.max(0, v)) : NaN;
@@ -1073,6 +1395,7 @@
     });
   });
   function renderFfr(){
+    renderCopq();
     var ship = Math.floor(numVal('ffrShip'));
     var def = Math.floor(numVal('ffrDefect'));
     if (!isFinite(ship) || ship <= 0){
@@ -1105,6 +1428,97 @@
   }
   ['ffrShip','ffrDefect'].forEach(function(id){ $(id).addEventListener('input', renderFfr); });
 
+  /* ══════════════════════════════════════════════════════════
+     v1.1 · 관리자 전용 — 임원 보고 1줄 · 월 손실액(COPQ)
+     ══════════════════════════════════════════════════════════ */
+  var copqPrice = $('copqPrice'), copqQty = $('copqQty'), copqCause = $('copqCause');
+  var copqAct = $('copqAct'), copqDue = $('copqDue');
+  var copqRateEl = $('copqRate'), copqLossEl = $('copqLoss'), copqLine = $('copqLine'), copqTag = $('copqMetricTag');
+  var copqLastCause = '', copqLastAct = '';
+
+  function normCdf(z){
+    var t = 1 / (1 + 0.2316419 * Math.abs(z));
+    var d = 0.3989422804014327 * Math.exp(-z * z / 2);
+    var p = d * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+    return z > 0 ? 1 - p : p;
+  }
+  function pctOrPpm(rate){
+    if (!isFinite(rate)) return '—';
+    if (rate >= 0.01) return fmt(rate * 100, 2) + '%';
+    if (rate >= 0.0001) return fmt(rate * 100, 3) + '%';
+    return fmtInt(Math.round(rate * 1000000)) + ' PPM';
+  }
+
+  function copqData(){
+    if (currentMetric === 'cpk'){
+      var usl = numVal('cpkUsl'), lsl = numVal('cpkLsl'), mean = numVal('cpkMean'), sigma = numVal('cpkSigma');
+      if (!isFinite(usl) || !isFinite(lsl) || !isFinite(mean) || !isFinite(sigma) || !(usl > lsl) || !(sigma > 0)) return null;
+      var cpu = (usl - mean) / (3 * sigma), cpl = (mean - lsl) / (3 * sigma);
+      var cpk = Math.min(cpu, cpl);
+      return {
+        name: 'Cpk', tag: 'Cpk ' + fmt(cpk, 3),
+        rate: normCdf(-3 * cpu) + normCdf(-3 * cpl),
+        cause: 'Cpk ' + fmt(cpk, 3) + ' — 규격 대비 산포·치우침',
+        act: '공정 조건 재설정 · SPC 관리도 상시 감시'
+      };
+    }
+    if (currentMetric === 'rty'){
+      var fps = ['rty1','rty2','rty3','rty4'].map(numVal);
+      if (!fps.every(function(v){ return isFinite(v); })) return null;
+      var prod = fps.reduce(function(a, b){ return a * (Math.min(100, Math.max(0, b)) / 100); }, 1);
+      return {
+        name: 'RTY', tag: 'RTY ' + fmt(prod * 100, 2) + '%',
+        rate: 1 - prod,
+        cause: '누적 직행률 ' + fmt(prod * 100, 2) + '% — 공정 간 재작업·폐기',
+        act: '병목 공정 FPY 개선 · 재작업 원인 제거'
+      };
+    }
+    if (currentMetric === 'ffr'){
+      var ship = Math.floor(numVal('ffrShip')), def = Math.floor(numVal('ffrDefect'));
+      if (!isFinite(ship) || ship <= 0 || !isFinite(def) || def < 0) return null;
+      var rate = def / ship;
+      return {
+        name: 'FFR', tag: 'FFR ' + fmt(rate * 100, 3) + '%',
+        rate: rate,
+        cause: '시장 초기 불량 ' + fmtInt(Math.round(rate * 1000000)) + ' PPM — 출하 후 초기 고장',
+        act: '출하 봉쇄 · 선별 강화 · 고객 통보'
+      };
+    }
+    return null;
+  }
+
+  function renderCopq(){
+    if (!copqLine) return;
+    var d = copqData();
+    if (!d){
+      copqTag.textContent = '입력 대기';
+      copqRateEl.textContent = '—';
+      copqLossEl.textContent = '—';
+      copqLine.textContent = 'Cpk·RTY·FFR 값을 입력하면 임원 보고 1줄이 만들어집니다.';
+      return;
+    }
+    copqTag.textContent = d.name + ' 기준';
+    if (!copqCause.value || copqCause.value === copqLastCause) copqCause.value = d.cause;
+    copqLastCause = d.cause;
+    if (!copqAct.value || copqAct.value === copqLastAct) copqAct.value = d.act;
+    copqLastAct = d.act;
+
+    var price = numVal('copqPrice'), qty = numVal('copqQty');
+    var loss = (isFinite(price) && price > 0 && isFinite(qty) && qty > 0) ? d.rate * price * qty : NaN;
+    copqRateEl.textContent = pctOrPpm(d.rate);
+    copqLossEl.textContent = isFinite(loss) ? fmtInt(loss) + '원' : '—';
+    copqLine.textContent = '[임원 보고] ' + d.tag + ' · 손실률 ' + pctOrPpm(d.rate) +
+      (isFinite(loss) ? ' → 월 예상 손실 ' + fmtInt(loss) + '원' : '') +
+      ' · 원인: ' + (rawVal('copqCause') || '(미입력)') +
+      ' · 조치: ' + (rawVal('copqAct') || '(미입력)') +
+      ' · 기한: ' + (rawVal('copqDue') || '(기한 미정)');
+  }
+  [copqPrice, copqQty, copqCause, copqAct, copqDue].forEach(function(el){
+    if (!el) return;
+    el.addEventListener('input', renderCopq);
+    el.addEventListener('change', renderCopq);
+  });
+
   /* ══════════ 8D · 4M 초안 ══════════ */
   var PHEN = {
     dim: {
@@ -1134,7 +1548,11 @@
     var part = rawVal('dPart') || '(품명 미입력)';
     var lot = rawVal('dLot') || '(로트 미입력)';
     var kw = rawVal('dKw') || '(키워드 미입력)';
-    return { part: part, lot: lot, kw: kw, phen: PHEN[state.phen] };
+    return {
+      part: part, lot: lot, kw: kw,
+      obs: rawVal('dObs'), occ: rawVal('dOcc'), esc: rawVal('dEsc'), fix: rawVal('dFix'),
+      phen: PHEN[state.phen]
+    };
   }
 
   function build8D(a, lang){
@@ -1150,7 +1568,7 @@
         '- Part: ' + a.part,
         '- Lot: ' + a.lot,
         '- Defect: ' + p.en + ' (verified by ' + p.act.en + ')',
-        '- Key keyword: ' + a.kw,
+        '- Observed: ' + (a.obs || '(fact only: what / where / how many)'),
         '- Quantity / rate: (to be filled)',
         '',
         'D3 Containment',
@@ -1159,10 +1577,13 @@
         '- Screening method: ' + p.act.en,
         '',
         'D4 Root cause',
+        '- Occurrence cause: ' + (a.occ || '(to be filled)'),
+        '- Escape cause: ' + (a.esc || '(to be filled)'),
         '- 4M candidates: ' + p.m4.en + ' — ' + a.kw,
         '- Reproduction test / condition comparison: (to be filled)',
         '',
         'D5 Permanent corrective action',
+        '- ' + (a.fix || '(to be filled) — do not stop at retraining; change the mechanism'),
         '- Reset equipment conditions; revise standard work and inspection criteria',
         '- Monitor with SPC control charts (Cpk >= 1.33)',
         '',
@@ -1189,7 +1610,7 @@
         '・品名：' + a.part,
         '・ロット：' + a.lot,
         '・現象：' + p.ja + '（' + p.act.ja + 'で確認）',
-        '・キーワード：' + a.kw,
+        '・観察内容：' + (a.obs || '（事実のみ：何が・どこに・何個）'),
         '・発生数量・比率：（確認後記入）',
         '',
         'D3 応急処置（封じ込め）',
@@ -1198,10 +1619,13 @@
         '・選別方法：' + p.act.ja,
         '',
         'D4 根本原因',
+        '・発生原因：' + (a.occ || '（記入）'),
+        '・流出原因：' + (a.esc || '（記入）'),
         '・4M候補：' + p.m4.ja + ' — ' + a.kw,
         '・再現試験・条件比較の結果：（記入）',
         '',
         'D5 恒久対策',
+        '・' + (a.fix || '（記入）— 再教育で終わらせず仕組みを変える'),
         '・設備条件の再設定、標準作業書・検査基準の改訂',
         '・SPC管理図で常時監視（Cpk >= 1.33）',
         '',
@@ -1227,7 +1651,7 @@
       '· 품명: ' + a.part,
       '· 로트: ' + a.lot,
       '· 현상: ' + p.ko + ' (' + p.act.ko + ' 기준)',
-      '· 핵심 키워드: ' + a.kw,
+      '· 관찰 내용: ' + (a.obs || '(관찰 사실만: 무엇이·어디에·몇 개)'),
       '· 발생 수량·비율: (확인 후 기입)',
       '',
       'D3 임시 봉쇄',
@@ -1236,10 +1660,13 @@
       '· 선별 방법: ' + p.act.ko,
       '',
       'D4 근본 원인',
+      '· 발생원인: ' + (a.occ || '(기입)'),
+      '· 유출원인: ' + (a.esc || '(기입)'),
       '· 4M 후보: ' + p.m4.ko + ' — ' + a.kw,
       '· 재현 시험·조건 비교 결과: (기입)',
       '',
       'D5 영구 대책',
+      '· ' + (a.fix || '(기입) — 재교육으로 끝내지 말고 구조를 바꾸세요'),
       '· 설비 조건 재설정, 표준 작업서·검사 기준 개정',
       '· SPC 관리도(Cpk ≥ 1.33) 상시 감시',
       '',
@@ -1345,6 +1772,65 @@
     ].join('\n');
   }
 
+  /* ══════════════════════════════════════════════════════════
+     v1.1 · 8D 작성 가드 — 현상≠원인 · 발생/유출 2열 · 재교육 금지
+     ══════════════════════════════════════════════════════════ */
+  var CAUSE_RX = /(원인|때문|탓|추정|미흡|실수|마모|과다|부족|불량 원인)/;
+  var d2Warn = $('d2Warn'), d4Warn = $('d4Warn'), d5Warn = $('d5Warn'), d5Hint = $('d5Hint');
+  var FIX_SUGGEST = {
+    pokayoke: '포카요케 적용 — 형상 오결합 방지 핀 추가(오결합 시 조립 불가 구조)',
+    jig: '지그·센서 적용 — 취부 방향 오류 시 센서 미감지로 설비 자동 정지',
+    interlock: '인터락 적용 — 전 공정 조건 미충족 시 다음 공정 진입 차단',
+    checklist: '체크리스트 적용 — 교대 시작 시 설비 조건 5항목 확인·서명'
+  };
+
+  function weakFix(s){
+    var t = String(s || '').replace(/[\s.,。!~·/]/g, '');
+    if (!t) return false;
+    if (!/교육/.test(t)) return false;
+    var core = t.replace(/(작업자|전원|전직원|담당자|해당|실시|하겠습니다|하겠음|하겠다|및|재|교육|주의|강화|철저|숙지|하도록|한다|부탁)/g, '');
+    return core.length <= 4;
+  }
+
+  function updateGuards(){
+    var is8d = (state.doc === '8d');
+    d2Warn.hidden = !(is8d && CAUSE_RX.test(rawVal('dObs')));
+    d4Warn.hidden = !(is8d && (rawVal('dOcc') === '' || rawVal('dEsc') === ''));
+    d5Warn.hidden = !(is8d && weakFix(rawVal('dFix')));
+    d5Hint.textContent = (is8d && weakFix(rawVal('dFix')))
+      ? '대책이 「재교육」뿐입니다 — 아래 추천 버튼으로 구조 대책을 넣으세요.'
+      : '대책은 구조로 씀니다 — 포카요케 · 지그·센서 · 인터락 · 체크리스트. 「재교육」만 적으면 경고가 뜨고 대체 대책을 추천합니다.';
+  }
+
+  function splitClauses(s){
+    return String(s || '').replace(/([.。!?])\s*/g, '$1\n').split(/\n|,\s*/)
+      .map(function(t){ return t.trim(); }).filter(function(t){ return t; });
+  }
+
+  $('d2Move').addEventListener('click', function(){
+    var parts = splitClauses(rawVal('dObs'));
+    var move = [], keep = [];
+    parts.forEach(function(p){ (CAUSE_RX.test(p) ? move : keep).push(p); });
+    if (!move.length) return;
+    var occ = rawVal('dOcc');
+    $('dOcc').value = (occ ? occ.replace(/\s+$/, '') + '\n' : '') + move.join('\n');
+    $('dObs').value = keep.join(', ');
+    renderDraft();
+    toast('원인 표현을 D4 발생원인으로 옮겼습니다');
+  });
+
+  [].slice.call(document.querySelectorAll('#d5Suggest button')).forEach(function(b){
+    b.addEventListener('click', function(){
+      var k = b.getAttribute('data-fix');
+      var cur = rawVal('dFix');
+      var text = FIX_SUGGEST[k];
+      if (!text) return;
+      $('dFix').value = (!cur || weakFix(cur)) ? text : cur.replace(/\s+$/, '') + '\n' + text;
+      renderDraft();
+      toast('대책 문구를 넣었습니다 — 수치·담당은 현장에 맞게 고치세요');
+    });
+  });
+
   function renderDraft(){
     var a = inputs();
     var text = state.doc === '8d' ? build8D(a, state.lang) : build4M(a, state.lang);
@@ -1352,6 +1838,8 @@
     var docName = state.doc === '8d' ? '8D' : '4M';
     var langName = state.lang === 'ko' ? '한국어' : (state.lang === 'en' ? 'English' : '日本語');
     $('draftMeta').textContent = docName + ' · ' + langName;
+    $('guardCard').hidden = (state.doc !== '8d');
+    updateGuards();
   }
 
   [].slice.call(document.querySelectorAll('#docType button')).forEach(function(b){
@@ -1381,7 +1869,43 @@
       renderDraft();
     });
   });
-  ['dPart','dLot','dKw'].forEach(function(id){ $(id).addEventListener('input', renderDraft); });
+  ['dPart','dLot','dKw','dObs','dOcc','dEsc','dFix'].forEach(function(id){ $(id).addEventListener('input', renderDraft); });
+
+  /* ══════════════════════════════════════════════════════════
+     v1.1 · 관리자 전용 — SCAR 리뷰 4문항 · 특채 5칸 체크
+     ══════════════════════════════════════════════════════════ */
+  var SCAR_LABEL = { scar1: '복붙 흔적', scar2: '단일 로트만 언급', scar3: '효과검증 없음', scar4: '인적오류가 원인' };
+  var scarOk = $('scarOk'), scarNo = $('scarNo'), scarList = $('scarList');
+  function renderScar(){
+    var hits = ['scar1','scar2','scar3','scar4'].filter(function(id){ return $(id).checked; });
+    scarOk.hidden = hits.length > 0;
+    scarNo.hidden = hits.length === 0;
+    if (hits.length){
+      scarList.textContent = hits.map(function(id){ return SCAR_LABEL[id]; }).join(' · ') +
+        ' — 해당 항목을 고치기 전에는 승인하지 마세요. 양식이 아니라 대책이 작동하는지를 보는 것입니다.';
+    }
+  }
+  [].slice.call(document.querySelectorAll('[data-scar]')).forEach(function(el){
+    el.addEventListener('change', renderScar);
+  });
+
+  var ccWarn = $('ccWarn'), ccOk = $('ccOk'), ccMissing = $('ccMissing');
+  function renderCc(){
+    var missing = [];
+    if (!rawVal('ccNo')) missing.push('특채번호');
+    if (!rawVal('ccQty')) missing.push('수량');
+    if (!rawVal('ccUntil')) missing.push('유효기간');
+    if (!rawVal('ccLot')) missing.push('LOT');
+    if (!rawVal('ccSign')) missing.push('서면 승인자');
+    var ok = missing.length === 0;
+    ccOk.hidden = !ok;
+    ccWarn.hidden = ok;
+    if (!ok) ccMissing.textContent = '빈 칸: ' + missing.join(' · ') + '.';
+  }
+  ['ccNo','ccQty','ccUntil','ccLot','ccSign'].forEach(function(id){
+    $(id).addEventListener('input', renderCc);
+    $(id).addEventListener('change', renderCc);
+  });
 
   /* ══════════ 토스트 ══════════ */
   var toastTimer = null;
@@ -1409,9 +1933,8 @@
     if (!ok) throw new Error('copy failed');
   }
 
-  $('copyBtn').addEventListener('click', function(){
-    var text = $('draftOut').textContent;
-    function done(){ toast('초안을 복사했습니다'); }
+  function copyText(text, okMsg){
+    function done(){ toast(okMsg || '복사했습니다'); }
     function fallback(){
       try { legacyCopy(text); done(); }
       catch (e) { toast('복사에 실패했습니다. 길게 눌러 직접 복사하세요'); }
@@ -1421,6 +1944,13 @@
     } else {
       fallback();
     }
+  }
+
+  $('copyBtn').addEventListener('click', function(){
+    copyText($('draftOut').textContent, '초안을 복사했습니다');
+  });
+  $('copqCopy').addEventListener('click', function(){
+    copyText($('copqLine').textContent, '임원 보고 1줄을 복사했습니다');
   });
 
   /* ══════════ % ↔ PPM / mm ↔ μm ══════════ */
@@ -1566,7 +2096,7 @@
     var today = new Date();
     var stamp = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
     return '<h2>품질 포켓 리포트</h2>' +
-      '<p class="s-sub">QC POCKET · 체험판 v1.0 · ' + stamp + '</p>' +
+      '<p class="s-sub">QC POCKET · 체험판 v1.1 · ' + stamp + '</p>' +
       rows.map(function(r){
         return '<h3>' + r[0] + '</h3><table><tr><th>내용</th><td>' + r[1] + '</td></tr></table>';
       }).join('') +
@@ -1589,11 +2119,22 @@
   });
 
   /* ══════════ 초기 렌더 ══════════ */
+  function isoPlus(days){
+    var d = new Date();
+    d.setDate(d.getDate() + days);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  if (copqDue && !copqDue.value) copqDue.value = isoPlus(14);
+  setMode('rookie');
+  setGrr(false);
   renderAQL();
   renderCpk();
   renderRty();
   renderFfr();
+  renderCopq();
   renderDraft();
+  renderScar();
+  renderCc();
   renderGloss('');
   setPro(false);
 })();
