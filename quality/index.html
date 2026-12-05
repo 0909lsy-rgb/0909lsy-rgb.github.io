@@ -11,7 +11,7 @@
 <meta property="og:description" content="로트 수량만 넣으면 AQL 시료 수와 합격 판정, 측정값만 붙여넣으면 평균·σ·Cpk 자동 계산. 4M 점검·8D 초안·PLC 지도·심사 대응까지 한 페이지에서.">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M9 16.5l4.4 4.4L23 11.6' fill='none' stroke='%235eead4' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<style>
+<style id="qlabCss">
   /* ══════════════════════════════════════════════════════════════
      품질 실무 랩 v3 — 눈부심 없는 2종 테마 (다크 그레이 / 소프트 그레이)
      좌측 고정 메뉴(230px) + 우측 작업 화면 · 모바일은 상단 가로 탭
@@ -757,6 +757,156 @@
   .vcard .btn.vgo{font-size:11.5px; padding:7px 10px; text-align:center}
   @media(max-width:430px){
     .vcard .vbtns .btn.vgo{flex:1 1 100%}
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     06 — 16:9 임원 보고 슬라이드 (제조 품질 정통 보고서 · 흑백·토너 절약)
+     · 슬라이드는 화면 테마와 무관한 '종이' 팔레트(오프화이트·네이비·먹색)를 쓴다.
+     · 모든 박스 border-radius 0 · 그림자 0 · 그라데이션 0 · 색면 채우기 최소.
+     ══════════════════════════════════════════════════════════════ */
+  .deck{margin-top:14px}
+  .deck-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap}
+  .deck-btns{flex:1 1 auto; min-width:0}
+  .deck-grid{display:grid; grid-template-columns:1fr; gap:14px; margin-top:12px}
+  @media(min-width:1080px){ .deck-grid{grid-template-columns:minmax(0,298px) minmax(0,1fr); align-items:start} }
+  @media(max-width:1079px){ .deck-view{order:-1} }
+
+  .deck-form{min-width:0}
+  .deck-form .df{margin-bottom:9px}
+  .deck-form .df:last-child{margin-bottom:0}
+  .deck-form label{display:block; font-size:11.5px; font-weight:750; color:var(--slate); margin-bottom:4px}
+  .deck-form label span{font-weight:650; color:var(--faint)}
+  .deck-form input[type=text], .deck-form input[type=date]{height:36px; font-size:13px; padding:0 10px}
+  .deck-form textarea{font-size:13px; line-height:1.55; padding:8px 10px; min-height:0}
+  .df2{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+  .df2 .df, .df3 .df{margin-bottom:9px}
+  .df3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px}
+  .df3 .df:last-child{margin-bottom:9px}
+  .deck-seg{display:flex; width:100%; gap:2px}
+  .deck-seg button{flex:1 1 0; padding:7px 2px; font-size:11.5px}
+
+  .deck-view{min-width:0}
+  @media(min-width:1080px){ .deck-view{position:sticky; top:16px; align-self:start} }
+  .deck-stage{container-type:inline-size; border:1px solid var(--line2); border-radius:4px; background:var(--card3); padding:10px}
+  .deck-note{margin:8px 0 0; font-size:11px; color:var(--faint); line-height:1.65}
+
+  /* ── 슬라이드(종이) ─────────────────────────── */
+  .slide{
+    --u:1cqw;
+    position:relative; width:100%; aspect-ratio:16/9;
+    display:grid; grid-template-rows:auto auto auto minmax(0,1fr) auto auto;
+    background:#F8F9FA; color:#1A1D20;
+    font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    border-top:2.5px solid #1B365D;
+    font-size:calc(var(--u)*1.2); line-height:1.5;
+    font-variant-numeric:tabular-nums; letter-spacing:-.002em;
+    word-break:keep-all; overflow-wrap:anywhere;
+    overflow:hidden; border-radius:0;
+  }
+  .slide > *{position:relative; z-index:1; min-width:0}
+  .slide .sl-wm{position:absolute; inset:0; z-index:0; display:grid; place-items:center; overflow:hidden; pointer-events:none}
+  .slide .sl-wm span{
+    display:block; transform:rotate(-22deg); white-space:nowrap; text-align:center;
+    font-size:calc(var(--u)*4.1); font-weight:800; letter-spacing:calc(var(--u)*.38); line-height:1.75;
+    color:#5C6B7D; opacity:.07;
+  }
+
+  /* 머리 — 제목 줄 + 우측 문서 정보 */
+  .slide .sl-top{display:flex; align-items:flex-start; gap:calc(var(--u)*1.1); padding:calc(var(--u)*1.6) calc(var(--u)*2.6) calc(var(--u)*1.1); border-bottom:1px solid #C3CBD5}
+  .slide .sl-mark{font-size:calc(var(--u)*1.45); color:#1B365D; line-height:1.6; flex:0 0 auto}
+  .slide .sl-title{margin:0; flex:1 1 auto; min-width:0; font-size:calc(var(--u)*2.1); font-weight:800; color:#14181D; line-height:1.35; letter-spacing:-.018em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .slide .sl-top-r{flex:0 0 auto; text-align:right; font-size:calc(var(--u)*1); color:#4A5563; line-height:1.75}
+  .slide .sl-top-r b{color:#14181D; font-weight:800}
+  .slide .sl-sec{display:block; font-size:calc(var(--u)*.95); font-weight:800; color:#1B365D; letter-spacing:.02em}
+
+  /* 결론(BLUF) + 결재란 */
+  .slide .sl-meta{display:grid; grid-template-columns:minmax(0,1fr) auto; border-bottom:1px solid #C3CBD5}
+  .slide .sl-bluf{padding:calc(var(--u)*1.25) calc(var(--u)*2.6); background:#F1F4F7; border-right:1px solid #C3CBD5; min-width:0}
+  .slide .sl-k{display:block; font-size:calc(var(--u)*1.02); font-weight:800; color:#1B365D; letter-spacing:.02em; margin-bottom:calc(var(--u)*.5)}
+  .slide .sl-bluf p{margin:0; line-height:1.6}
+  .slide .sl-bluf .sl-bluf-t{font-size:calc(var(--u)*1.4); color:#1A1D20}
+  .slide .sl-bluf b{color:#1B365D; font-weight:800}
+  .slide .sl-bluf .sl-bluf-r{margin-top:calc(var(--u)*.45); font-size:calc(var(--u)*1.16); color:#2A3444}
+  .slide .sl-bluf-k{display:inline-block; margin-right:calc(var(--u)*.5); padding:0 calc(var(--u)*.35); border:1px solid #1A1D20; font-size:calc(var(--u)*.85); font-weight:800; color:#1A1D20; line-height:1.5}
+  .slide .sl-sign{border-collapse:collapse; font-size:calc(var(--u)*.95); align-self:start}
+  .slide .sl-sign th, .slide .sl-sign td{border:1px solid #C3CBD5; padding:calc(var(--u)*.42) calc(var(--u)*.85); text-align:center; white-space:nowrap}
+  .slide .sl-sign tr > *:first-child{border-left:0}
+  .slide .sl-sign th{background:#EBEEF2; color:#3A4553; font-weight:750}
+  .slide .sl-sign tr:first-child th{color:#1B365D; font-weight:800}
+  .slide .sl-sign td{color:#1A1D20; min-width:calc(var(--u)*5.2)}
+
+  /* 핵심 수치 표 */
+  .slide .sl-kpi{width:100%; border-collapse:collapse; table-layout:fixed; border-bottom:1px solid #C3CBD5}
+  .slide .sl-kpi th, .slide .sl-kpi td{border-right:1px solid #C3CBD5; padding:calc(var(--u)*.7) calc(var(--u)*1.2); text-align:left; vertical-align:top}
+  .slide .sl-kpi th:last-child, .slide .sl-kpi td:last-child{border-right:0}
+  .slide .sl-kpi tr.h th{background:#EBEEF2; color:#3A4553; font-size:calc(var(--u)*.9); font-weight:750; letter-spacing:.02em; padding:calc(var(--u)*.5) calc(var(--u)*1.2)}
+  .slide .sl-kpi td.v{font-size:calc(var(--u)*1.8); font-weight:800; color:#14181D; letter-spacing:-.022em; line-height:1.25; padding-bottom:calc(var(--u)*.1)}
+  .slide .sl-kpi td.s{font-size:calc(var(--u)*.86); color:#5A6676; padding-top:0}
+  .slide .sl-tag{display:inline-block; margin-left:calc(var(--u)*.3); padding:0 calc(var(--u)*.3); border:1px solid #1A1D20; font-size:calc(var(--u)*.76); font-weight:800; color:#1A1D20; background:#F8F9FA; vertical-align:middle; letter-spacing:.02em; white-space:nowrap}
+  .slide .sl-tag.strong{border-width:2px; padding:0 calc(var(--u)*.26)}
+
+  /* 본문 2단 */
+  .slide .sl-body{display:grid; grid-template-columns:1fr 1fr; min-height:0; border-bottom:1px solid #C3CBD5}
+  .slide .sl-col{padding:calc(var(--u)*1.35) calc(var(--u)*2.6) calc(var(--u)*.95); min-width:0; overflow:hidden}
+  .slide .sl-col + .sl-col{border-left:1px solid #C3CBD5}
+  .slide .sl-col h5{display:flex; align-items:baseline; gap:calc(var(--u)*.6); margin:0 0 calc(var(--u)*.5); font-size:calc(var(--u)*1.14); font-weight:800; color:#1B365D; letter-spacing:.01em; line-height:1.4}
+  .slide .sl-col h5 span{font-size:calc(var(--u)*.8); font-weight:750; color:#6B7787; letter-spacing:.07em}
+  .slide .sl-col ul{margin:0; padding:0; list-style:none}
+  .slide .sl-col li{position:relative; padding-left:calc(var(--u)*1.45); font-size:calc(var(--u)*1.22); line-height:1.52; color:#20262E; margin-bottom:calc(var(--u)*.28)}
+  .slide .sl-col li::before{content:"·"; position:absolute; left:calc(var(--u)*.4); top:0; color:#1B365D; font-weight:800}
+  .slide .sl-eff{margin:calc(var(--u)*.5) 0 0; border:1px solid #C3CBD5; background:#F1F4F7; padding:calc(var(--u)*.42) calc(var(--u)*.85); font-size:calc(var(--u)*1); color:#20262E; line-height:1.45}
+  .slide .sl-eff b{color:#1B365D; font-weight:800; margin-right:calc(var(--u)*.45)}
+  .slide .sl-empty{margin:0; font-size:calc(var(--u)*1.05); color:#7C8898}
+
+  /* 승인 요청 + 비고/지시사항 여백 */
+  .slide .sl-foot{display:grid; grid-template-columns:minmax(0,1fr) 25%; border-bottom:1px solid #C3CBD5}
+  .slide .sl-ask{padding:calc(var(--u)*1.2) calc(var(--u)*2.6) calc(var(--u)*1.1); min-width:0}
+  .slide .sl-ask-k{display:inline-block; font-size:calc(var(--u)*1.02); font-weight:800; color:#1B365D; letter-spacing:.02em; margin-bottom:calc(var(--u)*.4)}
+  .slide .sl-ask p{margin:0; font-size:calc(var(--u)*1.18); line-height:1.62; color:#14181D}
+  .slide .sl-ask-d{display:block; margin-top:calc(var(--u)*.4); font-size:calc(var(--u)*.92); color:#4A5563}
+  .slide .sl-ask-d b{color:#14181D; font-weight:800}
+  .slide .sl-memo{border-left:1px solid #C3CBD5; padding:calc(var(--u)*1.2) calc(var(--u)*1.7)}
+  .slide .sl-memo-k{display:block; font-size:calc(var(--u)*.9); font-weight:750; color:#5A6676; margin-bottom:calc(var(--u)*.55)}
+  .slide .sl-memo-l{display:block; height:calc(var(--u)*2.2); border-bottom:1px dashed #CBD2DB}
+
+  /* 문서 하단 띠 — 작성일·보안·페이지 */
+  .slide .sl-foot2{display:flex; align-items:center; justify-content:space-between; gap:calc(var(--u)*1); padding:calc(var(--u)*.65) calc(var(--u)*2.6); font-size:calc(var(--u)*.84); color:#5A6676}
+  .slide .sl-foot2 b{color:#14181D; font-weight:750}
+  .slide .sl-foot2 .sl-sec2{font-weight:800; color:#1B365D; letter-spacing:.02em}
+
+
+  /* 날짜 입력 — v2 입력칸과 같은 다크·소프트 테마 톤 */
+  input[type=date]{
+    width:100%; height:42px; border:1px solid var(--line2); border-radius:9px; padding:0 12px;
+    font:inherit; font-size:15px; color:var(--ink); background:var(--card2); font-variant-numeric:tabular-nums;
+  }
+  input[type=date]:focus{outline:2px solid var(--accent-line); outline-offset:1px; border-color:var(--accent)}
+  input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.72); opacity:.8; cursor:pointer}
+  html[data-theme="soft"] input[type=date]::-webkit-calendar-picker-indicator{filter:none; opacity:.55}
+  @media(max-width:600px){ input[type=date]{font-size:16px; height:44px} }
+
+  /* ── 인쇄: A4 가로 1장에 슬라이드만 ───────────── */
+  @media print{
+    @page{ size:A4 landscape; margin:0 }
+    html, body{ width:297mm; height:209.6mm; margin:0 !important; padding:0 !important; background:#F8F9FA !important; overflow:hidden }
+    .sidebar, .topbar, .foot, .toast, #toast{ display:none !important }
+    main.wrap{ margin:0 !important; padding:0 !important; max-width:none !important; width:297mm }
+    .view{ display:none !important }
+    #v-copq{ display:block !important }
+    #v-copq > *:not(#deckCard){ display:none !important }
+    #deckCard{ display:block !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; background:#F8F9FA !important }
+    #deckCard > .deck-head, #deckCard > .card-d{ display:none !important }
+    #deckCard .deck-grid{ display:block !important; margin:0 !important; gap:0 !important }
+    #deckCard .deck-form, #deckCard .deck-note{ display:none !important }
+    #deckCard .deck-view{ display:block !important }
+    #deckCard .deck-stage{ display:flex; align-items:center; width:297mm; height:209.6mm; padding:0; border:0; border-radius:0; background:#F8F9FA; overflow:hidden }
+    #deckCard .slide{ width:297mm; height:167.0625mm; aspect-ratio:auto; --u:2.97mm; border-top-width:3px }
+    .slide, .slide *{ -webkit-print-color-adjust:exact; print-color-adjust:exact }
+  }
+
+  @media(max-width:600px){
+    .deck-btns{width:100%}
+    .deck-btns .btn{flex:1 1 100%}
   }
 
   /* ══════════════════════════════════════════════════════════════
@@ -1707,6 +1857,84 @@
       <p class="sub">사장·임원 보고용 한 장입니다. 월 생산량과 불량률, 개당 손실 단가만 넣으면 연간 절감액이 바로 나오고, 그 근거가 되는 세 가지 도구를 함께 보여 줍니다.</p>
     </div>
 
+    <!-- ══════════ 16:9 임원 보고 슬라이드 (인쇄·저장 1장) ══════════ -->
+    <article class="card deck" id="deckCard">
+      <div class="deck-head">
+        <h3 class="card-t">16:9 임원 보고 슬라이드 <span class="hint">입력 즉시 반영 · A4 가로 1장</span></h3>
+        <div class="btns deck-btns">
+          <button type="button" class="btn primary" id="deckPrint">PDF / 인쇄 출력 (16:9 1장)</button>
+          <button type="button" class="btn" id="deckSave">단독 HTML 보고서 저장</button>
+          <button type="button" class="btn" id="deckCopy">보고서 요약 복사</button>
+        </div>
+      </div>
+      <p class="card-d">아래 계산기의 COPQ와 <b>00 전체 품질 흐름</b>의 RTY, <b>01 AQL·Cpk</b>의 공정능력을 그대로 읽어 결론 우선(BLUF) 한 장 보고서로 만듭니다. 제목·작성자·기한·문구를 고치면 오른쪽 슬라이드가 즉시 바뀝니다.</p>
+
+      <div class="deck-grid">
+        <div class="deck-form" id="deckForm">
+          <div class="df">
+            <label for="dkTitle">보고 제목</label>
+            <input id="dkTitle" type="text" maxlength="60" value="품질비용(COPQ) 절감 및 공정능력 개선 보고">
+          </div>
+          <div class="df2">
+            <div class="df">
+              <label for="dkAuthor">작성자 (부서 / 성명)</label>
+              <input id="dkAuthor" type="text" maxlength="30" value="품질보증팀 / 담당자">
+            </div>
+            <div class="df">
+              <label for="dkDate">작성일</label>
+              <input id="dkDate" type="date">
+            </div>
+          </div>
+          <div class="df">
+            <label for="dkDue">조치 기한</label>
+            <input id="dkDue" type="date">
+          </div>
+          <div class="df">
+            <label id="dkSecLb">보안 등급</label>
+            <div class="seg deck-seg" id="dkSec" role="group" aria-labelledby="dkSecLb">
+              <button type="button" data-sec="normal" class="on" aria-pressed="true">일반</button>
+              <button type="button" data-sec="conf" aria-pressed="false">대외비</button>
+              <button type="button" data-sec="internal" aria-pressed="false">사내한</button>
+            </div>
+          </div>
+          <div class="df">
+            <label for="dkIssue">현황 및 근본원인 <span>줄바꿈 = 항목</span></label>
+            <textarea id="dkIssue" rows="4" maxlength="600">양산 라인 불량률 2,000 PPM 기준 월 불량 1,000 EA, 월 품질손실 300만 원으로 추정됨
+불량 모드 : 치수 상한 초과 62%, 외관 스크래치 24%, 도금 변색 14% 순임
+원인 : 프레스 금형 마모에 따른 산포 확대, 세척 주기 미준수로 판단됨
+공정능력 Cpk 1.00으로 관리 기준 1.33에 미달함</textarea>
+          </div>
+          <div class="df">
+            <label for="dkPlan">개선 대책 및 실행 계획 <span>줄바꿈 = 항목</span></label>
+            <textarea id="dkPlan" rows="4" maxlength="600">금형 마모 측정 주기 주 1회에서 2회로 단축, 한계 도달 시 즉시 교체 시행
+세척 주기 7일에서 4일로 단축, 세척 후 건조 조건 표준화 예정
+Cpk 1.33 미달 시 전수검사 전환 기준을 관리계획서에 반영 예정
+주간 품질회의에서 진척 점검, 미달 항목은 8D로 승격 검토</textarea>
+          </div>
+          <div class="df">
+            <label for="dkEffect">기대 효과 <span>비우면 계산값으로 자동 작성</span></label>
+            <input id="dkEffect" type="text" maxlength="80" placeholder="예: 연간 품질비용 1,080만 원 절감, Cpk 1.33 이상 확보 예정">
+          </div>
+          <div class="df">
+            <label for="dkAsk">결론 · 승인 요청 <span>줄바꿈 = 항목</span></label>
+            <textarea id="dkAsk" rows="2" maxlength="240">상기 개선 대책 및 소요 비용 승인 요청함.
+승인 후 즉시 적용, 조치 기한 내 완료 예정임.</textarea>
+          </div>
+          <div class="df3">
+            <div class="df"><label for="dkReview">검토</label><input id="dkReview" type="text" maxlength="10" placeholder="성명"></div>
+            <div class="df"><label for="dkApprove">승인</label><input id="dkApprove" type="text" maxlength="10" placeholder="성명"></div>
+          </div>
+        </div>
+
+        <div class="deck-view">
+          <div class="deck-stage" id="deckStage">
+            <div class="slide" id="slideDeck" role="group" aria-label="16:9 임원 보고 슬라이드 미리보기"></div>
+          </div>
+          <p class="deck-note">인쇄는 A4 가로 1장(여백 0)으로 나옵니다. 미리보기는 화면 폭에 맞춰 비율 그대로 줄어들며, 흑백 프린터에서도 선과 굵기만으로 읽히도록 만들었습니다. 본문은 한 칸당 4~5줄이 가장 잘 맞습니다.</p>
+        </div>
+      </div>
+    </article>
+
     <div class="grid2">
       <article class="card" id="copqCalc">
         <h3 class="card-t">품질비용(COPQ) 절감 계산기 <span class="hint">입력하면 바로</span></h3>
@@ -1785,7 +2013,7 @@
         <div class="riskbox" id="cqRisk"></div>
 
         <div class="btns" style="margin-top:12px">
-          <button type="button" class="btn primary wide" id="cqCopy">사장 보고용 1장 요약 복사</button>
+          <button type="button" class="btn primary wide" id="cqCopy">COPQ 계산 요약 복사</button>
         </div>
       </article>
     </div>
@@ -4189,6 +4417,7 @@
         .map(function(k){ return '<div><span>' + k + '</span><b>-</b></div>'; }).join("");
       $("#cqRisk").innerHTML = '<h4>대형 클레임 · Audit 리스크 방어</h4>'
         + '<p class="verdict">' + v.bad[0] + '. 입력값을 고치면 계산이 다시 됩니다.</p>';
+      deckRender();
       return;
     }
 
@@ -4221,6 +4450,8 @@
       + (s.todo ? '미비 항목부터 처리하면 준비율이 그대로 올라갑니다.' : '15개 항목이 모두 정리됐습니다.')
       + '</p>';
     $("#cqRisk").innerHTML = r;
+
+    deckRender();
   }
 
   function cqText(){
@@ -4276,6 +4507,320 @@
       copyText(t, "경영진 요약을 복사했습니다", "복사가 차단되었습니다. 화면에서 직접 선택하세요");
     });
   }
+
+
+  /* ══════════════════════════════════════════
+     6-1. 16:9 임원 보고 슬라이드 (인쇄 1장 · 흑백 대응)
+     ══════════════════════════════════════════ */
+  var DK_FIELDS = ["#dkTitle", "#dkAuthor", "#dkDate", "#dkDue", "#dkIssue", "#dkPlan", "#dkEffect", "#dkAsk", "#dkReview", "#dkApprove"];
+  var dkSec = "normal";
+  var DK_SEC = {
+    normal:   { label: "", wm: "", tag: "" },
+    conf:     { label: "[대외비 · CONFIDENTIAL · 무단복제금지]", wm: "대외비", tag: "대외비" },
+    internal: { label: "[사내한 · INTERNAL ONLY]", wm: "사내한", tag: "사내한" }
+  };
+
+  function dkVal(sel){
+    var el = $(sel);
+    return el ? String(el.value || "").replace(/\s+$/, "") : "";
+  }
+  function dkLines(sel){
+    return dkVal(sel).split(/\n+/).map(function(s){
+      return s.replace(/^[\s·•\-–—]+/, "").trim();
+    }).filter(function(s){ return s.length; });
+  }
+  function dkEsc(s){
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function dkYmdText(v){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || "").trim());
+    return m ? (m[1] + "." + m[2] + "." + m[3]) : (v ? String(v) : "미정");
+  }
+  function dkIso(v){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || "").trim());
+    return m ? (m[1] + "-" + m[2] + "-" + m[3]) : "미정";
+  }
+  function dkDday(v){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || "").trim());
+    if (!m) return null;
+    var due = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var n = new Date();
+    var t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    return Math.round((due.getTime() - t0.getTime()) / 86400000);
+  }
+  function dkAuthor(){
+    var t = dkVal("#dkAuthor") || "품질보증팀 / 담당자";
+    var i = t.indexOf("/");
+    if (i < 0) return { full: t, dept: t, name: "담당자" };
+    var dept = t.slice(0, i).trim() || "품질보증팀";
+    var name = t.slice(i + 1).trim() || "담당자";
+    return { full: dept + " / " + name, dept: dept, name: name };
+  }
+  function dkTag(txt, strong){
+    return '<span class="sl-tag' + (strong ? " strong" : "") + '">[' + dkEsc(txt) + ']</span>';
+  }
+
+  function deckMetrics(){
+    var v = cqValues();
+    var usl = parseFloat(($("#usl") || {}).value), lsl = parseFloat(($("#lsl") || {}).value),
+        mu = parseFloat(($("#mu") || {}).value), sd = parseFloat(($("#sd") || {}).value);
+    var cp = null, cpk = null;
+    if (isFinite(usl) && isFinite(lsl) && isFinite(mu) && isFinite(sd) && sd > 0 && usl > lsl){
+      cp = (usl - lsl) / (6 * sd);
+      cpk = Math.min((usl - mu) / (3 * sd), (mu - lsl) / (3 * sd));
+    }
+    var rty = null;
+    try { if (typeof e2eRtyOne === "function") rty = e2eRtyOne("rtyA"); } catch(e){ rty = null; }
+    return { v: v, ok: !v.bad.length, cp: cp, cpk: cpk, rty: rty };
+  }
+
+  function deckData(){
+    var M = deckMetrics(), v = M.v, au = dkAuthor();
+    var dateRaw = dkVal("#dkDate"), dueRaw = dkVal("#dkDue");
+    var dd = dkDday(dueRaw);
+    var sec = DK_SEC[dkSec] || DK_SEC.normal;
+
+    var lossM = M.ok ? v.lossNow : NaN, lossY = M.ok ? v.lossNow * 12 : NaN;
+    var saveY = M.ok ? v.saveYear : NaN;
+    var defNowT = M.ok ? cqNum(v.defNow) : "-";
+    var defAfterT = M.ok ? cqNum(v.defAfter) : "-";
+    var cpkT = M.cpk == null ? "-" : f2(M.cpk);
+    var cpT = M.cp == null ? "-" : f2(M.cp);
+    var rtyT = M.rty == null ? "-" : (Math.round(M.rty * 10) / 10).toFixed(1) + "%";
+    var holeT = M.rty == null ? "-" : (Math.round((100 - M.rty) * 10) / 10).toFixed(1) + "%";
+
+    var qual;
+    if (M.cpk == null && M.rty == null) qual = { t: "미입력", s: false };
+    else if ((M.cpk != null && M.cpk < 1.0) || (M.rty != null && M.rty < 95)) qual = { t: "조치필요", s: true };
+    else if ((M.cpk == null || M.cpk >= 1.33) && (M.rty == null || M.rty >= 95)) qual = { t: "적합", s: false };
+    else qual = { t: "주의", s: false };
+
+    var blufHtml = M.ok
+      ? '연간 품질손실 <b>' + cqWon(lossY) + '</b> 추정, 목표 <b>' + v.rate + '%</b> 개선 시 연 <b>' + cqWon(saveY) + '</b> 절감 가능함.'
+      : '생산량 · 불량률 · 개당 손실 단가 중 일부가 유효하지 않아 계산을 보류함.';
+    var effHtml = dkVal("#dkEffect")
+      ? dkEsc(dkVal("#dkEffect"))
+      : (M.ok
+          ? '연간 품질비용 <b>' + cqWon(saveY) + '</b> 절감, 개선 후 불량 <b>' + defAfterT + ' EA/월</b> 예정'
+          : '계산 입력값을 확인한 후 기대 효과를 산출함');
+
+    var askLines = dkLines("#dkAsk");
+    var issueLines = dkLines("#dkIssue");
+    var planLines = dkLines("#dkPlan");
+
+    var tags = {
+      cq: M.ok ? "손실" : "확인",
+      qual: qual.t, qualStrong: qual.s,
+      save: "목표",
+      due: dd === null ? "-" : (dd === 0 ? "D-DAY" : (dd > 0 ? "D-" + dd : "지연"))
+    };
+
+    return {
+      M: M, v: v, au: au, sec: sec,
+      title: dkVal("#dkTitle") || "품질비용(COPQ) 절감 및 공정능력 개선 보고",
+      dateT: dkYmdText(dateRaw), dateIso: dkIso(dateRaw),
+      dueT: dkYmdText(dueRaw), dd: dd,
+      owner: au.name,
+      review: dkVal("#dkReview") || "○○○",
+      approve: dkVal("#dkApprove") || "○○○",
+      lossMT: cqWon(lossM), lossYT: cqWon(lossY), saveYT: cqWon(saveY),
+      defNowT: defNowT, defAfterT: defAfterT, cpkT: cpkT, cpT: cpT, rtyT: rtyT, holeT: holeT,
+      rateT: M.ok ? v.rate + "%" : "-",
+      blufHtml: blufHtml, blufPlain: blufHtml.replace(/<\/?b>/g, ""),
+      effHtml: effHtml, effPlain: effHtml.replace(/<\/?b>/g, ""),
+      askLines: askLines, issueLines: issueLines, planLines: planLines,
+      tags: tags
+    };
+  }
+
+  function deckRender(){
+    var box = $("#slideDeck");
+    if (!box) return;
+    var d = deckData();
+
+    var lis = function(arr, emptyTxt){
+      if (!arr.length) return '<p class="sl-empty">' + dkEsc(emptyTxt) + '</p>';
+      return '<ul>' + arr.map(function(t){ return '<li>' + dkEsc(t) + '</li>'; }).join("") + '</ul>';
+    };
+
+    var wm = "";
+    if (d.sec.wm){
+      wm = '<div class="sl-wm" aria-hidden="true"><span>' + dkEsc(d.sec.wm) + ' · ' + dkEsc(d.dateIso)
+        + '<br>' + dkEsc(d.au.full) + '</span></div>';
+    }
+
+    var top = '<div class="sl-top">'
+      + '<span class="sl-mark" aria-hidden="true">■</span>'
+      + '<h4 class="sl-title">' + dkEsc(d.title) + '</h4>'
+      + '<span class="sl-top-r"><b>' + dkEsc(d.au.full) + '</b> · ' + dkEsc(d.dateT) + ' · 1 / 1'
+      + (d.sec.label ? '<span class="sl-sec">' + dkEsc(d.sec.label) + '</span>' : '')
+      + '</span></div>';
+
+    var bluf = '<div class="sl-bluf">'
+      + '<span class="sl-k">■ 결론 (BLUF)</span>'
+      + '<p class="sl-bluf-t">' + d.blufHtml + '</p>'
+      + (d.askLines.length
+          ? '<p class="sl-bluf-r"><span class="sl-bluf-k">요청</span>' + dkEsc(d.askLines[0]) + '</p>'
+          : '')
+      + '</div>';
+
+    var sign = '<table class="sl-sign"><tbody>'
+      + '<tr><th>구분</th><th>담당</th><th>검토</th><th>승인</th></tr>'
+      + '<tr><th>성명</th><td>' + dkEsc(d.owner) + '</td><td>' + dkEsc(d.review) + '</td><td>' + dkEsc(d.approve) + '</td></tr>'
+      + '<tr><th>서명</th><td></td><td></td><td></td></tr>'
+      + '</tbody></table>';
+
+    var kpi = '<table class="sl-kpi"><colgroup><col><col><col><col></colgroup><tbody>'
+      + '<tr class="h"><th>예상 손실액 (COPQ · 연)</th><th>품질 수준 (Cpk · RTY)</th><th>목표 개선 · 절감액</th><th>조치 기한</th></tr>'
+      + '<tr class="v">'
+      +   '<td>' + d.lossYT + ' ' + dkTag(d.tags.cq) + '</td>'
+      +   '<td>Cpk ' + d.cpkT + ' / ' + d.rtyT + ' ' + dkTag(d.tags.qual, d.tags.qualStrong) + '</td>'
+      +   '<td>' + d.rateT + ' · ' + d.saveYT + ' ' + dkTag(d.tags.save) + '</td>'
+      +   '<td>' + d.dueT + ' ' + dkTag(d.tags.due, d.tags.due === "지연") + '</td>'
+      + '</tr>'
+      + '<tr class="s">'
+      +   '<td>월 ' + d.lossMT + ' · 불량 ' + d.defNowT + ' EA/월</td>'
+      +   '<td>Cp ' + d.cpT + ' · 숨은 공장 ' + d.holeT + '</td>'
+      +   '<td>개선 후 불량 ' + d.defAfterT + ' EA/월</td>'
+      +   '<td>검토 ' + dkEsc(d.review) + ' · 승인 ' + dkEsc(d.approve) + '</td>'
+      + '</tr>'
+      + '</tbody></table>';
+
+    var body = '<div class="sl-body">'
+      + '<section class="sl-col"><h5>■ 현황 및 근본원인 <span>As-Is / Root Cause</span></h5>'
+      + lis(d.issueLines, "현황과 근본원인을 입력하면 여기에 표시됨") + '</section>'
+      + '<section class="sl-col"><h5>■ 개선 대책 및 실행 계획 <span>To-Be / Action Plan</span></h5>'
+      + lis(d.planLines, "개선 대책과 실행 계획을 입력하면 여기에 표시됨")
+      + '<p class="sl-eff"><b>기대 효과</b>' + d.effHtml + '</p></section>'
+      + '</div>';
+
+    var foot = '<div class="sl-foot">'
+      + '<div class="sl-ask">'
+      +   '<span class="sl-ask-k">■ 의사결정 · 승인 요청</span>'
+      +   '<p>' + (d.askLines.length ? d.askLines.map(function(t){ return dkEsc(t); }).join("<br>") : "승인 요청 사항을 입력함.") + '</p>'
+      +   '<span class="sl-ask-d">기한 <b>' + d.dueT + '</b> · 작성 <b>' + dkEsc(d.au.full) + '</b></span>'
+      + '</div>'
+      + '<div class="sl-memo">'
+      +   '<span class="sl-memo-k">비고 · 지시사항</span>'
+      +   '<span class="sl-memo-l"></span><span class="sl-memo-l"></span>'
+      + '</div>'
+      + '</div>';
+
+    var foot2 = '<div class="sl-foot2">'
+      + '<span>작성 <b>' + dkEsc(d.au.full) + '</b> · ' + dkEsc(d.dateIso) + ' · 1 / 1</span>'
+      + '<span class="sl-sec2">' + dkEsc(d.sec.label || "") + '</span>'
+      + '</div>';
+
+    box.innerHTML = wm + top + '<div class="sl-meta">' + bluf + sign + '</div>' + kpi + body + foot + foot2;
+  }
+
+  function deckText(){
+    var d = deckData();
+    var L = [];
+    L.push("[" + d.title + "]");
+    L.push("작성 " + d.au.full + " | " + d.dateIso + " | 1 / 1" + (d.sec.label ? " | " + d.sec.label : ""));
+    L.push("");
+    L.push("■ 결론 (BLUF)");
+    L.push("- " + d.blufPlain);
+    if (d.askLines.length) L.push("- 요청 : " + d.askLines[0]);
+    L.push("");
+    L.push("■ 핵심 지표");
+    L.push("- 예상 손실액(COPQ · 연) : " + d.lossYT + " [" + d.tags.cq + "] (월 " + d.lossMT + " · 불량 " + d.defNowT + " EA/월)");
+    L.push("- 품질 수준 : Cpk " + d.cpkT + " / RTY " + d.rtyT + " [" + d.tags.qual + "] (Cp " + d.cpT + " · 숨은 공장 " + d.holeT + ")");
+    L.push("- 목표 개선 · 절감액 : " + d.rateT + " / " + d.saveYT + " [" + d.tags.save + "] (개선 후 불량 " + d.defAfterT + " EA/월)");
+    L.push("- 조치 기한 : " + d.dueT + " [" + d.tags.due + "]");
+    L.push("");
+    L.push("■ 현황 및 근본원인");
+    if (d.issueLines.length) d.issueLines.forEach(function(t){ L.push("· " + t); });
+    else L.push("· (미입력)");
+    L.push("");
+    L.push("■ 개선 대책 및 실행 계획");
+    if (d.planLines.length) d.planLines.forEach(function(t){ L.push("· " + t); });
+    else L.push("· (미입력)");
+    L.push("· 기대 효과 : " + d.effPlain);
+    L.push("");
+    L.push("■ 의사결정 · 승인 요청");
+    if (d.askLines.length) d.askLines.forEach(function(t){ L.push("· " + t); });
+    else L.push("· (미입력)");
+    L.push("기한 " + d.dueT + " · 작성 " + d.au.full + " / 검토 " + d.review + " / 승인 " + d.approve);
+    L.push("");
+    L.push("※ 수치는 입력값 기준 참고 계산이며, 절감액은 실패비용(불량·클레임) 감소분입니다.");
+    return L.join("\n");
+  }
+
+  function deckHtml(){
+    var cssEl = document.getElementById("qlabCss");
+    var css = cssEl ? cssEl.textContent : "";
+    var slide = $("#slideDeck");
+    var d = deckData();
+    var body = slide ? slide.outerHTML : "";
+    return "<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n<meta charset=\"utf-8\">\n"
+      + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+      + "<title>" + dkEsc(d.title) + " - 품질 보고</title>\n"
+      + "<style>\n" + css + "\n</style>\n"
+      + "<style>\n"
+      + ".exp-body{margin:0;padding:0;background:#20272F}\n"
+      + ".exp{max-width:1100px;margin:26px auto;padding:0 18px}\n"
+      + ".exp .deck-stage{padding:0;border:0;background:transparent}\n"
+      + ".exp .slide{border:1px solid #C3CBD5}\n"
+      + "@media print{@page{size:A4 landscape;margin:0}\n"
+      + "html,body{width:297mm;height:209.6mm;margin:0;padding:0;background:#F8F9FA;overflow:hidden}\n"
+      + ".exp-body{background:#F8F9FA}\n"
+      + ".exp{margin:0;padding:0;max-width:none;width:297mm;height:209.6mm;display:flex;align-items:center}\n"
+      + ".exp .deck-stage{padding:0;border:0;background:#F8F9FA;width:297mm;height:auto}\n"
+      + ".exp .slide{width:297mm;height:167.0625mm;aspect-ratio:auto;--u:2.97mm;border:0}}\n"
+      + "</style>\n</head>\n<body class=\"exp-body\">\n<main class=\"exp\">" + body + "</main>\n</body>\n</html>\n";
+  }
+
+  function deckDownload(){
+    var html = deckHtml();
+    var name = "품질보고_슬라이드_" + todayYmd().replace(/-/g, "") + ".html";
+    try {
+      var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+      toast("단독 HTML 보고서를 저장했습니다");
+    } catch(e){
+      toast("저장이 차단되었습니다. 브라우저 다운로드 설정을 확인하세요");
+    }
+  }
+
+  (function deckInit(){
+    if (!$("#deckCard")) return;
+    var n = new Date();
+    var last = new Date(n.getFullYear(), n.getMonth() + 1, 0);
+    function ymd(x){ return x.getFullYear() + "-" + ("0" + (x.getMonth() + 1)).slice(-2) + "-" + ("0" + x.getDate()).slice(-2); }
+    if ($("#dkDate") && !$("#dkDate").value) $("#dkDate").value = todayYmd();
+    if ($("#dkDue") && !$("#dkDue").value) $("#dkDue").value = ymd(last);
+
+    DK_FIELDS.forEach(function(sel){
+      var el = $(sel);
+      if (el) el.addEventListener("input", deckRender);
+    });
+    $$("#dkSec button").forEach(function(b){
+      b.addEventListener("click", function(){
+        dkSec = b.getAttribute("data-sec") || "normal";
+        $$("#dkSec button").forEach(function(x){
+          var on = x === b;
+          x.classList.toggle("on", on);
+          x.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        deckRender();
+      });
+    });
+    if ($("#deckPrint")) $("#deckPrint").addEventListener("click", function(){
+      deckRender();
+      try { window.print(); } catch(e){ toast("인쇄 창을 열 수 없습니다"); }
+    });
+    if ($("#deckSave")) $("#deckSave").addEventListener("click", deckDownload);
+    if ($("#deckCopy")) $("#deckCopy").addEventListener("click", function(){
+      copyText(deckText(), "보고서 요약을 복사했습니다", "복사가 차단되었습니다. 화면에서 직접 선택하세요");
+    });
+  })();
 
   /* ══════════════════════════════════════════
      7. 초기 렌더
