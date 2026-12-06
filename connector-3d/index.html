@@ -378,8 +378,10 @@ function build3D(){
     const W=view.clientWidth,H=view.clientHeight,narrow=W<600,L=[];
     labs.forEach((l,i)=>{v3.set(XS[i],i===5?3.6:4.9,-1.2).project(cam);L.push({l,i,vis:v3.z<1&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1,x:(v3.x+1)/2*W,y:(1-v3.y)/2*H,bw:0})});
     const vis=L.filter(a=>a.vis);L.forEach(a=>{a.l.style.display=a.vis?'':'none'});
+    if(narrow){ // 폰: 화면 밖으로 잘리는 이름표를 안쪽으로 붙임
+      vis.forEach(a=>{a.bw=LW[a.i]||(LW[a.i]=a.l.offsetWidth);a.x=Math.min(Math.max(a.x,a.bw/2+3),W-a.bw/2-3)});
+    }
     if(narrow&&vis.length>4){ // 폰 전체 보기: 7개 이름표를 두 줄로 나누고 서로 밀어내 겹침 제거
-      vis.forEach(a=>{a.bw=LW[a.i]||(LW[a.i]=a.l.offsetWidth)});
       let y0=-1e9;vis.forEach(a=>{if(!(a.i%2)&&a.y>y0)y0=a.y});
       vis.forEach(a=>{a.y=a.i%2===0?y0:y0-28});
       [0,1].forEach(p=>{const row=vis.filter(a=>a.i%2===p).sort((a,b)=>a.x-b.x);let e=-1e9;
