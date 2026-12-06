@@ -3044,6 +3044,15 @@ Cpk 1.33 미달 시 전수검사 전환 기준을 관리계획서에 반영 예�
     t.addEventListener("click", function(){ showView(t.getAttribute("data-view")); });
   });
 
+  /* 해시 진입 — 커넥터 공정 3D 등 외부 링크에서 해당 탭을 바로 연다
+     #cpk · #aql → 01 AQL·Cpk / #4m → 02 4신·8D·4M / #iatf → 05 심사 대응 */
+  var HASH_VIEWS = { cpk: "aql", aql: "aql", "4m": "ck", iatf: "audit" };
+  function applyHashView(){
+    var k = String(location.hash || "").replace(/^#/, "").toLowerCase();
+    if (HASH_VIEWS[k]) showView(HASH_VIEWS[k]);
+  }
+  window.addEventListener("hashchange", applyHashView);
+
   /* 테마 — localStorage["qlab.theme.v1"] 저장, 즉시 전환 */
   var THEME_KEY = "qlab.theme.v1";
   var themeBtns = $$("[data-theme]");
@@ -7362,6 +7371,7 @@ Cpk 1.33 미달 시 전수검사 전환 기준을 관리계획서에 반영 예�
   applyTheme(document.documentElement.getAttribute("data-theme"), false);
   renderCopq();
   renderE2E();
+  applyHashView();
 
   /* v3.5 5대 통합 — 업로드 독·브리지·가드·업체평가·검교정/ISO */
   qeInit();
