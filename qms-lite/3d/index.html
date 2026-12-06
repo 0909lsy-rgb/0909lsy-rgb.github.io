@@ -22,15 +22,16 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",sys
 header.band{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between;padding-bottom:14px}
 h1{font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance;font-weight:700}
 .sub{margin:8px 0 0;color:var(--mut);max-width:60ch}
+.sub .sm{display:none}
 .seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
 .seg button{font:600 15px/1 inherit;font-family:inherit;border:0;background:none;color:var(--mut);padding:0 18px;min-height:44px;border-radius:999px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg button:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:20px;padding:0 max(4vw,16px) 20px;align-items:start}
-.left{display:grid;gap:12px}
+.left{display:grid;gap:12px;position:relative}
 .view{position:relative;height:min(64vh,600px);min-height:360px;border-radius:14px;overflow:hidden;background:var(--floor);border:1px solid var(--line);touch-action:none;cursor:grab}
 .view canvas{display:block;width:100%;height:100%}
-.lab{position:absolute;left:0;top:0;transform:translate(-50%,-100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;pointer-events:auto;box-shadow:0 1px 2px #0002}
+.lab{position:absolute;z-index:3;left:0;top:0;transform:translate(-50%,-100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;pointer-events:auto;box-shadow:0 1px 2px #0002}
 .lab b{color:var(--cu);margin-right:5px}
 .lab.on{background:var(--cu);color:#fff;border-color:var(--cu)}.lab.on b{color:#fff}
 .tools{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
@@ -75,7 +76,7 @@ footer a{color:inherit}
 .spec th{border-bottom:1px solid var(--line)}
 .sr{display:block;font-size:13px;color:var(--cu);text-decoration:none}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-.prod{position:absolute;left:12px;top:12px;max-width:min(260px,60%);background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;pointer-events:none}
+.prod{position:absolute;left:12px;top:12px;z-index:2;max-width:min(260px,60%);background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;pointer-events:none}
 .prod .pk{margin:0;color:var(--mut);font-weight:600}
 .prod b{display:block;font-size:24px;line-height:1.1;color:var(--cu)}
 .prod span{display:block;margin:2px 0 4px}
@@ -84,14 +85,30 @@ footer a{color:inherit}
 .srcs li{break-inside:avoid}
 .probe{position:absolute;width:0;height:0;overflow:hidden;background:var(--floor);color:var(--cu)}
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.view{height:52vh;min-height:320px}}
-@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.prod{max-width:58%;padding:8px 10px}.prod ul{display:none}.spec th{white-space:normal;width:7em}header.band{display:grid}.seg{width:100%}.seg button{flex:1;padding:0 8px}.panel{padding:16px}.panel h2{font-size:23px}.hint{display:none}}
+@media(max-width:600px){
+  .two{grid-template-columns:minmax(0,1fr)}.spec th{white-space:normal;width:7em}.panel{padding:16px}.panel h2{font-size:23px}.hint{display:none}
+  header.band{display:grid;gap:10px;padding-top:14px;padding-bottom:10px}
+  h1{font-size:26px}
+  .sub{margin:4px 0 0;font-size:14px;line-height:1.45}
+  .sub .sd{display:none}.sub .sm{display:inline}
+  .seg{width:100%}.seg button{flex:1;padding:0 8px}
+  .stage{gap:14px;padding-top:2px}
+  .left{gap:8px}
+  .view{height:36vh;height:36dvh;min-height:240px}
+  .prod{position:static;z-index:auto;max-width:none;margin:0;padding:7px 10px;border-radius:10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:13px;line-height:1.3}
+  .prod .pk{display:none}
+  .prod b{display:inline;font-size:16px;line-height:1.2}
+  .prod span{display:inline;margin:0}
+  .prod ul{display:none}
+  .lab{font-size:12px;padding:2px 7px}
+}
 </style>
 </head>
 <body>
 <header class="band">
   <div>
     <h1>커넥터 한 개가 지나는 7개 공정</h1>
-    <p class="sub">공개 카탈로그의 실제 제품 두 개(핸드셋 BM28, 자동차 GT50)를 따라 동합금 코일이 커넥터 릴이 되기까지. 설비나 이름표를 누르면 그 공정에서 지켜야 할 숫자가 열립니다.</p>
+    <p class="sub"><span class="sd">공개 카탈로그의 실제 제품 두 개(핸드셋 BM28, 자동차 GT50)를 따라 동합금 코일이 커넥터 릴이 되기까지. 설비나 이름표를 누르면 그 공정에서 지켜야 할 숫자가 열립니다.</span><span class="sm">실제 제품 BM28·GT50으로 보는 7개 공정. 이름표를 누르면 공정별 숫자가 열립니다.</span></p>
   </div>
   <div class="seg" role="group" aria-label="제품 트랙">
     <button id="tr-hs" aria-pressed="true">핸드셋 · 미세 피치</button>
@@ -101,8 +118,8 @@ footer a{color:inherit}
 
 <main class="stage">
   <div class="left">
+    <div class="prod" id="prod"></div>
     <div class="view" id="view">
-      <div class="prod" id="prod"></div>
       <div class="hint">드래그로 회전, 휠·핀치로 확대</div>
       <div class="tools"><button id="tour">자동 투어</button><button id="all">전체 보기</button></div>
     </div>
@@ -328,6 +345,7 @@ function build3D(){
     o.hous.visible=st>=3&&st<6;o.shell.visible=st>=5&&st<6;o.crt.visible=st>=6;}
   // labels
   const labs=S.map((s,i)=>{const d=document.createElement('div');d.className='lab';d.innerHTML=`<b>${i+1}</b>${s.n}`;d.onclick=e=>{e.stopPropagation();stopTour();go(i)};view.appendChild(d);return d});
+  const LW=[];
   // camera control
   const tgt=new T.Vector3(),goalT=new T.Vector3();let th=.35,ph=1.0,rad=14,goalR=14,goalTh=.35;
   function fitR(){const a=view.clientWidth/view.clientHeight;const hf=Math.atan(Math.tan(cam.fov*Math.PI/360)*a);return Math.min(70,24/Math.tan(hf))}
@@ -349,7 +367,7 @@ function build3D(){
   function theme(){const cs=getComputedStyle(probe);floor.material.color.setStyle(cs.backgroundColor);sc.background=new T.Color().setStyle(cs.backgroundColor);
     const dark=getComputedStyle(document.body).color.match(/\d+/)[0]>128;PAD.color.set(dark?0x2a3035:0xd2d4cf);sc.fog=new T.Fog(sc.background,60,140)}
   theme();new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
-  function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();LW.length=0}
   const ro=new ResizeObserver(size);ro.observe(view);size();
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const v3=new T.Vector3();let last=performance.now(),t=0;
@@ -359,8 +377,20 @@ function build3D(){
     anim.forEach(f=>f(t));
     toks.forEach(o=>{if(!still){o.x+=dt*1.1;if(o.x>23.5)o.x-=46.5}o.g.position.set(o.x,.92,1.6);look(o)});
     R.render(sc,cam);
-    const W=view.clientWidth,H=view.clientHeight;
-    labs.forEach((l,i)=>{v3.set(XS[i],i===5?3.6:4.9,-1.2).project(cam);const vis=v3.z<1&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1;l.style.display=vis?'':'none';if(vis)l.style.transform=`translate(${((v3.x+1)/2*W).toFixed(0)}px,${((1-v3.y)/2*H).toFixed(0)}px) translate(-50%,-100%)`});
+    const W=view.clientWidth,H=view.clientHeight,narrow=W<600,L=[];
+    labs.forEach((l,i)=>{v3.set(XS[i],i===5?3.6:4.9,-1.2).project(cam);L.push({l,i,vis:v3.z<1&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1,x:(v3.x+1)/2*W,y:(1-v3.y)/2*H,bw:0})});
+    const vis=L.filter(a=>a.vis);L.forEach(a=>{a.l.style.display=a.vis?'':'none'});
+    if(narrow){ // 폰: 화면 밖으로 잘리는 이름표를 안쪽으로 붙임
+      vis.forEach(a=>{a.bw=LW[a.i]||(LW[a.i]=a.l.offsetWidth);a.x=Math.min(Math.max(a.x,a.bw/2+3),W-a.bw/2-3)});
+    }
+    if(narrow&&vis.length>4){ // 폰 전체 보기: 7개 이름표를 두 줄로 나누고 서로 밀어내 겹침 제거
+      let y0=-1e9;vis.forEach(a=>{if(!(a.i%2)&&a.y>y0)y0=a.y});
+      vis.forEach(a=>{a.y=a.i%2===0?y0:y0-28});
+      [0,1].forEach(p=>{const row=vis.filter(a=>a.i%2===p).sort((a,b)=>a.x-b.x);let e=-1e9;
+        row.forEach(a=>{const h=a.bw/2;a.x=Math.max(a.x,h+3);if(a.x-h<e+4)a.x=e+4+h;e=a.x+h});
+        e=W-3;for(let k=row.length-1;k>=0;k--){const a=row[k],h=a.bw/2;if(a.x+h>e)a.x=e-h;a.x=Math.max(a.x,h+3);e=a.x-h}});
+    }
+    vis.forEach(a=>{a.l.style.transform=`translate(${a.x.toFixed(0)}px,${a.y.toFixed(0)}px) translate(-50%,-100%)`});
     requestAnimationFrame(frame)}
   requestAnimationFrame(frame);
   return api;
