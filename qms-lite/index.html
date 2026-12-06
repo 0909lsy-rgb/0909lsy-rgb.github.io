@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QMS Lite 공정·품질관리</title>
+<meta name="description" content="QMS Lite: 불량·SPC(Cpk)·수입검사(AQL)·클레임 8D·4M 변경점·IATF 심사 체크를 브라우저 하나로">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 현장 품질 담당자의 매일 쓰는 도구. 차분하고 정확하게, 숫자가 먼저 보이게
+   IDEA: 공장 품질 현황판(체크시트 + 관리도 게시판)을 폰과 PC로 옮긴 것
+   PICTURE: 첫 화면은 핵심 지표 4개, 30일 불량률 추이, 지금 챙길 일 목록
+   COLOUR and TYPE: 옥스퍼드 블루 띠, 흰 바탕, 이상 신호에만 마젠타 / Red Hat Display + Noto Sans KR
+   LAYOUT: 상단 띠(이름, 데이터 모드, 탭) 아래 탭별로 입력 폼 + 분석. 600px 아래는 한 열 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0b1f4b,#e9edf7);--mut:light-dark(#56627f,#9ba7c6);
+--line:light-dark(#dde3ee,#1e2b52);--soft:light-dark(#f2f5fb,#0e1a3c);--band:light-dark(#0b1f4b,#0d1d4a);
+--hot:light-dark(#e0115f,#ff4d8d);--hot2:light-dark(#fde4ee,#3b1230);--ok:light-dark(#2453c9,#86a8ff);--ok2:light-dark(#a9bdee,#34509c);
+--card:light-dark(#ffffff,#0b1533)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,.big,.brand b{font-family:"Red Hat Display","Noto Sans KR",system-ui,sans-serif}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:4px 0 8px;text-wrap:balance}
+h2{font-size:18px;margin:0 0 12px;line-height:1.3}
+p{margin:0 0 8px}
+.scroll{overflow-x:auto}
+.top{background:var(--band);color:#fff;padding:12px max(4vw,16px) 0}
+.tr{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px}.brand b{font-size:22px;letter-spacing:-.01em}.brand span{opacity:.75;font-size:14px}
+.mode{display:flex;background:rgba(255,255,255,.12);border-radius:10px;padding:3px}
+.mode button{background:none;border:0;color:#fff;font:500 14px "Red Hat Text","Noto Sans KR",sans-serif;padding:0 12px;min-height:38px;border-radius:8px;cursor:pointer;opacity:.75}
+.mode button[aria-pressed=true]{background:#fff;color:#0b1f4b;opacity:1}
+.tabs{display:flex;gap:2px;margin-top:10px;scrollbar-width:none}
+.tabs a{flex:none;color:#fff;text-decoration:none;padding:10px 14px 12px;font-weight:500;font-size:15px;opacity:.72;border-bottom:3px solid transparent}
+.tabs a[aria-current=page]{opacity:1;border-color:#fff}
+.tabs a:focus-visible,.mode button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#banner:empty{display:none}
+#banner{padding:10px max(4vw,16px);background:var(--hot2);color:var(--ink);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#banner.calm{background:var(--soft)}
+#banner button{font-size:14px;min-height:34px}
+main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 64px}
+.date{color:var(--mut);font-size:14px;margin:0}
+.lede{color:var(--mut);max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);margin:18px 0 24px}
+.kpi{padding:14px 16px 14px 0;border-right:1px solid var(--line)}.kpi+.kpi{padding-left:16px}.kpi:last-child{border-right:0}
+.kpi .l{font-size:14px;color:var(--mut)}.kpi .big{font-size:clamp(26px,3.4vw,38px);font-weight:700;line-height:1.15;white-space:nowrap}
+.kpi .s{font-size:13px;color:var(--mut)}.kpi.bad .big,.hot{color:var(--hot)}
+.g2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px}.g2.start{align-items:start}
+.fcard{display:flex;flex-direction:column}.fcard .fig{flex:1}
+.side{display:grid;grid-template-columns:minmax(290px,370px) minmax(0,1fr);gap:28px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stackv>*+*{margin-top:22px}
+.fig{position:relative;min-height:260px}.fig.tall{min-height:300px}.fig.short{min-height:190px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:12px "Red Hat Text","Noto Sans KR",sans-serif;fill:var(--mut)}
+.grid{stroke:var(--line);stroke-width:1}.ln{fill:none;stroke:var(--ok);stroke-width:2}.pt{fill:var(--ok)}.pt.hot{fill:var(--hot)}
+.ref{stroke:var(--mut);stroke-dasharray:4 4}.ref.cl{stroke:var(--ink);stroke-dasharray:none;opacity:.5}.ref.lim{stroke:var(--hot);opacity:.75}
+text.rl{fill:var(--ink);font-weight:500}text.rl.lim{fill:var(--hot)}
+.bar{fill:var(--ok2)}.bar.hot{fill:var(--hot)}.cum{fill:none;stroke:var(--ink);stroke-width:2}.cumd{fill:var(--ink)}
+.alerts{list-style:none;margin:0;padding:0}.alerts li{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.alerts li:last-child{border-bottom:0}.alerts a{color:var(--ink);text-decoration:none;font-weight:500}.alerts a:hover{text-decoration:underline}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--ok2)}.dot.hot{background:var(--hot)}
+.empty{color:var(--mut);padding:18px 0}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:12px}
+input,select,textarea{display:block;width:100%;margin-top:4px;font:16px "Red Hat Text","Noto Sans KR",sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--ok);outline-offset:1px}
+.r2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{font-size:14px;color:var(--mut);padding:0;margin-bottom:6px}
+.cnt{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.ctr{display:grid;grid-template-columns:minmax(0,1fr) 40px 56px 40px;align-items:center;gap:4px;background:var(--soft);border-radius:10px;padding:4px 4px 4px 10px;font-size:14px}
+.ctr.crit{background:var(--hot2)}.ctr.crit span{color:var(--hot);font-weight:700}.ctr em{font-style:normal;font-size:11px;background:var(--hot);color:#fff;border-radius:999px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.crit{border:2px solid var(--hot);border-radius:14px;padding:16px 18px;margin:16px 0 0;background:var(--hot2)}.crit h2{color:var(--hot);margin-bottom:6px}.crit ol{margin:6px 0 0;padding-left:22px}.crit li{margin-bottom:4px}.occ{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.ctr input{margin:0;text-align:center;padding:6px 2px;min-height:40px;background:var(--card)}
+.ctr button{min-height:40px;padding:0;font-size:20px}
+button{font:500 15px "Red Hat Text","Noto Sans KR",sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.sm{min-height:34px;padding:0 10px;font-size:14px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.act{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.hint{font-size:14px;color:var(--mut)}
+details.entry>summary{list-style:none;cursor:pointer}details.entry>summary::-webkit-details-marker{display:none}
+details.entry>summary h2{display:flex;justify-content:space-between;align-items:center;margin:0}
+details.entry[open]>summary h2{margin-bottom:14px}
+details.entry>summary h2::after{content:"＋";font-weight:500;color:var(--mut)}details.entry[open]>summary h2::after{content:"－"}
+details.more{margin:4px 0 12px}details.more summary{cursor:pointer;color:var(--ok);font-size:14px;padding:6px 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg select{width:auto;margin:0;min-height:44px}
+.sumrow{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:14px}.sumrow div{font-size:13px;color:var(--mut)}.sumrow b{display:block;font-size:22px;color:var(--ink);font-family:"Red Hat Display","Noto Sans KR",sans-serif}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mut);font-weight:500;border-bottom:1px solid var(--ink);padding:8px 8px 6px 0}
+td{border-bottom:1px solid var(--line);padding:8px 8px 8px 0;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}th,td.nw{white-space:nowrap}
+.hbar{height:10px;background:var(--soft);border-radius:5px;overflow:hidden;min-width:60px;margin-top:5px}.hbar i{display:block;height:100%;background:var(--ok)}.hbar i.hot{background:var(--hot)}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap;background:var(--soft)}
+.chip.hot{background:var(--hot);color:#fff}.chip.warn{background:var(--hot2);color:var(--hot)}.chip.ok{background:var(--ok);color:#fff}.chip.ok2{background:var(--ok2);color:#0b1f4b}
+.caps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.caps div{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mut)}.caps b{display:block;font-size:22px;color:var(--ink);font-family:"Red Hat Display","Noto Sans KR",sans-serif}
+.caps .bad b{color:var(--hot)}
+.vals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.vals input{text-align:center;padding:10px 4px}
+.plan{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.cl{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--card)}
+.cl.over{border-color:var(--hot);box-shadow:inset 4px 0 0 var(--hot)}
+.clh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.clh b{font-size:16px}.clh span{color:var(--mut);font-size:14px}
+.d8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;list-style:none;padding:0;margin:10px 0}
+.d8 li{font-size:12px;text-align:center;padding:4px 0;border-radius:6px;background:var(--soft);color:var(--mut)}.d8 li.on{background:var(--ok);color:#fff}.d8 li.cur{background:var(--ink);color:var(--bg)}
+.clf{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mut)}.clf .sp{flex:1}
+.cl p{margin:6px 0 0}
+.schema td:first-child{white-space:nowrap;font-weight:500}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}.steps li{padding:10px 0 10px 40px;position:relative;border-bottom:1px solid var(--line)}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
+.steps li.now::before{background:var(--hot);color:#fff}
+.note{font-size:13px;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);z-index:9;font-size:15px}
+#toast[hidden]{display:none}#toast button{background:transparent;color:inherit;border-color:currentColor;min-height:36px}
+pre{background:var(--soft);padding:12px;border-radius:10px;font-size:12px;max-height:240px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}.chips:empty{display:none}
+.chips button{min-height:38px;padding:0 12px;font-size:14px;border-radius:999px;background:var(--card)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.master{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}.master textarea{min-height:130px}
+.bulk textarea{min-height:170px;white-space:pre;overflow:auto}
+.tpl{font-size:13px;color:var(--mut);background:var(--soft);border-radius:10px;padding:8px 12px;margin-bottom:12px;overflow-wrap:anywhere}
+.scn{border:2px solid var(--ok);border-radius:14px;padding:14px 18px;margin:0 0 22px;background:var(--soft)}.scn h2{margin:0 0 6px}.scn .res{font:700 clamp(18px,2.4vw,22px)/1.3 "Red Hat Display","Noto Sans KR",sans-serif;margin:0 0 6px}.scn details.why summary{cursor:pointer;color:var(--ok);font-size:14px;padding:4px 0;min-height:30px}.scn ul{margin:0;padding-left:20px;font-size:15px}.scn li{margin-bottom:3px}.scn .act{margin-top:10px}.scn a{color:var(--ok);font-weight:500;text-decoration:none;min-height:34px;display:inline-flex;align-items:center}.scn a:hover{text-decoration:underline}
+.aud{border-bottom:1px solid var(--line);padding:14px 0}.aud:last-child{border-bottom:0}.aud .q{margin:6px 0 2px}.aud .ev{font-size:14px;color:var(--mut);margin:0}.aud .seg{margin:10px 0 0}.aud .seg button{min-height:38px;font-size:14px}
+.aud .seg button[data-v=bad][aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}.aud.bad{box-shadow:inset 4px 0 0 var(--hot);padding-left:12px}
+@media(max-width:900px){.side,.g2{grid-template-columns:minmax(0,1fr)}.master{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(2){border-right:0}.kpi:nth-child(3){padding-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}.caps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.master{grid-template-columns:minmax(0,1fr)}.card{padding:14px;border-radius:12px}.r2{grid-template-columns:minmax(0,1fr)}.r2.keep{grid-template-columns:repeat(2,minmax(0,1fr))}.brand span{display:none}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack td.n{text-align:start}}
+@media(prefers-reduced-motion:no-preference){.hbar i{transition:width .5s ease}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="tr">
+    <div class="brand"><b>QMS Lite</b><span>공정·품질관리</span></div>
+    <div class="mode" role="group" aria-label="데이터 보기 방식">
+      <button type="button" data-mode="db" aria-pressed="false">실제 데이터</button>
+      <button type="button" data-mode="demo" aria-pressed="false">예시 데이터</button>
+    </div>
+  </div>
+  <nav class="tabs scroll" aria-label="메뉴">
+    <a href="#home">현황</a><a href="#defect">불량</a><a href="#spc">SPC</a><a href="#iqc">수입검사</a><a href="#claim">클레임·8D</a><a href="#change">4M 변경점</a><a href="#iatf">IATF 심사</a><a href="#data">설정·데이터</a>
+  </nav>
+</header>
+<div id="banner" role="status"></div>
+<main>
+<div class="scn" id="scn" role="status" hidden></div>
+
+<section class="tab" id="t-home">
+  <p class="date" id="h-date"></p>
+  <h1 id="h-title">품질 현황</h1>
+  <p class="lede" id="h-sub"></p>
+  <div class="crit" id="h-crit" hidden></div>
+  <div class="kpis" id="h-kpi"></div>
+  <div class="g2">
+    <div class="card fcard"><h2>일별 공정 불량률 · 최근 30일</h2><div class="fig" id="f-trend"><svg role="img" aria-label="일별 불량률 추이"></svg></div></div>
+    <div class="card"><h2>지금 챙길 일</h2><ul class="alerts" id="h-alerts"></ul></div>
+  </div>
+</section>
+
+<section class="tab" id="t-defect" hidden>
+  <div class="side">
+    <details class="entry card" open>
+      <summary><h2>불량 입력</h2></summary>
+      <form id="f-defect" autocomplete="off">
+        <div class="r2 keep"><label>일자<input type="date" name="date" required></label><label>생산(검사) 수량<input type="number" name="prodQty" min="1" step="1" inputmode="numeric" required></label></div>
+        <label>라인<input name="line" list="dl-line" required placeholder="예: 1라인(사출)"></label><div class="chips" data-form="f-defect" data-name="line" data-src="line"></div>
+        <label>품번·품명<input name="item" list="dl-item" required placeholder="예: HSG-3105 하우징"></label><div class="chips" data-form="f-defect" data-name="item" data-src="item"></div>
+        <fieldset><legend>불량 유형별 수량</legend><div class="cnt" id="cnt"></div></fieldset>
+        <label>메모<input name="note" placeholder="선택 사항"></label>
+        <div class="act"><button class="pri" type="submit">저장</button><span class="hint" id="d-live"></span></div>
+      </form>
+    </details>
+    <div class="stackv">
+      <div class="card">
+        <div class="seg" id="d-pf"><button type="button" data-pf="7">7일</button><button type="button" data-pf="30">30일</button><button type="button" data-pf="90">90일</button><button type="button" data-pf="0">전체</button><select id="d-lf" aria-label="라인 선택"></select></div>
+        <div class="sumrow" id="d-sum"></div>
+        <h2>불량 유형 파레토</h2>
+        <div class="fig tall" id="f-pareto"><svg role="img" aria-label="불량 유형 파레토"></svg></div>
+        <p class="note">마젠타 막대가 누적 80%까지의 핵심 불량이에요. 여기부터 개선하면 효과가 가장 커요.</p>
+      </div>
+      <div class="card"><h2>품번별 불량률</h2><div id="d-item"></div></div>
+      <div class="card"><h2>최근 입력</h2><div class="scroll" id="d-list"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="t-spc" hidden>
+  <div class="side">
+    <div class="stackv">
+      <div class="card">
+        <label>관리 특성<select id="s-char"></select></label>
+        <details class="more" id="s-add"><summary>＋ 관리 특성 추가</summary>
+          <form id="f-char" autocomplete="off">
+            <label>품번·품명<input name="item" list="dl-item" required></label><div class="chips" data-form="f-char" data-name="item" data-src="item"></div>
+            <div class="r2 keep"><label>특성명<input name="name" required placeholder="예: 홀 직경"></label><label>단위<input name="unit" placeholder="mm"></label></div>
+            <div class="r2 keep"><label>규격 하한 LSL<input name="lsl" type="number" step="any" inputmode="decimal"></label><label>규격 상한 USL<input name="usl" type="number" step="any" inputmode="decimal"></label></div>
+            <label>시료 크기 n (군당 측정 개수)<select name="n"><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+            <div class="act"><button class="pri" type="submit">특성 저장</button><button type="button" id="s-delchar">선택한 특성 삭제</button></div>
+          </form>
+        </details>
+      </div>
+      <details class="entry card" open>
+        <summary><h2>측정값 입력 (1군)</h2></summary>
+        <form id="f-spc" autocomplete="off">
+          <label>측정일<input type="date" name="date" required></label>
+          <fieldset><legend id="s-leg">측정값</legend><div class="vals" id="s-vals"></div></fieldset>
+          <div class="act"><button class="pri" type="submit">저장</button><span class="hint" id="s-live"></span></div>
+        </form>
+      </details>
+    </div>
+    <div class="stackv">
+      <div class="card">
+        <h2 id="s-title">공정능력</h2>
+        <div class="caps" id="s-caps"></div>
+        <p class="note" id="s-verdict"></p>
+      </div>
+      <div class="card"><h2>X̄ 관리도 (군 평균)</h2><div class="fig" id="f-xbar"><svg role="img" aria-label="X bar 관리도"></svg></div><h2 style="margin-top:14px">R 관리도 (군 범위)</h2><div class="fig short" id="f-r"><svg role="img" aria-label="R 관리도"></svg></div><p class="note">관리한계는 최근 25군으로 자동 계산해요. 마젠타 점은 이상 신호예요.</p></div>
+      <div class="card"><h2>이상 신호</h2><ul class="alerts" id="s-viol"></ul></div>
+      <div class="card"><h2>분포와 규격</h2><div class="fig short" id="f-hist"><svg role="img" aria-label="측정값 히스토그램"></svg></div></div>
+      <div class="card"><h2>최근 측정</h2><div class="scroll" id="s-list"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="t-iqc" hidden>
+  <div class="side">
+    <details class="entry card" open>
+      <summary><h2>수입검사 입력</h2></summary>
+      <form id="f-iqc" autocomplete="off">
+        <label>입고일<input type="date" name="date" required></label>
+        <label>협력사<input name="supplier" list="dl-sup" required></label><div class="chips" data-form="f-iqc" data-name="supplier" data-src="supplier"></div>
+        <label>품명<input name="part" list="dl-part" required></label><div class="chips" data-form="f-iqc" data-name="part" data-src="part"></div>
+        <div class="r2 keep"><label>로트 수량<input name="lotQty" type="number" min="1" step="1" inputmode="numeric" required></label><label>AQL<select name="aql"><option>0.65</option><option selected>1.0</option><option>1.5</option><option>2.5</option><option>4.0</option></select></label></div>
+        <div class="plan" id="i-plan">로트 수량을 넣으면 시료 수와 합격 판정 개수를 계산해요.</div>
+        <div class="r2 keep"><label>시료 수 n<input name="n" type="number" min="1" step="1" inputmode="numeric" required></label><label>합격 판정 개수 Ac<input name="ac" type="number" min="0" step="1" inputmode="numeric" required></label></div>
+        <div class="r2 keep"><label>불량 수<input name="defects" type="number" min="0" step="1" inputmode="numeric" value="0" required></label><label>불량 유형<input name="dtype" placeholder="불량 시 입력"></label></div>
+        <label>메모<input name="note" placeholder="선택 사항"></label>
+        <div class="act"><button class="pri" type="submit">저장</button><span id="i-live"></span></div>
+      </form>
+    </details>
+    <div class="stackv">
+      <div class="card"><h2>협력사 등급 · 최근 90일</h2><div class="scroll" id="i-grade"></div>
+        <p class="note">등급은 로트 합격률 기준(A 98% 이상, B 95%, C 90%, D 그 미만)이에요. 최근 3로트 중 2로트가 불합격이면 합격률과 관계없이 D로 바로 내려요.</p></div>
+      <div class="card"><h2>최근 수입검사</h2><div class="scroll" id="i-list"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="t-claim" hidden>
+  <div class="side">
+    <details class="entry card" open>
+      <summary><h2 id="c-ftitle">클레임 접수</h2></summary>
+      <form id="f-claim" autocomplete="off">
+        <input type="hidden" name="id">
+        <div class="r2 keep"><label>접수일<input type="date" name="date" required></label><label>회신 기한<input type="date" name="due" required></label></div>
+        <label>고객사<input name="customer" list="dl-cust" required></label><div class="chips" data-form="f-claim" data-name="customer" data-src="customer"></div>
+        <label>품번·품명<input name="item" list="dl-item" required></label><div class="chips" data-form="f-claim" data-name="item" data-src="item"></div>
+        <label>불량 내용<input name="issue" required></label>
+        <div class="r2 keep"><label>수량(ea)<input name="qty" type="number" min="0" step="1" inputmode="numeric"></label><label>심각도<select name="sev"><option>상</option><option selected>중</option><option>하</option></select></label></div>
+        <div class="r2 keep"><label>담당자<input name="owner" list="dl-owner"></label><label>8D 단계<select name="stage" id="c-stage"></select></label></div><div class="chips" data-form="f-claim" data-name="owner" data-src="owner"></div>
+        <details class="more" id="c-more"><summary>8D 진행 내용</summary>
+          <label>D3 봉쇄 조치<textarea name="containment"></textarea></label>
+          <label>D4 근본 원인<textarea name="root"></textarea></label>
+          <label>D5·D6 시정 조치와 효과 확인<textarea name="action"></textarea></label>
+          <label>D7 재발 방지<textarea name="prevention"></textarea></label>
+        </details>
+        <div class="act"><button class="pri" type="submit" id="c-save">접수</button><button type="button" id="c-cancel" hidden>취소</button></div>
+      </form>
+    </details>
+    <div class="stackv">
+      <div class="card"><h2>진행 중</h2><div id="c-open"></div></div>
+      <div class="card"><h2>종결</h2><div id="c-closed"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="t-change" hidden>
+  <div class="side">
+    <details class="entry card" open>
+      <summary><h2 id="g-ftitle">4M 변경점 등록</h2></summary>
+      <form id="f-change" autocomplete="off">
+        <input type="hidden" name="id">
+        <div class="r2 keep"><label>적용일<input type="date" name="date" required></label><label>구분<select name="cat"><option>Man (사람)</option><option>Machine (설비)</option><option>Material (자재)</option><option>Method (방법)</option></select></label></div>
+        <label>품번·품명<input name="item" list="dl-item" required></label><div class="chips" data-form="f-change" data-name="item" data-src="item"></div>
+        <label>변경 내용<input name="content" required></label>
+        <label>변경 사유<input name="reason"></label>
+        <div class="r2 keep"><label>고객 신고<select name="notify"><option value="Y">신고 대상</option><option value="N">비대상</option></select></label><label>신고 상태<select name="nstat"><option>미신고</option><option>신고 완료</option><option>승인 완료</option></select></label></div>
+        <div class="r2 keep"><label>초품 검증<select name="fa"><option>대기</option><option>합격</option><option>불합격</option></select></label><label>담당자<input name="owner" list="dl-owner"></label></div><div class="chips" data-form="f-change" data-name="owner" data-src="owner"></div>
+        <div class="act"><button class="pri" type="submit" id="g-save">등록</button><button type="button" id="g-cancel" hidden>취소</button></div>
+      </form>
+    </details>
+    <div class="card"><h2>변경점 이력</h2><div class="scroll" id="g-list"></div></div>
+  </div>
+</section>
+
+<section class="tab" id="t-iatf" hidden>
+  <h1>IATF 16949 공정 심사 체크</h1>
+  <p class="lede">조항별 심사 질문과 현장에서 확인할 증거예요. 판정을 누르면 이 기기에만 저장돼요.</p>
+  <div class="seg" id="a-f"></div>
+  <div class="sumrow" id="a-sum"></div>
+  <div class="card"><div id="a-list"></div></div>
+</section>
+
+<section class="tab" id="t-data" hidden>
+  <h1>설정과 데이터</h1>
+  <p class="lede" id="x-status"></p>
+  <div class="stackv">
+    <div class="card"><h2>기준정보 등록</h2>
+      <p class="note">자주 쓰는 라인, 품번, 협력사 등을 한 줄에 하나씩 적어 두면 입력 화면에서 버튼으로 바로 골라요. 불량 유형을 바꾸면 불량 입력 버튼도 같이 바뀌어요.</p>
+      <form id="f-master" autocomplete="off">
+        <div class="master">
+          <label>라인<textarea name="lines"></textarea></label>
+          <label>품번·품명<textarea name="items"></textarea></label>
+          <label>불량 유형<textarea name="types"></textarea></label>
+          <label>협력사<textarea name="suppliers"></textarea></label>
+          <label>고객사<textarea name="customers"></textarea></label>
+          <label>담당자<textarea name="owners"></textarea></label>
+          <label>치명 불량 유형<textarea name="critical" placeholder="불량 유형 중 치명인 것을 한 줄에 하나씩"></textarea></label>
+          <label>치명불량 대응 규칙 (예시를 회사 기준으로 고쳐 쓰세요)<textarea name="rules"></textarea></label>
+        </div>
+        <div class="act"><button class="pri" type="submit">기준정보 저장</button><span class="hint" id="m-live"></span></div>
+      </form>
+    </div>
+    <div class="card bulk"><h2>엑셀에서 붙여 넣어 한 번에 등록</h2>
+      <p class="note">지금까지 엑셀로 관리하던 기록을 제목 줄까지 함께 복사해 붙여 넣으세요. 열 순서는 상관없고, 제목 이름만 맞으면 돼요.</p>
+      <div class="r2"><label>등록할 기록<select id="b-kind"><option value="defects">불량 기록</option><option value="iqc">수입검사</option><option value="spcData">SPC 측정값</option></select></label><label id="b-cw" hidden>관리 특성<select id="b-char"></select></label></div>
+      <div class="tpl" id="b-tpl"></div>
+      <div class="act" style="margin-bottom:12px"><button type="button" id="b-copy">양식 제목 줄 복사</button></div>
+      <label>붙여넣기<textarea id="b-text" spellcheck="false" placeholder="엑셀에서 복사한 내용을 여기에 붙여 넣으세요"></textarea></label>
+      <p class="hint" id="b-prev"></p>
+      <div class="act"><button class="pri" type="button" id="b-go" disabled>등록</button><span class="hint" id="b-prog"></span></div>
+    </div>
+    <div class="g2 start">
+      <div class="stackv">
+        <div class="card"><h2>엑셀로 내보내기</h2><div id="x-exp"></div><pre id="x-copy" hidden></pre></div>
+        <div class="card"><h2>데이터 구조</h2><p class="note">모든 기록은 아래 표 구조 그대로 저장돼요. 사내 DB(MySQL, PostgreSQL)나 MES로 옮길 때 표 하나씩 그대로 테이블이 돼요.</p><div class="scroll"><table class="schema"><thead><tr><th>테이블</th><th>내용</th><th>주요 필드</th></tr></thead><tbody id="x-schema"></tbody></table></div></div>
+      </div>
+      <div class="card"><h2>확장 단계</h2>
+      <ol class="steps">
+        <li class="now"><b>지금: QMS Lite</b><br><span class="note">설치·서버 없이 브라우저에서 바로. 데이터는 이 기기에 저장, JSON 백업으로 이동</span></li>
+        <li><b>사내 DB와 웹서버</b><br><span class="note">백업 JSON을 테이블로 옮기고 같은 화면을 사내 서버에서 운영. 사번 로그인과 결재 추가</span></li>
+        <li><b>MES·ERP 연동</b><br><span class="note">생산 실적은 MES에서, 측정값은 측정기에서 자동 수집. 사람은 판단과 조치에 집중</span></li>
+      </ol>
+    </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<datalist id="dl-line"></datalist><datalist id="dl-item"></datalist><datalist id="dl-sup"></datalist><datalist id="dl-part"></datalist><datalist id="dl-cust"></datalist><datalist id="dl-owner"></datalist>
+<input type="file" id="imp-file" accept=".json,application/json" hidden>
+<div id="toast" hidden role="status"><span id="t-msg"></span><button type="button" id="t-act" hidden>되돌리기</button></div>
+
+<script>
+{
+const TYPES=['스크래치','찍힘','버(Burr)','치수 NG','이물','변색·얼룩','미성형','기타'];
+const STAGES=['D1 팀 구성','D2 문제 정의','D3 봉쇄 조치','D4 근본 원인','D5 시정조치 선정','D6 실행·효과 확인','D7 재발 방지','D8 종결'];
+const COLS=['defects','spcChars','spcData','iqc','claims','changes'];
+const RULES=['해당 로트와 재공품을 즉시 격리하고 출하를 보류한다','같은 불량이 반복되거나 원인을 모르면 라인을 세운다','품질팀장과 생산팀장에게 바로 보고하고, 필요하면 고객에게 알린다','원인을 확인하고 대책을 적용한 뒤 시료 검사 합격을 확인하고 재가동한다'];
+const KS={2:[1.880,0,3.267,1.128],3:[1.023,0,2.574,1.693],4:[0.729,0,2.282,2.059],5:[0.577,0,2.114,2.326],6:[0.483,0,2.004,2.534],7:[0.419,0.076,1.924,2.704],8:[0.373,0.136,1.864,2.847],9:[0.337,0.184,1.816,2.970],10:[0.308,0.223,1.777,3.078]};
+const SS=[2,3,5,8,13,20,32,50,80,125,200,315,500,800,1250,2000];
+const LOT=[8,15,25,50,90,150,280,500,1200,3200,10000,35000,150000,500000,Infinity];
+const LET='ABCDEFGHJKLMNPQR', AQLD={'0.65':5,'1.0':4,'1.5':3,'2.5':2,'4.0':1}, ACS=[1,2,3,5,7,10,14,21];
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const z=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());
+const today=()=>ymd(new Date());
+const addD=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return ymd(d)};
+const diffD=(a,b)=>Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/864e5);
+const md=s=>s?(+s.slice(5,7))+'/'+(+s.slice(8,10)):'';
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const mean=a=>a.length?sum(a)/a.length:NaN;
+const sdev=a=>{if(a.length<2)return NaN;const m=mean(a);return Math.sqrt(sum(a.map(x=>(x-m)**2))/(a.length-1))};
+const fx=(v,d=2)=>Number.isFinite(v)?v.toFixed(d):'–';
+const nf=v=>Number.isFinite(+v)?(+v).toLocaleString('ko-KR'):'–';
+const pct=(v,d=2)=>Number.isFinite(v)?(v*100).toFixed(d)+'%':'–';
+const dsum=r=>sum(Object.values(r.counts||{}));
+const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+const numOrNull=v=>v===''||v==null||!Number.isFinite(+v)?null:+v;
+const blank=()=>{const o={};COLS.forEach(c=>o[c]=[]);return o};
+
+function aqlPlan(lot,aql){
+  lot=+lot; if(!(lot>=2)||!(aql in AQLD)) return null;
+  const i=LOT.findIndex(x=>lot<=x), d=AQLD[aql]; let j,ac;
+  if(i<=d+1){j=d;ac=0}else if(i===d+2){j=d+3;ac=1}else{const k=i-d-3;if(k<ACS.length){j=i;ac=ACS[k]}else{j=d+3+ACS.length-1;ac=21}}
+  let n=SS[j]; const full=n>=lot; if(full) n=lot;
+  return {letter:LET[i],n,ac,re:ac+1,full,shifted:j!==i};
+}
+
+/* ---------- 예시 데이터 (화면 안에서만 생성) ---------- */
+function makeDemo(){
+  let s=20261201;
+  const R=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const N=(m,sd)=>{let u=0;while(!u)u=R();return m+sd*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*R())};
+  const o=blank(), T=today(); let k=0; const id=p=>'demo-'+p+(++k);
+  const work=[]; for(let off=0;work.length<60;off++){const d=addD(T,-off);if(new Date(d+'T00:00:00').getDay()!==0)work.push({d,off})} work.reverse();
+  const W=[30,19,14,10,9,7,5,3], WS=sum(W);
+  const pick=()=>{let r=R()*WS;for(let i=0;i<W.length;i++){r-=W[i];if(r<0)return TYPES[i]}return TYPES[0]};
+  const lines=['1라인(사출)','2라인(조립)'], items=['HSG-3105 하우징','CVR-2210 커버','BRK-1020 브래킷'];
+  work.forEach(({d,off},wi)=>lines.forEach((ln,li)=>{
+    const prod=Math.round(900+R()*700);
+    const base=(off>=30?1.42:1.12)+(li?-.18:.18)+(off===41?1.5:0)+(off===12&&li?1.2:0);
+    const tot=Math.max(0,Math.round(prod*base/100*(.65+R()*.7))); const counts={};
+    for(let q=0;q<tot;q++){let t=pick();if(t==='미성형'&&li)t='찍힘';counts[t]=(counts[t]||0)+1}
+    o.defects.push({id:id('d'),date:d,line:ln,item:items[(wi+li)%3],prodQty:prod,counts,note:off===41&&!li?'금형 냉각수 막힘, 조치 완료':''});
+  }));
+  o.spcChars.push({id:'demo-c1',item:'HSG-3105 하우징',name:'홀 직경',unit:'mm',lsl:5.95,usl:6.05,n:5},{id:'demo-c2',item:'BRK-1020 브래킷',name:'두께',unit:'mm',lsl:1.9,usl:2.1,n:5});
+  work.slice(-25).forEach(({d},g)=>{
+    const sh=g>=17?.013:0;
+    o.spcData.push({id:id('s'),charId:'demo-c1',date:d,values:Array.from({length:5},()=>+N(6.001+sh,.012).toFixed(3))});
+    o.spcData.push({id:id('s'),charId:'demo-c2',date:d,values:Array.from({length:5},()=>+N(2.004,.018).toFixed(3))});
+  });
+  const sup=[['가온정밀','샤프트 SFT-11',.99,'치수 NG'],['누리화학','PC 수지(원재료)',.95,'수분 과다'],['다솜금속','프레스 소재 SPCC',.9,'녹 발생'],['라온포장','완충 트레이',1,'파손'],['마루전자','커넥터 하네스',.86,'단자 체결 불량']];
+  work.forEach(({d})=>sup.forEach(([sp,pt,p,dt])=>{
+    if(R()>.2)return; const lot=Math.round((3+R()*50))*100; const pl=aqlPlan(lot,'1.0'); const pass=R()<p;
+    const def=pass?(R()<.75?0:Math.floor(R()*(pl.ac+1))):pl.ac+1+Math.floor(R()*3);
+    o.iqc.push({id:id('i'),date:d,supplier:sp,part:pt,lotQty:lot,aql:'1.0',n:pl.n,ac:pl.ac,defects:def,dtype:def?dt:'',result:def<=pl.ac?'합격':'불합격',note:''});
+  }));
+  const maru=o.iqc.filter(r=>r.supplier==='마루전자').slice(-3);
+  maru.forEach((r,i)=>{const bad=i!==1;r.defects=bad?r.ac+2:0;r.result=bad?'불합격':'합격';r.dtype=bad?'단자 체결 불량':''});
+  const cl=(off,dueAdd,customer,item,issue,qty,sev,owner,stage,x={})=>{const date=addD(T,-off);o.claims.push(Object.assign({id:id('c'),date,due:addD(date,dueAdd),customer,item,issue,qty,sev,owner,stage,containment:'',root:'',action:'',prevention:'',closed:null},x))};
+  cl(34,14,'한결전자','CVR-2210 커버','외관 스크래치 유출(고객 수입검사 적발)',42,'상','김 대리',8,{containment:'재고와 출하 대기품 1,250ea 전수 선별, 불량 9ea 격리',root:'2라인 조립 지그 모서리 마모로 제품 표면 접촉',action:'지그 모서리 R0.5 가공과 우레탄 패드 부착. 적용 후 3일간 동일 불량 0',prevention:'지그 일상점검표에 마모 항목 추가, 월 1회 교체 기준 수립',closed:addD(T,-6)});
+  cl(16,14,'푸른모빌리티','HSG-3105 하우징','홀 직경 상한 초과(Ø6.06)',18,'상','박 과장',4,{containment:'해당 로트 3,000ea 전수 측정, 규격 외 18ea 폐기'});
+  cl(9,11,'다온가전','CVR-2210 커버','흑점 이물 혼입',7,'중','김 대리',5,{containment:'원재료 로트 사용 중지, 재고 선별',root:'건조기 필터 청소 주기 누락으로 이물 유입'});
+  cl(5,14,'한결전자','BRK-1020 브래킷','포장 박스 내 수량 1ea 부족',1,'하','이 주임',3,{containment:'출하 전 중량 검사 추가'});
+  cl(1,14,'푸른모빌리티','HSG-3105 하우징','미성형 의심 1건(현물 회수 중)',1,'중','박 과장',2);
+  const ch=(off,cat,item,content,reason,notify,nstat,fa,owner)=>o.changes.push({id:id('g'),date:addD(T,-off),cat,item,content,reason,notify,nstat,fa,owner});
+  ch(40,'Machine (설비)','CVR-2210 커버','2라인 체결 토크건 교체','기존 설비 노후','Y','승인 완료','합격','박 과장');
+  ch(22,'Man (사람)','HSG-3105 하우징','야간조 사출 작업자 신규 투입','인원 충원','N','미신고','합격','이 주임');
+  ch(11,'Method (방법)','BRK-1020 브래킷','포장 적재 단수 5단에서 4단으로 변경','하단 박스 눌림 방지','N','미신고','합격','이 주임');
+  ch(6,'Machine (설비)','HSG-3105 하우징','1라인 금형 #3 수리 후 재가동','게이트 마모 수리','Y','신고 완료','합격','박 과장');
+  ch(2,'Material (자재)','CVR-2210 커버','PC 수지 공급처 생산 공장 변경','협력사 2공장 이전','Y','미신고','대기','김 대리');
+  const cr1=o.defects.filter(r=>diffD(T,r.date)>=1&&diffD(T,r.date)<=3)[0], cr0=o.defects.filter(r=>diffD(T,r.date)>=18&&diffD(T,r.date)<=21)[0];
+  if(cr1){cr1.counts['기능 불량']=2;cr1.note='통전 검사에서 무동작 2건'}
+  if(cr0){cr0.counts['기능 불량']=1;cr0.note='통전 검사 무동작 1건, 커넥터 체결 불량으로 확인';cr0.critAck={at:addD(cr0.date,1)+'T10:00:00.000Z',by:null}}
+  o.master={critical:['기능 불량'],rules:RULES.slice(),lines:lines.slice(),items:items.slice(),types:[...TYPES,'기능 불량'],suppliers:sup.map(x=>x[0]),customers:['한결전자','푸른모빌리티','다온가전'],owners:['김 대리','박 과장','이 주임']};
+  return o;
+}
+
+/* ---------- 상태와 저장 ---------- */
+const D={db:Object.assign(blank(),{master:{}}),demo:makeDemo()};
+let mode='demo', dbh=null, usr=null, dlc=null, myId=null, canWrite=true;
+let dbState='none'; // none | loading | slow | ready | error
+let emptyStart=false, cur='home', pf=30, lf='', selChar='', lastDel=null, toastT=0;
+const S=()=>mode==='db'?D.db:D.demo;
+let pref=null; try{pref=localStorage.getItem('qmslite-mode')}catch(e){}
+const M=()=>S().master||{};
+const types=()=>{const t=M().types;return Array.isArray(t)&&t.length?t:TYPES};
+const crit=()=>{const c=M().critical;return Array.isArray(c)?c:[]};
+const rules=()=>{const r=M().rules;return Array.isArray(r)&&r.length?r:RULES};
+const critOf=r=>crit().filter(t=>(+(r.counts||{})[t]||0)>0);
+const critOpen=()=>S().defects.filter(r=>!r.critAck&&critOf(r).length&&diffD(today(),r.date)<=30).sort((a,b)=>b.date.localeCompare(a.date));
+const uniq=a=>[...new Set(a.filter(v=>v!=null&&String(v).trim()!=='').map(v=>String(v).trim()))];
+let last={}; try{last=JSON.parse(localStorage.getItem('qmslite-last')||'{}')||{}}catch(e){last={}}
+const remember=o=>{Object.assign(last,o);try{localStorage.setItem('qmslite-last',JSON.stringify(last))}catch(e){}};
+async function saveMaster(m){
+  if(mode==='demo'){D.demo.master=m;render();return true}
+  if(!canWrite){toast('보기 권한이라 저장할 수 없어요');return false}
+  try{await dbh.doc('settings/master').set(Object.assign({},m,{by:myId,at:new Date().toISOString()}));return true}
+  catch(e){toast(e&&e.code==='invalid_argument'?'저장 권한이 없어요. 소유자에게 참여 권한을 요청하세요':'저장하지 못했어요. 잠시 후 다시 시도해 주세요');return false}
+}
+
+async function put(col,rec){
+  if(mode==='demo'){rec=Object.assign({},rec,{at:new Date().toISOString()});const a=D.demo[col],i=a.findIndex(r=>r.id===rec.id);if(i>=0)a[i]=rec;else a.push(rec);render();return true}
+  if(!canWrite){toast('보기 권한이라 저장할 수 없어요');return false}
+  const body=JSON.parse(JSON.stringify(rec)); delete body.id; body.by=myId; body.at=new Date().toISOString();
+  for(let t=0;t<2;t++){
+    try{await dbh.collection(col).doc(rec.id).set(body);return true}
+    catch(e){const c=e&&e.code;
+      if(c==='unavailable'&&!t){await new Promise(r=>setTimeout(r,600+Math.random()*600));continue}
+      if(c==='invalid_argument'){canWrite=false;render();toast('저장 권한이 없어요. 소유자에게 참여 권한을 요청하세요')}
+      else if(c==='quota_exceeded')toast('저장 공간이 가득 찼어요. 데이터를 내보낸 뒤 오래된 기록을 지워 주세요');
+      else toast('저장하지 못했어요. 잠시 후 다시 시도해 주세요');
+      return false}
+  }
+  return false;
+}
+async function drop(col,id){
+  if(mode==='demo'){D.demo[col]=D.demo[col].filter(r=>r.id!==id);render();return true}
+  if(!canWrite){toast('보기 권한이라 지울 수 없어요');return false}
+  try{await dbh.collection(col).doc(id).delete();return true}catch(e){toast('지우지 못했어요. 잠시 후 다시 시도해 주세요');return false}
+}
+async function del(col,id){
+  const rec=S()[col].find(r=>r.id===id); if(!rec)return;
+  const copy=JSON.parse(JSON.stringify(rec));
+  if(await drop(col,id)){lastDel={col,rec:copy};toast('삭제했어요',true)}
+}
+function toast(msg,undo){
+  $('#t-msg').textContent=msg; $('#t-act').hidden=!undo; $('#toast').hidden=false;
+  clearTimeout(toastT); toastT=setTimeout(()=>{$('#toast').hidden=true;lastDel=null},undo?7000:4000);
+}
+
+/* ---------- 차트 ---------- */
+const figs={};
+const ro=new ResizeObserver(es=>{for(const e of es){const f=figs[e.target.id];if(f)f()}});
+document.querySelectorAll('.fig').forEach(f=>ro.observe(f));
+function fig(id,fn){
+  const el=document.getElementById(id), s=el.querySelector('svg');
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;s.setAttribute('viewBox','0 0 '+W+' '+H);try{s.innerHTML=fn(W,H)}catch(e){s.innerHTML=''}};
+  figs[id]=draw; draw();
+}
+function nice(x){if(!(x>0))return 1;const e=10**Math.floor(Math.log10(x)),f=x/e;return (f<1.5?1:f<3?2:f<7?5:10)*e}
+function ticks(lo,hi,n){const st=nice((hi-lo)/n),a=[];for(let v=Math.ceil(lo/st)*st;v<=hi+st*1e-6;v+=st)a.push(+v.toPrecision(12));return a}
+const noData=(W,H,m)=>`<text x="${W/2}" y="${H/2}" text-anchor="middle">${esc(m||'데이터가 없어요')}</text>`;
+function lineChart(W,H,o){
+  const vs=o.vals.filter(Number.isFinite); if(!vs.length) return noData(W,H);
+  const nw=W<520, L=nw?40:52, Rm=(o.refs&&o.refs.length)?(nw?40:78):12, T=12, B=24;
+  const rs=(o.refs||[]).filter(r=>Number.isFinite(r.y));
+  let lo=Math.min(...vs,...rs.map(r=>r.y)), hi=Math.max(...vs,...rs.map(r=>r.y));
+  if(o.zero)lo=0; if(hi-lo<1e-12){hi+=1;if(!o.zero)lo-=1} const p=(hi-lo)*.08; hi+=p; if(!o.zero)lo-=p;
+  const n=o.vals.length, x=i=>L+(n<2?(W-L-Rm)/2:i*(W-L-Rm)/(n-1)), y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  let s='';
+  for(const t of ticks(lo,hi,nw?3:4)) s+=`<line class="grid" x1="${L}" x2="${W-Rm}" y1="${y(t)}" y2="${y(t)}"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${esc(o.fmt(t))}</text>`;
+  const lab=rs.map(r=>({r,py:y(r.y)})).sort((a,b)=>a.py-b.py);
+  for(let i=1;i<lab.length;i++) if(lab[i].py-lab[i-1].py<14) lab[i].py=lab[i-1].py+14;
+  lab.forEach(({r,py})=>{s+=`<line class="ref ${r.cls||''}" x1="${L}" x2="${W-Rm}" y1="${y(r.y)}" y2="${y(r.y)}"/><text class="rl ${r.cls||''}" x="${W-Rm+6}" y="${py+4}">${esc(nw?r.short:r.label)}</text>`});
+  let d='',pen=false; o.vals.forEach((v,i)=>{if(!Number.isFinite(v)){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1);pen=true});
+  s+=`<path class="ln" d="${d}"/>`;
+  o.vals.forEach((v,i)=>{if(!Number.isFinite(v))return;const h=o.hot&&o.hot.has(i);s+=`<circle class="pt${h?' hot':''}" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${h?4.5:3}"><title>${esc(o.labels[i])} · ${esc(o.fmt(v))}</title></circle>`});
+  const ev=Math.max(1,Math.ceil(n/(nw?4:7)));
+  o.labels.forEach((l,i)=>{if(i%ev)return;s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${esc(l)}</text>`});
+  return s;
+}
+function paretoChart(W,H,rows){
+  const tot=sum(rows.map(r=>r.v)); if(!tot) return noData(W,H,'이 기간에 입력된 불량이 없어요');
+  const nw=W<520, L=nw?36:46, Rm=nw?36:46, T=14, bw=(W-L-Rm)/rows.length;
+  const longest=Math.max(...rows.map(r=>r.k.length)), rot=bw<longest*12.5+8, B=rot?70:26;
+  const y=v=>T+(1-v/tot)*(H-T-B), yp=q=>T+(1-q)*(H-T-B);
+  let s='';
+  [0,.25,.5,.75,1].forEach(q=>{s+=`<line class="grid" x1="${L}" x2="${W-Rm}" y1="${yp(q)}" y2="${yp(q)}"/><text x="${L-6}" y="${yp(q)+4}" text-anchor="end">${Math.round(tot*q)}</text><text x="${W-Rm+6}" y="${yp(q)+4}">${q*100}%</text>`});
+  s+=`<line class="ref lim" x1="${L}" x2="${W-Rm}" y1="${yp(.8)}" y2="${yp(.8)}"/>`;
+  let c=0,pts='',prev=0;
+  rows.forEach((r,i)=>{
+    const cx=L+bw*(i+.5), h=r.v/tot*(H-T-B), vital=prev<.8; c+=r.v; prev=c/tot;
+    s+=`<rect class="bar${vital?' hot':''}" x="${(L+bw*i+bw*.16).toFixed(1)}" y="${(y(r.v)).toFixed(1)}" width="${(bw*.68).toFixed(1)}" height="${h.toFixed(1)}" rx="2"><title>${esc(r.k)} ${r.v}건</title></rect>`;
+    if(!nw||bw>26) s+=`<text x="${cx}" y="${y(r.v)-5}" text-anchor="middle" style="fill:var(--ink)">${r.v}</text>`;
+    pts+=(i?'L':'M')+cx.toFixed(1)+','+yp(c/tot).toFixed(1);
+    s+=rot?`<text transform="translate(${cx+4},${H-B+12}) rotate(-40)" text-anchor="end">${esc(r.k)}</text>`:`<text x="${cx}" y="${H-6}" text-anchor="middle">${esc(r.k)}</text>`;
+  });
+  s+=`<path class="cum" d="${pts}"/>`;
+  c=0; rows.forEach((r,i)=>{c+=r.v;s+=`<circle class="cumd" cx="${L+bw*(i+.5)}" cy="${yp(c/tot)}" r="3"/>`});
+  return s;
+}
+function histChart(W,H,vals,ch){
+  if(vals.length<5) return noData(W,H,'측정값이 더 필요해요');
+  const ls=numOrNull(ch.lsl), us=numOrNull(ch.usl);
+  let lo=Math.min(...vals,ls??Infinity), hi=Math.max(...vals,us??-Infinity); const p=(hi-lo)*.06||1; lo-=p; hi+=p;
+  const nb=W<520?10:14, bwv=(hi-lo)/nb, cnt=Array(nb).fill(0);
+  vals.forEach(v=>{cnt[Math.min(nb-1,Math.max(0,Math.floor((v-lo)/bwv)))]++});
+  const L=12,Rm=12,T=22,B=24, mx=Math.max(...cnt), x=v=>L+(v-lo)/(hi-lo)*(W-L-Rm), y=c=>T+(1-c/mx)*(H-T-B);
+  let s=''; cnt.forEach((c,i)=>{if(!c)return;const x0=x(lo+i*bwv);s+=`<rect class="bar" x="${(x0+1).toFixed(1)}" y="${y(c).toFixed(1)}" width="${(x(lo+bwv)-x(lo)-2).toFixed(1)}" height="${(H-B-y(c)).toFixed(1)}"/>`});
+  const mk=(v,t,cls)=>{if(v==null)return;s+=`<line class="ref ${cls}" x1="${x(v)}" x2="${x(v)}" y1="${T-4}" y2="${H-B}"/><text class="rl ${cls}" x="${x(v)}" y="${T-8}" text-anchor="middle">${esc(t)}</text>`};
+  mk(ls,'LSL','lim'); mk(us,'USL','lim'); mk(mean(vals),'평균','cl');
+  ticks(lo,hi,W<520?3:5).forEach(t=>{s+=`<text x="${x(t)}" y="${H-6}" text-anchor="middle">${esc(+t.toPrecision(6))}</text>`});
+  return s;
+}
+
+/* ---------- 계산 ---------- */
+const within=(r,days)=>!days||diffD(today(),r.date)<days;
+const rateOf=rs=>{const p=sum(rs.map(r=>r.prodQty));return p?sum(rs.map(dsum))/p:NaN};
+function spcFor(ch,all){
+  const gs=all.filter(g=>g.charId===ch.id&&Array.isArray(g.values)&&g.values.length===+ch.n).sort((a,b)=>(a.date+(a.at||'')).localeCompare(b.date+(b.at||''))).slice(-25);
+  const K=KS[ch.n]; if(!K||gs.length<2) return {gs,ok:false};
+  const xb=gs.map(g=>mean(g.values)), rg=gs.map(g=>Math.max(...g.values)-Math.min(...g.values));
+  const X=mean(xb), Rb=mean(rg), sw=Rb/K[3], all1=gs.flatMap(g=>g.values), so=sdev(all1), M=mean(all1);
+  const ls=numOrNull(ch.lsl), us=numOrNull(ch.usl);
+  const side=(m,sg)=>{const a=[];if(us!=null)a.push((us-m)/(3*sg));if(ls!=null)a.push((m-ls)/(3*sg));return a.length?Math.min(...a):NaN};
+  const cp=(us!=null&&ls!=null)?(us-ls)/(6*sw):NaN, cpk=side(X,sw), ppk=side(M,so);
+  const u=X+K[0]*Rb, l=X-K[0]*Rb, ru=K[2]*Rb, rl=K[1]*Rb;
+  const hot=new Set(), rhot=new Set(), v=[];
+  xb.forEach((m,i)=>{if(m>u||m<l){hot.add(i);v.push({i,t:'X̄ 관리한계 이탈'})}});
+  rg.forEach((r,i)=>{if(r>ru||r<rl){rhot.add(i);v.push({i,t:'R 관리한계 이탈 (산포 증가)'})}});
+  let run=0,sd0=0; xb.forEach((m,i)=>{const sd=m>X?1:m<X?-1:0;run=(sd&&sd===sd0)?run+1:(sd?1:0);sd0=sd;if(run>=7){hot.add(i);if(run===7)v.push({i,t:'연속 7점 중심선 한쪽 (런)'})}});
+  let tr=0,dir=0; xb.forEach((m,i)=>{if(!i)return;const dd=Math.sign(m-xb[i-1]);tr=(dd&&dd===dir)?tr+1:(dd?1:0);dir=dd;if(tr>=6){hot.add(i);if(tr===6)v.push({i,t:'연속 7점 상승 또는 하강 (경향)'})}});
+  const oos=all1.filter(x=>(us!=null&&x>us)||(ls!=null&&x<ls)).length;
+  return {gs,ok:true,xb,rg,X,Rb,sw,so,cp,cpk,ppk,u,l,ru,rl,hot,rhot,v:v.sort((a,b)=>b.i-a.i),oos,all:all1};
+}
+function grades(){
+  const m={};
+  S().iqc.filter(r=>within(r,90)).sort((a,b)=>a.date.localeCompare(b.date)).forEach(r=>{(m[r.supplier]=m[r.supplier]||[]).push(r)});
+  return Object.entries(m).map(([sp,rs])=>{
+    const lots=rs.length, rej=rs.filter(r=>r.result==='불합격').length, lar=(lots-rej)/lots;
+    const ppm=sum(rs.map(r=>r.n))?sum(rs.map(r=>r.defects))/sum(rs.map(r=>r.n))*1e6:0;
+    const last3=rs.slice(-3), cb=last3.filter(r=>r.result==='불합격').length>=2;
+    const g=cb?'D':lots<3?'평가 중':lar>=.98?'A':lar>=.95?'B':lar>=.9?'C':'D';
+    const insp={A:'완화 검사',B:'보통 검사',C:'강화 검사',D:'전수 검사 + SCAR 발행','평가 중':'보통 검사'}[g];
+    return {sp,lots,rej,lar,ppm,last3,cb,g,insp};
+  }).sort((a,b)=>'DCBA평'.indexOf(a.g[0])-'DCBA평'.indexOf(b.g[0])||a.lar-b.lar);
+}
+const isOpen=c=>+c.stage<8;
+const dueTxt=c=>{const d=diffD(c.due,today());return d<0?`회신기한 ${-d}일 지남`:d===0?'오늘 회신기한':`회신기한 D-${d}`};
+function alerts(){
+  const a=[], s=S(), t=today();
+  critOpen().forEach(r=>a.push({h:2,tab:'defect',x:`[치명] ${r.line} · ${r.item}`,y:`${md(r.date)} · ${critOf(r).map(k=>k+' '+r.counts[k]+'개').join(', ')} · 조치 전`}));
+  s.claims.filter(isOpen).forEach(c=>{const d=diffD(c.due,t);if(d<0)a.push({h:1,tab:'claim',x:`[클레임] ${c.customer} · ${c.issue}`,y:`${dueTxt(c)} · 현재 ${STAGES[c.stage-1]}`});else if(d<=3)a.push({h:0,tab:'claim',x:`[클레임] ${c.customer} · ${c.issue}`,y:`${dueTxt(c)} · 현재 ${STAGES[c.stage-1]}`})});
+  s.spcChars.forEach(ch=>{const r=spcFor(ch,s.spcData);if(!r.ok)return;const rec=r.v.filter(v=>v.i>=r.gs.length-5);
+    if(rec.length)a.push({h:1,tab:'spc',ch:ch.id,x:`[SPC] ${ch.item} ${ch.name}`,y:`최근 이상 신호: ${rec[0].t}`});
+    else if(r.cpk<1.33)a.push({h:0,tab:'spc',ch:ch.id,x:`[SPC] ${ch.item} ${ch.name}`,y:`Cpk ${fx(r.cpk)}, 공정능력 개선 필요`})});
+  grades().forEach(g=>{if(g.g==='D')a.push({h:1,tab:'iqc',x:`[수입검사] ${g.sp} D등급`,y:g.cb?'최근 3로트 중 2로트 불합격 · 전수 검사와 SCAR 발행':'로트 합격률 '+pct(g.lar,1)});else if(g.g==='C')a.push({h:0,tab:'iqc',x:`[수입검사] ${g.sp} C등급`,y:'강화 검사 적용 · 합격률 '+pct(g.lar,1)})});
+  s.changes.forEach(c=>{if(c.notify==='Y'&&c.nstat==='미신고')a.push({h:1,tab:'change',x:`[4M] ${c.item} · ${c.content}`,y:'고객 신고 대상인데 아직 신고 전'});else if(c.fa==='대기')a.push({h:0,tab:'change',x:`[4M] ${c.item} · ${c.content}`,y:'초품 검증 대기'});else if(c.fa==='불합격')a.push({h:1,tab:'change',x:`[4M] ${c.item} · ${c.content}`,y:'초품 검증 불합격'})});
+  return a.sort((p,q)=>q.h-p.h);
+}
+
+/* ---------- 화면 그리기 ---------- */
+let rq=0; const schedule=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})};
+function render(){
+  document.querySelectorAll('.mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  renderBanner(); renderScn(); lists(); updateLocks();
+  ({home:rHome,defect:rDefect,spc:rSpc,iqc:rIqc,claim:rClaim,change:rChange,iatf:rIatf,data:rData})[cur]();
+}
+function renderBanner(){
+  const b=$('#banner'); let h='', calm=false;
+  if(mode==='demo'){
+    if(dbState==='none') h='이 브라우저에서는 저장소를 쓸 수 없어 예시 데이터로 보여드려요. 입력한 내용은 저장되지 않아요.';
+    else if(emptyStart) h='아직 입력된 실제 데이터가 없어 예시 데이터를 보여드리고 있어요. 예시에서 입력한 내용은 저장되지 않아요. <button type="button" data-go="db">실제 데이터 입력 시작</button>';
+    else h='예시 데이터로 보는 중이에요. 입력해도 저장되지 않고 새로고침하면 처음으로 돌아가요. <button type="button" data-go="db">실제 데이터로 돌아가기</button>';
+  }else{
+    calm=true;
+    if(dbState==='loading') h='공유 데이터를 불러오는 중이에요…';
+    else if(dbState==='slow') h='공유 데이터에 아직 연결되지 않았어요. 보이는 내용이 최신이 아닐 수 있어요.';
+    else if(dbState==='error'){h='공유 데이터를 불러오지 못했어요. 예시 데이터로는 계속 둘러볼 수 있어요.';calm=false}
+    else if(!canWrite) h='보기 권한으로 열었어요. 입력하려면 소유자에게 참여 권한을 요청하세요.';
+  }
+  b.className=calm?'calm':''; b.innerHTML=h;
+}
+const lastLists={};
+function srcs(){
+  const s=S(), m=M(), h=a=>uniq(a).sort(), ml=k=>Array.isArray(m[k])?m[k]:[];
+  return {line:uniq([...ml('lines'),...h(s.defects.map(r=>r.line))]),
+    item:uniq([...ml('items'),...h([...s.defects.map(r=>r.item),...s.spcChars.map(r=>r.item),...s.claims.map(r=>r.item),...s.changes.map(r=>r.item)])]),
+    supplier:uniq([...ml('suppliers'),...h(s.iqc.map(r=>r.supplier))]),part:h(s.iqc.map(r=>r.part)),
+    customer:uniq([...ml('customers'),...h(s.claims.map(r=>r.customer))]),
+    owner:uniq([...ml('owners'),...h([...s.claims.map(r=>r.owner),...s.changes.map(r=>r.owner)])])};
+}
+function chips(x){
+  x=x||srcs();
+  document.querySelectorAll('.chips[data-src]').forEach(box=>{
+    const f=document.getElementById(box.dataset.form), inp=f.elements.namedItem(box.dataset.name);
+    let vals=x[box.dataset.src]||[];
+    if(box.dataset.src==='part'){const sp=f.elements.namedItem('supplier').value.trim();if(sp)vals=uniq(S().iqc.filter(r=>r.supplier===sp).sort((a,b)=>b.date.localeCompare(a.date)).map(r=>r.part))}
+    vals=vals.slice(0,12); const k=vals.join('\u0001');
+    if(box.dataset.k!==k){box.dataset.k=k;box.innerHTML=vals.map(v=>`<button type="button" data-pick="1" data-v="${esc(v)}" aria-pressed="false">${esc(v)}</button>`).join('')}
+    const cur=inp.value.trim(); box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===cur)));
+  });
+}
+let cntKey='';
+const cntIn=()=>[...document.querySelectorAll('#cnt input')];
+function buildCnt(){
+  const ts=types(), cs=crit(), k=ts.join('\u0001')+'|'+cs.join('\u0001'); if(k===cntKey)return; cntKey=k;
+  const keep={}; cntIn().forEach(i=>keep[i.dataset.t]=i.value);
+  $('#cnt').innerHTML=ts.map((t,i)=>`<div class="ctr${cs.includes(t)?' crit':''}"><span>${esc(t)}${cs.includes(t)?' <em>치명</em>':''}</span><button type="button" data-step="-1" aria-label="${esc(t)} 하나 빼기">−</button><input type="number" min="0" step="1" inputmode="numeric" name="c${i}" data-t="${esc(t)}" value="0" aria-label="${esc(t)} 수량"><button type="button" data-step="1" aria-label="${esc(t)} 하나 더하기">＋</button></div>`).join('');
+  cntIn().forEach(i=>{if(keep[i.dataset.t])i.value=keep[i.dataset.t]});
+}
+function lists(){
+  const x=srcs(); buildCnt();
+  const sets={'dl-line':x.line,'dl-item':x.item,'dl-sup':x.supplier,'dl-part':x.part,'dl-cust':x.customer,'dl-owner':x.owner};
+  chips(x);
+  for(const [id,arr] of Object.entries(sets)){const k=arr.join('\u0001');if(lastLists[id]===k)continue;lastLists[id]=k;document.getElementById(id).innerHTML=arr.map(v=>`<option value="${esc(v)}">`).join('')}
+}
+function updateLocks(){
+  const lock=mode==='db'&&(!canWrite||dbState==='loading'||dbState==='error');
+  document.querySelectorAll('form button[type=submit],#s-delchar').forEach(b=>b.disabled=lock);
+}
+
+function rHome(){
+  const s=S(), t=today();
+  const w1=s.defects.filter(r=>diffD(t,r.date)<30&&diffD(t,r.date)>=0), w0=s.defects.filter(r=>diffD(t,r.date)>=30&&diffD(t,r.date)<60);
+  const r1=rateOf(w1), r0=rateOf(w0), dlt=(r1-r0)*100;
+  const iq=s.iqc.filter(r=>diffD(t,r.date)<30), rej=iq.filter(r=>r.result==='불합격').length;
+  const open=s.claims.filter(isOpen), over=open.filter(c=>diffD(c.due,t)<0).length;
+  let minC=null; s.spcChars.forEach(ch=>{const r=spcFor(ch,s.spcData);if(r.ok&&r.gs.length>=5&&Number.isFinite(r.cpk)&&(!minC||r.cpk<minC.v))minC={v:r.cpk,ch}});
+  const al=alerts(), co=critOpen(), hc=$('#h-crit');
+  hc.hidden=!co.length;
+  if(!co.length)hc.innerHTML='';
+  else hc.innerHTML=`<h2>치명불량 ${co.length}건 · 조치 전</h2>${co.slice(0,5).map(r=>`<div class="occ"><b>${esc(md(r.date))}</b><span>${esc(r.line)} · ${esc(r.item)}</span><span class="chip hot">${esc(critOf(r).map(k=>k+' '+r.counts[k]+'개').join(', '))}</span><button class="sm" type="button" data-ack="${esc(r.id)}">조치 완료</button></div>`).join('')}<p class="note" style="margin-top:10px">대응 규칙</p><ol>${rules().map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
+  $('#h-date').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  $('#h-title').textContent=Number.isFinite(r1)?`최근 30일 공정 불량률 ${pct(r1)}`:'품질 현황';
+  $('#h-sub').textContent=(Number.isFinite(dlt)?`직전 30일보다 ${Math.abs(dlt).toFixed(2)}%p ${dlt<=0?'낮아졌어요':'높아졌어요'}. `:'불량 기록이 쌓이면 추이를 비교해 드려요. ')+(al.length?`지금 챙길 일이 ${al.length}건 있어요.`:'지금 급하게 챙길 일은 없어요.');
+  const kp=[
+    {l:'공정 불량률 · 30일',v:pct(r1),s:Number.isFinite(r0)?`직전 ${pct(r0)} · ${dlt<=0?'▼':'▲'} ${Math.abs(dlt).toFixed(2)}%p`:'비교할 기간 없음',bad:dlt>0},
+    {l:'수입검사 합격률 · 30일',v:iq.length?pct((iq.length-rej)/iq.length,1):'–',s:`${iq.length}로트 중 불합격 ${rej}`,bad:rej>0},
+    {l:'진행 중 클레임',v:open.length+'건',s:`회신기한 지남 ${over}건`,bad:over>0},
+    {l:'최저 Cpk',v:minC?fx(minC.v):'–',s:minC?`${minC.ch.item} ${minC.ch.name}`:'측정 5군 이상 필요',bad:minC&&minC.v<1.33}];
+  $('#h-kpi').innerHTML=kp.map(k=>`<div class="kpi${k.bad?' bad':''}"><div class="l">${esc(k.l)}</div><div class="big">${esc(k.v)}</div><div class="s">${esc(k.s)}</div></div>`).join('');
+  $('#h-alerts').innerHTML=al.length?al.map(a=>`<li><span class="dot${a.h?' hot':''}"></span><div><a href="#${a.tab}"${a.ch?` data-ch="${esc(a.ch)}"`:''}>${esc(a.x)}</a><div class="note">${esc(a.y)}</div></div></li>`).join(''):'<li class="empty">챙길 일이 없어요.</li>';
+  const days=[],vals=[]; for(let i=29;i>=0;i--){const d=addD(t,-i);const rs=s.defects.filter(r=>r.date===d);days.push(md(d));vals.push(rs.length?rateOf(rs)*100:NaN)}
+  const avg=Number.isFinite(r1)?r1*100:NaN;
+  fig('f-trend',(W,H)=>lineChart(W,H,{labels:days,vals,zero:true,fmt:v=>(+v).toFixed(1)+'%',refs:Number.isFinite(avg)?[{y:avg,label:'평균 '+avg.toFixed(2)+'%',short:'평균',cls:'cl'}]:[]}));
+}
+
+function rDefect(){
+  const s=S(); const lines=[...new Set(s.defects.map(r=>r.line))].sort(); if(lf&&!lines.includes(lf))lf='';
+  const sel=$('#d-lf'); const ops='<option value="">전체 라인</option>'+lines.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join(''); if(sel.dataset.k!==ops){sel.innerHTML=ops;sel.dataset.k=ops} sel.value=lf;
+  document.querySelectorAll('#d-pf button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.pf===pf)));
+  const rs=s.defects.filter(r=>within(r,pf)&&(!lf||r.line===lf));
+  const tot=sum(rs.map(dsum)), prod=sum(rs.map(r=>r.prodQty)), cnt={};
+  rs.forEach(r=>Object.entries(r.counts||{}).forEach(([k,v])=>{cnt[k]=(cnt[k]||0)+(+v||0)}));
+  const rows=Object.entries(cnt).filter(e=>e[1]>0).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v);
+  $('#d-sum').innerHTML=`<div>생산<b>${nf(prod)}</b></div><div>불량<b>${nf(tot)}</b></div><div>불량률<b class="${prod&&tot/prod>.015?'hot':''}">${pct(prod?tot/prod:NaN)}</b></div><div>최다 유형<b>${esc(rows[0]?rows[0].k:'–')}</b></div>`;
+  fig('f-pareto',(W,H)=>paretoChart(W,H,rows));
+  const byI={}; rs.forEach(r=>{const o=byI[r.item]=byI[r.item]||{p:0,d:0};o.p+=+r.prodQty||0;o.d+=dsum(r)});
+  const it=Object.entries(byI).map(([k,o])=>({k,r:o.p?o.d/o.p:0,...o})).sort((a,b)=>b.r-a.r), mx=Math.max(...it.map(i=>i.r),.0001);
+  $('#d-item').innerHTML=it.length?`<table class="stack"><thead><tr><th>품번</th><th class="n">생산</th><th class="n">불량</th><th>불량률</th></tr></thead><tbody>${it.map(i=>`<tr><td>${esc(i.k)}</td><td class="n">${nf(i.p)}</td><td class="n">${nf(i.d)}</td><td><b>${pct(i.r)}</b><div class="hbar"><i class="${i.r>.015?'hot':''}" style="width:${(i.r/mx*100).toFixed(1)}%"></i></div></td></tr>`).join('')}</tbody></table>`:'<p class="empty">이 기간에 입력된 기록이 없어요.</p>';
+  const recent=s.defects.slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.at||'').localeCompare(a.at||'')).slice(0,20);
+  $('#d-list').innerHTML=recent.length?`<table class="stack"><thead><tr><th>일자</th><th>라인</th><th>품번</th><th class="n">생산</th><th class="n">불량</th><th>주요 유형</th><th></th></tr></thead><tbody>${recent.map(r=>{const top=Object.entries(r.counts||{}).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>0).slice(0,2).map(e=>e[0]+' '+e[1]).join(', ');return `<tr><td>${esc(md(r.date))}</td><td>${esc(r.line)}</td><td>${esc(r.item)}</td><td class="n">${nf(r.prodQty)}</td><td class="n">${nf(dsum(r))}</td><td>${critOf(r).length?`<span class="chip ${r.critAck?'warn':'hot'}">치명${r.critAck?' · 조치 완료':''}</span> `:''}${esc(top||'–')}${r.note?`<div class="note">${esc(r.note)}</div>`:''}</td><td class="nw">${critOf(r).length&&!r.critAck?`<button class="sm" type="button" data-ack="${esc(r.id)}">조치 완료</button> `:''}<button class="sm" type="button" data-del="defects:${esc(r.id)}">삭제</button></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">아직 입력된 불량이 없어요. 왼쪽에서 첫 기록을 입력해 보세요.</p>';
+  liveDefect();
+}
+
+let valsFor='';
+function rSpc(){
+  const s=S(), chars=s.spcChars.slice().sort((a,b)=>(a.item+a.name).localeCompare(b.item+b.name));
+  if(!chars.find(c=>c.id===selChar)){let best=null,bs=-1;chars.forEach(c=>{const r=spcFor(c,s.spcData);const sc=!r.ok?0:r.v.some(v=>v.i>=r.gs.length-5)?3:r.cpk<1.33?2:1;if(sc>bs){bs=sc;best=c}});selChar=best?best.id:''}
+  const sel=$('#s-char'); const ops=chars.length?chars.map(c=>`<option value="${esc(c.id)}">${esc(c.item)} · ${esc(c.name)}${c.unit?' ('+esc(c.unit)+')':''}</option>`).join(''):'<option value="">관리 특성을 먼저 추가하세요</option>';
+  if(sel.dataset.k!==ops){sel.innerHTML=ops;sel.dataset.k=ops} sel.value=selChar;
+  const ch=chars.find(c=>c.id===selChar);
+  if(!ch){$('#s-add').open=true;$('#s-vals').innerHTML='';valsFor='';$('#s-title').textContent='공정능력';$('#s-caps').innerHTML='';$('#s-verdict').textContent='관리할 특성(품번, 특성명, 규격, 시료 크기)을 추가하면 관리도와 Cpk가 자동으로 계산돼요.';['f-xbar','f-r','f-hist'].forEach(i=>fig(i,(W,H)=>noData(W,H)));$('#s-viol').innerHTML='';$('#s-list').innerHTML='';return}
+  const key=ch.id+'/'+ch.n; if(valsFor!==key){valsFor=key;$('#s-leg').textContent=`측정값 ${ch.n}개${ch.unit?' ('+ch.unit+')':''}`;$('#s-vals').innerHTML=Array.from({length:+ch.n},(_,i)=>`<input type="number" step="any" inputmode="decimal" name="v${i}" aria-label="${i+1}번째 측정값" placeholder="x${i+1}" required>`).join('')}
+  const r=spcFor(ch,s.spcData);
+  $('#s-title').textContent=`${ch.item} · ${ch.name}`;
+  const spec=`규격 ${ch.lsl??'–'} ~ ${ch.usl??'–'}${ch.unit?' '+ch.unit:''} · n=${ch.n} · ${r.gs.length}군`;
+  if(!r.ok){$('#s-caps').innerHTML='';$('#s-verdict').textContent=spec+' · 측정값을 2군 이상 입력하면 계산을 시작해요.';['f-xbar','f-r','f-hist'].forEach(i=>fig(i,(W,H)=>noData(W,H,'측정값이 더 필요해요')));$('#s-viol').innerHTML='';}
+  else{
+    const dp=Math.max(2,...r.all.map(v=>(String(v).split('.')[1]||'').length))+1, f=v=>fx(v,dp);
+    const bad=v=>Number.isFinite(v)&&v<1.33;
+    $('#s-caps').innerHTML=[['Cpk',fx(r.cpk),bad(r.cpk)],['Cp',fx(r.cp),bad(r.cp)],['Ppk',fx(r.ppk),bad(r.ppk)],['규격 이탈',r.oos+'개',r.oos>0]].map(c=>`<div class="${c[2]?'bad':''}">${c[0]}<b>${esc(c[1])}</b></div>`).join('');
+    const v=r.cpk, vt=!Number.isFinite(v)?'규격을 입력하면 공정능력을 판정해요.':v>=1.67?'매우 우수해요. 검사 주기를 줄여도 되는 수준이에요.':v>=1.33?'양호해요. 현재 관리 수준을 유지하세요.':v>=1?'주의가 필요해요. 산포나 치우침을 줄이는 개선이 필요해요.':'공정능력이 부족해요. 전수 선별과 원인 개선이 필요해요.';
+    $('#s-verdict').textContent=`${spec} · 평균 ${f(r.X)} · 군내 σ ${f(r.sw)} · ${vt}${r.gs.length<20?' (20군 이상 쌓이면 더 믿을 만해요)':''}`;
+    const lab=r.gs.map(g=>md(g.date));
+    fig('f-xbar',(W,H)=>lineChart(W,H,{labels:lab,vals:r.xb,hot:r.hot,fmt:f,refs:[{y:r.u,label:'UCL '+f(r.u),short:'UCL',cls:'lim'},{y:r.X,label:'CL '+f(r.X),short:'CL',cls:'cl'},{y:r.l,label:'LCL '+f(r.l),short:'LCL',cls:'lim'}]}));
+    fig('f-r',(W,H)=>lineChart(W,H,{labels:lab,vals:r.rg,hot:r.rhot,zero:true,fmt:f,refs:[{y:r.ru,label:'UCL '+f(r.ru),short:'UCL',cls:'lim'},{y:r.Rb,label:'R̄ '+f(r.Rb),short:'R̄',cls:'cl'}]}));
+    fig('f-hist',(W,H)=>histChart(W,H,r.all,ch));
+    $('#s-viol').innerHTML=r.v.length?r.v.slice(0,8).map(x=>`<li><span class="dot hot"></span><div>${esc(x.t)}<div class="note">${esc(r.gs[x.i].date)} 측정 군 · 원인 확인 후 조치 내용을 기록하세요</div></div></li>`).join(''):'<li><span class="dot"></span><div>최근 25군에서 이상 신호가 없어요.</div></li>';
+  }
+  const vd=Math.max(0,...r.gs.flatMap(g=>g.values).map(v=>(String(v).split('.')[1]||'').length)), vf=v=>(+v).toFixed(vd);
+  const recent=r.gs.slice(-10).reverse();
+  $('#s-list').innerHTML=recent.length?`<table class="stack"><thead><tr><th>측정일</th><th>측정값</th><th class="n">평균</th><th class="n">범위</th><th></th></tr></thead><tbody>${recent.map(g=>`<tr><td>${esc(md(g.date))}</td><td>${g.values.map(v=>esc(vf(v))).join(', ')}</td><td class="n">${fx(mean(g.values),vd+1)}</td><td class="n">${fx(Math.max(...g.values)-Math.min(...g.values),vd)}</td><td><button class="sm" type="button" data-del="spcData:${esc(g.id)}">삭제</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">아직 측정값이 없어요.</p>';
+}
+
+function rIqc(){
+  const gs=grades(), gc={A:'ok',B:'ok2',C:'warn',D:'hot'};
+  $('#i-grade').innerHTML=gs.length?`<table class="stack"><thead><tr><th>협력사</th><th class="n">로트</th><th>합격률</th><th class="n">불량 ppm</th><th>최근 3로트</th><th>등급</th><th>권장 검사</th></tr></thead><tbody>${gs.map(g=>`<tr><td><b>${esc(g.sp)}</b></td><td class="n">${g.lots}</td><td>${pct(g.lar,1)}<div class="hbar"><i class="${g.lar<.95?'hot':''}" style="width:${(g.lar*100).toFixed(1)}%"></i></div></td><td class="n">${nf(Math.round(g.ppm))}</td><td>${g.last3.map(r=>r.result==='합격'?'○':'<b class="hot">●</b>').join(' ')}</td><td><span class="chip ${gc[g.g]||''}">${esc(g.g)}</span></td><td>${esc(g.insp)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">최근 90일 수입검사 기록이 없어요.</p>';
+  const recent=S().iqc.slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.at||'').localeCompare(a.at||'')).slice(0,20);
+  $('#i-list').innerHTML=recent.length?`<table class="stack"><thead><tr><th>입고일</th><th>협력사</th><th>품명</th><th class="n">로트</th><th class="n">n / Ac</th><th class="n">불량</th><th>판정</th><th></th></tr></thead><tbody>${recent.map(r=>`<tr><td>${esc(md(r.date))}</td><td>${esc(r.supplier)}</td><td>${esc(r.part)}${r.dtype?`<div class="note">${esc(r.dtype)}</div>`:''}</td><td class="n">${nf(r.lotQty)}</td><td class="n">${esc(r.n)} / ${esc(r.ac)}</td><td class="n">${esc(r.defects)}</td><td><span class="chip ${r.result==='합격'?'ok2':'hot'}">${esc(r.result)}</span></td><td><button class="sm" type="button" data-del="iqc:${esc(r.id)}">삭제</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">아직 입력된 수입검사가 없어요.</p>';
+}
+
+function claimCard(c){
+  const st=Math.min(8,Math.max(1,+c.stage||1)), over=isOpen(c)&&diffD(c.due,today())<0;
+  const det=[['봉쇄',c.containment],['원인',c.root],['조치',c.action],['재발 방지',c.prevention]].filter(x=>x[1]);
+  return `<article class="cl${over?' over':''}"><div class="clh"><b>${esc(c.customer)}</b><span>${esc(c.item)}</span><span class="chip ${c.sev==='상'?'hot':c.sev==='중'?'warn':''}">심각도 ${esc(c.sev)}</span></div>
+  <p>${esc(c.issue)}${c.qty?` · ${nf(c.qty)}ea`:''}</p>
+  <ol class="d8" aria-label="8D 진행 단계">${STAGES.map((s,i)=>`<li class="${i+1<st?'on':i+1===st?'cur':''}" title="${esc(s)}">D${i+1}</li>`).join('')}</ol>
+  ${det.length?det.map(d=>`<p class="note"><b>${esc(d[0])}</b> ${esc(d[1])}</p>`).join(''):''}
+  <div class="clf"><span class="${over?'hot':''}">${isOpen(c)?esc(dueTxt(c)):'종결 '+esc(md(c.closed))}</span><span>${esc(STAGES[st-1])}</span><span>${c.owner?'담당 '+esc(c.owner):''}</span><span class="sp"></span><button class="sm" type="button" data-edit="claims:${esc(c.id)}">편집</button><button class="sm" type="button" data-del="claims:${esc(c.id)}">삭제</button></div></article>`;
+}
+function rClaim(){
+  const cs=S().claims, op=cs.filter(isOpen).sort((a,b)=>a.due.localeCompare(b.due)), cl=cs.filter(c=>!isOpen(c)).sort((a,b)=>(b.closed||'').localeCompare(a.closed||'')).slice(0,10);
+  $('#c-open').innerHTML=op.length?op.map(claimCard).join(''):'<p class="empty">진행 중인 클레임이 없어요.</p>';
+  $('#c-closed').innerHTML=cl.length?cl.map(claimCard).join(''):'<p class="empty">종결된 클레임이 없어요.</p>';
+}
+function rChange(){
+  const rs=S().changes.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  $('#g-list').innerHTML=rs.length?`<table class="stack"><thead><tr><th>적용일</th><th>구분</th><th>품번</th><th>변경 내용</th><th>고객 신고</th><th>초품 검증</th><th>담당</th><th></th></tr></thead><tbody>${rs.map(c=>{const ns=c.notify==='Y'?(c.nstat==='미신고'?'<span class="chip hot">신고 전</span>':`<span class="chip ok2">${esc(c.nstat)}</span>`):'<span class="chip">비대상</span>';const fa=c.fa==='합격'?'<span class="chip ok2">합격</span>':c.fa==='불합격'?'<span class="chip hot">불합격</span>':'<span class="chip warn">대기</span>';return `<tr><td>${esc(md(c.date))}</td><td>${esc((c.cat||'').split(' ')[0])}</td><td>${esc(c.item)}</td><td>${esc(c.content)}${c.reason?`<div class="note">${esc(c.reason)}</div>`:''}</td><td>${ns}</td><td>${fa}</td><td class="nw">${esc(c.owner)}</td><td class="nw"><button class="sm" type="button" data-edit="changes:${esc(c.id)}">편집</button> <button class="sm" type="button" data-del="changes:${esc(c.id)}">삭제</button></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">등록된 변경점이 없어요.</p>';
+}
+
+/* ---------- 내보내기 ---------- */
+const EXP={
+  defects:['불량 기록',[]],
+  spcChars:['SPC 관리 특성',[['id','특성ID'],['item','품번'],['name','특성명'],['unit','단위'],['lsl','LSL'],['usl','USL'],['n','시료크기']]],
+  spcData:['SPC 측정값',[['charId','특성ID'],[r=>{const c=S().spcChars.find(x=>x.id===r.charId);return c?c.item+' '+c.name:''},'특성'],['date','측정일'],[r=>(r.values||[]).join(' '),'측정값'],[r=>fx(mean(r.values||[]),4),'평균'],[r=>(r.values||[]).length?fx(Math.max(...r.values)-Math.min(...r.values),4):'','범위']]],
+  iqc:['수입검사',[['date','입고일'],['supplier','협력사'],['part','품명'],['lotQty','로트수량'],['aql','AQL'],['n','시료수'],['ac','Ac'],['defects','불량수'],['dtype','불량유형'],['result','판정'],['note','메모']]],
+  claims:['클레임·8D',[['date','접수일'],['customer','고객사'],['item','품번'],['issue','불량내용'],['qty','수량'],['sev','심각도'],['owner','담당'],['due','회신기한'],[r=>STAGES[(+r.stage||1)-1],'8D단계'],['containment','D3 봉쇄'],['root','D4 원인'],['action','D5·D6 조치'],['prevention','D7 재발방지'],['closed','종결일']]],
+  changes:['4M 변경점',[['date','적용일'],['cat','구분'],['item','품번'],['content','변경내용'],['reason','사유'],[r=>r.notify==='Y'?'대상':'비대상','고객신고'],['nstat','신고상태'],['fa','초품검증'],['owner','담당']]]
+};
+const SCHEMA={defects:'생산 단위별 불량 수량. counts에 유형별 수량',spcChars:'관리 특성 기준 정보(규격, 시료 크기)',spcData:'측정 군 1개 = 1행. values에 n개 측정값',iqc:'입고 로트별 검사 결과와 판정',claims:'고객 클레임과 8D 진행 내용',changes:'4M 변경점과 고객 신고, 초품 검증'};
+const SF={defects:'date, line, item, prodQty, counts, note, critAck',spcChars:'id, item, name, unit, lsl, usl, n',spcData:'charId, date, values[ ]',iqc:'date, supplier, part, lotQty, aql, n, ac, defects, result',claims:'date, customer, item, issue, qty, sev, owner, due, stage, root, action, closed',changes:'date, cat, item, content, notify, nstat, fa, owner'};
+const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s)&&!Number.isFinite(+s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+function defCols(){const ks=uniq([...types(),...S().defects.flatMap(r=>Object.keys(r.counts||{}))]);return [['date','일자'],['line','라인'],['item','품번'],['prodQty','생산수량'],...ks.map(t=>[r=>(r.counts||{})[t]||0,t]),[dsum,'불량합계'],[r=>r.critAck?String(r.critAck.at).slice(0,10):'','치명불량 조치일'],['note','메모']]}
+function toCsv(col){const cols=col==='defects'?defCols():EXP[col][1];const rows=S()[col].slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));return '﻿'+[cols.map(c=>cell(c[1])).join(','),...rows.map(r=>cols.map(c=>cell(typeof c[0]==='function'?c[0](r):r[c[0]])).join(','))].join('\r\n')}
+async function offer(name,data){
+  if(dlc){try{await dlc.save({filename:name,data});return}catch(e){if(e&&e.code==='declined')return;if(e&&e.code==='rate_limited'){toast('잠시 후 다시 눌러 주세요');return}}}
+  const pre=$('#x-copy'); pre.hidden=false; pre.textContent=data.replace(/^﻿/,'');
+  try{await navigator.clipboard.writeText(data.replace(/^﻿/,''));toast('파일 저장이 안 되는 화면이라 내용을 복사했어요. 엑셀에 붙여 넣으세요')}catch(e){toast('아래 내용을 복사해 엑셀에 붙여 넣으세요')}
+}
+function rData(){
+  const s=S();
+  $('#x-status').textContent=(mode==='db'?'이 브라우저에 저장된 실제 데이터를 보고 있어요. 다른 기기와는 공유되지 않으니 전체 백업(JSON)을 받아 두고, 다른 기기에서는 백업 불러오기로 옮기세요.':'지금은 예시 데이터를 보고 있어요. 내보내기도 예시 데이터 기준이에요.')+' 엑셀 파일은 한글이 깨지지 않는 CSV(UTF-8)로 저장돼요.';
+  $('#x-exp').innerHTML=`<table><tbody>${COLS.map(c=>`<tr><td>${esc(EXP[c][0])}</td><td class="n">${nf(s[c].length)}건</td><td class="n"><button class="sm" type="button" data-exp="${c}">엑셀(CSV)</button></td></tr>`).join('')}<tr><td><b>전체 백업</b><div class="note">시스템 이관용 JSON</div></td><td class="n">${nf(sum(COLS.map(c=>s[c].length)))}건</td><td class="n"><button class="sm" type="button" data-exp="all">JSON</button> <button class="sm" type="button" data-imp="1">백업 불러오기</button></td></tr></tbody></table>`;
+  $('#x-schema').innerHTML=COLS.map(c=>`<tr><td>${c}</td><td>${esc(SCHEMA[c])}</td><td class="note">${esc(SF[c])}</td></tr>`).join('')+'<tr><td>settings</td><td>기준정보: 라인, 품번, 불량 유형, 치명 불량과 대응 규칙, 협력사, 고객사, 담당자 목록</td><td class="note">lines[ ], items[ ], types[ ], critical[ ], rules[ ], suppliers[ ], customers[ ], owners[ ]</td></tr>';
+  fillMaster(false); bulkUI();
+}
+let mDirty=false, mKey='';
+function fillMaster(force){
+  const m=M(), k=mode+JSON.stringify(m);
+  if(!force&&(mDirty||k===mKey))return; mKey=k; mDirty=false;
+  const x=srcs(), f=$('#f-master').elements, has=key=>Array.isArray(m[key])&&m[key].length, pick=(key,fb)=>(has(key)?m[key]:fb).join('\n');
+  f.lines.value=pick('lines',x.line); f.items.value=pick('items',x.item); f.types.value=pick('types',TYPES); f.suppliers.value=pick('suppliers',x.supplier); f.customers.value=pick('customers',x.customer); f.owners.value=pick('owners',x.owner); f.critical.value=pick('critical',[]); f.rules.value=pick('rules',RULES);
+  $('#m-live').textContent=['lines','items','types','suppliers','customers','owners'].some(has)?'':'아직 저장 전이에요. 지금까지 입력된 값으로 채워 두었어요.';
+}
+$('#f-master').addEventListener('input',()=>{mDirty=true});
+$('#f-master').addEventListener('submit',async e=>{
+  e.preventDefault(); const f=e.target.elements, ln=v=>uniq(v.split(/\r?\n/)).map(t=>t.slice(0,60)).slice(0,100);
+  const m={lines:ln(f.lines.value),items:ln(f.items.value),types:ln(f.types.value),suppliers:ln(f.suppliers.value),customers:ln(f.customers.value),owners:ln(f.owners.value)};
+  if(!m.types.length)m.types=TYPES.slice();
+  m.critical=ln(f.critical.value); m.types=uniq([...m.types,...m.critical]); m.rules=uniq(f.rules.value.split(/\r?\n/)).map(t=>t.slice(0,120)).slice(0,10);
+  if(await saveMaster(m)){mDirty=false;mKey='';toast('기준정보를 저장했어요. 입력 화면에서 버튼으로 고를 수 있어요');render()}
+});
+
+/* ---------- 엑셀 붙여넣기 일괄 등록 ---------- */
+const BH={defects:()=>['일자','라인','품번','생산수량',...types(),'메모'],iqc:()=>['입고일','협력사','품명','로트수량','AQL','시료수','Ac','불량수','불량유형','메모'],spcData:()=>{const ch=S().spcChars.find(c=>c.id===$('#b-char').value);return ['측정일',...Array.from({length:ch?+ch.n:5},(_,i)=>'x'+(i+1))]}};
+const nn=v=>{const t=String(v??'').replace(/[,\s]/g,'');return t===''?NaN:Number(t)};
+const clean=v=>String(v??'').trim().replace(/^'(?=[=+\-@])/,'').slice(0,200);
+const mk=(y,m,d)=>{const dt=new Date(y,m-1,d);return dt.getFullYear()===y&&dt.getMonth()===m-1&&dt.getDate()===d?ymd(dt):null};
+function pd(v){const t=String(v??'').trim();let m=t.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/);if(m)return mk(+m[1],+m[2],+m[3]);
+  m=t.match(/^(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?$/);if(m){const y=new Date().getFullYear();let d=mk(y,+m[1],+m[2]);if(d&&d>today())d=mk(y-1,+m[1],+m[2]);return d}return null}
+function splitLine(l,dl){const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const c=l[i];if(q){if(c==='"'){if(l[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"'&&cur==='')q=true;else if(c===dl){out.push(cur);cur=''}else cur+=c}out.push(cur);return out.map(x=>x.trim())}
+function parseBulk(kind,text){
+  const lines=text.replace(/^\ufeff/,'').replace(/\r/g,'').split('\n').filter(l=>l.trim()), dl=lines.some(l=>l.includes('\t'))?'\t':',';
+  const rows=lines.map(l=>splitLine(l,dl)), ok=[], err=[], okRaw=[], errRaw=[]; let head=null;
+  const bad=(i,m)=>{err.push(`${i+1}행 ${m}`);errRaw.push(lines[i])}, good=(i,r)=>{ok.push(r);okRaw.push(lines[i])};
+  if(!rows.length)return {ok,err,okRaw,errRaw,head};
+  if(kind==='spcData'){
+    const ch=S().spcChars.find(c=>c.id===$('#b-char').value); if(!ch)return {ok,err:['관리 특성을 먼저 추가하세요'],okRaw,errRaw,head};
+    rows.forEach((r,i)=>{const d=pd(r[0]);if(!d){if(i===0){head=lines[0];return}bad(i,'측정일');return}
+      const vs=r.slice(1).join(' ').split(/\s+/).filter(Boolean).map(nn);
+      if(vs.length!==+ch.n||vs.some(v=>!Number.isFinite(v))){bad(i,`측정값 ${ch.n}개 필요`);return}
+      good(i,{id:uid(),charId:ch.id,date:d,values:vs})});
+    return {ok,err,okRaw,errRaw,head};
+  }
+  head=lines[0]; const H=rows[0].map(h=>h.replace(/\s/g,''));
+  const find=(...ns)=>{for(const n of ns){const i=H.indexOf(n.replace(/\s/g,''));if(i>=0)return i}return -1};
+  if(kind==='defects'){
+    const iD=find('일자','날짜','생산일'),iL=find('라인'),iI=find('품번','품명','품번·품명'),iP=find('생산수량','생산(검사)수량','검사수량','생산'),iN=find('메모','비고');
+    if([iD,iL,iI,iP].some(i=>i<0))return {ok,err:['제목 줄에 일자, 라인, 품번, 생산수량이 있어야 해요'],okRaw,errRaw,head};
+    const skip=new Set([iD,iL,iI,iP,iN,find('불량합계'),find('기타유형'),find('불량률'),find('불량수')]);
+    rows.slice(1).forEach((r,k)=>{const i=k+1,d=pd(r[iD]),p=nn(r[iP]);
+      if(!d)return bad(i,'일자'); if(!(p>0))return bad(i,'생산수량');
+      if(!clean(r[iL])||!clean(r[iI]))return bad(i,'라인·품번');
+      const counts={};let wrong=false;
+      rows[0].forEach((h,j)=>{if(skip.has(j))return;const t=h.trim();if(!t)return;const v=nn(r[j]);if(Number.isNaN(v))return;if(!(v>=0)){wrong=true;return}if(v>0)counts[t.slice(0,60)]=Math.round(v)});
+      if(wrong)return bad(i,'불량 수량'); if(sum(Object.values(counts))>p)return bad(i,'불량이 생산보다 많음');
+      good(i,{id:uid(),date:d,line:clean(r[iL]),item:clean(r[iI]),prodQty:Math.round(p),counts,note:iN>=0?clean(r[iN]):''})});
+  }else{
+    const iD=find('입고일','일자','날짜'),iS=find('협력사','업체'),iPt=find('품명','품번','부품'),iL=find('로트수량','로트','입고수량'),iA=find('AQL'),iN=find('시료수','시료'),iAc=find('Ac','합격판정개수'),iDf=find('불량수','불량'),iT=find('불량유형'),iM=find('메모','비고');
+    if([iD,iS,iPt,iL,iDf].some(i=>i<0))return {ok,err:['제목 줄에 입고일, 협력사, 품명, 로트수량, 불량수가 있어야 해요'],okRaw,errRaw,head};
+    rows.slice(1).forEach((r,k)=>{const i=k+1,d=pd(r[iD]),lot=nn(r[iL]),df=nn(r[iDf]);
+      if(!d)return bad(i,'입고일'); if(!(lot>0))return bad(i,'로트수량'); if(!(df>=0))return bad(i,'불량수');
+      if(!clean(r[iS])||!clean(r[iPt]))return bad(i,'협력사·품명');
+      const a0=iA>=0?clean(r[iA]):'', aql=Object.keys(AQLD).find(x=>parseFloat(x)===parseFloat(a0))||(a0||'1.0');
+      let sn=iN>=0?nn(r[iN]):NaN, ac=iAc>=0?nn(r[iAc]):NaN;
+      if(!Number.isFinite(sn)||!Number.isFinite(ac)){const pl=aqlPlan(lot,aql in AQLD?aql:'1.0');if(!pl)return bad(i,'시료 수 계산 불가');if(!Number.isFinite(sn))sn=pl.n;if(!Number.isFinite(ac))ac=pl.ac}
+      if(df>sn)return bad(i,'불량수가 시료수보다 많음');
+      good(i,{id:uid(),date:d,supplier:clean(r[iS]),part:clean(r[iPt]),lotQty:Math.round(lot),aql,n:Math.round(sn),ac:Math.round(ac),defects:Math.round(df),dtype:iT>=0?clean(r[iT]):'',result:df<=ac?'합격':'불합격',note:iM>=0?clean(r[iM]):''})});
+  }
+  return {ok,err,okRaw,errRaw,head};
+}
+let bulk={ok:[],err:[],okRaw:[],errRaw:[],head:null}, busy=false;
+function bulkUI(){
+  const kind=$('#b-kind').value; $('#b-cw').hidden=kind!=='spcData';
+  const sel=$('#b-char'), ops=S().spcChars.map(c=>`<option value="${esc(c.id)}">${esc(c.item)} · ${esc(c.name)} (n=${esc(c.n)})</option>`).join('')||'<option value="">관리 특성을 먼저 추가하세요</option>';
+  if(sel.dataset.k!==ops){const v=sel.value;sel.innerHTML=ops;sel.dataset.k=ops;if(v)sel.value=v}
+  $('#b-tpl').textContent='제목 줄: '+BH[kind]().join(' | ')+(kind==='spcData'?' (제목 줄 없이 측정일과 측정값만 붙여도 돼요)':'');
+  bulkPreview();
+}
+function bulkPreview(){
+  if(busy)return; const t=$('#b-text').value;
+  bulk=t.trim()?parseBulk($('#b-kind').value,t):{ok:[],err:[],okRaw:[],errRaw:[],head:null};
+  if(bulk.ok.length>1000){bulk.err.unshift('한 번에 1,000행까지 등록할 수 있어요');bulk.ok=bulk.ok.slice(0,1000);bulk.okRaw=bulk.okRaw.slice(0,1000)}
+  $('#b-prev').innerHTML=t.trim()?`등록 가능 <b>${bulk.ok.length}</b>건${bulk.err.length?` · <span class="hot">확인 필요 ${bulk.err.length}건</span>: ${esc(bulk.err.slice(0,4).join(', '))}${bulk.err.length>4?' 외':''}`:''}`:'';
+  const g=$('#b-go'); g.disabled=!bulk.ok.length||(mode==='db'&&(!canWrite||dbState!=='ready')); g.textContent=bulk.ok.length?`${nf(bulk.ok.length)}건 등록`:'등록';
+}
+$('#b-text').addEventListener('input',bulkPreview);
+$('#b-kind').addEventListener('change',bulkUI);
+$('#b-char').addEventListener('change',bulkUI);
+$('#b-copy').addEventListener('click',async()=>{const h=BH[$('#b-kind').value]().join('\t');try{await navigator.clipboard.writeText(h);toast('제목 줄을 복사했어요. 엑셀 첫 칸에 붙여 넣으세요')}catch(e){toast('위 제목 줄을 엑셀 첫 줄에 같은 이름으로 적어 주세요')}});
+$('#b-go').addEventListener('click',async()=>{
+  if(busy||!bulk.ok.length)return; const kind=$('#b-kind').value, recs=bulk.ok.slice(), b0=bulk; busy=true; $('#b-go').disabled=true;
+  let n=0;
+  if(mode==='demo'){recs.forEach(r=>D.demo[kind].push(Object.assign({},r,{at:new Date().toISOString()})));n=recs.length}
+  else for(const r of recs){
+    const body=Object.assign({},r,{by:myId,at:new Date().toISOString()}); delete body.id; let okw=false;
+    for(let t=0;t<5&&!okw;t++){try{await dbh.collection(kind).doc(r.id).set(body);okw=true}catch(e){const c=e&&e.code;if(c==='resource_exhausted'||c==='unavailable'){await new Promise(z=>setTimeout(z,1200*(t+1)));continue}if(c==='invalid_argument')canWrite=false;break}}
+    if(!okw)break; n++; $('#b-prog').textContent=`${nf(n)} / ${nf(recs.length)}`;
+  }
+  busy=false; $('#b-prog').textContent='';
+  const rest=[...b0.okRaw.slice(n),...b0.errRaw];
+  $('#b-text').value=rest.length?[b0.head,...rest].filter(x=>x!=null).join('\n'):'';
+  toast(n<recs.length?`${nf(n)}건 등록했어요. 남은 ${nf(recs.length-n)}건은 등록하지 못해 칸에 남겨 두었어요`:`${nf(n)}건을 등록했어요`+(b0.errRaw.length?`. 확인이 필요한 ${b0.errRaw.length}행은 칸에 남겨 두었어요`:''));
+  render();
+});
+
+/* ---------- 입력 폼 ---------- */
+$('#c-stage').innerHTML=STAGES.map((s,i)=>`<option value="${i+1}">${esc(s)}</option>`).join('');
+const resetDates=()=>{const t=today();['#f-defect','#f-spc','#f-iqc','#f-claim','#f-change'].forEach(f=>{const d=$(f).elements.date;if(!d.value)d.value=t});const c=$('#f-claim').elements;if(!c.due.value)c.due.value=addD(c.date.value||t,14);
+  const fd=$('#f-defect').elements;if(!fd.line.value&&last.dLine)fd.line.value=last.dLine;if(!fd.namedItem('item').value&&last.dItem)fd.namedItem('item').value=last.dItem;
+  const fi=$('#f-iqc').elements;if(!fi.lotQty.value&&last.iAql in AQLD)fi.aql.value=last.iAql;
+  ['#f-claim','#f-change'].forEach(s=>{const o=$(s).elements.owner;if(!o.value&&last.owner)o.value=last.owner})};
+resetDates();
+function liveDefect(){const f=$('#f-defect').elements, tot=sum(cntIn().map(i=>i.value)), p=+f.prodQty.value;$('#d-live').textContent=tot?`불량 ${tot}개${p?' · 불량률 '+pct(tot/p):''}`:''}
+$('#f-defect').addEventListener('input',liveDefect);
+$('#f-defect').addEventListener('submit',async e=>{
+  e.preventDefault(); const f=e.target.elements, counts={};
+  cntIn().forEach(i=>{const v=Math.max(0,Math.round(+i.value||0));if(v)counts[i.dataset.t]=v});
+  const tot=sum(Object.values(counts)), prod=Math.round(+f.prodQty.value);
+  if(tot>prod){toast('불량 수가 생산 수량보다 많아요. 숫자를 확인해 주세요');return}
+  const ok=await put('defects',{id:uid(),date:f.date.value,line:f.line.value.trim(),item:f.namedItem('item').value.trim(),prodQty:prod,counts,note:f.note.value.trim()});
+  if(ok){remember({dLine:f.line.value.trim(),dItem:f.namedItem('item').value.trim()});cntIn().forEach(i=>i.value=0);f.prodQty.value='';f.note.value='';liveDefect();toast(critOf({counts}).length?'치명불량이 입력됐어요. 현황판에서 대응 규칙을 확인하세요':'불량 기록을 저장했어요')}
+});
+$('#f-char').addEventListener('submit',async e=>{
+  e.preventDefault(); const f=e.target.elements, ls=numOrNull(f.lsl.value), us=numOrNull(f.usl.value);
+  if(ls==null&&us==null){toast('규격 하한이나 상한 중 하나는 입력해 주세요');return}
+  if(ls!=null&&us!=null&&ls>=us){toast('규격 하한이 상한보다 작아야 해요');return}
+  const id=uid(); if(await put('spcChars',{id,item:f.namedItem('item').value.trim(),name:f.name.value.trim(),unit:f.unit.value.trim(),lsl:ls,usl:us,n:+f.n.value})){selChar=id;e.target.reset();$('#s-add').open=false;toast('관리 특성을 추가했어요');render()}
+});
+$('#s-delchar').addEventListener('click',()=>{if(selChar)del('spcChars',selChar)});
+$('#s-char').addEventListener('change',e=>{selChar=e.target.value;render()});
+$('#f-spc').addEventListener('input',()=>{const ch=S().spcChars.find(c=>c.id===selChar);if(!ch)return;const f=$('#f-spc').elements,vs=Array.from({length:+ch.n},(_,i)=>f['v'+i]?f['v'+i].value:'').filter(v=>v!=='').map(Number);const ls=numOrNull(ch.lsl),us=numOrNull(ch.usl),o=vs.filter(x=>(us!=null&&x>us)||(ls!=null&&x<ls)).length;$('#s-live').innerHTML=vs.length?(o?`<span class="hot">규격 이탈 ${o}개</span>`:`평균 ${esc(fx(mean(vs),4))}`):''});
+$('#f-spc').addEventListener('submit',async e=>{
+  e.preventDefault(); const ch=S().spcChars.find(c=>c.id===selChar); if(!ch){toast('관리 특성을 먼저 선택하세요');return}
+  const f=e.target.elements, values=Array.from({length:+ch.n},(_,i)=>+f['v'+i].value);
+  if(values.some(v=>!Number.isFinite(v))){toast(`측정값 ${ch.n}개를 모두 입력해 주세요`);return}
+  if(await put('spcData',{id:uid(),charId:ch.id,date:f.date.value,values})){for(let i=0;i<ch.n;i++)f['v'+i].value='';$('#s-live').textContent='';toast('측정값을 저장했어요');f.v0&&f.v0.focus()}
+});
+function liveIqc(auto){
+  const f=$('#f-iqc').elements, p=aqlPlan(f.lotQty.value,f.aql.value);
+  if(auto&&p){f.n.value=p.n;f.ac.value=p.ac}
+  $('#i-plan').innerHTML=p?`KS Q ISO 2859-1 보통검사 1회, 일반검사수준 II · 시료문자 <b>${p.letter}</b> · 시료 <b>${p.n}</b>개 · 합격 ≤ <b>${p.ac}</b>, 불합격 ≥ <b>${p.re}</b>${p.full?' (로트 전수 검사)':''}`:'로트 수량을 넣으면 시료 수와 합격 판정 개수를 계산해요.';
+  const d=f.defects.value, ac=f.ac.value; $('#i-live').innerHTML=(d!==''&&ac!=='')?(+d<=+ac?'<span class="chip ok2">합격</span>':'<span class="chip hot">불합격</span>'):'';
+}
+let partAuto=false;
+$('#f-iqc').addEventListener('input',e=>{
+  const f=$('#f-iqc').elements, n=e.target.name;
+  if(n==='supplier'){const sp=f.supplier.value.trim(), r=S().iqc.filter(x=>x.supplier===sp).sort((a,b)=>b.date.localeCompare(a.date))[0];
+    if(r){if(!f.part.value||partAuto){f.part.value=r.part;partAuto=true}if(r.aql in AQLD)f.aql.value=r.aql}}
+  if(n==='part')partAuto=false;
+  liveIqc(n==='lotQty'||n==='aql'||n==='supplier');
+});
+$('#f-iqc').addEventListener('change',e=>{if(e.target.name==='aql')liveIqc(true)});
+$('#f-iqc').addEventListener('submit',async e=>{
+  e.preventDefault(); const f=e.target.elements, n=Math.round(+f.n.value), ac=Math.round(+f.ac.value), d=Math.round(+f.defects.value);
+  if(d>n){toast('불량 수가 시료 수보다 많아요');return}
+  const ok=await put('iqc',{id:uid(),date:f.date.value,supplier:f.supplier.value.trim(),part:f.part.value.trim(),lotQty:Math.round(+f.lotQty.value),aql:f.aql.value,n,ac,defects:d,dtype:f.dtype.value.trim(),result:d<=ac?'합격':'불합격',note:f.note.value.trim()});
+  if(ok){remember({iAql:f.aql.value});partAuto=false;toast(d<=ac?'합격으로 저장했어요':'불합격으로 저장했어요. 협력사에 SCAR 발행을 검토하세요');['lotQty','n','ac','dtype','note'].forEach(k=>f[k].value='');f.defects.value=0;liveIqc(false)}
+});
+function formEdit(kind,on){
+  const P=kind==='claim'?{t:'#c-ftitle',s:'#c-save',c:'#c-cancel',a:'클레임 접수',b:'클레임 수정',x:'접수',y:'수정 저장'}:{t:'#g-ftitle',s:'#g-save',c:'#g-cancel',a:'4M 변경점 등록',b:'4M 변경점 수정',x:'등록',y:'수정 저장'};
+  $(P.t).textContent=on?P.b:P.a; $(P.s).textContent=on?P.y:P.x; $(P.c).hidden=!on;
+}
+function clearForm(sel,kind){const f=$(sel);f.reset();f.elements.id.value='';resetDates();formEdit(kind,false)}
+$('#c-cancel').addEventListener('click',()=>clearForm('#f-claim','claim'));
+$('#g-cancel').addEventListener('click',()=>clearForm('#f-change','change'));
+$('#f-claim').elements.date.addEventListener('change',e=>{const f=$('#f-claim').elements;if(!f.id.value)f.due.value=addD(e.target.value,14)});
+$('#f-claim').addEventListener('submit',async e=>{
+  e.preventDefault(); const f=e.target.elements, old=S().claims.find(c=>c.id===f.id.value), stage=+f.stage.value;
+  const rec={id:f.id.value||uid(),date:f.date.value,due:f.due.value,customer:f.customer.value.trim(),item:f.namedItem('item').value.trim(),issue:f.issue.value.trim(),qty:numOrNull(f.qty.value),sev:f.sev.value,owner:f.owner.value.trim(),stage,containment:f.containment.value.trim(),root:f.root.value.trim(),action:f.action.value.trim(),prevention:f.prevention.value.trim(),closed:stage>=8?((old&&old.closed)||today()):null};
+  if(await put('claims',rec)){if(rec.owner)remember({owner:rec.owner});toast(old?'클레임을 수정했어요':'클레임을 접수했어요');clearForm('#f-claim','claim')}
+});
+$('#f-change').addEventListener('submit',async e=>{
+  e.preventDefault(); const f=e.target.elements, old=f.id.value;
+  const rec={id:old||uid(),date:f.date.value,cat:f.cat.value,item:f.namedItem('item').value.trim(),content:f.content.value.trim(),reason:f.reason.value.trim(),notify:f.notify.value,nstat:f.nstat.value,fa:f.fa.value,owner:f.owner.value.trim()};
+  if(await put('changes',rec)){if(rec.owner)remember({owner:rec.owner});toast(old?'변경점을 수정했어요':'변경점을 등록했어요');clearForm('#f-change','change')}
+});
+function edit(col,id){
+  const r=S()[col].find(x=>x.id===id); if(!r)return;
+  const kind=col==='claims'?'claim':'change', f=$(kind==='claim'?'#f-claim':'#f-change'), el=f.elements;
+  Object.keys(r).forEach(k=>{const x=el.namedItem(k);if(x&&x.tagName&&k!=='closed')x.value=r[k]??''});
+  el.id.value=r.id; formEdit(kind,true); f.closest('details').open=true;
+  if(kind==='claim'&&(r.containment||r.root||r.action||r.prevention))$('#c-more').open=true;
+  f.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}
+
+/* ---------- 3D 공정 연동 (예시 시나리오) ---------- */
+const BACK='3d/';
+const SCN={
+ 'cpk-bm28':{tab:'spc',from:'press',h:'프레스 · 핸드셋 BM28 단자 피치',char:{id:'scn-bm28',item:'BM28 시그널 단자',name:'피치 (3D 연동 예시)',unit:'mm',lsl:0.347,usl:0.353,n:5},mu:0.35,sd:0.0006,dr:[18,0.0008],dp:4,
+  pts:['0.35mm 피치, 공차 ±0.003mm(정밀 프레스 업계 수준)로 25군 × 5개를 시뮬레이션했어요.','마지막 7군은 펀치 마모로 평균이 0.0008mm 밀린 상황이에요. X̄ 관리도의 런·이탈 신호를 보세요.','군내 산포로 보는 Cpk는 아직 괜찮아 보여도, 군간 변동까지 넣은 Ppk는 떨어져요. 그래서 둘을 같이 봐요.','대응: 금형 연마 주기 재설정, 초·중·종물 측정 강화.']},
+ 'cpk-gt50':{tab:'spc',from:'press',h:'프레스 · 자동차 GT50 단자 피치',char:{id:'scn-gt50',item:'GT50 헤더 단자',name:'피치 (3D 연동 예시)',unit:'mm',lsl:0.95,usl:1.05,n:5},mu:1.004,sd:0.008,dp:3,
+  pts:['GT50 카탈로그 공차 1.0 ±0.05mm로 25군 × 5개를 시뮬레이션했어요.','자동차 PPAP는 초기 공정능력 Ppk 1.67 이상을 요구해요. Ppk 칸이 그 기준을 넘는지 보세요.']},
+ 'aql-bm28':{tab:'iqc',from:'inspection',h:'출하검사 · 핸드셋 BM28',f:'#f-iqc',v:{supplier:'자사 최종검사(출하)',part:'BM28 커넥터 릴',lotQty:20000,aql:'0.65'},
+  pts:['출하 로트 20,000개(릴 묶음 가정), AQL 0.65로 KS Q ISO 2859-1 보통검사 수준 II 시료 수를 계산했어요. 수입검사와 같은 표를 써요.','불량 수를 넣으면 합격·불합격이 바로 나와요. 비전 전수검사 뒤의 샘플링이라 미검(유출)을 잡는 마지막 확인이에요.']},
+ 'aql-gt50':{tab:'iqc',from:'inspection',h:'출하검사 · 자동차 GT50',f:'#f-iqc',v:{supplier:'자사 최종검사(출하)',part:'GT50 헤더 릴',lotQty:10000,aql:'0.65'},
+  pts:['출하 로트 10,000개, AQL 0.65로 시료 수와 합격 판정 개수를 계산했어요.','자동차 고객은 보통 c=0(시료에서 1개라도 나오면 불합격) 샘플링을 요구해요. 이 표의 Ac보다 엄격해요.']},
+ '4m-bm28':{tab:'change',from:'plating',h:'도금 · 핸드셋 BM28',f:'#f-change',v:{cat:'Material (자재)',item:'BM28 접점 도금',content:'금 도금액(금염) 공급사 변경',reason:'단일 공급 리스크 해소, 단가 인하',notify:'Y',nstat:'미신고',fa:'대기'},
+  pts:['BM28 금 두께는 0.05µm 플래시라 도금액이 바뀌면 기공·부식 위험이 바로 커져요.','등록 전 확인: XRF 두께 Cpk, 니켈 하지 1.25µm 이상, 솔더 젖음성, 초품 검증.','등록을 누르면 변경점 이력과 현황판 "지금 챙길 일"에 올라가요.']},
+ '4m-gt50':{tab:'change',from:'plating',h:'도금 · 자동차 금 타깃 변경 (0.2µm급 가정)',f:'#f-change',v:{cat:'Method (방법)',item:'자동차 단자 금도금 (0.2µm급)',content:'금 두께 타깃 0.32→0.28µm',reason:'σ 0.030→0.020 확보 후. 금 사용량 −12.5%, 순효과 연 13.6억 (불량비용 30배 가정)',notify:'Y',nstat:'미신고',fa:'대기'},
+  pts:['비용절감 문서의 금 타깃 시나리오예요. 권장 0.28µm에서 Cpk 1.33, 순효과 연 13.6억이에요.','σ가 0.030 그대로면 낮출 여지가 없어요(최선 −1.9억). 산포 개선이 먼저예요.','자동차는 고객 승인(PPAP 재제출) 전에는 적용하지 않아요.']},
+ 'iatf-incoming':{tab:'iatf',from:'incoming',h:'원재료 입고 · 자동차',af:'in',
+  pts:['IATF 16949 8.4 외부 공급자 관리 조항 위주예요. GT50은 단자·하우징 재료가 황동·동합금·PBT·LCP 넷이라 공급사 관리가 곧 품질이에요.']},
+ 'iatf-assembly':{tab:'iatf',from:'assembly',h:'조립 · 자동차',af:'as',
+  pts:['락 체결·단자 유지력 같은 특별특성을 지키는 조항이에요. 에러 프루핑 검증(10.2.4)과 MSA가 심사에서 자주 지적돼요.']}
+};
+let scn=null;
+function applyScn(k){
+  const s=SCN[k]; scn=Object.assign({k},s);
+  if(mode!=='demo'){mode='demo';valsFor='';cntKey=''}
+  if(s.char){
+    const d=D.demo;
+    if(!d.spcChars.find(c=>c.id===s.char.id)){
+      d.spcChars.push(Object.assign({},s.char));
+      let q=(k.length*7919+101)%2147483647; const R=()=>{q=(q*16807)%2147483647;return q/2147483647};
+      const N=()=>{let u=0;while(!u)u=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*R())};
+      const days=[];for(let o=0;days.length<25;o++){const dd=addD(today(),-o);if(new Date(dd+'T00:00:00').getDay()!==0)days.push(dd)} days.reverse();
+      days.forEach((dd,g)=>{const m=s.mu+(s.dr&&g>=s.dr[0]?s.dr[1]:0);d.spcData.push({id:'scn-'+k+'-'+g,charId:s.char.id,date:dd,at:'',values:Array.from({length:s.char.n},()=>+(m+s.sd*N()).toFixed(s.dp))})});
+    }
+    selChar=s.char.id;
+  }
+  if(s.af)af=s.af;
+  if(s.f){
+    const f=$(s.f), el=f.elements;
+    if(el.id)el.id.value='';
+    el.date.value=today();
+    Object.entries(s.v).forEach(([n,v])=>{const x=el.namedItem(n);if(x)x.value=v});
+    f.closest('details').open=true;
+    if(s.f==='#f-iqc'){el.defects.value=0;liveIqc(true)}
+    if(s.f==='#f-change')formEdit('change',false);
+  }
+}
+function renderScn(){
+  const b=$('#scn'), on=scn&&cur===scn.tab; b.hidden=!on; if(!on){b.innerHTML='';return}
+  let res='';
+  if(scn.char){const r=spcFor(scn.char,D.demo.spcData);if(r.ok)res=`Cpk ${fx(r.cpk)} · Ppk ${fx(r.ppk)} · 이상 신호 ${r.v.length}건`}
+  else if(scn.f==='#f-iqc'){const p=aqlPlan(scn.v.lotQty,scn.v.aql);if(p)res=`로트 ${nf(scn.v.lotQty)} → 시료 ${p.n}개 · 합격 ≤ ${p.ac} · 불합격 ≥ ${p.re}`}
+  else if(scn.f==='#f-change')res=`${scn.v.content} → 아래 양식에 채워 두었어요`;
+  else if(scn.af)res=`IATF 16949 조항 ${AUD.filter(a=>a.p===scn.af).length}개 · 판정을 눌러 보세요`;
+  b.innerHTML=`<h2>3D 공정에서 연결됨 · ${esc(scn.h)}</h2>${res?`<p class="res">${esc(res)}</p>`:''}<details class="why"${innerWidth>600?' open':''}><summary>무엇을 보여주나요</summary><ul>${scn.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><p class="note">예시 시뮬레이션 데이터예요. 실제 데이터에는 섞이지 않아요.</p></details><div class="act"><a href="${BACK}#${esc(scn.from)}">← 3D 공정으로 돌아가기</a><button class="sm" type="button" data-scnx="1">안내 닫기</button></div>`;
+}
+
+/* ---------- IATF 16949 공정 심사 체크 ---------- */
+const AUD=[
+ {c:'8.4.1.2',t:'공급자 선정 프로세스',p:'in',q:'동합금·수지·도금액 공급사를 고를 때 품질·납기·재무 리스크를 평가한 기록이 있는가?',e:'공급사 평가표, 선정 회의록'},
+ {c:'8.4.2.1',t:'관리 유형과 정도',p:'in',q:'공급사 성과에 따라 수입검사 강도(완화·보통·강화)를 바꾸는 기준이 있는가?',e:'공급사 등급 기준, 검사 강도 변경 기록 (수입검사 탭 등급표)'},
+ {c:'8.4.2.2',t:'법적·규제 요구사항',p:'in',q:'할로겐 프리(Br·Cl), RoHS, IMDS 등록이 자재별로 확인되는가?',e:'COA, IMDS 등록번호, 성분 분석 성적서'},
+ {c:'8.4.2.3',t:'공급자 QMS 개발',p:'in',q:'주요 공급사가 ISO 9001 이상을 유지하며 IATF 방향으로 개발되고 있는가?',e:'인증서 사본과 유효기간, 공급사 개발 계획'},
+ {c:'8.4.2.4',t:'공급자 모니터링',p:'in',q:'입고 ppm, 납기, 특별 운송, 고객 불만을 공급사별로 추적하는가?',e:'월별 공급사 성과표'},
+ {c:'8.4.2.4.1',t:'2자 심사',p:'in',q:'리스크가 큰 공급사(도금액, 수지)에 공정 심사를 했고 지적 사항이 종결됐는가?',e:'2자 심사 보고서, 시정조치 종결 기록'},
+ {c:'8.6.4',t:'외부 공급 제품의 검증·수용',p:'in',q:'수입검사가 샘플링 기준(AQL)과 COA 확인을 함께 하는가?',e:'수입검사 성적서, 샘플링 기준표'},
+ {c:'8.5.1.1',t:'관리계획서',p:'as',q:'특별특성(락 체결, 단자 유지력)이 관리계획서에 반응계획과 함께 있는가?',e:'관리계획서, PFMEA와의 연결'},
+ {c:'8.5.1.2',t:'표준작업',p:'as',q:'작업표준서가 현장에 게시되고 작업자가 이해하는 언어로 되어 있는가?',e:'게시된 작업표준서, 작업자 면담'},
+ {c:'8.5.1.3',t:'작업 준비 검증',p:'as',q:'셋업·품번 교체 뒤 초품 검증을 하고 기록하는가?',e:'초·중·종물 검사 기록'},
+ {c:'10.2.4',t:'에러 프루핑',p:'as',q:'단자 미삽입·반감합 방지 장치를 정기적으로 불량 시편으로 검증하는가?',e:'에러 프루핑 검증 기록, 마스터 불량 시편'},
+ {c:'7.1.5.1.1',t:'측정 시스템 분석',p:'as',q:'통전·외관 검사기와 측정기에 Gage R&R 또는 계수형 MSA를 했는가?',e:'MSA 보고서 (%GRR, 계수형 일치율)'},
+ {c:'9.1.1.1',t:'제조공정 모니터링',p:'as',q:'특별특성에 공정능력 조사가 있고, 기준 미달 시 반응계획이 있는가?',e:'SPC 관리도, 공정능력 보고서 (SPC 탭)'},
+ {c:'8.5.2.1',t:'식별과 추적성',p:'as',q:'출하 릴 라벨에서 단자 코일·수지 로트까지 역추적되는가?',e:'로트 추적 시연 (릴 라벨 → 원자재 로트)'},
+ {c:'8.5.1.5',t:'TPM',p:'as',q:'압입기·검사기의 예방보전 계획과 실적이 있는가?',e:'PM 계획 대비 실적, 설비 가동률'},
+ {c:'8.5.6.1',t:'변경 관리',p:'ch',q:'4M 변경 때 영향 평가, 검증, 고객 승인 뒤에 적용하는가?',e:'변경점 대장 (4M 변경점 탭), 고객 승인서'},
+ {c:'8.5.6.1.1',t:'공정 관리의 임시 변경',p:'ch',q:'대체 관리 방법(예: 검사기 고장 시 수검사)이 목록화되고 승인되어 있는가?',e:'대체 관리 방법 목록, 적용 기록'},
+ {c:'8.3.4.4',t:'제품 승인 프로세스',p:'ch',q:'신규·변경 제품이 고객 PPAP 승인을 받은 뒤에 출하되는가?',e:'PSW, PPAP 파일'},
+ {c:'8.7.1.4',t:'재작업 제품 관리',p:'ch',q:'재작업이 위험 평가와 승인된 절차로만 이루어지는가?',e:'재작업 지침서, 재작업 기록'}
+];
+const AF=[['all','전체'],['in','원재료 입고 (8.4 공급자)'],['as','조립·공정 관리'],['ch','변경·승인']];
+const AV=[['ok','적합'],['obs','관찰'],['bad','부적합']];
+let af='all', aud={}; try{aud=JSON.parse(localStorage.getItem('qmslite-iatf')||'{}')||{}}catch(e){aud={}}
+function rIatf(){
+  $('#a-f').innerHTML=AF.map(([k,l])=>`<button type="button" data-af="${k}" aria-pressed="${k===af}">${esc(l)}</button>`).join('');
+  const rs=AUD.filter(a=>af==='all'||a.p===af), cnt=k=>rs.filter(a=>aud[a.c]===k).length;
+  $('#a-sum').innerHTML=`<div>항목<b>${rs.length}</b></div>${AV.map(([k,l])=>`<div>${l}<b class="${k==='bad'&&cnt(k)?'hot':''}">${cnt(k)}</b></div>`).join('')}<div>미확인<b>${rs.length-cnt('ok')-cnt('obs')-cnt('bad')}</b></div>`;
+  $('#a-list').innerHTML=rs.map(a=>`<div class="aud${aud[a.c]==='bad'?' bad':''}"><div class="clh"><b>${esc(a.c)}</b><span>${esc(a.t)}</span></div><p class="q">${esc(a.q)}</p><p class="ev">증거: ${esc(a.e)}</p><div class="seg" role="group" aria-label="${esc(a.c)} 판정">${AV.map(([k,l])=>`<button type="button" data-aud="${esc(a.c)}" data-v="${k}" aria-pressed="${aud[a.c]===k}">${l}</button>`).join('')}</div></div>`).join('');
+}
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button,a'); if(!b)return;
+  const ds=b.dataset;
+  if(ds.mode||ds.go){setMode(ds.mode||ds.go,true);return}
+  if(ds.aud){const c=ds.aud,v=b.dataset.v;if(aud[c]===v)delete aud[c];else aud[c]=v;try{localStorage.setItem('qmslite-iatf',JSON.stringify(aud))}catch(e){}render();return}
+  if(ds.af){af=ds.af;render();return}
+  if(ds.scnx){scn=null;render();return}
+  if(ds.imp){$('#imp-file').click();return}
+  if(ds.ack){const r=S().defects.find(x=>x.id===ds.ack);if(r){const c=JSON.parse(JSON.stringify(r));c.critAck={at:new Date().toISOString(),by:myId};if(await put('defects',c))toast('치명불량을 조치 완료로 표시했어요')}return}
+  if(ds.pick){const box=b.closest('.chips'),inp=document.getElementById(box.dataset.form).elements.namedItem(box.dataset.name);inp.value=b.dataset.v;inp.dispatchEvent(new Event('input',{bubbles:true}));chips();return}
+  if(ds.step){const inp=b.parentElement.querySelector('input');inp.value=Math.max(0,(+inp.value||0)+ +ds.step);liveDefect();return}
+  if(ds.pf){pf=+ds.pf;render();return}
+  if(ds.del){const [c,id]=ds.del.split(':');del(c,id);return}
+  if(ds.edit){const [c,id]=ds.edit.split(':');edit(c,id);return}
+  if(ds.ch){selChar=ds.ch;return}
+  if(ds.exp){const d=today();if(ds.exp==='all'){const o={exportedAt:new Date().toISOString(),app:'QMS Lite',mode,collections:{}};COLS.forEach(c=>o.collections[c]=S()[c]);o.collections.settings=[Object.assign({id:'master'},M())];offer(`QMS_전체백업_${d}.json`,JSON.stringify(o,null,1))}else offer(`QMS_${EXP[ds.exp][0].replace(/[·\s]/g,'_')}_${d}.csv`,toCsv(ds.exp));return}
+  if(b.id==='t-act'&&lastDel){const {col,rec}=lastDel;lastDel=null;$('#toast').hidden=true;if(await put(col,rec))toast('되돌렸어요')}
+});
+$('#d-lf').addEventListener('change',e=>{lf=e.target.value;render()});
+function setMode(m,user){
+  if(m==='db'&&dbState==='none'){toast('이 브라우저에서는 저장소를 쓸 수 없어요. 사생활 보호 모드를 끄고 열어 주세요');return}
+  if(m===mode&&!user)return;
+  mode=m; if(user){emptyStart=false;try{localStorage.setItem('qmslite-mode',m)}catch(e){}}
+  clearForm('#f-claim','claim'); clearForm('#f-change','change'); valsFor=''; render();
+}
+function route(){
+  let t=location.hash.slice(1);
+  if(SCN[t]){applyScn(t);t=SCN[t].tab}else{t=({cpk:'spc',aql:'iqc','4m':'change'})[t]||t}
+  if(!['home','defect','spc','iqc','claim','change','iatf','data'].includes(t))t='home'; cur=t;
+  document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!=='t-'+t);
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  render(); window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+document.addEventListener('input',e=>{if(e.target.closest('form')&&e.target.closest('form').querySelector('.chips'))chips()});
+route();
+
+/* ---------- 브라우저 저장소 (localStorage) ---------- */
+function localDB(){
+  const K='qmslite-db-v1'; let st={};
+  const load=()=>{try{st=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){st={}}};
+  load();
+  const subs={}, on=(k,f)=>{(subs[k]=subs[k]||[]).push(f)};
+  const snap=c=>({docs:Object.entries(st[c]||{}).map(([id,d])=>({id,data:()=>d})),metadata:{fromCache:false}});
+  const dsnap=p=>{const [c,id]=p.split('/'),d=(st[c]||{})[id];return {exists:!!d,data:()=>d}};
+  const emit=k=>(subs[k]||[]).forEach(f=>{try{f(k[0]==='@'?dsnap(k.slice(1)):snap(k))}catch(e){}});
+  const emitAll=()=>Object.keys(subs).forEach(emit);
+  const write=(c,id,d)=>{const box=st[c]=st[c]||{},prev=box[id];if(d===undefined)delete box[id];else box[id]=d;
+    try{localStorage.setItem(K,JSON.stringify(st))}catch(e){if(prev===undefined)delete box[id];else box[id]=prev;const er=new Error('quota');er.code='quota_exceeded';throw er}};
+  addEventListener('storage',e=>{if(e.key===K){load();emitAll()}});
+  return {
+    collection:c=>({doc:id=>({set:async d=>{write(c,id,d);emit(c)},delete:async()=>{write(c,id,undefined);emit(c)}}),onSnapshot:f=>{on(c,f);setTimeout(()=>f(snap(c)),0)}}),
+    doc:p=>{const [c,id]=p.split('/');return {set:async d=>{write(c,id,d);emit('@'+p)},onSnapshot:f=>{on('@'+p,f);setTimeout(()=>f(dsnap(p)),0)}}},
+    restore:o=>{const n={};let cnt=0;
+      COLS.forEach(c=>{const arr=o&&o.collections&&o.collections[c];if(!Array.isArray(arr))return;st[c]=st[c]||{};arr.forEach(r=>{if(!r||typeof r!=='object'||!r.id||String(r.id).startsWith('demo-')||String(r.id).startsWith('scn-'))return;const d=Object.assign({},r);delete d.id;st[c][String(r.id)]=d;cnt++})});
+      const m=o&&o.collections&&Array.isArray(o.collections.settings)&&o.collections.settings[0];
+      if(m&&typeof m==='object'){const d=Object.assign({},m);delete d.id;st.settings=st.settings||{};st.settings.master=d}
+      try{localStorage.setItem(K,JSON.stringify(st))}catch(e){load();throw e}
+      emitAll();return cnt}
+  };
+}
+$('#imp-file').addEventListener('change',async e=>{
+  const file=e.target.files[0]; e.target.value=''; if(!file||!dbh)return;
+  try{const o=JSON.parse(await file.text());if(!o||!o.collections)throw 0;
+    const n=dbh.restore(o); if(mode!=='db')setMode('db',true); toast(`백업에서 ${nf(n)}건을 불러왔어요. 같은 기록은 백업 내용으로 바뀌어요`)}
+  catch(err){toast(err&&err.code==='quota_exceeded'?'저장 공간이 부족해 불러오지 못했어요':'QMS Lite 전체 백업(JSON) 파일이 아니에요')}
+});
+
+/* ---------- 저장소 연결 ---------- */
+async function connect(){
+  dbState='loading'; mode=(pref==='demo'||scn)?'demo':'db';
+  try{localStorage.setItem('qmslite-probe','1');localStorage.removeItem('qmslite-probe')}catch(e){dbState='none';mode='demo';render();return}
+  dbh=localDB(); myId='local';
+  dlc={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:/\.json$/.test(filename)?'application/json':'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},3000)}};
+  render();
+  const first=new Set();
+  const timer=setTimeout(()=>{if(first.size<COLS.length&&dbState==='loading'){dbState='slow';render()}},10000);
+  COLS.forEach(c=>{
+    try{dbh.collection(c).onSnapshot(snap=>{
+      D.db[c]=snap.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
+      if(!snap.metadata.fromCache&&!first.has(c)){first.add(c);if(first.size===COLS.length){clearTimeout(timer);dbState='ready';
+        if(!pref&&!COLS.some(k=>D.db[k].length)){emptyStart=true;mode='demo'}}}
+      schedule();
+    },err=>{clearTimeout(timer);if(dbState!=='ready')dbState='error';if(err&&err.code==='revoked')canWrite=false;schedule()})}catch(e){dbState='error';schedule()}
+  });
+  try{dbh.doc('settings/master').onSnapshot(snap=>{D.db.master=snap.exists?Object.assign({},snap.data()):{};schedule()},()=>{})}catch(e){}
+}
+connect();
+}
+</script>
+</body>
+</html>

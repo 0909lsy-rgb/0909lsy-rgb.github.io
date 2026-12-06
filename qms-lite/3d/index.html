@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>커넥터 공정 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 면접에서 노트북·폰으로 보여주는 공정 해설 도구
+   IDEA 공장 라인 축소 모형: 코일이 들어가 커넥터 릴이 나오는 한 줄의 컨베이어
+   PICTURE 7개 설비가 놓인 3D 라인, 그 위를 흐르는 부품이 공정마다 모양을 바꿈
+   COLOUR 콘크리트 바닥 흰색 계열, 잉크 흑회색, 동(copper) 주색, 금 도금 보조, 불량 빨강
+   TYPE IBM Plex Sans KR 700 + 400
+   LAYOUT 노트북: 3D 62% + 우측 공정 패널 / 폰: 제목, 3D, 공정 칩, 패널 순 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#121518);--ink:light-dark(#16181b,#eceeef);--mut:light-dark(#596068,#a4acb3);--card:light-dark(#ffffff,#1b1f23);--line:light-dark(#dcdeda,#2d3338);--floor:light-dark(#e6e7e2,#1d2226);--cu:light-dark(#b0532a,#e58a5a);--au:light-dark(#a87a06,#e6b740);--bad:light-dark(#c62828,#ff6b5e);--ok:light-dark(#2f6f4f,#6fcf97)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+header.band{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between;padding-bottom:14px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance;font-weight:700}
+.sub{margin:8px 0 0;color:var(--mut);max-width:60ch}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{font:600 15px/1 inherit;font-family:inherit;border:0;background:none;color:var(--mut);padding:0 18px;min-height:44px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:20px;padding:0 max(4vw,16px) 20px;align-items:start}
+.left{display:grid;gap:12px}
+.view{position:relative;height:min(64vh,600px);min-height:360px;border-radius:14px;overflow:hidden;background:var(--floor);border:1px solid var(--line);touch-action:none;cursor:grab}
+.view canvas{display:block;width:100%;height:100%}
+.lab{position:absolute;left:0;top:0;transform:translate(-50%,-100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;pointer-events:auto;box-shadow:0 1px 2px #0002}
+.lab b{color:var(--cu);margin-right:5px}
+.lab.on{background:var(--cu);color:#fff;border-color:var(--cu)}.lab.on b{color:#fff}
+.tools{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+.tools button{font:600 14px "IBM Plex Sans KR",sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.hint{position:absolute;left:12px;bottom:12px;font-size:13px;color:var(--mut);background:color-mix(in srgb,var(--card) 80%,transparent);padding:4px 8px;border-radius:6px}
+.fail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mut)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chip{flex:none;font:600 14px "IBM Plex Sans KR",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip span{color:var(--cu);font-variant-numeric:tabular-nums}
+.chip[aria-current=true]{border-color:var(--cu);box-shadow:inset 0 0 0 1px var(--cu)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.ph{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.step{color:var(--cu);font-weight:700;font-size:14px}
+.panel h2{margin:2px 0 0;font-size:26px;line-height:1.15;letter-spacing:-.01em}
+.nav{display:flex;gap:6px}
+.nav button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.panel p{margin:0}
+.note{border-left:3px solid var(--cu);padding:2px 0 2px 12px;font-size:15px}
+.tag{font-size:13px;font-weight:700;color:var(--mut);margin:0 0 6px}
+.ctq{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.ctq li{font-size:14px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--cu) 12%,var(--card));border:1px solid color-mix(in srgb,var(--cu) 35%,transparent)}
+.lst{margin:0;padding-left:18px;font-size:15px}
+.lst li{margin:2px 0}
+.lst.bad li::marker{color:var(--bad)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.fig{border-top:2px solid var(--ink);padding-top:6px}
+.fig b{display:block;font-size:clamp(20px,2.4vw,26px);line-height:1.1;white-space:nowrap}
+.fig span{display:block;font-size:13px;color:var(--mut)}
+.fig i{font-style:normal;font-size:13px;color:var(--cu)}
+.dist svg{width:100%;height:auto;display:block}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}
+.leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:0 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font:600 15px "IBM Plex Sans KR",sans-serif;cursor:pointer;text-decoration:none}
+.btn[aria-disabled=true]{background:color-mix(in srgb,var(--ink) 14%,var(--card));color:var(--ink);border:1px dashed var(--mut)}
+.qmsg{font-size:13px;color:var(--mut)}
+footer.band{color:var(--mut);font-size:13px;padding-top:4px;display:grid;gap:4px}
+footer a{color:inherit}
+.spec{width:100%;border-collapse:collapse;font-size:14px}
+.spec th{text-align:left;font-weight:600;padding:6px 10px 6px 0;vertical-align:top;white-space:nowrap;color:var(--mut);width:1%}
+.spec td{padding:6px 0;border-bottom:1px solid var(--line)}
+.spec tr:first-child td{border-top:1px solid var(--line)}.spec tr:first-child th{border-top:1px solid var(--line)}
+.spec th{border-bottom:1px solid var(--line)}
+.sr{display:block;font-size:13px;color:var(--cu);text-decoration:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.prod{position:absolute;left:12px;top:12px;max-width:min(260px,60%);background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;pointer-events:none}
+.prod .pk{margin:0;color:var(--mut);font-weight:600}
+.prod b{display:block;font-size:24px;line-height:1.1;color:var(--cu)}
+.prod span{display:block;margin:2px 0 4px}
+.prod ul{margin:0;padding-left:16px}
+.srcs{margin:0;padding-left:18px;columns:2 18em}
+.srcs li{break-inside:avoid}
+.probe{position:absolute;width:0;height:0;overflow:hidden;background:var(--floor);color:var(--cu)}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.view{height:52vh;min-height:320px}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.prod{max-width:58%;padding:8px 10px}.prod ul{display:none}.spec th{white-space:normal;width:7em}header.band{display:grid}.seg{width:100%}.seg button{flex:1;padding:0 8px}.panel{padding:16px}.panel h2{font-size:23px}.hint{display:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div>
+    <h1>커넥터 한 개가 지나는 7개 공정</h1>
+    <p class="sub">공개 카탈로그의 실제 제품 두 개(핸드셋 BM28, 자동차 GT50)를 따라 동합금 코일이 커넥터 릴이 되기까지. 설비나 이름표를 누르면 그 공정에서 지켜야 할 숫자가 열립니다.</p>
+  </div>
+  <div class="seg" role="group" aria-label="제품 트랙">
+    <button id="tr-hs" aria-pressed="true">핸드셋 · 미세 피치</button>
+    <button id="tr-au" aria-pressed="false">자동차 · IATF 16949</button>
+  </div>
+</header>
+
+<main class="stage">
+  <div class="left">
+    <div class="view" id="view">
+      <div class="prod" id="prod"></div>
+      <div class="hint">드래그로 회전, 휠·핀치로 확대</div>
+      <div class="tools"><button id="tour">자동 투어</button><button id="all">전체 보기</button></div>
+    </div>
+    <div class="chips" id="chips" role="tablist" aria-label="공정 목록"></div>
+  </div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+</main>
+
+<footer class="band">
+  <div>공정 흐름과 설비 그래픽은 일반적인 커넥터 공정을 바탕으로 한 모형입니다. 제품 사양은 히로세 공개 카탈로그 값이고, 설비 파라미터(프레스 속도, 사출 온도 등)는 업계 공개 자료의 일반값입니다. 실제 시흥 공장의 설비·조건은 공개되지 않았습니다. 브랜드 로고는 쓰지 않았습니다.</div>
+  <p class="tag" style="margin-top:8px">출처</p>
+  <ol class="srcs" id="srcs"></ol>
+</footer>
+<div class="probe" id="probe"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+// 품질툴(QMS Lite). 버튼은 QT_URL#cpk-bm28 / #cpk-gt50 / #4m-bm28 / #4m-gt50 / #aql-bm28 / #aql-gt50 / #iatf-incoming / #iatf-assembly 로 엽니다
+const QT_URL = '../';  // QMS Lite가 이 폴더의 상위(qms-lite/)에 있음
+const QH={cpk:'이 제품 단자 피치 25군의 관리도와 Cpk·Ppk가 바로 계산돼 있습니다.','4m':'변경점 등록 양식이 이 공정 사례로 채워져 있습니다.',aql:'출하 로트의 시료 수와 합격 판정 개수가 바로 계산돼 있습니다.',iatf:'이 공정에 해당하는 IATF 16949 심사 질문이 열립니다.'};
+
+const SRC={
+ bm:['BM28 카탈로그','https://www.mouser.lt/pdfDocs/BM28_Catalog_en_BM28_CAT.pdf'],
+ gt:['GT50 카탈로그','https://www.mouser.com/pdfDocs/GT50_Catalog_en_GT50_CAT.pdf'],
+ g8:['GT8E 카탈로그','https://www.mouser.com/datasheet/3/731/1/GT8E_Catalog_D49379_en.pdf'],
+ dp:['히로세 개발·생산 소개','https://www.hirose.com/corporate/en/about/dev_pro/'],
+ qa:['히로세 품질보증 소개','https://www.hirose.com/en/product/pr/Quality_Assurance/'],
+ lcp:['LCP 사출 가이드 (Fictiv)','https://www.fictiv.com/articles/lcp-injection-molding'],
+ pr:['고속 프레스 업계 자료 (ITES)','https://global.iteschina.com/ru/news/details/2780'],
+ die:['금형 업계 자료 (Fecision)','https://fecision.com/?p=7263'],
+ au:['금도금 두께 가이드 (APT)','https://advancedplatingtech.com/?p=4966'],
+ rep:['감사보고서 FY25',''],
+ cs:['비용절감 문서','https://claude.ai/artifact/YAoeoGxRcj3WHC6npq2AYq']
+};
+const PROD={
+ hs:{name:'BM28',what:'0.35mm 피치 보드투보드 / 보드투FPC',specs:['피치 0.35mm','적층 높이 0.6mm','파워 5A · 시그널 0.3A','LCP + 동합금 Au 0.05µm'],src:'bm'},
+ au:{name:'GT50',what:'1.0mm 피치 차량 내부 와이어투보드',specs:['피치 1.0mm','−40~+125℃','락 강도 25N 이상','열충격 1,000사이클'],src:'gt'}
+};
+const S = [
+ {id:'incoming',n:'원재료 입고',d:'동합금 코일과 엔지니어링 수지를 받아 수입검사 후 라인에 투입합니다. 로트 추적은 여기서 시작됩니다.',
+  co:[{v:'1,764억',l:'원재료·상품 매입 (FY25)',s:'rep'},{v:'+32%',l:'원재료 재고 201→265억',s:'rep'}],
+  hs:{note:'BM28 카탈로그의 재질은 절연체 LCP(흑색, UL94V-0), 접점 동합금 금도금입니다. 할로겐 프리를 내세우므로 수지 COA에서 Br·Cl 함량까지 확인해야 합니다.',
+   spec:[['절연체','LCP 흑색 UL94V-0','bm'],['접점 재질','동합금 + 금도금','bm'],['할로겐 프리','Br·Cl 각 900ppm 이하, 합 1,500ppm 이하','bm'],['LCP 건조','150℃ 4~6시간, 수분 0.01% 미만','lcp']],
+   ctq:['판두께 공차','인장강도·경도','LCP 수분율','Br·Cl 함량'],fail:['판두께 편차 → 0.35mm 피치 단자 폭 드리프트','LCP 미건조 → 블리스터·보이드','코일 산화·지문 → 도금 밀착 불량'],ctrl:['밀시트(COA) 대조','판두께 측정','수지 건조 이력 기록','선입선출·로트 추적']},
+  au:{note:'GT50은 헤더 단자 황동, 크림프 단자 동합금, 소켓 하우징 PBT, 헤더 하우징 LCP로 재료가 넷입니다. 자동차용은 재료·공급사 변경이 곧 고객 승인(PPAP) 대상입니다.',
+   spec:[['헤더 단자','황동, 접점·SMT 리드 금도금','gt'],['크림프 단자','동합금, 접점부 금도금','gt'],['하우징','소켓 PBT / 헤더 LCP, UL94V-0','gt'],['GT8E 단자','암 인청동 / 수 황동, 주석 또는 금','g8']],
+   ctq:['재질 성분·도전율','판두께·폭','수지 난연 등급','IMDS 등록'],fail:['재질 혼입 (황동↔인청동)','PBT 흡습 → 치수 변화','공급사 무통보 변경'],ctrl:['IATF 8.4 외부 공급자 관리','공급사 변경 통보 계약','수입검사 샘플링','부적합 로트 격리'],tool:{k:'iatf',l:'IATF 심사 항목 (8.4)'}}},
+ {id:'press',n:'프레스 단자',d:'순차이송 금형이 코일을 한 스텝씩 보내며 펀칭·굽힘을 반복해 단자를 만듭니다. 단자는 캐리어 띠에 붙은 채 다음 공정으로 갑니다.',
+  co:[{v:'286억',l:'금형 상각 / 년',s:'rep'},{v:'10.4억',l:'금형 수명 10% 연장 시 연 절감',s:'cs'}],
+  hs:{note:'BM28은 한 커넥터에 0.3A 시그널 단자와 5A 파워 단자가 같이 들어갑니다. 형상이 다른 단자 두 종을 0.35mm 간격에 맞춰 찍어야 하므로 µm 단위 관리가 필요합니다.',
+   spec:[['피치','0.35mm','bm'],['단자 종류','시그널 0.3A + 파워 5A','bm'],['고속 프레스','2,500 SPM 이상급 (정밀기)','pr'],['치수·버','공차 ±0.003mm, 버 3µm 이하','pr'],['금형 수명','5억 타 이상 (공구강)','die']],
+   ctq:['단자 폭·피치','버 높이','접점 스프링 높이','평탄도'],fail:['펀치 마모 → 치수 드리프트·버 증가','고속 타발 스프링백 → 접점 높이 산포','슬러그 부상 → 찍힘','이송 미스 → 피치 불량'],ctrl:['초·중·종물 치수 검사','비전 측정 → Cpk ≥ 1.33','하사점 보정·금형 타수 관리','슬러그 감지 센서'],tool:{k:'cpk',l:'Cpk 계산'}},
+  au:{note:'GT50은 피치 1.0mm에 공차 ±0.05mm, 28AWG 전선을 크림프합니다. 크림프부 치수가 케이블 유지력 12N과 진동 중 순단 여부를 정합니다.',
+   spec:[['피치','1.0mm ±0.05','gt'],['적용 전선','28AWG, 피복 외경 φ0.7~0.8mm','gt'],['케이블 유지력','12N (실측값)','gt'],['GT8E 전선','20~22AWG / 24~28AWG','g8']],
+   ctq:['크림프 높이·폭','접점 스프링 접압','특별특성 치수','버 방향'],fail:['크림프 높이 불량 → 전선 빠짐','접압 부족 → 진동 순단','버 → 전선 피복 손상'],ctrl:['특별특성 SPC 관리도','PPAP 공정능력 Ppk ≥ 1.67','금형 변경 4M 신고','MSA (Gage R&R)'],tool:{k:'cpk',l:'Cpk 계산'}}},
+ {id:'molding',n:'사출 하우징',d:'단자를 금형에 넣고 수지를 쏴 하우징과 일체로 만드는 인서트 성형, 또는 하우징만 따로 사출합니다.',
+  co:[],
+  hs:{note:'BM28은 결합 높이가 0.6mm라 하우징 벽이 극박입니다. LCP는 흐름 방향 수축이 거의 0, 직각 방향이 0.7%라서 휨이 방향성을 띱니다. 고객 리플로 조건(피크 250℃, 2회)을 견뎌야 합니다.',
+   spec:[['결합 높이','0.6mm','bm'],['LCP 사출','실린더 285~295℃, 금형 80~120℃','lcp'],['충전 시간','0.2~0.3초','lcp'],['수축률','흐름 0 / 직각 0.7%','lcp'],['리플로','피크 250℃, 220℃ 이상 60초 이내, 2회','bm']],
+   ctq:['휨(warpage)','박육부 충진','캐비티별 치수','리플로 후 블리스터'],fail:['조기 결정화 → 미성형','웰드라인 → 강도 저하','이방성 수축 → 휨','수분 → 블리스터'],ctrl:['수지 건조 이력','금형 온도·사출압 모니터링','캐비티별 샘플링','리플로 2회 후 외관 확인']},
+  au:{note:'GT50은 소켓을 PBT, 헤더를 LCP로 나눠 씁니다. 락 레버와 불완전 감합 방지 구조가 하우징에 들어가고, 125℃ 1,000시간을 버텨야 합니다.',
+   spec:[['소켓 하우징','PBT 흑색 UL94V-0','gt'],['헤더 하우징','LCP 흑색 UL94V-0','gt'],['내열','125℃ 1,000시간','gt'],['구조','락 레버 + 불완전 감합 방지 + 스태빌라이저','gt']],
+   ctq:['락 레버 강도','감합 치수','흡습 치수 변화','난연 등급'],fail:['락 레버 크랙','PBT 흡습 → 감합력 변화','버 → 감합 불량'],ctrl:['공정 파라미터 이력 저장','캐비티 식별 각인','신규 금형 PPAP','재생재 혼입 금지']}},
+ {id:'plating',n:'도금',d:'릴투릴 연속 도금. 탈지·산세 뒤 니켈 하지를 깔고, 접점부에만 금을, 납땜부에는 주석을 선택 도금합니다. 채용공고의 품질 직무가 바로 이 공정입니다.',
+  co:[{v:'−12.5%',l:'금 사용량 (σ 0.030→0.020 시나리오)',s:'cs'},{v:'13.6억',l:'금 타깃 순효과 / 년 (자동차·산업 0.2µm급 가정, K 30배)',s:'cs'}],
+  dist:true,
+  hs:{note:'BM28 카탈로그 품번 (51)/(53)의 금 두께는 0.05µm, 플래시 수준입니다. 삽발 10회짜리라 얇은 금으로 충분하지만, 플래시 금은 다공성이 커서 니켈 하지가 부식을 막는 마지막 방어선입니다.',
+   spec:[['금 두께','0.05µm (품번 51·53)','bm'],['삽발 내구','10회','bm'],['니켈 하지','1.25µm 이상 권장 (업계)','au'],['플래시 금','0.25µm 미만은 미세 기공 다수','au'],['두께 측정','XRF 인라인 측정','au']],
+   ctq:['Au 두께 (XRF)','Ni 하지 두께','금 도금 위치','솔더 젖음성'],fail:['Ni 하지 부족 + 플래시 금 → 기공 부식','금 번짐 → 납땜 불량','두께 미달 → 접촉저항 70mΩ 초과','들뜸·변색'],ctrl:['XRF 두께 SPC','도금액 분석 (농도·pH·온도)','전류밀도·라인 속도','4M 변경 체크'],tool:{k:'4m',l:'4M 변경 체크'}},
+  au:{note:'GT50 헤더 단자는 접점부와 SMT 리드에 금, 리텐션 탭에 주석입니다. 한 띠 위에서 금·주석 선택도금 경계가 생기므로 위치 관리가 CTQ입니다. GT8E는 주석·금 두 가지 사양을 고릅니다.',
+   spec:[['GT50 헤더','접점·SMT 리드 금 / 탭 주석','gt'],['GT50 크림프','접점부 금도금','gt'],['GT8E','주석 또는 금 (접점 금 + 실장부 주석)','g8'],['진동 기준','5~600Hz 8시간, 1µs 순단 없음','gt']],
+   ctq:['금·주석 경계 위치','Au 두께','Sn 두께','밀착성 (굽힘 시험)'],fail:['진동 미세마모(fretting) → 주석 산화막 → 순단','주석 위스커','경계부 번짐','밀착 불량'],ctrl:['도금액 변경 시 PPAP 재승인','밀착성·내식성 정기 시험','4M 변경 체크','라인 정지 이력 관리'],tool:{k:'4m',l:'4M 변경 체크'}}},
+ {id:'assembly',n:'조립',d:'하우징에 단자를 압입하거나 메탈 부품을 결합하고, 캐리어를 잘라 낱개로 만듭니다. 핸드셋용은 바로 엠보싱 테이프 릴에 담습니다.',
+  co:[],
+  hs:{note:'BM28 카탈로그는 고객 기판 휨을 0.02mm 이하, 메탈 마스크를 0.08mm로 권장합니다. 고객 쪽이 이만큼 정밀하니 커넥터 리드 높이 차(코플라나리티)도 같은 수준으로 맞춰야 실장 불량이 안 납니다.',
+   spec:[['고객 기판 휨','0.02mm 이하 권장','bm'],['메탈 마스크','0.08mm 두께','bm'],['단자 구성','시그널 + 파워 혼재','bm'],['총 전류','전 핀 합계 10A 이하','bm']],
+   ctq:['코플라나리티','압입 깊이','파워 단자 위치','테이핑 방향'],fail:['단자 들뜸 → 미납땜','파워·시그널 단자 오삽','캐리어 절단 버','릴 포켓 뒤집힘'],ctrl:['압입 하중 모니터링','비전 위치 검사','포카요케 (오삽 방지)','릴 라벨·로트 연계']},
+  au:{note:'GT50은 락 강도 25N 이상을 보증하고 PCB 박리강도 25N, 케이블 유지력 12N(실측)을 표기합니다. 누락 하나가 차량 불량이 되므로 100% 검사가 기본입니다.',
+   spec:[['락 강도','25N 이상 (보증값)','gt'],['PCB 박리강도','25N (실측값)','gt'],['케이블 유지력','12N (실측값)','gt'],['오삽 방지','GT8E: 오삽입·비틀림 방지 설계','g8']],
+   ctq:['단자 유지력','락 체결','핀 배열','리텐션 탭 납땜부'],fail:['단자 미삽입','락 미체결 → 반감합','리텐션 탭 변형'],ctrl:['100% 통전·배열 검사','작업표준서·작업자 자격','에러 프루핑 검증','이상 시 반응계획'],tool:{k:'iatf',l:'IATF 심사 항목'}}},
+ {id:'inspection',n:'검사',d:'비전 장비로 외관·치수를 전수 보고, 출하 로트는 샘플링 검사로 판정합니다. 카탈로그 성능표의 시험이 곧 신뢰성 시험 항목입니다.',
+  co:[{v:'18.7억',l:'COPQ 20% 감축 시 연 절감',s:'cs'},{v:'3.3억',l:'AQL 샘플링 전환 연 절감',s:'cs'},{v:'ISO/IEC 17025',l:'일본 최초 커넥터 시험소 인증 (이치노세키)',s:'qa'}],
+  hs:{note:'BM28 성능표: 열 사이클은 −55↔85℃ 5회, 습도는 40℃ 96시간입니다. 소비자 기기라 시험 강도는 자동차보다 훨씬 낮고, 대신 접촉저항 한계가 촘촘합니다.',
+   spec:[['접촉저항','시그널 70mΩ / 파워 15mΩ 이하','bm'],['10회 삽발 후','100mΩ / 30mΩ 이하','bm'],['절연·내전압','1,000MΩ 이상 / 150V AC 1분','bm'],['진동','10~55Hz, 0.75mm, 1µs 순단 없음','bm'],['충격','450m/s², 11ms','bm'],['열 사이클','−55↔+85℃, 5사이클','bm']],
+   ctq:['외관 (찍힘·이물)','코플라나리티','접촉저항','삽발 내구'],fail:['과검 (양품 불합격)','미검 (불량 유출)','측정기 산포','한도견본 해석 차이'],ctrl:['비전 전수 + 출하 AQL','한도견본 관리','검사원 판정 교육','고객 불량 8D'],tool:{k:'aql',l:'AQL 샘플링'}},
+  au:{note:'GT50 성능표: 열충격 −40↔125℃ 1,000사이클, 내열·내한 각 1,000시간, 진동 8시간입니다. 같은 "열 시험"이라도 핸드셋 5사이클과 200배 차이가 납니다.',
+   spec:[['접촉저항','30mΩ 이하 (시험 후 50mΩ)','gt'],['절연·내전압','500MΩ 이상 / 300V AC 1분','gt'],['진동','5~600Hz, 73m/s², 3방향 8시간','gt'],['충격','500m/s², 3축 각 10회','gt'],['열충격','−40↔+125℃, 1,000사이클','gt'],['내열·내한','125℃ / −40℃ 각 1,000시간','gt']],
+   ctq:['접촉저항 변화','절연저항·내전압','진동 중 순단','락 강도'],fail:['열충격 후 접촉저항 상승','진동 순단','락 강도 저하'],ctrl:['신뢰성 시험 주기 계획','이상 시 출하 보류','MSA','레이아웃 검사 (연 1회)'],tool:{k:'aql',l:'AQL 샘플링'}}},
+ {id:'shipping',n:'출하',d:'로트 라벨을 붙여 포장하고 출하합니다. 매출의 54%는 국내, 38%는 일본 본사로 갑니다.',
+  co:[{v:'6,236억',l:'매출 (FY25, 별도)',s:'rep'},{v:'54 : 38 : 7',l:'한국 : 일본 : 베트남 비중 (%)',s:'rep'}],
+  hs:{note:'릴 단위로 고객 SMT 라인에 바로 들어갑니다. 카탈로그는 보관 −10~+60℃, 세척 비권장을 명시하므로 포장·보관 조건도 품질 항목입니다.',
+   spec:[['보관 온도','−10~+60℃','bm'],['사용 온도','−55~+85℃ (발열 포함)','bm'],['세척','비권장','bm']],
+   ctq:['수량·라벨','릴 감김 방향','포장 손상','방습'],fail:['라벨 혼입','수량 부족','운송 중 변형'],ctrl:['선입선출','로트 추적','출하 성적서','클레임 응답']},
+  au:{note:'GT50 카탈로그에는 "자동차 등 고신뢰 용도는 사전 검토 후 신뢰성을 보증한다"는 문구가 있습니다. 고객 승인(PPAP)된 상태로만 출하합니다.',
+   spec:[['보관','−10~+60℃, 86%RH 이하','gt'],['고신뢰 용도','히로세 사전 검토 후 보증','gt'],['생산 체계','일본 공장이 설비 완성 → 거점 배포','dp']],
+   ctq:['PPAP 승인 상태','고객 라벨 규격','포장 사양','추적성'],fail:['라벨 혼입','미승인 사양 출하','운송 중 변형'],ctrl:['CSR 준수 점검','변경 시 고객 통보','안전재고·납기','8D 시정조치']}}
+];
+
+const $=s=>document.querySelector(s);
+const view=$('#view'),panel=$('#panel'),chips=$('#chips');
+let cur=3,track='hs',tourT=null;
+const XS=S.map((_,i)=>-18+i*6);
+
+$('#srcs').innerHTML=Object.entries(SRC).map(([k,[n,u]])=>`<li id="src-${k}">${u?`<a href="${u}">${n}</a>`:n}</li>`).join('');
+chips.innerHTML=S.map((s,i)=>`<button class="chip" role="tab" id="c-${s.id}" data-i="${i}"><span>${i+1}</span>${s.n}</button>`).join('');
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){stopTour();go(+b.dataset.i)}});
+
+function distSVG(){
+  const W=320,H=110,x0=.15,x1=.42,sx=v=>(v-x0)/(x1-x0)*W;
+  const curve=(m,sd)=>{let p='';for(let k=0;k<=80;k++){const v=x0+(x1-x0)*k/80,y=Math.exp(-((v-m)**2)/(2*sd*sd));p+=(k?'L':'M')+sx(v).toFixed(1)+','+(H-8-y*(H-22)).toFixed(1)}return p};
+  return `<div class="dist"><p class="tag">비용절감 문서의 시나리오: 산포를 줄여 평균을 내린다</p><p class="qmsg">금 하한 0.20µm 제품을 가정한 계산입니다. BM28처럼 0.05µm 플래시 사양에는 그대로 쓰지 않고, 금이 두꺼운 고내구 제품에 적용합니다.</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="금 두께 분포 비교"><line x1="0" x2="${W}" y1="${H-8}" y2="${H-8}" stroke="currentColor" opacity=".3"/><path d="${curve(.32,.03)}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="4 3"/><path d="${curve(.28,.02)}" fill="color-mix(in srgb,var(--au) 22%,transparent)" stroke="var(--au)" stroke-width="2.5"/><line x1="${sx(.2)}" x2="${sx(.2)}" y1="6" y2="${H-8}" stroke="var(--bad)" stroke-width="2"/></svg><div class="leg"><span><i style="background:var(--bad)"></i>LSL 0.20µm</span><span><i style="background:var(--mut)"></i>현재 μ 0.32 · σ 0.030</span><span><i style="background:var(--au)"></i>타깃 μ 0.28 · σ 0.020</span></div></div>`;
+}
+
+function render(){
+  const s=S[cur],t=s[track],tool=t.tool;
+  const qk=tool?(tool.k==='iatf'?'iatf-'+s.id:tool.k+'-'+(track==='hs'?'bm28':'gt50')):'';
+  const href=QT_URL&&tool?QT_URL+'#'+qk:'';
+  panel.innerHTML=`<div class="ph"><div><div class="step">${cur+1} / 7 · ${track==='hs'?'핸드셋':'자동차'}</div><h2>${s.n}</h2></div><div class="nav"><button id="pv" aria-label="이전 공정">‹</button><button id="nx" aria-label="다음 공정">›</button></div></div>
+  <p>${s.d}</p><p class="note">${t.note}</p>
+  <div><p class="tag">공개 사양 → 이 공정에서 지켜야 할 숫자</p><table class="spec"><tbody>${t.spec.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}<a href="#src-${r[2]}" class="sr">${SRC[r[2]][0]}</a></td></tr>`).join('')}</tbody></table></div>
+  <div><p class="tag">CTQ (핵심 품질특성)</p><ul class="ctq">${t.ctq.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div class="two"><div><p class="tag">주요 불량모드</p><ul class="lst bad">${t.fail.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div><p class="tag">관리 항목</p><ul class="lst">${t.ctrl.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
+  ${s.co.length?`<div><p class="tag">회사 수치와 연결</p><div class="figs">${s.co.map(f=>`<div class="fig"><b>${f.v}</b><span>${f.l}</span><i>${SRC[f.s][0]}</i></div>`).join('')}</div></div>`:''}
+  ${s.dist?distSVG():''}
+  ${tool?`<div><a class="btn" id="qt" ${href?`href="${href}"`:'href="#" aria-disabled="true"'}><span>품질툴: ${tool.l}</span><span>↗</span></a>${href?`<p class="qmsg">QMS Lite가 열리고, ${QH[tool.k]}</p>`:'<p class="qmsg" id="qm" hidden>품질툴 주소를 연결하면 이 버튼이 해당 기능을 바로 엽니다.</p>'}</div>`:''}`;
+  const P=PROD[track];$('#prod').innerHTML=`<p class="pk">${track==='hs'?'핸드셋':'자동차'} 대표 제품</p><b>${P.name}</b><span>${P.what}</span><ul>${P.specs.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  $('#pv').onclick=()=>{stopTour();go((cur+6)%7)};
+  $('#nx').onclick=()=>{stopTour();go((cur+1)%7)};
+  const q=$('#qt');if(q&&!href)q.onclick=e=>{e.preventDefault();$('#qm').hidden=false};
+  chips.querySelectorAll('.chip').forEach((c,i)=>c.setAttribute('aria-current',i===cur));
+  const c=$('#c-'+s.id);c&&c.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+
+function go(i,noHash){cur=i;render();if(G)G.focus(i);if(!noHash&&location.hash!=='#'+S[i].id)history.replaceState(null,'','#'+S[i].id)}
+function setTrack(t){track=t;$('#tr-hs').setAttribute('aria-pressed',t==='hs');$('#tr-au').setAttribute('aria-pressed',t==='au');render();if(G)G.track(t)}
+$('#tr-hs').onclick=()=>setTrack('hs');$('#tr-au').onclick=()=>setTrack('au');
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'){stopTour();go((cur+1)%7)}if(e.key==='ArrowLeft'){stopTour();go((cur+6)%7)}});
+function stopTour(){if(tourT){clearInterval(tourT);tourT=null;$('#tour').textContent='자동 투어'}}
+$('#tour').onclick=()=>{if(tourT){stopTour();return}$('#tour').textContent='투어 멈춤';go(0);tourT=setInterval(()=>go((cur+1)%7),7000)};
+$('#all').onclick=()=>{stopTour();G&&G.overview()};
+window.addEventListener('hashchange',()=>{const i=S.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,true)});
+
+// ---------- 3D ----------
+let G=null;
+function build3D(){
+  const T=window.THREE;
+  const canvas=document.createElement('canvas');view.prepend(canvas);
+  let R;try{R=new T.WebGLRenderer({canvas,antialias:true})}catch(e){throw e}
+  R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+  const sc=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.5,300);
+  sc.add(new T.HemisphereLight(0xffffff,0x8a8f94,.75));
+  const sun=new T.DirectionalLight(0xffffff,.85);sun.position.set(-14,26,16);sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,1024);Object.assign(sun.shadow.camera,{left:-26,right:26,top:12,bottom:-12,near:1,far:80});sc.add(sun);
+  const M={};const mat=(c,o={})=>M[c+JSON.stringify(o)]||(M[c+JSON.stringify(o)]=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.1},o)));
+  const CU=mat(0xc06a3a,{metalness:.6,roughness:.35}),AU=mat(0xe0b03a,{metalness:.8,roughness:.25}),NI=mat(0xb9bec4,{metalness:.7,roughness:.3});
+  const STEEL=mat(0x7d8892,{metalness:.4,roughness:.5}),BODY=mat(0xdfe3e6),DARK=mat(0x33383e),ACC=mat(0xb0532a);
+  function box(w,h,d,m,x,y,z,p){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(p||sc).add(o);return o}
+  function cyl(r1,r2,h,m,x,y,z,p,seg=24){const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(p||sc).add(o);return o}
+  const floor=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:0xe6e7e2,roughness:1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;sc.add(floor);
+  // conveyor
+  box(46,.5,1.6,DARK,0,.55,1.6);box(46,.06,1.4,mat(0x4a5057),0,.83,1.6);
+  for(let x=-22;x<=22;x+=3){box(.2,.55,.2,STEEL,x,.27,1);box(.2,.55,.2,STEEL,x,.27,2.2)}
+  const pads=[],hits=[],anim=[];
+  const PAD=mat(0xd2d4cf),PADON=mat(0xb0532a,{roughness:.8});
+  S.forEach((s,i)=>{
+    const g=new T.Group();g.position.x=XS[i];sc.add(g);
+    pads.push(box(5.4,.04,6.4,PAD,XS[i],.02,0));
+    const h=new T.Mesh(new T.BoxGeometry(5.4,5,4),new T.MeshBasicMaterial({visible:false}));h.position.set(XS[i],2.5,-1.2);h.userData.i=i;sc.add(h);hits.push(h);
+    if(i===0){ // coil + resin bags
+      const coil=new T.Mesh(new T.TorusGeometry(1.05,.42,16,40),CU);coil.position.set(-.6,1.9,-1.6);coil.castShadow=true;g.add(coil);anim.push(t=>coil.rotation.z=-t*.6);
+      box(.3,1.6,.3,STEEL,-.6,.8,-1.6,g);box(2.2,.2,1.2,STEEL,-.6,.1,-1.6,g);
+      for(let k=0;k<3;k++)box(.9,.55,.7,mat(0x8fa3b5),1.4,.3+k*.56,-1.4,g);
+      box(1.4,.18,1.4,mat(0xa57d52),1.4,.05,-1.4,g);
+    }
+    if(i===1){ // press
+      box(3,.8,2.4,BODY,0,.4,-1.4,g);box(.8,3.6,1.2,BODY,0,2.2,-2.2,g);box(3,1,2.2,BODY,0,4.2,-1.4,g);
+      const ram=box(1.6,.9,1.4,ACC,0,3.2,-1.2,g);box(1.8,.3,1.6,STEEL,0,.95,-1.2,g);
+      anim.push(t=>ram.position.y=2.6+Math.abs(Math.sin(t*4))*.7);
+    }
+    if(i===2){ // injection
+      box(4.4,1.2,1.8,BODY,0,.6,-1.6,g);cyl(.35,.35,3,STEEL,.6,1.6,-1.6,g).rotation.z=Math.PI/2;
+      cyl(.7,.2,1.1,mat(0x5b6b7a),1.3,2.5,-1.6,g);box(1.4,2.2,2,BODY,-1.6,2.3,-1.6,g);box(.25,1.6,1.6,DARK,-.8,2.1,-1.6,g);
+      const pl=box(.3,1.6,1.6,ACC,-.5,2.1,-1.6,g);anim.push(t=>pl.position.x=-.5+Math.max(0,Math.sin(t*1.5))*.35);
+    }
+    if(i===3){ // plating tanks
+      const liq=[0x9fb4c0,0x7ea9a3,0x9a9fa5,0xe0b03a,0xc9ccd0];
+      liq.forEach((c,k)=>{const x=-2+k*1;box(.9,1.3,2.2,mat(0x4d6a85,{roughness:.4}),x,.65,-1.4,g);box(.8,.06,2.05,mat(c,{metalness:c===0xe0b03a?.8:.3,roughness:.2,emissive:c,emissiveIntensity:.08}),x,1.31,-1.4,g)});
+      [-2.8,2.8].forEach((x,k)=>{const r=cyl(.8,.8,.25,STEEL,x,1.6,-.3,g);r.rotation.x=Math.PI/2;anim.push(t=>r.rotation.y=t*(k?1:-1))});
+      box(5.6,.04,.08,AU,0,1.6,-.3,g);
+    }
+    if(i===4){ // robot
+      cyl(.7,.8,.5,DARK,0,.25,-1.4,g);const a=new T.Group();a.position.set(0,.5,-1.4);g.add(a);
+      cyl(.25,.25,1.8,ACC,0,.9,0,a);const b=new T.Group();b.position.y=1.8;a.add(b);box(1.8,.35,.35,BODY,.8,0,0,b);cyl(.12,.12,.8,STEEL,1.6,-.4,0,b);
+      anim.push(t=>{a.rotation.y=Math.sin(t*1.2)*.9;b.rotation.z=Math.sin(t*2.4)*.15});
+      box(1.4,1,1.4,BODY,-1.8,.5,-1.6,g);
+    }
+    if(i===5){ // vision arch
+      box(.3,3,.3,BODY,-1.4,1.5,1.6,g);box(.3,3,.3,BODY,1.4,1.5,1.6,g);box(3.1,.4,.6,BODY,0,3,1.6,g);
+      box(.6,.6,.6,DARK,0,2.6,1.6,g);const ring=new T.Mesh(new T.TorusGeometry(.42,.06,8,24),mat(0x9fe8ff,{emissive:0x5fd0ff,emissiveIntensity:.8}));ring.position.set(0,2.25,1.6);ring.rotation.x=Math.PI/2;g.add(ring);
+      anim.push(t=>ring.material.emissiveIntensity=.5+.5*Math.abs(Math.sin(t*3)));
+      box(1.6,1.4,1.2,BODY,0,.7,-1.6,g);box(1.2,.8,.06,mat(0x1c2a33,{emissive:0x1e5a4a,emissiveIntensity:.6}),0,1.1,-.98,g);
+    }
+    if(i===6){ // boxes + reels
+      for(let k=0;k<6;k++)box(.9,.7,.9,mat(0xb98b56),-1.4+(k%3)*1,.35+Math.floor(k/3)*.72,-1.6,g);
+      for(let k=0;k<3;k++){const r=cyl(.7,.7,.12,mat(0x2f5d8a),1.6,.06+k*.14,-1.4,g);}
+      box(2.6,.18,1.4,mat(0xa57d52),-.4,.05,-1.6,g);
+    }
+  });
+  // products on the belt
+  const HS=mat(0x2b2d31),HA=mat(0xcfc6b2),SHL=mat(0xa7adb3,{metalness:.7,roughness:.3}),CB=mat(0xb98b56);
+  const toks=[];
+  for(let n=0;n<15;n++){
+    const g=new T.Group();sc.add(g);
+    const plate=box(.9,.05,.5,CU,0,0,0,g);
+    const pins=[];for(let k=0;k<5;k++){const p=new T.Group();g.add(p);box(.08,.05,.5,CU,0,0,0,p);const tip=box(.085,.06,.14,CU,0,.01,-.2,p);p.position.x=-.32+k*.16;pins.push({p,tip})}
+    const hous=box(.95,.28,.36,HS,0,.16,.05,g);const shell=box(1.02,.06,.42,SHL,0,.33,.05,g);const crt=box(.8,.6,.8,CB,0,.3,0,g);
+    toks.push({g,plate,pins,hous,shell,crt,x:-23+n*3.1});
+  }
+  function look(o){const st=XS.filter(x=>o.x>x+.3).length;
+    o.plate.visible=st<1;o.pins.forEach(q=>{q.p.visible=st>=1&&st<6;q.tip.material=st>=4?AU:CU});
+    o.hous.visible=st>=3&&st<6;o.shell.visible=st>=5&&st<6;o.crt.visible=st>=6;}
+  // labels
+  const labs=S.map((s,i)=>{const d=document.createElement('div');d.className='lab';d.innerHTML=`<b>${i+1}</b>${s.n}`;d.onclick=e=>{e.stopPropagation();stopTour();go(i)};view.appendChild(d);return d});
+  // camera control
+  const tgt=new T.Vector3(),goalT=new T.Vector3();let th=.35,ph=1.0,rad=14,goalR=14,goalTh=.35;
+  function fitR(){const a=view.clientWidth/view.clientHeight;const hf=Math.atan(Math.tan(cam.fov*Math.PI/360)*a);return Math.min(70,24/Math.tan(hf))}
+  const api={focus(i){goalT.set(XS[i],1.2,-.4);goalR=view.clientWidth<600?16:13;pads.forEach((p,k)=>p.material=k===i?PADON:PAD);labs.forEach((l,k)=>l.classList.toggle('on',k===i))},
+    overview(){goalT.set(0,1,0);goalR=fitR();goalTh=0},
+    track(t){const hm=t==='au'?HA:HS;toks.forEach(o=>{o.hous.material=hm;o.g.scale.setScalar(t==='au'?1.35:1)})}};
+  let drag=null,pts=new Map(),pinch0=0,moved=0;
+  view.addEventListener('pointerdown',e=>{if(e.target.closest('button,.lab'))return;view.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;drag=[e.clientX,e.clientY];if(pts.size===2){const [a,b]=[...pts.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+  view.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch0){goalR=Math.min(80,Math.max(6,goalR*pinch0/d));rad=goalR}pinch0=d;moved=99;return}
+    const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);drag=[e.clientX,e.clientY];
+    if(moved>5){stopTour();th-=dx*.006;goalTh=th;ph=Math.min(1.35,Math.max(.3,ph-dy*.005))}});
+  const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);pinch0=0;
+    if(moved<=5&&pts.size===0){const r=view.getBoundingClientRect();const v=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);const rc=new T.Raycaster();rc.setFromCamera(v,cam);const h=rc.intersectObjects(hits)[0];if(h){stopTour();go(h.object.userData.i)}}};
+  view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
+  view.addEventListener('wheel',e=>{e.preventDefault();goalR=Math.min(80,Math.max(6,goalR*(1+Math.sign(e.deltaY)*.12)))},{passive:false});
+  // theme colours
+  const probe=$('#probe');
+  function theme(){const cs=getComputedStyle(probe);floor.material.color.setStyle(cs.backgroundColor);sc.background=new T.Color().setStyle(cs.backgroundColor);
+    const dark=getComputedStyle(document.body).color.match(/\d+/)[0]>128;PAD.color.set(dark?0x2a3035:0xd2d4cf);sc.fog=new T.Fog(sc.background,60,140)}
+  theme();new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+  function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  const ro=new ResizeObserver(size);ro.observe(view);size();
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const v3=new T.Vector3();let last=performance.now(),t=0;
+  function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!still)t+=dt;
+    tgt.lerp(goalT,.08);rad+=(goalR-rad)*.08;th+=(goalTh-th)*.05;
+    cam.position.set(tgt.x+rad*Math.sin(ph)*Math.sin(th),tgt.y+rad*Math.cos(ph),tgt.z+rad*Math.sin(ph)*Math.cos(th));cam.lookAt(tgt);
+    anim.forEach(f=>f(t));
+    toks.forEach(o=>{if(!still){o.x+=dt*1.1;if(o.x>23.5)o.x-=46.5}o.g.position.set(o.x,.92,1.6);look(o)});
+    R.render(sc,cam);
+    const W=view.clientWidth,H=view.clientHeight;
+    labs.forEach((l,i)=>{v3.set(XS[i],i===5?3.6:4.9,-1.2).project(cam);const vis=v3.z<1&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1;l.style.display=vis?'':'none';if(vis)l.style.transform=`translate(${((v3.x+1)/2*W).toFixed(0)}px,${((1-v3.y)/2*H).toFixed(0)}px) translate(-50%,-100%)`});
+    requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);
+  return api;
+}
+try{if(!window.THREE)throw 0;G=build3D()}catch(e){G=null;view.querySelector('.tools').remove();view.insertAdjacentHTML('beforeend','<div class="fail">3D를 불러오지 못했습니다. 아래 공정 목록과 패널은 그대로 쓸 수 있습니다.</div>')}
+const hi=S.findIndex(s=>'#'+s.id===location.hash);
+cur=hi>=0?hi:3;render();
+if(G){G.track(track);G.overview();setTimeout(()=>{if(!tourT)G.focus(cur)},1400)}
+}
+</script>
+</body>
+</html>
