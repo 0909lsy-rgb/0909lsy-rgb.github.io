@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B1220">
+<title>🎯 HRS코리아 면접 허브</title>
+<meta name="description" content="면접장·이동 중 1분 브리핑 — HRS코리아(히로세코리아) 품질 직무">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23FFC24B'/%3E%3Cg fill='none' stroke='%230B1220' stroke-width='3.4' stroke-linecap='round'%3E%3Ccircle cx='24' cy='24' r='12'/%3E%3Ccircle cx='24' cy='24' r='5'/%3E%3Cpath d='M24 6v6M24 36v6M6 24h6M36 24h6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23FFC24B'/%3E%3Cg fill='none' stroke='%230B1220' stroke-width='3.4' stroke-linecap='round'%3E%3Ccircle cx='24' cy='24' r='12'/%3E%3Ccircle cx='24' cy='24' r='5'/%3E%3Cpath d='M24 6v6M24 36v6M6 24h6M36 24h6'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html,body{margin:0;padding:0}
+  :root{
+    --bg:#0B1220;
+    --panel:#141C2B;
+    --panel-2:#1A2436;
+    --line:#27334A;
+    --line-2:#33425C;
+    --ink:#EAF0FA;
+    --ink-2:#A3B0C6;
+    --ink-3:#6E7D96;
+    --amber:#FFC24B;
+    --mint:#57D9BE;
+    --safe-t:env(safe-area-inset-top,0px);
+    --safe-b:env(safe-area-inset-bottom,0px);
+    --r:18px;
+  }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","맑은 고딕",system-ui,"Segoe UI",Roboto,sans-serif;
+    letter-spacing:-.02em;
+    word-break:keep-all;
+    overflow-wrap:break-word;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    min-height:100dvh;
+  }
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3,p,ul,li,ol{margin:0;padding:0}
+  ul,ol{list-style:none}
+  b,strong{font-weight:800}
+  [hidden]{display:none !important}
+
+  .wrap{
+    width:100%;
+    max-width:520px;
+    margin:0 auto;
+    padding:calc(24px + var(--safe-t)) 16px calc(30px + var(--safe-b));
+  }
+
+  /* ---------- header ---------- */
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .kicker{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:10.5px;font-weight:800;letter-spacing:.14em;
+    color:var(--amber);text-transform:uppercase;
+  }
+  .kicker .dot{width:5px;height:5px;border-radius:50%;background:var(--amber);display:block}
+  h1{margin-top:10px;font-size:26px;font-weight:800;line-height:1.22;letter-spacing:-.05em}
+  .sub{margin-top:7px;font-size:13px;font-weight:500;line-height:1.5;color:var(--ink-2)}
+  .sub b{color:var(--ink);font-weight:700}
+  .back{
+    flex:0 0 auto;margin-top:2px;
+    display:inline-flex;align-items:center;gap:5px;
+    padding:7px 11px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    font-size:11px;font-weight:700;color:var(--ink-2);
+    background:var(--panel);
+    transition:transform .14s cubic-bezier(.34,1.56,.64,1);
+  }
+  .back:active{transform:scale(.94)}
+  .back svg{display:block;width:12px;height:12px}
+
+  /* ---------- section label ---------- */
+  .sect{
+    display:flex;align-items:center;gap:8px;
+    margin:28px 2px 11px;
+    font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:-.01em;
+  }
+  .sect .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:18px;height:18px;padding:0 5px;
+    border:1px solid var(--line);border-radius:6px;
+    font-size:10.5px;font-weight:800;color:var(--ink-2);letter-spacing:0;
+  }
+  .sect .hint{margin-left:auto;font-size:10.5px;font-weight:600;color:#55637B}
+  .sect .tgl{
+    margin-left:auto;
+    padding:4px 9px;
+    border:1px solid var(--line);border-radius:999px;
+    background:var(--panel);color:var(--ink-2);
+    font:inherit;font-size:10.5px;font-weight:700;
+    cursor:pointer;
+  }
+
+  /* ---------- 1. stat strip ---------- */
+  .stats{
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  }
+  .stat{
+    padding:11px 12px 12px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+  }
+  .stat .v{
+    display:block;
+    font-size:17px;font-weight:800;letter-spacing:-.045em;line-height:1.15;
+    font-variant-numeric:tabular-nums;
+  }
+  .stat .v.amber{color:var(--amber)}
+  .stat .v.mint{color:var(--mint)}
+  .stat .k{
+    display:block;margin-top:4px;
+    font-size:10.5px;font-weight:600;color:var(--ink-3);line-height:1.35;
+  }
+  .stat .k b{color:var(--ink-2);font-weight:700}
+
+  /* ---------- 2. launch rows ---------- */
+  .launch{
+    display:flex;align-items:center;gap:12px;
+    padding:14px 14px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    transition:transform .14s cubic-bezier(.34,1.56,.64,1), background .14s ease;
+  }
+  .launch + .launch{margin-top:8px}
+  .launch:active{background:var(--panel-2);transform:scale(.978)}
+  .lno{
+    flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+    width:34px;height:34px;
+    border-radius:11px;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    font-size:12.5px;font-weight:800;color:var(--amber);
+    font-variant-numeric:tabular-nums;
+  }
+  .ltxt{flex:1 1 auto;min-width:0}
+  .ltxt b{display:block;font-size:14px;font-weight:800;letter-spacing:-.035em;line-height:1.25}
+  .ltxt small{display:block;margin-top:3px;font-size:11px;font-weight:600;color:var(--ink-3);line-height:1.4}
+  .lgo{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:22px;height:22px;color:var(--ink-3)}
+  .lgo svg{display:block;width:16px;height:16px}
+
+  /* ---------- 3. accordion ---------- */
+  .acc{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    overflow:hidden;
+  }
+  .acc + .acc{margin-top:9px}
+  .acc[open]{border-color:var(--line-2);background:#131B29}
+  .acc > summary{
+    display:flex;align-items:center;gap:11px;
+    padding:14px 14px;
+    cursor:pointer;
+    list-style:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .acc > summary::-webkit-details-marker{display:none}
+  .acc > summary::marker{content:""}
+  .abadge{
+    flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+    width:26px;height:26px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--panel-2);
+    font-size:11px;font-weight:800;color:var(--mint);
+    letter-spacing:0;
+  }
+  .atxt{flex:1 1 auto;min-width:0}
+  .atxt b{display:block;font-size:14px;font-weight:800;letter-spacing:-.035em;line-height:1.25}
+  .atxt small{display:block;margin-top:3px;font-size:10.8px;font-weight:600;color:var(--ink-3);line-height:1.4}
+  .achev{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:20px;color:var(--ink-3);transition:transform .2s ease}
+  .achev svg{display:block;width:15px;height:15px}
+  .acc[open] .achev{transform:rotate(180deg)}
+  .abody{padding:2px 14px 16px}
+  .abody > *:first-child{margin-top:2px}
+
+  /* content atoms */
+  .lead{
+    margin:6px 0 12px;
+    font-size:12.5px;line-height:1.62;color:var(--ink-2);letter-spacing:-.015em;
+  }
+  .lead b{color:var(--ink)}
+  h3.blk{
+    display:flex;align-items:center;gap:7px;
+    margin:16px 0 8px;
+    font-size:11.5px;font-weight:800;letter-spacing:.01em;color:var(--amber);
+  }
+  h3.blk .ln{flex:1 1 auto;height:1px;background:var(--line);display:block}
+  .kv{display:grid;gap:7px;margin:0}
+  .kv li{
+    display:grid;grid-template-columns:86px 1fr;gap:10px;
+    font-size:12px;line-height:1.5;color:var(--ink-2);
+  }
+  .kv li > span:first-child{
+    color:var(--ink-3);font-weight:700;font-size:11px;line-height:1.55;
+  }
+  .kv li b{color:var(--ink);font-weight:800}
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:2px -2px 0;padding:0 2px}
+  table{
+    width:100%;border-collapse:collapse;
+    font-size:11.5px;line-height:1.4;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;
+  }
+  th,td{
+    padding:7px 6px;
+    text-align:left;
+    border-bottom:1px solid #202B3E;
+    vertical-align:top;
+    white-space:nowrap;
+  }
+  th{font-size:10.5px;font-weight:800;color:var(--ink-3);letter-spacing:0}
+  td{color:var(--ink-2)}
+  td b{color:var(--ink);font-weight:800}
+  tr:last-child td{border-bottom:0}
+  td.num,th.num{text-align:right}
+  .wrapcell{white-space:normal;min-width:92px}
+  .quote{
+    margin:12px 0 0;
+    padding:11px 12px 12px;
+    background:#101827;
+    border:1px solid var(--line);
+    border-left:3px solid var(--amber);
+    border-radius:10px;
+    font-size:12px;line-height:1.62;color:var(--ink-2);
+  }
+  .quote .lb{
+    display:block;margin-bottom:5px;
+    font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--amber);text-transform:uppercase;
+  }
+  .quote b{color:var(--ink)}
+  .note{margin:10px 0 0;font-size:10.8px;line-height:1.55;color:#6E7D96}
+  .note b{color:var(--ink-2)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 0}
+  .chips li{
+    padding:5px 9px;
+    border:1px solid var(--line);border-radius:999px;
+    background:var(--panel-2);
+    font-size:10.5px;font-weight:700;color:var(--ink-2);
+  }
+  .chips li b{color:var(--amber)}
+
+  .hlist{display:grid;gap:6px;margin:0}
+  .hlist li{
+    display:grid;grid-template-columns:30px 1fr;gap:9px;
+    padding:8px 9px;
+    background:#101827;border:1px solid #202B3E;border-radius:9px;
+    font-size:11px;line-height:1.45;color:var(--ink-3);
+  }
+  .hlist li .c{
+    font-weight:800;color:var(--mint);font-size:10.5px;letter-spacing:0;
+  }
+  .hlist li b{display:block;color:var(--ink);font-size:11.5px;font-weight:800;margin-bottom:2px}
+
+  .steps{display:grid;gap:0;margin:0;counter-reset:s}
+  .steps li{
+    position:relative;
+    padding:0 0 9px 26px;
+    font-size:11.8px;line-height:1.5;color:var(--ink-2);
+  }
+  .steps li::before{
+    counter-increment:s;content:counter(s);
+    position:absolute;left:0;top:0;
+    display:flex;align-items:center;justify-content:center;
+    width:18px;height:18px;
+    border:1px solid var(--line);border-radius:6px;
+    background:var(--panel-2);
+    font-size:9.5px;font-weight:800;color:var(--ink-3);
+  }
+  .steps li:last-child{padding-bottom:0}
+  .steps li b{color:var(--ink);font-weight:800}
+
+  /* ---------- 5. local files ---------- */
+  .files{display:grid;gap:7px;margin:0}
+  .files li{
+    display:grid;grid-template-columns:1fr auto;gap:8px;align-items:baseline;
+    padding:9px 11px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:11px;
+    font-size:11.5px;line-height:1.45;color:var(--ink-2);
+  }
+  .files li b{color:var(--ink);font-weight:700;font-size:11.5px}
+  .files li small{color:var(--ink-3);font-size:10px;font-weight:600;white-space:nowrap}
+  .path{
+    margin:10px 0 0;
+    padding:9px 11px;
+    background:#101827;border:1px dashed var(--line-2);border-radius:10px;
+    font-size:10.8px;line-height:1.5;color:var(--ink-3);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    letter-spacing:0;
+    overflow-x:auto;
+  }
+
+  /* ---------- footer ---------- */
+  .foot{
+    margin-top:26px;padding-top:14px;
+    border-top:1px solid #1C2536;
+    font-size:10.5px;line-height:1.65;color:#55637B;
+  }
+  .foot b{color:#7A8AA4;font-weight:700}
+
+  @media (min-width:480px){
+    .stats{grid-template-columns:repeat(3,1fr)}
+    .kv li{grid-template-columns:96px 1fr}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .launch,.back,.atxt,.achev{transition-duration:.01ms}
+    .launch:active,.back:active{transform:none}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="top">
+    <div>
+      <span class="kicker"><span class="dot" aria-hidden="true"></span>Interview · Private</span>
+      <h1>🎯 HRS코리아 면접 허브</h1>
+      <p class="sub"><b>이동·대기 중 1분 브리핑</b> · 시연 5종 · 도금·SPC</p>
+    </div>
+    <a class="back" href="https://0909lsy-rgb.github.io/desk/">
+      작업실
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+  </header>
+
+  <h2 class="sect"><span class="num">1</span>핵심 숫자<span class="hint">외울 것만</span></h2>
+  <ul class="stats">
+    <li class="stat"><span class="v amber">6,236억</span><span class="k">FY25 매출 <b>(2025.4~2026.3)</b></span></li>
+    <li class="stat"><span class="v amber">20.6%</span><span class="k">영업이익률 · 영업이익 1,285억</span></li>
+    <li class="stat"><span class="v">6,680억</span><span class="k">2028 비전 매출</span></li>
+    <li class="stat"><span class="v">31%</span><span class="k">자동차 비중 (휴대단말 50%)</span></li>
+    <li class="stat"><span class="v mint">3</span><span class="k">IATF 16949 사업장</span></li>
+    <li class="stat"><span class="v mint">98%</span><span class="k">고객 납기 준수 (심사 A급)</span></li>
+  </ul>
+
+  <h2 class="sect"><span class="num">2</span>라이브 시연 5종<span class="hint">화면 띄워 보여주기</span></h2>
+  <a class="launch" href="https://0909lsy-rgb.github.io/hrs-3d/">
+    <span class="lno" aria-hidden="true">01</span>
+    <span class="ltxt"><b>HRS코리아 20년 3D</b><small>연도별 공장·매출 타임라인 — 40년 다섯 국면</small></span>
+    <span class="lgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+  </a>
+  <a class="launch" href="https://0909lsy-rgb.github.io/connector-3d/">
+    <span class="lno" aria-hidden="true">02</span>
+    <span class="ltxt"><b>커넥터 공정 3D</b><small>프레스·사출·도금·조립 7개 공정 한눈에</small></span>
+    <span class="lgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+  </a>
+  <a class="launch" href="https://0909lsy-rgb.github.io/qms-lite/">
+    <span class="lno" aria-hidden="true">03</span>
+    <span class="ltxt"><b>QMS Lite</b><small>공정·품질관리 — 불량·SPC·AQL·8D·4M</small></span>
+    <span class="lgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+  </a>
+  <a class="launch" href="https://0909lsy-rgb.github.io/quality/">
+    <span class="lno" aria-hidden="true">04</span>
+    <span class="ltxt"><b>품질 실무 랩 v3</b><small>AQL · Cpk · 8D · PLC 실습 화면</small></span>
+    <span class="lgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+  </a>
+  <a class="launch" href="https://0909lsy-rgb.github.io/shipment/">
+    <span class="lno" aria-hidden="true">05</span>
+    <span class="ltxt"><b>출하 10분 전</b><small>출하 판정·회색지대 대응 연습 (ISO·IATF)</small></span>
+    <span class="lgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+  </a>
+
+  <h2 class="sect"><span class="num">3</span>히로세코리아 브리핑<button class="tgl" id="allBtn" type="button" aria-expanded="false">모두 펼치기</button></h2>
+
+  <details class="acc" id="acc-co">
+    <summary>
+      <span class="abadge" aria-hidden="true">A</span>
+      <span class="atxt"><b>기업 · 재무 · 수주</b><small>매출 6,236억 · OPM 20.6% · 증설 사이클</small></span>
+      <span class="achev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+    </summary>
+    <div class="abody">
+      <p class="lead">1985년 대덕산업과 50:50 한일합작으로 시작해 <b>2015년 히로세전기 100% 자회사</b>가 된 시흥 시화공단의 정밀 커넥터 생산·개발 거점. 프레스·사출·도금·조립을 <b>한 지붕(ONE FLOOR)</b>에서 처리합니다.</p>
+
+      <h3 class="blk">실적 3개년<span class="ln" aria-hidden="true"></span></h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>회계연도</th><th class="num">매출</th><th class="num">영업이익</th><th class="num">이익률</th></tr></thead>
+          <tbody>
+            <tr><td><b>FY25</b> <span>2026.3</span></td><td class="num"><b>6,236억</b></td><td class="num">1,285억</td><td class="num"><b>20.6%</b></td></tr>
+            <tr><td>FY24 <span>2025.3</span></td><td class="num">5,650억</td><td class="num">1,244억</td><td class="num">22.0%</td></tr>
+            <tr><td>FY23 <span>2024.3</span></td><td class="num">4,650억</td><td class="num">986억</td><td class="num">21.2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">순이익 1,211억 · 총자산 1조 1,459억 · 부채비율 약 12% · 현금성 자산 6,469억(자산의 56%). <b>차입 없이 현금이 쌓이는 구조</b> — “부채비율 12%, 40년 적자 없음”은 회사가 공개한 사실.</p>
+
+      <h3 class="blk">매출 구성 (FY25)<span class="ln" aria-hidden="true"></span></h3>
+      <ul class="kv">
+        <li><span>국내</span><span><b>54.1%</b> · 3,376억 — 삼성전자·LG·현대차 계열</span></li>
+        <li><span>모회사</span><span><b>37.6%</b> · 2,343억 — 히로세전기(일본) 이전가격</span></li>
+        <li><span>베트남</span><span><b>7.1%</b> · 441억 — 휴대폰 공장향 추정</span></li>
+        <li><span>제품</span><span>커넥터 <b>94.8%</b> / 기타 5.2%</span></li>
+        <li><span>분야</span><span>휴대단말 <b>50%</b> · 자동차 <b>31%</b> · 민생 15% · 산기 3%</span></li>
+      </ul>
+
+      <h3 class="blk">지금이 증설 사이클<span class="ln" aria-hidden="true"></span></h3>
+      <ul class="kv">
+        <li><span>2024.11</span><span><b>정밀커넥터센터 신관</b> 6,045평 준공 — 생산능력 <b>+30%</b>, 2025.1 가동</span></li>
+        <li><span>2026.9~</span><span><b>AMC 물류센터</b> 착공 — 부지 6,404.7㎡, 지상 8층, 약 <b>45억 엔</b>, 2027.12 완공</span></li>
+        <li><span>왜</span><span>자동차용 커넥터 수요 대응 + 물류 자동화. <b>생산·품질 인력 수요가 계속 생기는 구간</b></span></li>
+      </ul>
+
+      <h3 class="blk">품질 성적 (회사 공개)<span class="ln" aria-hidden="true"></span></h3>
+      <ul class="kv">
+        <li><span>인증</span><span><b>IATF 16949</b>·ISO 9001 3개 사업장(정밀·AMC·중국 WHK), ISO 14001·45001</span></li>
+        <li><span>시험소</span><span><b>KOLAS ISO/IEC 17025</b> 자체 공인 시험 능력 보유</span></li>
+        <li><span>KPI</span><span>납기 준수 <b>98%</b> · 고객심사 <b>A급</b> · 만족도 93.9점 · CLAIM 목표 40건</span></li>
+      </ul>
+
+      <h3 class="blk">비전 · 인재상<span class="ln" aria-hidden="true"></span></h3>
+      <ul class="kv">
+        <li><span>비전</span><span><b>2028년 매출 6,680억</b> · “Global CSR Leader 2028” (이미 6,236억)</span></li>
+        <li><span>이념</span><span>“<b>지혜를 이어나가는 작은 회사</b>” — A Small Company Connecting Wisdom</span></li>
+        <li><span>가치관</span><span>HIGH FLIER · 작은 것의 사상 · 소수정예 · 지혜를 잇기 · 선행/첨단/차별 · <b>고부가가치</b></span></li>
+        <li><span>현직자</span><span>회사가 공개한 키워드 — <b>정확 · 기록 · 재발방지 · 협업</b></span></li>
+      </ul>
+
+      <ul class="chips">
+        <li><b>1985</b> 설립</li><li><b>2010.12</b> 자회사 편입</li><li><b>2015</b> 100%</li><li><b>2025</b> 창립 40주년·3억 불 수탑</li><li><b>820명</b> 임직원</li>
+      </ul>
+
+      <div class="quote">
+        <span class="lb">면접에서 이렇게</span>
+        “2024년 신관에 이어 2026년 9월 AMC 물류센터를 착공하는 <b>증설기</b>라는 점을 알고 있습니다. 증설은 설비만으로 완성되지 않고 <b>사람과 표준</b>으로 받쳐져야 한다고 봅니다. 그 자리에 제 23년 입고·공정 품질 경험이 바로 쓰일 수 있다고 생각했습니다.”
+      </div>
+    </div>
+  </details>
+
+  <details class="acc" id="acc-raw">
+    <summary>
+      <span class="abadge" aria-hidden="true">B</span>
+      <span class="atxt"><b>원재료 · 경쟁사 벤치마킹</b><small>금값이 원가 1순위 · OPM 20.6% vs 한국단자 9.7%</small></span>
+      <span class="achev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+    </summary>
+    <div class="abody">
+      <p class="lead">원재료·상품 매입액은 FY25 <b>1,764억(매출의 28.3%)</b>. 종류별 내역은 비상장 외감법인이라 공시되지 않지만, 본사가 <b>금값 급등을 원가 상승 1순위</b>로 꼽았습니다. 그래서 품질 직무의 레버가 도금입니다.</p>
+
+      <h3 class="blk">무엇으로 만드나<span class="ln" aria-hidden="true"></span></h3>
+      <ul class="kv">
+        <li><span>단자 금속</span><span>인청동(C5191·C5210) · 황동 · 베릴륨동 · 코슨계 고강도 동합금 판재</span></li>
+        <li><span>하우징</span><span>LCP(미세피치 B2B·FPC) · PBT·PA(자동차) · PPS</span></li>
+        <li><span>도금</span><span>금(접점) · 니켈(하지) · 주석·은(솔더부)</span></li>
+        <li><span>부자재</span><span>용제 · 릴·트레이 포장재 · 연료할증(나프타 연동)</span></li>
+      </ul>
+
+      <h3 class="blk">원가를 밀어 올린 숫자<span class="ln" aria-hidden="true"></span></h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>연도</th><th class="num">금 ($/oz)</th><th class="num">구리 ($/t)</th></tr></thead>
+          <tbody>
+            <tr><td>2026 전망</td><td class="num">약 4,500</td><td class="num">13,431 <span>(1~9월)</span></td></tr>
+            <tr><td>2025</td><td class="num"><b>3,432</b></td><td class="num">9,947</td></tr>
+            <tr><td>2023</td><td class="num">1,941</td><td class="num">8,490</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">금은 2023→2025년 <b>+77%</b>. 그 결과 매출원가율 <b>68.9% → 71.2%</b>, 원재료 재고는 126억→265억(보유 28→55일)으로 늘었습니다. 본사는 재료·조달비 상승으로 그룹 영업이익 −65억 엔을 기록했다고 밝혔습니다.</p>
+
+      <h3 class="blk">경쟁사 포지션<span class="ln" aria-hidden="true"></span></h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>회사</th><th class="num">영업이익률</th><th>한 줄</th></tr></thead>
+          <tbody>
+            <tr><td><b>한국HRS</b></td><td class="num"><b>20.6%</b></td><td class="wrapcell">매출은 한국단자의 43%, 이익은 92%</td></tr>
+            <tr><td>한국단자</td><td class="num">9.7%</td><td class="wrapcell">자동차 볼륨형·하네스</td></tr>
+            <tr><td>우주일렉트로닉스</td><td class="num">11.7%</td><td class="wrapcell">삼성 협력 정밀 커넥터</td></tr>
+            <tr><td>TE</td><td class="num">18.6%</td><td class="wrapcell">세계 1위, 자동차 기준점</td></tr>
+            <tr><td>히로세 본사</td><td class="num">20.4%</td><td class="wrapcell">설계·금형 플랫폼</td></tr>
+            <tr><td>JAE · I-PEX</td><td class="num">4% 안팎</td><td class="wrapcell">같은 일본계라도 격차</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">핸드셋의 진짜 경쟁자는 국내사가 아니라 <b>Panasonic·Kyocera·JAE·I-PEX·Molex</b>이고, 자동차는 한국단자와 영역이 갈립니다(볼륨형 vs 정밀 신호형). 세계 커넥터 시장 865억 달러(2024)에서 히로세는 10위.</p>
+
+      <h3 class="blk">벤치마킹 3<span class="ln" aria-hidden="true"></span></h3>
+      <ul class="kv">
+        <li><span>JAE</span><span>이익 변동을 <b>재료가·판가·믹스</b>로 나눠 공시 → 원가율을 재료·도금 두께·불량비용으로 분해</span></li>
+        <li><span>TE</span><span>전 세계 공장이 같은 공정·같은 표준 → <b>Cpk·4M 데이터를 본사와 같은 포맷</b>으로</span></li>
+        <li><span>우주</span><span>데이터 기반 공장 최적화 → SPC 자동 수집 범위 확대</span></li>
+      </ul>
+
+      <div class="quote">
+        <span class="lb">30초 요약 문장</span>
+        “한국HRS는 매출이 한국단자의 절반이 안 되지만 영업이익은 90% 수준입니다. 그 차이는 미세피치·정밀 신호 커넥터라는 <b>믹스</b>에서 나오고, 최근 금값 때문에 원가율이 2%p 올랐습니다. 저는 <b>도금 두께 산포를 줄여 그 원가를 되찾는</b> 품질 엔지니어가 되고 싶습니다.”
+      </div>
+      <p class="note">리스크로 알아둘 것: 한·일 이전가격 사전승인(APA)이 2026년 4월 불성립 — 모회사향 매출 38%라 이익률 변동 요인. <b>면접에서 먼저 꺼내지 말 것.</b></p>
+    </div>
+  </details>
+
+  <details class="acc" id="acc-plate">
+    <summary>
+      <span class="abadge" aria-hidden="true">C</span>
+      <span class="atxt"><b>도금라인 제품 기준 치트시트</b><small>Ni 1~5µm · Au 0.05~0.2µm · Sn Reflow 1~5µm</small></span>
+      <span class="achev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+    </summary>
+    <div class="abody">
+      <p class="lead">방식은 전자부품 <b>Reel-to-Reel 연속 도금 + 부분(Selective) 도금</b>. 금속은 <b>Au · Ni · Sn</b> 셋. 데이터시트상 실제 사양은 아래와 같습니다.</p>
+
+      <div class="tw">
+        <table>
+          <thead><tr><th>부위</th><th>Ni (하지)</th><th>최표층</th></tr></thead>
+          <tbody>
+            <tr><td class="wrapcell"><b>신호 접점</b><br><span>FPC·모바일</span></td><td class="wrapcell">1 ~ 5 µm</td><td class="wrapcell"><b>Au 0.05~0.2 µm</b><br>부분도금·금 플래시</td></tr>
+            <tr><td class="wrapcell"><b>고내구 ER8</b><br><span>통신·다회 삽발</span></td><td class="wrapcell">2.54 µm<br><span>(옵션 1.25)</span></td><td class="wrapcell"><b>경질 Au 0.25 / 0.76 µm</b></td></tr>
+            <tr><td class="wrapcell"><b>리드·고정금구</b><br><span>GND·솔더테일</span></td><td class="wrapcell">Ni 배리어</td><td class="wrapcell"><b>Pure Sn Reflow 1~5 µm</b><br><span>통상 2.5 µm↑</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">모재는 인청동·황동·구리합금, 리드 일부는 SUS. 자체 특허(KR102148295B1)에 <b>Ni → Ni-W → Au → Pt</b> 다층막으로 금 사용량을 줄이는 구조가 있습니다.</p>
+
+      <h3 class="blk">금속별 역할과 리스크<span class="ln" aria-hidden="true"></span></h3>
+      <ul class="kv">
+        <li><span>Ni</span><span>확산 방지(Cu·Zn이 Au로 확산) · <b>솔더 배리어</b>(위킹 차단) · 경도 지지</span></li>
+        <li><span>Au</span><span>산화막 없음 → 30~40gf 낮은 접압에서도 안정. 단 <b>박막일수록 핀홀</b>이 급증</span></li>
+        <li><span>Sn</span><span>납땜성 확보. 단 <b>위스커</b>(압축응력·고온고습)와 산화막 → 100gf 이상 와이핑</span></li>
+      </ul>
+      <p class="note"><b>절대 금기</b>: 금 접점과 주석 접점을 맞물리면 주석이 금으로 전이해 <b>프레팅 부식</b>이 급증합니다. 설계·검사 양쪽에서 확인할 항목.</p>
+
+      <h3 class="blk">검사·관리 포인트<span class="ln" aria-hidden="true"></span></h3>
+      <ul class="kv">
+        <li><span>두께</span><span><b>XRF</b>(비파괴) — ASTM B488은 평균이 아니라 <b>최저점</b> 기준 충족</span></li>
+        <li><span>외관</span><span>변색 · 박리(Blister) · 핀홀 · 버/이물 · 미도금</span></li>
+        <li><span>신뢰성</span><span>밀착(굴곡·테이프) · 납땜성 · 접촉저항 · <b>혼합가스(MFG)</b> · 염수분무 · <b>SEM 위스커</b></span></li>
+        <li><span>욕 관리</span><span>농도·pH·전류밀도·첨가제·불순물(Fe·Cu) 분석 주기, 지그 접점</span></li>
+        <li><span>환경</span><span>RoHS / REACH (Pb·Cd·Hg·Cr6+)</span></li>
+      </ul>
+
+      <div class="quote">
+        <span class="lb">면접에서 이렇게</span>
+        “금 두께 평균을 0.05µm만 낮춰도 금 사용량이 줄지만, 산포가 크면 하한 이탈로 내식성 불량이 납니다. 그래서 도금 품질관리는 두께를 줄이는 일이 아니라 <b>산포를 줄여서 평균을 내려도 되게 만드는 일</b>로 정의하겠습니다.”
+      </div>
+    </div>
+  </details>
+
+  <details class="acc" id="acc-spc">
+    <summary>
+      <span class="abadge" aria-hidden="true">D</span>
+      <span class="atxt"><b>프레스 600 SPM 타발 SPC 해법</b><small>H1~H7 다중가설 · Cpk 한계 보완</small></span>
+      <span class="achev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+    </summary>
+    <div class="abody">
+      <p class="lead">“시스템은 깔았는데 관리도를 그리면 산포가 너무 커서 UCL·LCL이 엉망” — 이건 <b>관리도가 나쁜 게 아니라 데이터가 관리도의 전제를 어긴 것</b>입니다. 셰워트 관리도의 4전제(합리적 부분군·독립성·분포·안정성)가 프레스 타발에서 깨집니다.</p>
+
+      <h3 class="blk">5대 변동 구조<span class="ln" aria-hidden="true"></span></h3>
+      <ul class="kv">
+        <li><span>① 레인</span><span>2~8열 프로그레시브 금형 — 레인 오프셋이 <b>군내 변동으로 둔갑</b></span></li>
+        <li><span>② 코일</span><span>원소재 로트 교체 때 평균이 <b>계단 점프</b></span></li>
+        <li><span>③ 마모</span><span>금형 마모·열팽창으로 <b>완만한 드리프트</b>, 재연마 때 리셋</span></li>
+        <li><span>④ 0경계</span><span>버·공면도는 <b>단측 비대칭</b> — 정규 가정 붕괴</span></li>
+        <li><span>⑤ 자기상관</span><span>전수 고속 데이터는 인접 타발이 닮아 <b>한계선이 좁아짐</b></span></li>
+      </ul>
+
+      <h3 class="blk">첫 숫자 하나<span class="ln" aria-hidden="true"></span></h3>
+      <p class="lead" style="margin-bottom:6px"><b>Cwk(군내 능력) ÷ Ppk(전체 성능)</b></p>
+      <ul class="kv">
+        <li><span>≈ 1.0</span><span>군간 변동 없음 → 문제는 <b>군내</b>(설비·금형·측정) 또는 규격</span></li>
+        <li><span>≥ 1.2</span><span>군간 변동 지배 → <b>층별·부분군 재정의가 1순위</b></span></li>
+      </ul>
+
+      <h3 class="blk">처방 순서 (바꾸면 다시)<span class="ln" aria-hidden="true"></span></h3>
+      <ol class="steps">
+        <li><b>측정시스템 확인</b> — MSA/GRR·분해능. 여기서 막히면 뒤 계산은 무효</li>
+        <li><b>변동 구조 분해</b> — 시간순 로데이터로 레인·코일·교대·마모</li>
+        <li><b>부분군 재정의</b> — 같은 레인·같은 코일·같은 셋업 안의 연속 타발</li>
+        <li><b>관리도 선택</b> — A1은 X̄-s, B는 층별, C·D는 확장 셰워트</li>
+        <li><b>파라미터 확정</b> — α, 기준 구간 고정, Phase I/II 분리</li>
+        <li><b>알람 최소화 + 4M 마킹</b> — 코일 교체·재연마·심 조정을 이벤트로</li>
+      </ol>
+
+      <h3 class="blk">H1~H7 — 원인을 단정하지 않는다<span class="ln" aria-hidden="true"></span></h3>
+      <ul class="hlist">
+        <li><span class="c">H1</span><span><b>측정시스템</b> — 고립 스파이크(폭 1타·양방향) · 비전 조명/포커스/진동</span></li>
+        <li><span class="c">H2</span><span><b>실제 간헐 이상</b> — 2타 이상 연속, 같은 방향 · 펀치 깨짐/스크랩</span></li>
+        <li><span class="c">H3</span><span><b>레인 편차</b> — 레인별 평균 오프셋·다봉 · 기여도 20%↑</span></li>
+        <li><span class="c">H4</span><span><b>코일 로트 계단</b> — 교체 경계 4σ 점프 후 유지</span></li>
+        <li><span class="c">H5</span><span><b>마모·열 드리프트</b> — 총 이동 1σ↑·|t|≥3·재연마 리셋</span></li>
+        <li><span class="c">H6</span><span><b>0경계 비대칭</b> — 왜도 유지·최소값 근접 밀집</span></li>
+        <li><span class="c">H7</span><span><b>자기상관</b> — 구조 제거 후 ρ₁≥0.2·Ljung-Box 유의</span></li>
+      </ul>
+      <p class="note">판정은 <b>지지 / 기각 / 데이터 부족</b> 3상태. “데이터 부족”은 정상이라는 뜻이 아닙니다.</p>
+
+      <h3 class="blk">스파이크 vs 파손 — 4개 숫자<span class="ln" aria-hidden="true"></span></h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>구분</th><th>노이즈(H1)</th><th>파손(H2)</th></tr></thead>
+          <tbody>
+            <tr><td>연속 길이</td><td>1타</td><td><b>2~10타</b></td></tr>
+            <tr><td>진입 불연속</td><td>6~12σΔ</td><td><b>8~30σΔ</b></td></tr>
+            <tr><td>부호 방향</td><td>양방향</td><td>한 방향</td></tr>
+            <tr><td>주변 정황</td><td>이벤트 없음</td><td>교체·재연마 직후</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="blk">Cpk 한계 보완 포인트<span class="ln" aria-hidden="true"></span></h3>
+      <ul class="kv">
+        <li><span>함정 1</span><span>Cpk는 <b>군내 σ</b> 기반 — 레인을 섞으면 σ가 부풀어 <b>실력보다 낮게</b> 나옴</span></li>
+        <li><span>함정 2</span><span>0경계 분포에서 정규 가정 위반 → <b>Cwk·Ppk 병행</b>, 확장 셰워트</span></li>
+        <li><span>함정 3</span><span>자기상관 데이터는 연속 부분군 SE가 <b>2.6배</b>로 부풀 수 있음 → 배치 평균</span></li>
+        <li><span>함정 4</span><span>2026 매뉴얼이 SPC 실패 1번 원인으로 드는 것 — <b>“조치 능력보다 많은 알람”</b></span></li>
+      </ul>
+
+      <h3 class="blk">검증된 도구<span class="ln" aria-hidden="true"></span></h3>
+      <ul class="kv">
+        <li><span>엔진</span><span><b>spc_diagnose.py v2.0</b> — 표준 라이브러리만, H1~H7 판정</span></li>
+        <li><span>검증</span><span>합성 9시나리오 <b>9/9 일치·오판 0건</b> (교락 5종 방지 장치 포함)</span></li>
+        <li><span>속도</span><span>10만 행 1.5초 · 80만 행(3교대 1일) 21초</span></li>
+      </ul>
+
+      <div class="quote">
+        <span class="lb">면접에서 이렇게</span>
+        “산포가 커서 관리도를 못 그리는 경우는 대개 관리도 문제가 아니라 <b>부분군이 레인·코일·마모를 섞은 것</b>입니다. 측정시스템부터 확인하고, 원인을 하나로 정하지 않고 가설을 열어 검증한 뒤 관리도 하나를 다시 그려 ‘이제 읽힌다’를 먼저 보여주는 방식으로 접근했습니다.”
+      </div>
+    </div>
+  </details>
+
+  <h2 class="sect"><span class="num">4</span>면접 당일 1분<span class="hint">대기실에서</span></h2>
+
+  <details class="acc">
+    <summary>
+      <span class="abadge" aria-hidden="true">1</span>
+      <span class="atxt"><b>1분 자기소개</b><small>회사명 없이 경력만 — 그대로 읽기</small></span>
+      <span class="achev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+    </summary>
+    <div class="abody">
+      <div class="quote" style="border-left-color:var(--mint)">
+        <span class="lb" style="color:var(--mint)">Self intro · 60초</span>
+        안녕하십니까, <b>23년 동안 부품 품질을 관리해 온 이상윤</b>입니다.<br><br>
+        수입검사(IQC)로 시작해 협력사 품질 관리, 불량 원인 분석, 검사 기준서 운영을 해왔습니다. 핵심 부품의 시장 불량을 <b>4,300ppm에서 100ppm</b>으로 줄인 경험이 있고, 검사 데이터를 직접 웹앱으로 만들어 표준화한 경험도 있습니다.<br><br>
+        HRS코리아는 프레스·사출·도금·조립을 한 지붕에서 처리하는 회사로 알고 있습니다. 입고에서 출하까지 전 공정을 이해하는 품질 담당자로서, <b>불량이 다음 공정으로 넘어가지 않게 막는 역할</b>을 하고 싶습니다. 감사합니다.
+      </div>
+      <p class="note">말할 때: 숫자(23년·4,300→100ppm)는 또박또박, 마지막 문장은 천천히. 45세는 “23년 한 분야”로, 학력은 언급하지 않습니다.</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>
+      <span class="abadge" aria-hidden="true">2</span>
+      <span class="atxt"><b>암기 10 · 역질문 3</b><small>들어가기 전 마지막 확인</small></span>
+      <span class="achev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+    </summary>
+    <div class="abody">
+      <h3 class="blk">암기 10<span class="ln" aria-hidden="true"></span></h3>
+      <ul class="kv">
+        <li><span>1 설립</span><span><b>1985년 10월</b> · 2025년 창립 40주년</span></li>
+        <li><span>2 이념</span><span>“<b>지혜를 이어나가는 작은 회사</b>”</span></li>
+        <li><span>3 가치관</span><span>하이플라이어 · 작은 것의 사상 · 소수정예 · 지혜를 잇기 · 선행/첨단/차별 · 고부가가치</span></li>
+        <li><span>4 실적</span><span>FY25 매출 <b>6,236억</b> · 영업이익 1,285억(20.6%)</span></li>
+        <li><span>5 비전</span><span><b>2028년 6,680억</b> / Global CSR Leader 2028</span></li>
+        <li><span>6 구조</span><span>휴대단말 50 + 자동차 31 + 민생 15 + 산기 3</span></li>
+        <li><span>7 품질</span><span>IATF 3개 사업장 · 납기 <b>98%</b> · 심사 A급 · CLAIM 40건</span></li>
+        <li><span>8 증설</span><span>2024.11 신관 +30% → 2026.9~2027.12 <b>AMC 45억 엔</b></span></li>
+        <li><span>9 규모</span><span>임직원 <b>820명</b> · 자본금 16.5억 · 시화공단 2개 센터</span></li>
+        <li><span>10 한 문장</span><span>“<b>불량이 다음 공정으로 넘어가지 않게 막는 일</b>을 23년 했습니다”</span></li>
+      </ul>
+
+      <h3 class="blk">역질문 3<span class="ln" aria-hidden="true"></span></h3>
+      <ul class="kv">
+        <li><span>1</span><span>도금 공정은 <b>사내 라인인가요, 외주인가요?</b> 외주라면 수입검사에서 두께를 어떻게 보증하시나요?</span></li>
+        <li><span>2</span><span>자동차 물량이 늘면서 <b>핸드셋과 자동차의 변경관리 기준</b>을 분리해 운영하시나요?</span></li>
+        <li><span>3</span><span>본사 <b>프로브(반도체 테스트)</b> 확대가 한국 공장 생산 품목에도 영향을 줄 예정인가요?</span></li>
+      </ul>
+
+      <h3 class="blk">하지 말 것<span class="ln" aria-hidden="true"></span></h3>
+      <ul class="kv">
+        <li><span>금지</span><span>커뮤니티 평판 점수 언급 · “일본계라 수직적”을 먼저 꺼내기</span></li>
+        <li><span>주의</span><span>“야근은 얼마든지”만 강조 → “평일에 집중해서 일하겠다”로</span></li>
+        <li><span>주의</span><span>확인 안 된 내부 수치·조직명 사용 (공시로는 확인 안 되는 건 <b>질문으로</b>)</span></li>
+      </ul>
+    </div>
+  </details>
+
+  <h2 class="sect"><span class="num">5</span>로컬 보관 자료<span class="hint">노트북에서</span></h2>
+  <ul class="files">
+    <li><b>이상윤_경력기술서_품질관리_IQC.md</b><small>문서</small></li>
+    <li><b>이상윤_품질관리_PR포트폴리오.pdf</b><small>지참용</small></li>
+    <li><b>이상윤_품질관리_PR포트폴리오.pptx</b><small>발표용</small></li>
+    <li><b>히로세코리아_공정_연혁_품질분석.md</b><small>1,146줄</small></li>
+    <li><b>한국HRS 원재료·매출구조 분석 v1.md</b><small>DART 근거</small></li>
+    <li><b>한국HRS 경쟁사 비교·벤치마킹 v1.md</b><small>DART·공시</small></li>
+    <li><b>히로세코리아_도금라인_제품기준_정리.md</b><small>데이터시트</small></li>
+    <li><b>자동차_프레스타발_공정모니터링_SPC_솔루션.md</b><small>2,943줄</small></li>
+    <li><b>SPC_H1-H7_독립검증_결과.md</b><small>9/9 검증</small></li>
+    <li><b>spc_diagnose.py</b><small>v2.0</small></li>
+    <li><b>프레스타발_SPC_5대구조_표.png</b><small>1장 요약</small></li>
+    <li><b>프레스타발_SPC_진단_플로우.png</b><small>순서도</small></li>
+  </ul>
+  <p class="path">워크스페이스 › 면접/히로세코리아/</p>
+  <p class="note">PDF·PPT·스크립트는 폰에서 열리지 않습니다. <b>면접 전날 노트북에서</b> 열어 두고, 당일에는 이 페이지와 시연 5종만 봅니다.</p>
+
+  <p class="foot">
+    <b>HRS코리아 면접 허브</b> · 최종 갱신 2026-12-07<br>
+    검색 비노출(noindex, nofollow) · 공유용이 아닙니다 · <a href="https://0909lsy-rgb.github.io/desk/" style="color:#7A8AA4;text-decoration:underline">작업실로</a>
+  </p>
+
+</main>
+<script>
+(function(){
+  var accs = Array.prototype.slice.call(document.querySelectorAll('details.acc'));
+  var btn = document.getElementById('allBtn');
+  if(!btn) return;
+  function sync(){
+    var open = accs.filter(function(d){ return d.open; }).length;
+    btn.textContent = open > 0 ? '모두 접기' : '모두 펼치기';
+    btn.setAttribute('aria-expanded', open > 0 ? 'true' : 'false');
+  }
+  btn.addEventListener('click', function(){
+    var open = accs.filter(function(d){ return d.open; }).length;
+    accs.forEach(function(d){ d.open = open === 0; });
+    sync();
+  });
+  accs.forEach(function(d){ d.addEventListener('toggle', sync); });
+  sync();
+})();
+</script>
+<script>
+/* 터치 손맛 — 탭하는 순간 짧은 진동(햅틱) */
+(function(){
+  var SEL = 'a,button,summary,[role="button"]';
+  document.addEventListener('pointerdown', function(e){
+    var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
+    if(!t || t.disabled) return;
+    try{ if(navigator.vibrate) navigator.vibrate(10); }catch(err){}
+  }, {passive:true});
+})();
+</script>
+</body>
+</html>
