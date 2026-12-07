@@ -79,7 +79,7 @@ button:disabled,.primary:disabled{opacity:1;color:#b8c2ce;background:#293442;bor
 footer{padding-top:9px;margin-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.75rem}
 @media(max-width:520px){.timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.timeline li:last-child{grid-column:1/-1}.timeline small{font-size:.8rem;word-break:keep-all;overflow-wrap:anywhere}}
 @media(max-width:460px){.hold-select{grid-template-columns:minmax(0,1fr)}.hold-select .choice{flex-wrap:nowrap;align-items:center}.hold-select .choice small{display:inline-block;margin-inline-start:8px}.hold-select .choice br{display:none}.hold-select .choice input{margin-top:0}}
-@media(max-width:520px){body.spec-on .recgrid{grid-template-columns:minmax(0,1fr)}body.spec-on .citation-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){body.spec-on .recgrid{grid-template-columns:minmax(0,1fr)}body.spec-on .citation-grid{grid-template-columns:minmax(0,1fr)}.spec .note{display:block}}
 @media(max-width:430px){.mast{font-size:.72rem}.mast-right{gap:5px}.mast .spec-toggle{font-size:.67rem;padding:3px 8px}}
 @media(max-width:420px){.stage{margin-top:10px}.board{padding:7px}.dock svg{width:64px}.timeline li{padding-inline:4px}.timeline small{font-size:.77rem}.comparison li{padding:6px}.result-head{padding:9px}}
 @media(max-width:345px){.timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.hold-select{padding:8px}.comparison li{font-size:.8rem}.dock svg{display:none}.dock{display:block}}
@@ -144,7 +144,7 @@ function reference(opened){
 }
 const keyRecords=['inspection','fixture','tracking'];
 const root=document.querySelector('#game');
-const specLine=c=>'<p class="spec"><b>'+c.spec+'</b> ('+c.specNote+')</p>';
+const specLine=c=>'<p class="spec"><b>'+c.spec+'</b> <span class="note">('+c.specNote+')</span></p>';
 const byId=id=>clues.find(c=>c.id===id);
 function fresh(){return {phase:'desk',opened:new Set(),expanded:new Set(),holds:[],citations:[],reading:null};}
 let state=fresh();
