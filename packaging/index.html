@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>출하검사·포장 현장 노트</title>
+<style>
+/* VOICE pocket field manual for a outgoing-inspection & packing QC engineer (sibling of incoming, press, plating, molding notes)
+   COLOUR white/graphite; shipping-label amber accent, reel blue, alarm red for rejects */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--ink:light-dark(#15171a,#eef0f2);--mute:light-dark(#5b636b,#a3abb3);--line:light-dark(#dfe3e7,#2c3136);--panel:light-dark(#f4f6f8,#1d2024);--cu:#d08a2e;--cut:light-dark(#8a5410,#f0c27a);--resin:light-dark(#2b2d31,#4a4e55);--steel:#7d8a96;--brass:#c9a24a;--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1b7a3a,#7fd49a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:16px/1.6 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Pretendard",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 48px max(16px,env(safe-area-inset-right,0px))}
+header{border-bottom:4px solid var(--cu);background:var(--panel)}
+header .wrap{padding-top:22px;padding-bottom:16px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:800}
+.sub{color:var(--mute);margin:6px 0 0;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-top:8px;padding-bottom:8px}
+nav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;color:var(--mute);font-weight:700;font-size:14px;text-align:center;line-height:1.2;padding:4px}
+nav a.on{background:var(--ink);color:var(--bg)}
+nav a:focus-visible,button:focus-visible,summary:focus-visible,label:focus-within{outline:3px solid var(--cu);outline-offset:2px}
+section{display:none;padding-top:20px}
+section.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:4px 0 6px;letter-spacing:-.01em}
+h3{font-size:17px;margin:18px 0 8px}
+p{margin:6px 0}
+.note{font-size:13px;color:var(--mute)}
+.strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:14px 0 6px;counter-reset:st}
+.st{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:700;line-height:1.25;padding:26px 6px 10px;min-height:76px;cursor:pointer;text-align:center}
+.st::before{counter-increment:st;content:counter(st);position:absolute;top:6px;left:0;right:0;font-size:12px;color:var(--mute);font-weight:600}
+.st i{display:block;height:5px;border-radius:3px;margin:6px auto 0;width:70%}
+.st.on{border-color:var(--cu);box-shadow:inset 0 0 0 2px var(--cu)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.kv{width:100%;border-collapse:collapse;font-size:14px}
+.kv th{text-align:left;color:var(--mute);font-weight:600;width:7.5em;padding:6px 8px 6px 0;vertical-align:top}
+.kv td{padding:6px 0;border-bottom:1px solid var(--line)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:3px 0}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:2px 4px 2px 0;color:var(--mute)}
+.prods,.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.prods button,.seg button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.prods button.on,.seg button.on{background:var(--cu);border-color:var(--cu);color:#04140f;font-weight:700}
+.fig{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:13px;margin-top:10px}
+.spec b{display:block;font-size:15px}
+.edge{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}
+.zn{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:0 10px;font-size:13px;font-weight:700;color:#15171a;transition:height .3s}
+.zn span:last-child{white-space:nowrap}
+.burrbar{height:12px;border-radius:6px;background:var(--panel);overflow:hidden;margin:6px 0 2px;position:relative}
+.burrbar i{display:block;height:100%;transition:width .3s}
+.burrbar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+details{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg)}
+details[open]{border-color:var(--cu)}
+summary{cursor:pointer;list-style:none;padding:12px 14px;min-height:44px;font-weight:700;display:flex;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;color:var(--mute);font-weight:400}
+details[open] summary::after{content:"−"}
+.dbody{padding:0 14px 14px}
+.flow{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 10px;font-size:14px;margin:0}
+.flow dt{color:var(--mute);font-weight:600}
+.flow dd{margin:0}
+.flow dd.hot{color:var(--bad);font-weight:700}
+.lesson{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--panel);font-weight:700;font-size:14px}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th{text-align:left;color:var(--mute);font-weight:600;border-bottom:2px solid var(--line);padding:8px 8px 8px 0}
+table.t td{border-bottom:1px solid var(--line);padding:8px 8px 8px 0;vertical-align:top}
+.bar{height:10px;border-radius:5px;background:var(--panel);overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--cu);width:0;transition:width .3s}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.ck input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--cu);flex:none}
+.ck.done span{color:var(--mute);text-decoration:line-through}
+.rowh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.btn{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.qa .k{display:inline-block;min-width:4.6em;font-size:12px;font-weight:700;color:var(--cut)}
+.qa p{margin:8px 0}
+.q{color:var(--cut);flex:none}
+footer{margin-top:28px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+footer a{color:inherit}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.stk thead{display:none}.stk tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stk td{border:0;padding:2px 0}.stk td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:600}}
+@media(prefers-reduced-motion:reduce){.bar i,.burrbar i,.zn{transition:none}}
+.flowbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin:8px 0}
+.flowbox span{border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--panel)}
+.flowbox span.me{border-color:var(--cu);box-shadow:inset 0 0 0 2px var(--cu);font-weight:700}
+.flowbox a{color:inherit}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:13px}
+.links a{color:var(--cut);font-weight:700}
+.inrow{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}
+.inrow label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);font-weight:600;flex:1 1 8em}
+.inrow input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.rng{position:relative;height:14px;border-radius:7px;background:var(--panel);border:1px solid var(--line);margin:4px 0}
+.rng span{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ok) 30%,transparent)}
+.rng i{position:absolute;top:-4px;width:4px;height:20px;border-radius:2px;margin-left:-2px}
+.fig + #mat .kv th{width:6.5em}
+</style>
+<body>
+<header><div class="wrap">
+<h1>출하검사·포장 현장 노트</h1>
+<p class="sub">출하검사(OQC) · AQL과 c=0 · 테이프·릴 포장 · 방습·보관 · 라벨·로트 추적성 · 고객 클레임 8D 접점 · IATF 8.5.2·8.5.4·8.6·10.2 · 한국HRS 품질 직무 준비용</p>
+<div class="links" id="sib"><a href="https://claude.ai/artifact/6Hfkwvciy27v8gHyRhHspz">← 검사·시험 노트</a><a href="https://claude.ai/artifact/BY8NxKJzMxV1dnbjWgQsth">수입검사 노트</a><a href="https://claude.ai/artifact/MQcmkfTDeDaxVt4hT3v2Pc">프레스 노트</a><a href="https://claude.ai/artifact/HqFcnkUFQ4WBwPAUSgGua5">도금 노트</a><a href="https://claude.ai/artifact/K4Cmhn1oxUb6rkXLVPWNj1">사출 노트</a><a href="https://claude.ai/artifact/RHb16RRoKrfY7Vq3M7euP2">조립 노트</a><a href="https://claude.ai/artifact/QXyyv1CSYLBoZ5sEHkMa6t#inspection">작업자 챕터(검사·출하)</a><a href="https://claude.ai/artifact/U8rsUuHRYZF5Rm1R3rifFX">공정 3D</a><a href="https://claude.ai/artifact/ET3EKnujCMwA1Cr92v79th">QMS Lite</a></div>
+</div></header>
+<nav aria-label="탭"><div class="wrap">
+<a href="#line" data-t="line">흐름·포장 맵</a>
+<a href="#defect" data-t="defect">불량·OCAP</a>
+<a href="#routine" data-t="routine">점검 루틴</a>
+<a href="#qa" data-t="qa">면접 Q1~Q10</a>
+</div></nav>
+<main class="wrap">
+
+<section id="t-line">
+<h2>출하검사는 품질을 만들지 못한다. 고객에게 가는 마지막 문을 지킬 뿐이다</h2>
+<p class="note">흐름 단계를 누르면 할 일과 관리포인트가 나옵니다. 오른쪽은 제품별 포장·라벨, 아래는 AQL·c=0 비교기와 추적성 봉쇄 수량 계산기입니다.</p>
+<div class="card" style="margin-top:12px">
+<b>공정 흐름에서 출하의 자리</b>
+<div class="flowbox"><span><a href="https://claude.ai/artifact/BY8NxKJzMxV1dnbjWgQsth">원재료 입고</a></span>→<span><a href="https://claude.ai/artifact/MQcmkfTDeDaxVt4hT3v2Pc">프레스</a></span>→<span><a href="https://claude.ai/artifact/HqFcnkUFQ4WBwPAUSgGua5">도금</a></span>→<span><a href="https://claude.ai/artifact/K4Cmhn1oxUb6rkXLVPWNj1">사출</a></span>→<span><a href="https://claude.ai/artifact/RHb16RRoKrfY7Vq3M7euP2">조립</a></span>→<span><a href="https://claude.ai/artifact/6Hfkwvciy27v8gHyRhHspz">전수검사·시험</a></span>→<span class="me">출하검사</span>→<span class="me">포장·라벨</span>→<span class="me">출하·운송</span>→<span>고객 SMT·조립</span></div>
+<p class="note">출하 단계에서 새로 생기는 불량은 거의 "포장·라벨·운송" 셋입니다. 치수·도금 불량은 앞 공정에서 이미 정해졌고, 출하검사는 그걸 확률로 확인합니다. 그래서 출하 담당의 진짜 일은 두 가지입니다. 하나, 포장·라벨·운송에서 새 불량을 만들지 않는 것. 둘, 고객에서 문제가 터졌을 때 로트 번호 하나로 코일까지 거슬러 올라가 봉쇄 범위를 가장 좁게 잡는 것.</p>
+<div class="spec" style="margin-top:8px">
+<div><span class="note">매출 FY25 (감사보고서, 별도)</span><b>6,236억 원 · 커넥터 95%</b></div>
+<div><span class="note">매출 지역 FY25</span><b>한국 54% · 일본(본사) 38% · 베트남 7%</b></div>
+<div><span class="note">BM28 판매 포장 (유통사 표기, 접미사 53)</span><b>엠보스 릴 1,000개</b></div>
+<div><span class="note">같은 BM 계열 BM56 카탈로그</span><b>(51) 20,000개/φ380 릴 · (53) 1,000개/φ180 릴</b></div>
+</div>
+<p class="note">본사향 38%는 출하 서류·라벨·포장 사양이 일본 본사 기준을 따를 가능성이 높다는 뜻입니다(추정). 국내 고객향은 고객사별 라벨 양식이 따로 있는 경우가 많습니다.</p>
+</div>
+<div class="strip" id="strip"></div>
+<div class="grid2">
+<div class="card" id="stDetail" aria-live="polite"></div>
+<div class="card">
+<h3 style="margin-top:0">제품별 포장·라벨·출하 주의</h3>
+<div class="prods" id="prods"></div>
+<div class="fig" id="fig"></div>
+<div id="mat"></div>
+</div>
+</div>
+<div class="grid2" style="margin-top:20px">
+<div class="card">
+<h3 style="margin-top:0">AQL vs c=0 비교기 (출하검사)</h3>
+<p class="note">KS Q ISO 2859-1 보통검사 1회, 수준 II 계획을 구하고, 같은 소비자 위험(합격 확률 10%가 되는 불량률, LQ10)을 갖는 c=0 계획과 비교합니다. 계산은 이항분포 근사입니다.</p>
+<div class="inrow"><label>출하 로트 크기<input id="lot" type="number" inputmode="numeric" value="20000" min="2"></label><label>발견 불량 수<input id="dfx" type="number" inputmode="numeric" value="1" min="0"></label></div>
+<div class="seg" id="aqlSel"></div>
+<div id="aqlOut" aria-live="polite"></div>
+<div class="fig" id="oc" style="margin-top:8px"></div>
+<p class="note">IATF 16949 8.6.6은 계수형 샘플링의 합격 수준을 "불량 0"으로 요구합니다. 그래서 자동차 출하는 2859-1 표를 그대로 쓰지 않고 c=0 계획으로 바꾸는 곳이 많습니다. <a href="https://claude.ai/artifact/ET3EKnujCMwA1Cr92v79th#aql-bm28">QMS Lite 출하 AQL · BM28</a> · <a href="https://claude.ai/artifact/ET3EKnujCMwA1Cr92v79th#aql-gt50">GT50</a> · <a href="https://claude.ai/artifact/ET3EKnujCMwA1Cr92v79th#claim">클레임·8D</a></p>
+</div>
+<div class="card">
+<h3 style="margin-top:0">추적성 단위별 봉쇄 수량 계산기</h3>
+<p class="note">이상이 발견됐을 때 "어디부터 어디까지 의심하나"는 추적 단위가 정합니다. 단위가 굵으면 멀쩡한 제품까지 다 묶입니다.</p>
+<div class="inrow"><label>의심 구간 (시간)<input id="win" type="number" inputmode="decimal" value="3" min="0.1" step="0.5"></label><label>시간당 생산 (개)<input id="rate" type="number" inputmode="numeric" value="12000" min="1"></label></div>
+<div class="inrow"><label>릴당 개수<input id="reel" type="number" inputmode="numeric" value="20000" min="1"></label><label>개당 선별·교체 비용 (원)<input id="unit" type="number" inputmode="numeric" value="40" min="0"></label></div>
+<div id="trOut" aria-live="polite"></div>
+<p class="note">일 로트는 24시간, 교대 로트는 8시간 단위로 묶는다고 보고, 의심 구간이 단위 경계에 걸치면 앞뒤 단위가 다 들어갑니다(최악 기준). 릴 단위는 릴마다 생산 시각이 기록돼 있다는 전제입니다. 비용은 설명용 가정입니다.</p>
+</div>
+</div>
+</section>
+
+<section id="t-defect">
+<h2>고객은 우리 공정을 모른다. 라벨과 릴로만 우리를 본다</h2>
+<p class="note">사건 6건은 업계에서 흔한 사례를 재구성한 것이며 한국HRS 실제 사례가 아닙니다.</p>
+<h3>사건 일지 6건</h3>
+<div id="cases"></div>
+<h3>포장대·창고에서 읽는 이상 신호</h3>
+<div id="sense"></div>
+<h3>계절·물류·고객별로 오는 문제</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>언제·어디서</th><th>무슨 일이</th><th>미리 할 일</th></tr></thead><tbody id="season"></tbody></table></div>
+<h3>출하·포장 불량 빠른 표</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>불량·이상</th><th>고객에서 보이는 모습</th><th>출하 단계 대책</th></tr></thead><tbody id="dtab"></tbody></table></div>
+<h3>이상 발생 시 조치 (OCAP)</h3>
+<div id="ocap"></div>
+<h3>고객 클레임 8D, 출하 담당이 쥐는 칸</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>단계</th><th>출하·추적성 쪽에서 할 일</th><th>흔한 고객 기한 (업계 일반)</th></tr></thead><tbody id="d8"></tbody></table></div>
+<p class="note">8D 기록은 <a href="https://claude.ai/artifact/ET3EKnujCMwA1Cr92v79th#claim">QMS Lite 클레임·8D 화면</a>에 남깁니다. 기한은 고객마다 다르며 고객 요구사항(CSR)이 우선입니다.</p>
+</section>
+
+<section id="t-routine">
+<h2>베테랑 출하검사 점검 루틴</h2>
+<p class="note">체크는 이 기기에만 저장됩니다. 매일 항목은 날짜가 바뀌면, 매주는 월요일, 매월은 1일, 분기는 분기 첫날에 새로 시작합니다.</p>
+<div id="routines"></div>
+<button class="btn" id="resetAll" type="button">전체 체크 지우기</button>
+</section>
+
+<section id="t-qa">
+<h2>면접 예상 질문 10개</h2>
+<p class="note">답은 결론 → 근거 숫자 → 히로세 연결 순서. 업계값은 "공부했다, 현장에서 확인하겠다"로 말하기.</p>
+<div id="qas" class="qa"></div>
+</section>
+
+<footer>
+출처: 한국HRS(에이치알에스코리아) FY25 감사보고서(매출·지역 구성), 히로세 <a href="https://www.tme.eu/Document/0246698a277f82c417524dcc37a9c57a/BM56.pdf">BM56 카탈로그</a>(포장 (51) 20,000개 φ380 릴·(53) 1,000개 φ180 릴, IEC 60286-3·JIS C 0806, 보관 −10~+60℃·90%RH 이하·결로 없음), <a href="https://www.futureelectronics.com/p/interconnect--connectors-pcb--header-plug-board-mount/bm28b0-6-18dp-2-0-35v-53-hirose-electric-2129751">BM28 (53) 유통사 표기</a>(1,000개/릴), <a href="https://forum.digikey.com/t/hirose-df3a-xp-2ds-connector-shelf-life/11783">Digi-Key 포럼의 히로세 보관 수명 안내</a>(적정 보관 시 2년), <a href="https://www.ti.com/document-viewer/lit/html/SPVA022/GUID-85449774-F081-4647-B861-22EB63514AD2">TI 테이프·릴 자료</a>(커버 테이프 박리력 0.1~1.3N, 300mm/분), IPC/JEDEC J-STD-033(MSL 플로어 라이프·베이크), KS Q ISO 2859-1(AQL), IATF 16949:2016 8.5.2.1·8.5.4·8.6.2·8.6.6·8.7·9.1.2.1·10.2.3~10.2.6, AIAG 8D. c=0 비교는 이항분포로 직접 계산(Squeglia 표가 아님). 검사 주기·고객 기한·비용·사건은 업계 일반값(설명용)이며 한국HRS 실제 기준은 비공개. 2026-12-07 작성.
+</footer>
+</main>
+
+<script>
+{
+const ST=[
+{n:"최종검사 이관",c:"var(--steel)",cond:[["받는 것","조립·전수검사(비전·통전) 합격 릴, 공정 이력표, 검사 기록"],["확인","공정 이력표의 코일·도금·성형 로트가 릴 라벨과 같은지, 미결 이상(보류·특채) 없는지"],["대기","출하검사 대기 구역, 대기 라벨"]],pt:["전수검사 합격이 출하검사 생략의 근거가 아니다: 전수 장비도 놓치는 모드(장비 설정 변경·마스터 미검증)를 출하가 본다","특채·재작업 이력이 있는 릴은 표시가 따라와야 한다","공정 이력표 빈칸 하나가 나중에 리콜 범위 전체를 넓힌다"],df:["이력 누락","특채 표시 누락"]},
+{n:"출하 로트 구성",c:"var(--cu)",cond:[["로트","같은 품번·같은 조건(코일·도금 로트·금형)에서 나온 릴 묶음"],["원칙","조건이 바뀌면 로트를 끊는다: 코일 교체, 도금 욕 보충 큰 건, 금형 수리, 4M 변경 첫 로트"],["크기","작을수록 추적이 좁다, 클수록 검사가 싸다"]],pt:["로트가 섞이면 샘플링 결과가 아무것도 대표하지 못한다","4M 변경 첫 로트는 고객 요구에 따라 별도 표시(초품 라벨)","혼합 로트(잔량 합포장)는 규칙으로만 허용, 라벨에 두 로트 모두 표기"],df:["혼합 로트","4M 첫 로트 미표시"]},
+{n:"샘플링·검사",c:"#b3261e",cond:[["계수형","KS Q ISO 2859-1 수준 II 보통검사, 자동차는 c=0 전환(IATF 8.6.6)"],["항목","외관(변형·변색·이물), 치수(피치·코플라나리티), 도금(XRF 두께), 포장 상태"],["예","로트 20,000 → 문자 M, n=315, AQL 0.65 Ac5·Re6"]],pt:["샘플은 릴 앞·중간·끝, 여러 릴에서 나눠 뽑는다(층화 샘플링)","릴에서 샘플을 뽑으면 빈 포켓이 생긴다: 재봉합 규칙(빈 포켓 허용 수·연속 금지)을 고객 사양으로 확인","XRF는 측정기 교정 상태부터 본다"],df:["표본 편중","빈 포켓","측정기 미교정"]},
+{n:"테이프·릴 포장",c:"var(--steel)",cond:[["규격","IEC 60286-3, JIS C 0806, EIA-481 (BM 계열 카탈로그)"],["검사","커버 테이프 박리력 0.1~1.3N(EIA 계열 일반값), 포켓 안 방향, 리더·트레일러 길이, 릴 변형"],["봉합","실링 온도·압력·속도, 실링 폭 위치"]],pt:["박리력이 너무 세면 고객 마운터에서 테이프가 튀고 부품이 튀어나온다. 너무 약하면 운송 중 부품이 빠진다","부품이 포켓 안에서 뒤집히면 고객 픽업 에러, 마운터 정지로 바로 돌아온다","온습도에 따라 박리력이 변한다: 여름·겨울 첫 주 측정 주기를 당긴다"],df:["박리력 과다·과소","부품 뒤집힘","릴 변형"]},
+{n:"방습·보관 조건",c:"#3d7fb8",cond:[["카탈로그","보관 −10~+60℃, 90%RH 이하, 결로 없음 (BM56)"],["보관 수명","적정 보관 시 2년 (히로세 안내, 유통사 포럼)"],["MSL","커넥터는 보통 MSL 등급 대상이 아니지만, 고객이 J-STD-033 방식 방습 포장을 요구하는 경우가 있다"]],pt:["방습 포장 = 방습백(MBB) + 건조제 + 습도 지시 카드(HIC) + 봉합. 봉합 전 HIC 색부터 본다","나일론(PA) 하우징은 반대로 너무 마르면 깨진다: 과건조 금지, 포장도 함께 설계(사출 노트 겨울 항목)","주석 도금 단자는 고온다습에서 변색·젖음성 저하: 보관 온습도 기록"],df:["HIC 변색","봉합 불량","보관 수명 초과"]},
+{n:"라벨·바코드",c:"#8e6bbf",cond:[["항목","품번, 고객 품번, 수량, 로트·날짜코드, 원산지, RoHS 표시, 2D 바코드"],["발행","시스템에서 출하 지시와 자동 연동, 수기 수정 금지"],["검증","부착 후 스캐너로 재판독, 출하 지시·릴 실물과 3자 대조"]],pt:["라벨 사고의 대부분은 '두 품번 동시 작업'에서 난다: 포장대 한 곳 한 품번","프린터 대기열에 남은 이전 라벨을 버리는 규칙(작업 전환 시 대기열 비우기)","고객 바코드 형식(자리수·구분자)이 바뀌면 고객 입고 시스템에서 바로 거부된다"],df:["라벨 혼입","바코드 판독 불가","수량 오기"]},
+{n:"출하 판정·서류",c:"var(--cu)",cond:[["판정","출하검사 합격 + 포장·라벨 검증 + 서류 완비 = 출하 승인"],["서류","성적서(COC·검사성적서), 고객 요구 시 XRF 두께 데이터, RoHS·REACH 선언"],["IATF","8.6.1 출하 승인, 8.6.2 매년 레이아웃 검사·기능 시험, 8.6.5 법규 적합"]],pt:["'급하니 먼저 보내고 서류는 나중에'는 금지: 승인되지 않은 출하는 IATF 8.6.1 위반","성적서 숫자는 측정 원데이터에서 자동으로 나와야 한다(복사 금지, 수입검사 사건 6의 거울)","자동차 고객은 연 1회 전 치수 레이아웃 검사 결과를 요구할 수 있다"],df:["서류 미비 출하","성적서 복사"]},
+{n:"적재·운송",c:"var(--steel)",cond:[["적재","릴은 세워서, 상자 적재 높이 제한, 완충재"],["운송","국내 트럭·해상(일본·베트남), 컨테이너 내부 고온·결로"],["IATF","8.5.4 보존: 포장·보관·운송 중 손상 방지, 8.5.4.1 선입선출"]],pt:["릴을 눕혀 과적하면 릴 플랜지가 휘고 테이프가 눌린다: 단자 휨·코플라나리티 불량으로 고객에서 보인다","해상 컨테이너 내부는 여름에 60℃를 넘을 수 있다(업계 일반): 방습·건조제 사양을 노선별로","특별 운송(항공 긴급 배송) 건수는 IATF 9.1.2.1 고객 성적 지표다"],df:["릴 변형","결로 변색","항공 긴급 배송"]},
+{n:"고객 접점·8D",c:"#b3261e",cond:[["창구","고객 입고검사 불합격, 라인 정지, 필드 반품"],["첫 24시간","봉쇄(사내 재고·운송 중·고객 재고), 로트 역추적, 고객 통보"],["IATF","10.2.3 문제 해결, 10.2.4 에러 프루핑, 10.2.6 클레임·필드 불량 분석, 9.1.2.1 고객 만족"]],pt:["봉쇄는 '의심 구간 전체'를 잡고, 범위를 좁히는 건 데이터로 증명한 다음이다","반품 분석은 출하 시점 상태와 고객 사용 후 상태를 나눠 본다(포장 사고인지 사용 사고인지)","8D D3(봉쇄)와 D7(재발 방지)에 출하 단계 대책이 빠지지 않게: 라벨·포장 문제는 사람 주의가 아니라 시스템으로 막는다"],df:["봉쇄 범위 과소","재발"]}
+];
+const PROD=[
+{k:"BM28 (핸드셋)",fig:"reel",lb:["BM28B0.6-…(53)","1,000 PCS"],rows:[["트랙","핸드셋 보드 투 보드, 0.35mm 피치, Au 0.05µm 플래시"],["포장","엠보스 테이프·릴, 접미사 (53) 1,000개/릴 (유통사 표기). 같은 BM 계열 BM56은 (51) 20,000개/φ380 릴, (53) 1,000개/φ180 릴"],["출하검사 핵심","코플라나리티, 단자 변형, 하우징 휨, 포켓 안 방향, 접점 이물"],["보관","−10~+60℃, 90%RH 이하, 결로 없음 (BM56 카탈로그 기준)"],["고객 접점","SMT 마운터 픽업 에러, 리플로 후 들뜸(오픈) → 포장·코플라나리티 먼저 의심"]],note:"0.35mm 피치에선 포장 압력·릴 변형만으로도 코플라나리티가 망가집니다. 핸드셋 고객은 마운터 정지 시간을 클레임 근거로 삼습니다."},
+{k:"ER8 (산업용)",fig:"reel",lb:["ER8-…","REEL"],rows:[["트랙","산업용 보드 투 보드 0.8mm, Au 0.76µm 표준"],["포장","릴 포장 (수량은 카탈로그 확인 필요)"],["출하검사 핵심","적층 높이별 치수, 금 두께(XRF), 외관"],["고객 접점","산업 고객은 롱테일 공급·보관 수명 질문이 많다: 날짜코드와 보관 조건 기록"]],note:"산업용은 수량이 적고 품번이 많습니다. 라벨 혼입 위험은 다품종 소량에서 더 큽니다."},
+{k:"GT50 (자동차)",fig:"reel",lb:["GT50-…","AUTO"],rows:[["트랙","자동차 보드 연결 헤더, 피치 1.0mm ±0.05 (카탈로그)"],["포장","릴 포장으로 추정 (카탈로그 포장 사양 확인 필요)"],["출하검사 핵심","c=0 샘플링, 특별특성(단자 위치·유지력) 확인, 레이아웃 검사 연 1회"],["라벨","고객 지정 양식, 초품·4M 변경 로트 표시"],["고객 접점","고객 입고 불합격 1건이 고객 성적표(ppm·라인 영향)에 바로 반영"]],note:"자동차는 출하 1건 사고가 PPAP 재제출, 강화 출하 검사(통제 출하) 요구로 이어질 수 있습니다."},
+{k:"GT8E (자동차 하네스)",fig:"bag",lb:["GT8E-…","CRIMP"],rows:[["트랙","자동차 와이어 하네스용, 단자 인청동·황동, 주석 기본"],["포장","크림프 단자는 체인 릴, 하우징은 봉지·상자 포장으로 추정 (업계 일반)"],["출하검사 핵심","단자 변형(체인 릴 감김 압력), 주석 변색, 하우징 락 파손"],["고객 접점","하네스 업체 크림프 불량이 단자 변형 때문인지 공구 때문인지 반품 분석으로 분리"]],note:"주석 도금 단자는 고온다습 보관에 약합니다. 하네스 업체 재고 기간까지 생각해 날짜코드를 관리합니다."},
+{k:"DF13 (와이어 투 보드)",fig:"bag",lb:["DF13-…","PA"],rows:[["트랙","1.25mm 피치, 폴리아미드 하우징, 주석 30회·금 50회(A)"],["포장","크림프 단자 릴, 하우징 봉지 포장으로 추정 (업계 일반)"],["출하검사 핵심","하우징 깨짐(겨울 건조), 단자 변형, 락 기능"],["보관","나일론은 흡습 평형 상태가 정상: 과건조·과습 모두 피한다"]],note:"나일론 하우징은 겨울철 건조한 창고에서 충격 크랙이 늘 수 있습니다(사출 노트 사건 6과 같은 축)."}
+];
+function fig(p){const t=p.fig,l=p.lb;let g='';
+const label=(x,y)=>`<rect x="${x}" y="${y}" width="200" height="92" rx="4" fill="#fafafa" stroke="#999"/><text x="${x+10}" y="${y+18}" font-size="12" fill="#222" font-weight="700">${l[0]}</text><text x="${x+10}" y="${y+34}" font-size="11" fill="#222">QTY ${l[1]}</text><text x="${x+10}" y="${y+50}" font-size="11" fill="#222">LOT 26L07-P2-0153</text><text x="${x+10}" y="${y+66}" font-size="11" fill="#222">D/C 2649 · KOREA</text><text x="${x+10}" y="${y+82}" font-size="10" fill="#1b7a3a">RoHS</text>`+[0,1,2,3,4,5,6].map(i=>[0,1,2,3,4,5,6].map(j=>((i*7+j*3+i*j)%3===0||i===0||j===0||i===6&&j%2===0)?`<rect x="${x+146+j*6}" y="${y+40+i*6}" width="6" height="6" fill="#222"/>`:'').join('')).join('');
+if(t==='reel'){g=`<circle cx="150" cy="100" r="88" fill="#2f6fb0" opacity=".85"/><circle cx="150" cy="100" r="74" fill="none" stroke="#fff" stroke-width="1" opacity=".5"/>`;for(let r=68;r>30;r-=6)g+=`<circle cx="150" cy="100" r="${r}" fill="none" stroke="#1b3e66" stroke-width="2"/>`;g+=`<circle cx="150" cy="100" r="28" fill="var(--panel)" stroke="#1b3e66"/><circle cx="150" cy="100" r="8" fill="#1b3e66"/>`+[0,1,2].map(i=>`<path d="M150 100 L${150+66*Math.cos(i*2.094)} ${100+66*Math.sin(i*2.094)}" stroke="#9cc0e6" stroke-width="5" opacity=".5"/>`).join('')+label(330,40)+`<text x="150" y="196" font-size="11" text-anchor="middle" fill="var(--mute)">엠보스 테이프·릴</text><text x="430" y="152" font-size="11" text-anchor="middle" fill="var(--mute)">라벨 (예시 형식)</text>`}
+else{g=`<path d="M60 40 h200 v140 h-200 z" fill="#c9d6e3" opacity=".7" stroke="#7d8a96"/><path d="M60 52 h200" stroke="#7d8a96" stroke-dasharray="4 3"/><rect x="200" y="62" width="44" height="28" rx="3" fill="#fff" stroke="#999"/><text x="222" y="80" font-size="10" text-anchor="middle" fill="#2a5a85">HIC</text>`;for(let i=0;i<12;i++)g+=`<rect x="${78+(i%4)*28}" y="${100+Math.floor(i/4)*24}" width="20" height="12" rx="2" fill="${l[1]==='PA'?'#e8dcc0':'#3a3d42'}"/>`;g+=label(330,40)+`<text x="160" y="196" font-size="11" text-anchor="middle" fill="var(--mute)">봉지 포장 (추정, 방습백이면 HIC 동봉)</text><text x="430" y="152" font-size="11" text-anchor="middle" fill="var(--mute)">라벨 (예시 형식)</text>`}
+return `<svg viewBox="0 0 600 205" role="img" aria-label="포장과 라벨 개략도">${g}</svg>`;}
+let cur=2,prod=0;
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+function drawStrip(){$('#strip').innerHTML=ST.map((s,i)=>`<button type="button" class="st${i===cur?' on':''}" data-i="${i}" aria-pressed="${i===cur}">${s.n}<i style="background:${s.c}"></i></button>`).join('');
+const s=ST[cur];
+$('#stDetail').innerHTML=`<h3 style="margin-top:0">${cur+1}. ${s.n}</h3><table class="kv">${s.cond.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table><h3>관리포인트</h3><ul>${s.pt.map(p=>`<li>${p}</li>`).join('')}</ul><div>${s.df.map(d=>`<span class="tag">${d}</span>`).join('')}</div>`;}
+function drawProd(){$('#prods').innerHTML=PROD.map((p,i)=>`<button type="button" class="${i===prod?'on':''}" data-p="${i}" aria-pressed="${i===prod}">${p.k}</button>`).join('');
+const p=PROD[prod];$('#fig').innerHTML=fig(p);
+$('#mat').innerHTML=`<table class="kv" style="margin-top:10px">${p.rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table><p class="note">${p.note}</p>`;}
+$('#strip').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;drawStrip()}});
+$('#prods').addEventListener('click',e=>{const b=e.target.closest('button');if(b){prod=+b.dataset.p;drawProd()}});
+
+/* AQL: KS Q ISO 2859-1 보통 1회, 수준 II, 화살표 적용 후 [n,Ac] (수입검사 노트와 같은 표) */
+const LOTS=[[8,'A'],[15,'B'],[25,'C'],[50,'D'],[90,'E'],[150,'F'],[280,'G'],[500,'H'],[1200,'J'],[3200,'K'],[10000,'L'],[35000,'M'],[150000,'N'],[500000,'P'],[Infinity,'Q']];
+const NN={A:2,B:3,C:5,D:8,E:13,F:20,G:32,H:50,J:80,K:125,L:200,M:315,N:500,P:800,Q:1250};
+const PLAN={"0.65":{A:[20,0],B:[20,0],C:[20,0],D:[20,0],E:[20,0],F:[20,0],G:[20,0],H:[80,1],J:[80,1],K:[125,2],L:[200,3],M:[315,5],N:[500,7],P:[800,10],Q:[1250,14]},
+"1.0":{A:[13,0],B:[13,0],C:[13,0],D:[13,0],E:[13,0],F:[13,0],G:[50,1],H:[50,1],J:[80,2],K:[125,3],L:[200,5],M:[315,7],N:[500,10],P:[800,14],Q:[1250,21]},
+"2.5":{A:[5,0],B:[5,0],C:[5,0],D:[5,0],E:[20,1],F:[20,1],G:[32,2],H:[50,3],J:[80,5],K:[125,7],L:[200,10],M:[315,14],N:[500,21],P:[500,21],Q:[500,21]}};
+let aq="0.65";
+function pa(n,c,p){if(p<=0)return 1;if(p>=1)return c>=n?1:0;let s=0,t=Math.pow(1-p,n);for(let k=0;k<=c;k++){s+=t;t=t*(n-k)/(k+1)*p/(1-p)}return Math.min(1,s)}
+function lq(n,c){let lo=0,hi=1;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(pa(n,c,m)>0.1)lo=m;else hi=m}return (lo+hi)/2}
+const pct=x=>(x*100).toFixed(x<0.01?2:1)+'%';
+function drawAql(){$('#aqlSel').innerHTML=Object.keys(PLAN).map(k=>`<button type="button" class="${k===aq?'on':''}" data-q="${k}" aria-pressed="${k===aq}">AQL ${k}</button>`).join('');
+const N=Math.floor(+$('#lot').value),d=Math.floor(+$('#dfx').value);
+if(!(N>=2)){$('#aqlOut').innerHTML='<p class="note">로트 크기를 2 이상으로 넣어 주세요.</p>';$('#oc').innerHTML='';return}
+const L=LOTS.find(x=>N<=x[0])[1];let [n,ac]=PLAN[aq][L];const all=n>=N;if(all)n=N;
+const q=lq(n,ac);let n0=Math.ceil(Math.log(0.1)/Math.log(1-q));const all0=n0>=N;if(all0)n0=N;
+const A=+aq/100,paA=pa(n,ac,A),paA0=pa(n0,0,A);
+const ok=isNaN(d)?null:d<=ac,ok0=isNaN(d)?null:d===0;
+const v=o=>o===null?'—':o?'<span style="color:var(--ok)">합격</span>':'<span style="color:var(--bad)">불합격</span>';
+$('#aqlOut').innerHTML=`<div class="scroll"><table class="t"><thead><tr><th></th><th>2859-1 (수준 II)</th><th>c=0 (같은 LQ10)</th></tr></thead><tbody>
+<tr><td>시료 문자·샘플 수</td><td><b>${L} · ${n}${all?' (전수)':''}</b></td><td><b>${n0}${all0?' (전수)':''}</b></td></tr>
+<tr><td>합격 Ac / Re</td><td><b>${ac} / ${ac+1}</b></td><td><b>0 / 1</b></td></tr>
+<tr><td>불량률 AQL ${aq}%인 로트가 합격할 확률</td><td>${pct(paA)}</td><td>${pct(paA0)}</td></tr>
+<tr><td>합격 확률 10%가 되는 불량률 (LQ10)</td><td colspan="2">${pct(q)} (두 계획 같게 맞춤)</td></tr>
+<tr><td>발견 불량 ${isNaN(d)?'-':d}개 판정</td><td><b>${v(ok)}</b></td><td><b>${v(ok0)}</b></td></tr></tbody></table></div>
+<p class="note">c=0은 샘플이 ${n0<n?`${n-n0}개 적고`:'비슷하고'} "1개라도 나오면 불합격"이라 고객 쪽 위험은 같지만, AQL 수준의 괜찮은 로트를 떨어뜨릴 확률(생산자 위험)이 ${pct(1-paA0)}로 2859-1의 ${pct(1-paA)}보다 큽니다. 그래서 c=0을 쓰려면 공정 불량률이 AQL보다 훨씬 낮아야 합니다.</p>`;
+drawOC(n,ac,n0,A,q);}
+function drawOC(n,ac,n0,A,q){const W=600,H=220,x0=46,y0=18,w=530,h=160,xm=Math.min(1,Math.max(q*2.2,A*4,0.02));
+const px=p=>x0+p/xm*w,py=v=>y0+(1-v)*h;let a='',b='';for(let i=0;i<=120;i++){const p=xm*i/120;a+=(i?'L':'M')+px(p).toFixed(1)+' '+py(pa(n,ac,p)).toFixed(1);b+=(i?'L':'M')+px(p).toFixed(1)+' '+py(pa(n0,0,p)).toFixed(1)}
+let ax='';for(let i=0;i<=4;i++){const p=xm*i/4;ax+=`<text x="${px(p)}" y="${y0+h+16}" font-size="11" text-anchor="middle" fill="var(--mute)">${(p*100).toFixed(1)}%</text>`}
+[0,0.5,1].forEach(v=>{ax+=`<text x="${x0-6}" y="${py(v)+4}" font-size="11" text-anchor="end" fill="var(--mute)">${v*100}%</text><path d="M${x0} ${py(v)} H${x0+w}" stroke="var(--line)"/>`});
+$('#oc').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="OC 곡선: 불량률에 따른 합격 확률">${ax}<path d="M${px(A)} ${y0} V${y0+h}" stroke="var(--ok)" stroke-dasharray="4 3"/><text x="${px(A)+4}" y="${y0+10}" font-size="11" fill="var(--ok)">AQL</text><path d="M${px(q)} ${y0} V${y0+h}" stroke="var(--bad)" stroke-dasharray="4 3"/><text x="${px(q)+4}" y="${y0+10}" font-size="11" fill="var(--bad)">LQ10</text><path d="${a}" fill="none" stroke="#2f6fb0" stroke-width="2.5"/><path d="${b}" fill="none" stroke="var(--cu)" stroke-width="2.5" stroke-dasharray="7 4"/><text x="${x0+w}" y="${H-4}" font-size="11" text-anchor="end" fill="var(--mute)">로트 불량률 → 세로: 합격 확률 · 실선 2859-1 · 점선 c=0</text></svg>`;}
+$('#aqlSel').addEventListener('click',e=>{const b=e.target.closest('button');if(b){aq=b.dataset.q;drawAql()}});
+$('#lot').addEventListener('input',drawAql);$('#dfx').addEventListener('input',drawAql);
+
+/* 추적성 봉쇄 수량 */
+function drawTr(){const w=+$('#win').value,r=+$('#rate').value,R=+$('#reel').value,u=+$('#unit').value;
+if(!(w>0&&r>0&&R>0)){$('#trOut').innerHTML='<p class="note">값을 0보다 크게 넣어 주세요.</p>';return}
+const day=(Math.ceil(w/24)+1)*24*r,sh=(Math.ceil(w/8)+1)*8*r,rl=(Math.ceil(w*r/R)+1)*R,real=w*r;
+const rows=[["일 로트 (24h)",day],["교대 로트 (8h)",sh],["릴 단위 (시각 기록)",rl]],mx=day;
+$('#trOut').innerHTML=`<p class="note" style="margin-top:8px">실제 의심 생산량 ${fmt(real)}개</p>`+rows.map(x=>`<div class="rowh"><b style="font-size:14px">${x[0]}</b><span class="note">${fmt(x[1])}개 · ${(x[1]/real).toFixed(1)}배 · 약 ${fmt(x[1]*(u||0)/1e4)}만 원</span></div><div class="bar"><i style="width:${Math.max(2,x[1]/mx*100)}%;background:${x[1]===rl?'var(--ok)':x[1]===sh?'var(--cu)':'var(--bad)'}"></i></div>`).join('')+`<p class="note">일 로트를 릴 단위로 좁히면 봉쇄 수량이 ${fmt(day-rl)}개 줄어듭니다. IATF 8.5.2.1은 추적성 계획을 요구하고, 그 계획의 품질이 곧 클레임 비용입니다.</p>`;}
+['#win','#rate','#reel','#unit'].forEach(s=>$(s).addEventListener('input',drawTr));
+
+const CASES=[
+["두 품번을 한 포장대에서: 라벨이 바뀌었다","고객 SMT 라인에서 다른 핀 수의 커넥터가 실장돼 라인 정지. 릴 라벨은 A, 안에 든 건 B.","고객 마운터 피더 장착 실수","같은 포장대에서 핀 수만 다른 두 품번을 연달아 포장. 프린터 대기열에 앞 품번 라벨이 남아 있었고, 작업자는 육안으로 품번 끝 두 자리를 확인했다.","즉시: 같은 날 포장한 두 품번 전 릴 봉쇄, 고객 재고 전수 확인. 재발: 포장대 한 곳 한 품번, 작업 전환 시 대기열 비우기, 부착 후 라벨 바코드와 릴 안 실물(비전 또는 샘플) 자동 대조.","라벨 사고는 주의력 문제가 아니라 동시 작업을 허용한 구조의 문제다."],
+["커버 테이프가 너무 셌다, 고객 마운터에서 부품이 튀었다","고객 마운터에서 픽업 에러율 급증, 부품이 포켓 밖으로 튀어 나감. 특정 주에 포장한 릴만.","부품 치수","실링기 히터 교체 후 온도가 높게 설정돼 박리력이 상한을 넘었다. 박리력 측정은 '월 1회'라 한 달 가까이 몰랐다.","즉시: 해당 기간 릴 박리력 전수 측정, 상한 초과 릴 재포장. 재발: 실링 조건을 4M 설비 변경으로 관리, 설비 수리·교체 후 초품 박리력 측정, 주기를 교대당 1회로.","포장 설비도 공정 설비다. 히터 하나 바꾼 것도 4M 변경이다."],
+["릴 끝에 빈 포켓이 연속으로","고객 마운터가 릴 마지막 구간에서 부품 없음 알람으로 반복 정지.","고객 피더 문제","출하검사 샘플을 릴 끝에서 뽑고 빈 포켓을 다시 채우지 않았다. 리더·트레일러 길이 규칙과 빈 포켓 허용 수가 작업표준에 없었다.","즉시: 같은 방식으로 샘플링한 릴 확인, 고객에 빈 포켓 위치 통보. 재발: 샘플 후 재충전 또는 빈 포켓 허용 기준(고객 합의) 문서화, 릴 끝 비전 확인.","출하검사가 불량을 만들 수 있다. 샘플을 뽑는 행위도 공정이다."],
+["해상 운송 후 주석 단자 변색","해외 공장 고객이 입고 시 단자 변색, 솔더 젖음 불량 우려로 보류. 국내 출하분은 문제없음.","도금 후처리","장마철 해상 컨테이너에서 결로. 방습 포장 사양이 국내·해외 같았고 건조제 양이 운송 기간을 못 버텼다. HIC를 개봉 전에 본 사람이 없었다.","즉시: 같은 선적분 HIC 확인, 젖음성 시험으로 사용 가능 여부 판정. 재발: 노선별 포장 사양(건조제 양·방습백), 출하 시 HIC 사진 기록, 장마철 선적 체크 강화.","포장 사양은 제품이 아니라 '제품 + 노선 + 계절'에 맞춘다."],
+["재작업 릴이 이력에서 빠졌다, 봉쇄가 열 배로","고객 클레임 후 역추적했더니 일부 릴의 공정 이력이 끊겨, 해당 날짜 전체를 봉쇄해야 했다.","시스템 오류","외관 불량으로 재작업(재포장)한 릴이 새 라벨로 출력되면서 원래 로트와 연결이 끊겼다. 재작업 기록은 종이에만 있었다.","즉시: 종이 기록으로 수동 연결, 의심 범위 축소 근거 확보. 재발: 재작업 시 원 로트 번호를 새 라벨에 승계(IATF 8.7.1.4 재작업 관리), 재작업 이력 시스템 입력 의무화.","추적성은 가장 약한 고리만큼만 좁다. 재작업·특채가 그 고리다."],
+["출하검사 합격인데 고객에서 코플라나리티 불량","고객 리플로 후 단자 들뜸(오픈) 불량. 같은 로트 사내 보관 샘플은 정상.","성형 휨","출하 상자를 릴을 눕혀 여러 단 적재, 여름 운송 중 열과 하중으로 릴 플랜지가 휘며 테이프 안 단자가 눌렸다. 출하 시점엔 정상이었다.","즉시: 고객 재고 릴 변형 확인, 사내 보관 샘플과 비교 데이터로 원인 구분. 재발: 릴 세워 적재·적재 높이 제한·완충재 사양, 운송 시험(낙하·진동·온도) 결과로 포장 사양 검증.","사내 보관 샘플(리텐션 샘플)이 '출하 때는 정상이었다'를 증명한다. 버리지 않는다."]
+];
+$('#cases').innerHTML=CASES.map((c,i)=>`<details><summary><span class="q">${i+1}</span>${c[0]}</summary><div class="dbody"><dl class="flow"><dt>증상</dt><dd>${c[1]}</dd><dt>처음 의심</dt><dd>${c[2]}</dd><dt>실제 원인</dt><dd class="hot">${c[3]}</dd><dt>즉시·재발 대책</dt><dd>${c[4]}</dd></dl><div class="lesson">${c[5]}</div></div></details>`).join('');
+const SENSE=[
+["커버 테이프를 당길 때 '찌익' 소리가 거칠고 끊긴다","실링 온도·압력 이상","박리력 측정, 실링 조건 확인, 직전 포장분 확인"],
+["릴을 세웠을 때 플랜지가 흔들린다","릴 변형, 과적 이력","릴 교체 재포장, 적재 방법 확인"],
+["HIC가 분홍색으로 변했다","방습 실패, 봉합 불량, 건조제 부족","출하 보류, 봉합부 확인, 재포장 또는 젖음성 확인"],
+["라벨 바코드가 한 번에 안 읽힌다","인쇄 농도·리본 마모, 라벨 위치","프린터 점검, 같은 시간대 라벨 전수 판독"],
+["포장대에 다른 품번 잔량 릴이 있다","동시 작업, 혼입 직전","작업 중지, 잔량 격리, 정리 후 재개"],
+["출하 지시 수량과 릴 수가 딱 안 맞는다","잔량 합포장, 샘플 빼고 미보충","수량 재확인, 혼합 로트 규칙 확인"],
+["성적서 숫자가 지난 로트와 소수점까지 같다","대표값 복사","원데이터 확인, 출하 보류 (수입검사 사건 6의 거울)"],
+["항공 긴급 배송 요청이 이번 달 세 번째","납기 위험, 고객 성적 지표 악화","원인 분석(생산·검사 지연), 9.1.2.1 지표로 보고"]
+];
+$('#sense').innerHTML=SENSE.map(s=>`<details><summary>${s[0]}</summary><div class="dbody"><dl class="flow"><dt>의심</dt><dd>${s[1]}</dd><dt>즉시 조치</dt><dd>${s[2]}</dd></dl></div></details>`).join('');
+const SEASON=[["장마·여름","컨테이너 결로, 주석 변색, 테이프 박리력 변화, 릴 열변형","노선별 방습 사양, HIC 기록, 박리력 측정 주기 당기기, 적재 높이 제한"],["겨울","건조로 정전기(부품이 테이프에 붙음), 나일론 하우징 충격 크랙, 박리력 변화","정전기 방지 포장재·이오나이저, PA 제품 낙하 주의, 첫 주 박리력 측정"],["연말·분기말","출하 몰림, 검사 생략 압박, 혼합 로트 증가","출하 승인 규칙 유지, 검사 인력 미리 배치, 잔량 합포장 규칙 재교육"],["해외 공장향 (베트남 등)","장기 운송, 서류 도착 지연, 현지 보관 환경","해상 방습 사양, 서류 전자 송부, 날짜코드·보관 수명 안내"],["본사(일본)향","본사 포장·라벨·서류 기준, 일본어 서류","본사 사양서 최신판 관리, 일본어 성적서 양식(추정)"],["자동차 고객","c=0, 초품·4M 라벨, 연 1회 레이아웃 검사, 통제 출하 가능성","고객별 CSR 목록, 특별특성 출하 확인, 레이아웃 검사 일정"]];
+$('#season').innerHTML=SEASON.map(r=>`<tr><td data-l="언제·어디서"><b>${r[0]}</b></td><td data-l="무슨 일이">${r[1]}</td><td data-l="미리 할 일">${r[2]}</td></tr>`).join('');
+const DT=[["라벨 혼입","다른 품번 실장, 라인 정지","포장대 한 품번, 바코드 3자 대조"],["수량 오기","고객 입고 수량 차이, 재고 혼란","계수기·중량 확인, 시스템 자동 수량"],["커버 테이프 박리력 과다","마운터 부품 튐, 픽업 에러","실링 조건 4M 관리, 측정 주기"],["박리력 과소·들뜸","운송 중 부품 이탈, 빈 포켓","실링 폭·위치 확인, 진동 시험"],["포켓 안 부품 뒤집힘·방향 틀림","픽업 에러, 역실장","테이핑기 비전, 방향 마크 확인"],["빈 포켓 연속","부품 없음 알람, 라인 정지","샘플 후 재충전, 빈 포켓 기준 합의"],["릴 변형·테이프 눌림","코플라나리티 불량, 단자 휨","릴 세워 적재, 완충재, 운송 시험"],["결로·변색","솔더 젖음 불량, 외관 보류","노선별 방습, HIC 확인·기록"],["바코드 판독 불가","고객 입고 시스템 거부","프린터 점검, 부착 후 재판독"],["보관 수명 초과","젖음성 저하, 고객 거부","날짜코드 선입선출, 장기 재고 재검사"],["서류 누락·오류","입고 보류, 감사 지적","출하 승인 조건에 서류 포함, 자동 발행"],["정전기","부품이 커버 테이프에 붙음","대전 방지 테이프, 습도 관리"]];
+$('#dtab').innerHTML=DT.map(r=>`<tr><td data-l="불량·이상"><b>${r[0]}</b></td><td data-l="고객에서 보이는 모습">${r[1]}</td><td data-l="출하 단계 대책">${r[2]}</td></tr>`).join('');
+const OC=[["출하검사 불합격 (외관·치수·도금)","로트 출하 보류 → 불합격 표시·격리 → 해당 로트 전수 선별 또는 앞 공정 반송 → 앞 공정에 이상 통보(공정 이상인지 확인) → 같은 조건 다른 로트 확인 → 재검사는 강화 검사로"],["라벨·수량 불일치","해당 포장분 출하 중지 → 같은 포장대·같은 시간대 전 릴 재확인 → 실물과 라벨 재대조 → 원인(동시 작업·대기열) 확인 → 출하분이 있으면 고객 통보 판단"],["포장 이상 (박리력·릴 변형·HIC)","해당 설비 포장 중지 → 마지막 정상 측정 이후 포장분 봉쇄 → 측정·재포장 → 설비 조건 복원 확인·초품 측정 → 4M 기록"],["고객 클레임 접수","24시간 안에 봉쇄(사내 재고·운송 중·고객 재고) → 로트 역추적으로 의심 범위 확정 → 리텐션 샘플 확인 → 고객 통보·임시 대책 → 8D 진행 (QMS Lite 클레임 화면)"],["서류·성적서 오류","출하 보류 → 원데이터로 재발행 → 이미 나간 서류는 고객에 정정 송부 → 발행 방식 점검"],["특채·재작업 로트 출하","MRB 승인 확인 → 자동차는 고객 승인 필요 여부 확인 → 라벨에 특채·재작업 표시 → 원 로트 번호 승계 확인 → 출하 기록"]];
+$('#ocap').innerHTML=OC.map(o=>`<details><summary>${o[0]}</summary><div class="dbody">${o[1]}</div></details>`).join('');
+const D8=[["D0 준비·긴급 대응","클레임 접수 기록, 고객 요구 기한 확인, 출하 보류 여부 판단","접수 즉시"],["D1 팀 구성","출하·생산·공정 기술·품질, 필요 시 공급사","당일"],["D2 문제 정의","반품 실물·사진·로트 번호 확보, 출하 시점 데이터(검사 기록·포장 기록) 꺼내기","24시간"],["D3 임시 봉쇄","사내 재고·운송 중·고객 재고 수량 확정, 선별·교체, 봉쇄 범위 근거(추적성)","24~48시간 (흔한 요구)"],["D4 근본 원인","발생 원인과 유출 원인(왜 출하검사가 못 잡았나)을 따로","원인 분석 포함 수 일~2주"],["D5·D6 대책·검증","유출 대책: 검사 방법·샘플링·포장 사양 변경, 효과 데이터","통상 2~4주"],["D7 재발 방지","PFMEA·관리계획서·작업표준·포장 사양서 개정, 비슷한 품번 수평 전개","종결 전"],["D8 종결","고객 승인, 교훈 공유, 클레임 비용(COPQ) 기록","통상 30~60일"]];
+$('#d8').innerHTML=D8.map(r=>`<tr><td data-l="단계"><b>${r[0]}</b></td><td data-l="출하·추적성 쪽에서 할 일">${r[1]}</td><td data-l="흔한 고객 기한">${r[2]}</td></tr>`).join('');
+
+const RT=[
+{id:"d",t:"매일",items:["작업 시작 전 포장대 정리: 다른 품번 잔량·라벨 없음","라벨 프린터 대기열 비우기, 첫 라벨 바코드 판독 확인","실링기 온도·압력 기록, 교대 첫 릴 박리력 측정","출하검사 보류·불합격 구역 표시와 수량이 시스템과 같은지","당일 출하분 성적서·서류 완비 확인 후 출하 승인","방습 포장분 HIC 색 확인"]},
+{id:"w",t:"매주",items:["고객 입고 불합격·문의 건 확인, 앞 공정과 공유","박리력·출하검사 결과 추이 확인","리텐션 샘플 보관 상태와 보관 기간 확인","항공 긴급 배송 건수와 원인","클레임 8D 진행 상황, 기한 넘긴 건 확인"]},
+{id:"m",t:"매월",items:["고객 성적표: 납품 ppm, 라인 정지, 납기, 특별 운송비 (IATF 9.1.2.1)","출하검사 불합격률과 유출 클레임 비교 (출하검사가 잡고 있나)","장기 재고·보관 수명 임박 로트 재검사","라벨 양식·고객 바코드 사양 변경 여부 확인","포장재 수입검사(릴·테이프·방습백·건조제) 결과 확인"]},
+{id:"q",t:"분기",items:["추적성 모의 훈련: 임의 출하 로트 하나로 코일·도금 로트까지 몇 분에 가는지","포장 운송 시험 결과 점검(계절 바뀔 때 낙하·진동·온습도)","고객 CSR 최신판 대조 (라벨·포장·c=0·통보 기한)","자동차 품번 연 1회 레이아웃 검사 일정 (IATF 8.6.2)","8D 종결 건의 재발 여부 확인, 수평 전개 이행"]}
+];
+function pad(n){return String(n).padStart(2,'0')}
+function period(id){const d=new Date();if(id==='d')return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;if(id==='m')return `${d.getFullYear()}-${pad(d.getMonth()+1)}`;if(id==='q')return `${d.getFullYear()}-Q${Math.floor(d.getMonth()/3)+1}`;const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));return `w${m.getFullYear()}-${pad(m.getMonth()+1)}-${pad(m.getDate())}`}
+let store={};
+try{store=JSON.parse(localStorage.getItem('shipping-routine')||'{}')||{}}catch(e){store={}}
+function save(){try{localStorage.setItem('shipping-routine',JSON.stringify(store))}catch(e){}}
+function drawRoutine(){$('#routines').innerHTML=RT.map(r=>{const key=r.id+':'+period(r.id);const got=store[key]||[];const n=got.length;return `<div class="card" style="margin-bottom:14px"><div class="rowh"><h3 style="margin:0">${r.t}</h3><span class="note">${n} / ${r.items.length}</span></div><div class="bar"><i style="width:${Math.round(n/r.items.length*100)}%"></i></div>${r.items.map((it,i)=>{const on=got.includes(i);return `<label class="ck${on?' done':''}"><input type="checkbox" data-r="${r.id}" data-i="${i}"${on?' checked':''}><span>${it}</span></label>`}).join('')}</div>`}).join('')}
+$('#routines').addEventListener('change',e=>{const c=e.target;if(!c.dataset.r)return;const key=c.dataset.r+':'+period(c.dataset.r);let a=store[key]||[];const i=+c.dataset.i;a=c.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);store[key]=a;save();drawRoutine()});
+$('#resetAll').addEventListener('click',()=>{store={};save();drawRoutine()});
+
+const QA=[
+["출하검사의 역할은 무엇이라고 보나?","품질을 만드는 곳이 아니라 고객 앞 마지막 확인이고, 출하 단계에서 새 불량을 만들지 않는 곳입니다.","출하 단계에서 새로 생기는 불량은 포장·라벨·운송 셋입니다. 치수·도금은 앞 공정에서 정해지고, 출하검사는 샘플링으로 확률을 확인할 뿐입니다. 로트 20,000에 AQL 0.65면 315개를 봅니다.","히로세처럼 0.35mm 피치 제품은 포장 압력만으로 코플라나리티가 망가질 수 있어, 출하 담당이 포장 사양까지 쥐어야 한다고 공부했습니다. 현장에서 실제 기준을 확인하겠습니다."],
+["AQL 0.65는 무슨 뜻인가? 불량 0.65%까지 괜찮다는 뜻인가?","아닙니다. 공정 평균이 그 수준이면 대부분 합격시키는 샘플링 기준이지, 불량 허용치가 아닙니다.","로트 20,000, AQL 0.65 계획(n=315, Ac 5)에서 불량률 0.65% 로트의 합격 확률은 약 98%입니다. 반대로 불량률이 약 2.9%가 돼도 10%는 합격합니다(LQ10). 노트의 비교기로 직접 계산했습니다.","그래서 출하 AQL은 공정 불량률이 AQL보다 훨씬 낮다는 전제에서만 의미가 있고, 그 전제는 앞 공정 Cpk가 증명합니다."],
+["자동차 고객이 c=0을 요구하면 어떻게 하나?","IATF 8.6.6이 계수형 샘플링 합격 수준을 불량 0으로 요구하니 c=0으로 바꾸되, 공정 불량률부터 낮춥니다.","같은 소비자 위험(LQ10)으로 맞추면 c=0은 샘플이 315개에서 78개로 줄지만, AQL 0.65 수준 로트를 떨어뜨릴 확률이 약 40%로 커집니다. 공정이 AQL 수준이면 매일 불합격이 납니다.","GT50 같은 자동차 품번은 앞 공정 Cpk 1.33(PPAP 초기 1.67) 이상을 먼저 확보해야 c=0 출하가 돌아간다고 정리했습니다. QMS Lite의 GT50 출하 AQL 화면에서 보여 드릴 수 있습니다."],
+["라벨 혼입은 어떻게 막나?","사람 주의가 아니라 구조로 막습니다.","포장대 한 곳 한 품번, 작업 전환 때 프린터 대기열 비우기, 부착 후 바코드 재판독과 출하 지시·실물 3자 대조입니다. 라벨 사고는 대부분 두 품번 동시 작업에서 납니다.","8D D7 재발 방지에 '주의 교육'만 적으면 고객이 받아 주지 않는다고 배웠습니다. 에러 프루핑(IATF 10.2.4)으로 답하겠습니다."],
+["고객에서 클레임이 오면 첫 24시간에 무엇을 하나?","봉쇄, 역추적, 통보 세 가지입니다.","사내 재고·운송 중·고객 재고를 묶고, 로트 번호로 코일·도금 로트까지 거슬러 올라가 의심 구간을 정하고, 리텐션 샘플로 '출하 때 정상이었나'를 확인합니다. 흔한 고객 요구는 봉쇄 24~48시간, 종결 30~60일입니다.","노트의 계산기로 보면 의심 3시간·시간당 12,000개일 때 일 로트로 묶으면 57.6만 개, 릴 단위면 6만 개입니다. 추적 단위가 클레임 비용을 정합니다."],
+["추적성을 왜 그렇게 중요하게 보나?","추적 단위가 좁을수록 클레임 때 묶는 수량이 줄고, 그게 곧 돈과 신뢰입니다.","같은 사고라도 일 로트면 의심량의 약 16배, 릴 단위면 1.7배를 봉쇄합니다(노트 계산기 예). IATF 8.5.2.1은 추적성 계획을 요구합니다.","재작업·특채 릴에서 이력이 끊기는 게 가장 흔한 약점이라, 원 로트 번호 승계 규칙을 먼저 확인하겠습니다."],
+["포장에서 품질 문제가 생길 수 있나?","네, 포장 설비도 공정 설비입니다.","커버 테이프 박리력은 일반적으로 0.1~1.3N 범위로 관리합니다(EIA 계열). 너무 세면 고객 마운터에서 부품이 튀고, 약하면 운송 중 빠집니다. 실링기 히터 교체도 4M 변경입니다.","BM 계열 카탈로그가 IEC 60286-3·JIS C 0806 포장 규격을 명시하는 걸 확인했습니다. 실링 조건 관리 방식은 현장에서 확인하겠습니다."],
+["방습·보관은 어떻게 관리하나?","카탈로그 보관 조건을 지키고, 노선·계절별로 포장 사양을 다르게 합니다.","BM56 카탈로그는 −10~+60℃, 90%RH 이하, 결로 없음이고, 히로세는 적정 보관 시 2년을 안내합니다. 해외 해상 운송은 방습백·건조제·HIC로 관리하고 개봉 전 HIC 색을 기록합니다.","매출의 7%가 베트남향이라 장마철 해상 운송 포장 사양이 중요할 것으로 봅니다(추정). 나일론 하우징은 오히려 과건조를 피해야 한다는 점도 같이 보겠습니다."],
+["출하검사 비용을 줄일 수 있나?","공정 데이터가 좋으면 검사 강도를 줄일 수 있지만, 데이터가 먼저입니다.","정리해 둔 AQL·검사 최적화 아이디어는 연 1.7~6.6억(기준 3.3억, 리스크 반영 2.3억)입니다. 2859-1 전환 규칙(연속 합격 시 완화)과 공정 Cpk를 근거로 합니다.","줄이는 건 검사 수량이지 고객 약속이 아닙니다. 자동차 c=0과 특별특성은 손대지 않고, 핸드셋 외관 항목부터 데이터로 검토하겠습니다."],
+["출하 품질을 오래 안정시키는 핵심은?","사람이 오래 남는 것과, 매일 하는 사소한 루틴입니다.","라벨 혼입·빈 포켓·박리력 같은 출하 사고는 대부분 기본 동작(포장대 정리, 대기열 비우기, 첫 릴 측정)이 빠질 때 납니다. 숙련자가 떠나면 이 감각이 같이 사라지고, 신입이 오래 다녀야 새 방법도 자리 잡습니다.","4M 중 Man 변동이 가장 기록하기 어렵습니다. 베테랑 출하 담당의 판단(예: 테이프 소리, HIC 색)을 체크리스트와 영상으로 남기는 일을 해 보고 싶습니다."]
+];
+$('#qas').innerHTML=QA.map((q,i)=>`<details><summary><span class="q">Q${i+1}</span>${q[0]}</summary><div class="dbody"><p><span class="k">결론</span>${q[1]}</p><p><span class="k">근거 숫자</span>${q[2]}</p><p><span class="k">히로세 연결</span>${q[3]}</p></div></details>`).join('');
+
+const TABS=['line','defect','routine','qa'];
+function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'line';TABS.forEach(x=>{document.getElementById('t-'+x).classList.toggle('on',x===t)});document.querySelectorAll('nav a').forEach(a=>{const on=a.dataset.t===t;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+window.addEventListener('hashchange',route);
+drawStrip();drawProd();drawAql();drawTr();drawRoutine();route();
+}
+</script>
+</body>
+</html>

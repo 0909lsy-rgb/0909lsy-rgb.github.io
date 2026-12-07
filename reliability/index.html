@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>검사·신뢰성 시험 현장 노트</title>
+<style>
+/* VOICE pocket field manual for an inspection & reliability-lab QC engineer (sibling of press, plating, molding, incoming notes)
+   IDEA a test-lab card: thermal-shock profile, contact-resistance judge, Gage R&R calculator
+   COLOUR white/graphite like the siblings; test-chamber blue #2f86b8 accent, alarm red for failures
+   TYPE same system Korean sans; LAYOUT same sticky 4-tab bar, station strip then detail + lab card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--ink:light-dark(#15171a,#eef0f2);--mute:light-dark(#5b636b,#a3abb3);--line:light-dark(#dfe3e7,#2c3136);--panel:light-dark(#f4f6f8,#1d2024);--cu:#2f86b8;--cut:light-dark(#1d5f88,#8cc8ee);--resin:light-dark(#2b2d31,#4a4e55);--steel:#7d8a96;--brass:#c9a24a;--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1b7a3a,#7fd49a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:16px/1.6 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Pretendard",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 48px max(16px,env(safe-area-inset-right,0px))}
+header{border-bottom:4px solid var(--cu);background:var(--panel)}
+header .wrap{padding-top:22px;padding-bottom:16px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:800}
+.sub{color:var(--mute);margin:6px 0 0;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-top:8px;padding-bottom:8px}
+nav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;color:var(--mute);font-weight:700;font-size:14px;text-align:center;line-height:1.2;padding:4px}
+nav a.on{background:var(--ink);color:var(--bg)}
+nav a:focus-visible,button:focus-visible,summary:focus-visible,label:focus-within{outline:3px solid var(--cu);outline-offset:2px}
+section{display:none;padding-top:20px}
+section.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:4px 0 6px;letter-spacing:-.01em}
+h3{font-size:17px;margin:18px 0 8px}
+p{margin:6px 0}
+.note{font-size:13px;color:var(--mute)}
+.strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:14px 0 6px;counter-reset:st}
+.st{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:700;line-height:1.25;padding:26px 6px 10px;min-height:76px;cursor:pointer;text-align:center}
+.st::before{counter-increment:st;content:counter(st);position:absolute;top:6px;left:0;right:0;font-size:12px;color:var(--mute);font-weight:600}
+.st i{display:block;height:5px;border-radius:3px;margin:6px auto 0;width:70%}
+.st.on{border-color:var(--cu);box-shadow:inset 0 0 0 2px var(--cu)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.kv{width:100%;border-collapse:collapse;font-size:14px}
+.kv th{text-align:left;color:var(--mute);font-weight:600;width:7.5em;padding:6px 8px 6px 0;vertical-align:top}
+.kv td{padding:6px 0;border-bottom:1px solid var(--line)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:3px 0}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:2px 4px 2px 0;color:var(--mute)}
+.prods,.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.prods button,.seg button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.prods button.on,.seg button.on{background:var(--cu);border-color:var(--cu);color:#04121c;font-weight:700}
+.fig{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:13px;margin-top:10px}
+.spec b{display:block;font-size:15px}
+.edge{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}
+.zn{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:0 10px;font-size:13px;font-weight:700;color:#15171a;transition:height .3s}
+.zn span:last-child{white-space:nowrap}
+.burrbar{height:12px;border-radius:6px;background:var(--panel);overflow:hidden;margin:6px 0 2px;position:relative}
+.burrbar i{display:block;height:100%;transition:width .3s}
+.burrbar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+details{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg)}
+details[open]{border-color:var(--cu)}
+summary{cursor:pointer;list-style:none;padding:12px 14px;min-height:44px;font-weight:700;display:flex;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;color:var(--mute);font-weight:400}
+details[open] summary::after{content:"−"}
+.dbody{padding:0 14px 14px}
+.flow{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 10px;font-size:14px;margin:0}
+.flow dt{color:var(--mute);font-weight:600}
+.flow dd{margin:0}
+.flow dd.hot{color:var(--bad);font-weight:700}
+.lesson{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--panel);font-weight:700;font-size:14px}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th{text-align:left;color:var(--mute);font-weight:600;border-bottom:2px solid var(--line);padding:8px 8px 8px 0}
+table.t td{border-bottom:1px solid var(--line);padding:8px 8px 8px 0;vertical-align:top}
+.bar{height:10px;border-radius:5px;background:var(--panel);overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--cu);width:0;transition:width .3s}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.ck input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--cu);flex:none}
+.ck.done span{color:var(--mute);text-decoration:line-through}
+.rowh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.btn{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.qa .k{display:inline-block;min-width:4.6em;font-size:12px;font-weight:700;color:var(--cut)}
+.qa p{margin:8px 0}
+.q{color:var(--cut);flex:none}
+footer{margin-top:28px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+footer a{color:inherit}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.stk thead{display:none}.stk tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stk td{border:0;padding:2px 0}.stk td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:600}}
+@media(prefers-reduced-motion:reduce){.bar i,.burrbar i,.zn{transition:none}}
+.flowbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin:8px 0}
+.flowbox span{border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--panel)}
+.flowbox span.me{border-color:var(--cu);box-shadow:inset 0 0 0 2px var(--cu);font-weight:700}
+.flowbox a{color:inherit}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:13px}
+.links a{color:var(--cut);font-weight:700}
+.in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:8px 0}
+.in label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px}
+.in input{font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+.verdict{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--panel);font-size:14px}
+.verdict b{font-size:17px}
+.pass{color:var(--ok)}.fail{color:var(--bad)}.warn{color:light-dark(#9a5b00,#ffc266)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>검사·신뢰성 시험 현장 노트</h1>
+<p class="sub">인라인 비전·전기 검사부터 열충격·진동·염수분무, MSA까지 · 조립 다음, 출하 앞 공정 · 한국HRS 품질 직무 준비용 · 시험 규격은 히로세 카탈로그, 운영 방법은 업계 일반값</p>
+<div class="links" id="sib"><a href="https://claude.ai/artifact/BY8NxKJzMxV1dnbjWgQsth">← 원재료 수입검사 노트</a><a href="https://claude.ai/artifact/MQcmkfTDeDaxVt4hT3v2Pc">프레스 타발 노트</a><a href="https://claude.ai/artifact/HqFcnkUFQ4WBwPAUSgGua5">도금 노트</a><a href="https://claude.ai/artifact/K4Cmhn1oxUb6rkXLVPWNj1">사출 하우징 노트</a><a href="https://claude.ai/artifact/RHb16RRoKrfY7Vq3M7euP2">조립 노트</a><a href="https://claude.ai/artifact/2kVcD3FUJAh4j4DSetjdo5">출하 노트</a><a href="https://claude.ai/artifact/QXyyv1CSYLBoZ5sEHkMa6t#inspection">작업자 챕터(검사)</a><a href="https://claude.ai/artifact/U8rsUuHRYZF5Rm1R3rifFX">공정 3D</a><a href="https://claude.ai/artifact/ET3EKnujCMwA1Cr92v79th">QMS Lite</a></div>
+</div></header>
+<nav aria-label="탭"><div class="wrap">
+<a href="#line" data-t="line">검사·시험 맵</a>
+<a href="#defect" data-t="defect">불량·OCAP</a>
+<a href="#routine" data-t="routine">점검 루틴</a>
+<a href="#qa" data-t="qa">면접 Q1~Q10</a>
+</div></nav>
+<main class="wrap">
+
+<section id="t-line">
+<h2>검사는 오늘 제품을, 시험은 10년 뒤 제품을 본다</h2>
+<p class="note">항목을 누르면 조건과 관리포인트가 나옵니다. 오른쪽은 제품별 시험 규격(카탈로그), 온도 프로파일, 접촉저항 판정기, Gage R&amp;R 계산기입니다.</p>
+<div class="card" style="margin-top:12px">
+<b>공정 흐름에서 검사·시험의 자리</b>
+<div class="flowbox"><span><a href="https://claude.ai/artifact/BY8NxKJzMxV1dnbjWgQsth">수입검사</a></span>→<span><a href="https://claude.ai/artifact/MQcmkfTDeDaxVt4hT3v2Pc">프레스</a></span>→<span><a href="https://claude.ai/artifact/HqFcnkUFQ4WBwPAUSgGua5">도금</a></span>→<span><a href="https://claude.ai/artifact/K4Cmhn1oxUb6rkXLVPWNj1">사출</a></span>→<span><a href="https://claude.ai/artifact/RHb16RRoKrfY7Vq3M7euP2">조립</a></span>→<span class="me">인라인·최종 검사</span>→<span><a href="https://claude.ai/artifact/2kVcD3FUJAh4j4DSetjdo5">출하</a></span></div>
+<div class="flowbox"><span>신제품·4M 변경·정기 재검증</span>→<span class="me">신뢰성 시험실 (열충격·진동·습도·염수)</span>→<span>PPAP·고객 승인</span></div>
+<p class="note">인라인 검사는 매 제품이 도면 안에 있는지 100% 거르고, 신뢰성 시험은 같은 설계·공정이 수명 동안 버티는지 샘플로 증명합니다. 둘 다 결국 '측정'이라서 측정 시스템(MSA)이 흔들리면 둘 다 거짓말을 합니다.</p>
+</div>
+<div class="strip" id="strip"></div>
+<div class="grid2">
+<div class="card" id="stDetail" aria-live="polite"></div>
+<div class="card">
+<h3 style="margin-top:0">제품별 시험 규격 (카탈로그)</h3>
+<div class="prods" id="prods"></div>
+<div class="fig" id="fig"></div>
+<div class="spec" id="spec"></div>
+<p class="note" id="specNote"></p>
+<h3>접촉저항 판정기</h3>
+<div class="in"><label>초기값 (mΩ)<input id="r0" type="number" inputmode="decimal" step="0.1" value="18"></label><label>시험 후 (mΩ)<input id="r1" type="number" inputmode="decimal" step="0.1" value="31"></label></div>
+<div class="verdict" id="rOut" aria-live="polite"></div>
+<h3>Gage R&amp;R 계산기</h3>
+<p class="note">예: 삽발력 측정기. σ는 같은 단위(N)로 입력. 기준은 AIAG MSA 매뉴얼 일반 기준.</p>
+<div class="in"><label>반복성 σ (EV, 장비)<input id="ev" type="number" inputmode="decimal" step="0.01" value="0.25"></label><label>재현성 σ (AV, 사람)<input id="av" type="number" inputmode="decimal" step="0.01" value="0.15"></label><label>부품 간 σ (PV)<input id="pv" type="number" inputmode="decimal" step="0.01" value="1.2"></label><label>공차 폭 (USL−LSL)<input id="tol" type="number" inputmode="decimal" step="0.1" value="10"></label></div>
+<div class="verdict" id="gOut" aria-live="polite"></div>
+</div>
+</div>
+</section>
+
+<section id="t-defect">
+<h2>측정이 틀리면 합격도 불합격도 다 틀린다</h2>
+<p class="note">사건 6건은 업계에서 흔한 사례를 재구성한 것이며 한국HRS 실제 사례가 아닙니다.</p>
+<h3>불량·시험 사건 일지 6건</h3>
+<div id="cases"></div>
+<h3>데이터와 장비로 읽는 이상 신호</h3>
+<div id="sense"></div>
+<h3>계절·설비별로 오는 문제</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>언제·어디서</th><th>무슨 일이</th><th>미리 할 일</th></tr></thead><tbody id="season"></tbody></table></div>
+<h3>검사 유출·시험 실패 빠른 표</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>증상</th><th>주 원인</th><th>대책</th></tr></thead><tbody id="dtab"></tbody></table></div>
+<h3>이상 발생 시 조치 (OCAP)</h3>
+<div id="ocap"></div>
+</section>
+
+<section id="t-routine">
+<h2>베테랑 점검 루틴</h2>
+<p class="note">체크는 이 기기에만 저장됩니다. 매일 항목은 날짜가 바뀌면, 매주는 월요일, 매월은 1일, 분기는 분기 첫날에 새로 시작합니다.</p>
+<div id="routines"></div>
+<button class="btn" id="resetAll" type="button">전체 체크 지우기</button>
+</section>
+
+<section id="t-qa">
+<h2>면접 예상 질문 10개</h2>
+<p class="note">답은 결론 → 근거 숫자 → 히로세 연결 순서. 카탈로그 숫자는 "카탈로그에서 봤다", 운영 방법은 "공부했다, 현장에서 확인하겠다"로 말하기.</p>
+<div id="qas" class="qa"></div>
+<p class="note" style="margin-top:12px">QMS Lite 연결: <a href="https://claude.ai/artifact/ET3EKnujCMwA1Cr92v79th#cpk-gt50">GT50 Cpk</a> · <a href="https://claude.ai/artifact/ET3EKnujCMwA1Cr92v79th#aql-gt50">GT50 출하 AQL</a> · <a href="https://claude.ai/artifact/ET3EKnujCMwA1Cr92v79th#spc">SPC</a> · <a href="https://claude.ai/artifact/ET3EKnujCMwA1Cr92v79th#claim">클레임 8D</a> · <a href="https://claude.ai/artifact/ET3EKnujCMwA1Cr92v79th#iatf">IATF 심사 체크</a></p>
+</section>
+
+<footer>
+출처: 히로세 카탈로그 <a href="https://www.mouser.com/pdfDocs/GT50_Catalog_en_GT50_CAT.pdf">GT50</a>(정격 −40~+125℃, 접촉저항 30mΩ/시험 후 50mΩ, 락 25N, 진동 5~600Hz 3방향 8시간 1µs 순단 없음, 충격 500m/s², 열충격 1,000사이클, 내열·내한 1,000시간, 습도 60℃ 90~95%RH 96시간) · <a href="https://www.mouser.lt/pdfDocs/BM28_Catalog_en_BM28_CAT.pdf">BM28</a>(신호 70mΩ/전원 15mΩ, 진동 10~55Hz, 충격 450m/s² 11ms, 온도 사이클 −55/+85℃ 5회, 습도 40℃ 96시간). GT50·BM28 카탈로그에 염수분무 항목은 없음 → 염수분무 조건(35℃, NaCl 5%)은 IEC 60068-2-11 계열 업계 일반값. 4단자·드라이 서킷, 크로스헤드 속도, Gage R&amp;R 판정 기준(10/30%, ndc 5, Kappa 0.75)은 EIA-364 시리즈·AIAG MSA 매뉴얼 일반 지식 기반(원문 미열람). IATF 조항 요약도 일반 지식 기반. 사건은 업계 흔한 사례 재구성. 2026-12-07 작성.
+</footer>
+</main>
+
+<script>
+{
+const ST=[
+{n:"인라인 비전",c:"var(--cu)",cond:[["대상","핀 위치·피치·도금 위치·쇼트·버·이물·하우징 깨짐, 100%"],["분해능","화소당 수 µm급, 최소 불량 크기의 1/3 이하 (업계)"],["검증","교대 시작 마스터 샘플(양품·한도·불량) 통과 확인 (업계)"],["MSA","계수형 일치성 분석, Kappa 0.75 이상 (AIAG 일반)"]],pt:["비전도 '측정기'다. 마스터 샘플을 못 잡는 날은 그날 전체가 미검사","미검출 1순위는 알고리즘이 아니라 조명 열화·렌즈 오염·초점","과검출을 올려 두고 재검사로 통과시키면 결국 사람 눈이 최종 판정이 된다. 재검 통과율을 따로 기록"],df:["미검출","과검출","마스터 샘플 열화"]},
+{n:"전기 검사",c:"#8e6bbf",cond:[["인라인","도통·단락(오삽입·단자 누락) 100%"],["절연 (GT50 카탈로그)","500MΩ 이상, 100V DC"],["내전압 (GT50 카탈로그)","300V AC 1분, 절연 파괴 없음"],["프로브","접촉 횟수 카운터, 교체 주기 (업계)"]],pt:["프로브가 금 접점면을 찍으면 그 자체가 흠. 접점이 아닌 테일·리드에서 측정","프로브 마모·오염은 '불량을 양품으로' 판정하는 쪽으로 망가진다","내전압·절연은 규격 성능값이고 인라인은 간이 스크리닝. 둘을 섞어 말하지 않는다"],df:["프로브 자국","접촉 불량 오판","단자 누락"]},
+{n:"치수·코플라나리티",c:"var(--steel)",cond:[["항목","SMT 리드 동일평면성, 피치 누적, 결합 높이"],["설비","레이저·3D 비전, 3차원 측정기(초물·주기)"],["기준","도면. SMT 커넥터는 0.1mm 이하가 흔함 (업계)"],["고객 쪽","BM28 기판 휨 0.02mm 이하 권장 (카탈로그)"]],pt:["코플라나리티 = 프레스 단자 높이 + 성형 휨의 합. 원인은 앞 공정","상온 평탄해도 리플로 온도에서 휜다. 고온 휨은 별도 평가 (업계)","측정 기준면(3점 지지)을 도면과 같게. 기준면이 다르면 숫자가 다르다"],df:["코플라나리티 불량","피치 누적","측정 기준면 차이"]},
+{n:"접촉저항",c:"#b3261e",cond:[["GT50 (카탈로그)","초기 30mΩ 이하, 시험 후 50mΩ 이하, 1mA DC·20mV AC"],["BM28 (카탈로그)","신호 70mΩ·전원 15mΩ 이하, 10회 후 100/30mΩ"],["방법","4단자(켈빈), 개방 전압 20mV 이하 드라이 서킷 (EIA-364 계열)"],["판독","절대값 + 시험 전후 변화량 ΔR"]],pt:["측정 전압이 높으면 산화막이 깨져 좋게 나온다. 그래서 20mV","2단자로 재면 리드선·프로브 저항이 섞인다. 4단자만 접점을 본다","합격이어도 ΔR이 커지면 접압 저하나 부식의 시작. 추세로 본다"],df:["2단자 측정","측정 전압 과다","ΔR 증가"]},
+{n:"삽발력·락 강도",c:"var(--cu)",cond:[["GT50 락 (카탈로그)","감합 축 방향 25N 이상"],["GT50 내구 (카탈로그)","10회 삽발 후 접촉저항 50mΩ 이하"],["시험 속도","일정 크로스헤드 속도, 예 25mm/min (업계)"],["지그","감합 축 정렬, 케이블 고정 위치 표준"]],pt:["속도·각도·잡는 위치가 사람마다 다르면 재현성(AV)이 GRR을 깬다","락은 상온만 보면 안 된다. 125℃ 1,000시간 후에도 25N","삽입력 그래프의 두 번째 피크 = 락 걸리는 순간. 피크가 없으면 불완전 감합 단서"],df:["락 강도 하한","측정자 간 차","불완전 감합"]},
+{n:"열충격·내열·내한",c:"#b3261e",cond:[["GT50 열충격 (카탈로그)","−40℃ 30분 → 상온 5분 → +125℃ 30분 → 상온 5분, 1,000사이클"],["소요","1사이클 70분 → 1,000사이클 ≈ 1,167시간 ≈ 48.6일"],["GT50 내열·내한","125℃ 1,000시간 / −40℃ 1,000시간, 접촉저항 50mΩ 이하"],["BM28 온도 사이클","−55℃ 30분 ↔ +85℃ 30분, 5회"]],pt:["시험 한 번에 7주. 4M 변경·신제품 일정의 병목은 여기","챔버 설정 온도가 아니라 제품 온도(열전대)가 규격 온도에 도달했는지","250·500사이클 중간 측정으로 추세를 보면 7주를 기다리지 않고 경보"],df:["저항 상승","락 강도 저하","하우징 크랙"]},
+{n:"진동·충격",c:"#8e6bbf",cond:[["GT50 진동 (카탈로그)","5~600Hz, 3방향 각 8시간. 5~14.9Hz 16.5mm p-p, 14.9~600Hz 73.0m/s²"],["판정","1µs 이상 순단 없음, 접촉저항 50mΩ 이하"],["GT50 충격","500m/s², 3축 양방향 각 10회, 1µs 순단 없음"],["BM28","진동 10~55Hz 0.75mm, 충격 450m/s² 11ms"]],pt:["순단 모니터의 감도(1µs·검출 저항)를 시험 전에 검증하지 않으면 '이상 없음'은 의미 없다","지그가 시험 주파수 안에서 공진하면 제품이 아니라 지그를 시험한 것","케이블 고정 길이·위치가 바뀌면 같은 제품도 결과가 바뀐다. 사진으로 표준화"],df:["순단","프레팅 부식","지그 공진"]},
+{n:"습도·염수분무",c:"var(--steel)",cond:[["GT50 습도 (카탈로그)","60℃, 90~95%RH, 96시간 → 50mΩ 이하, 절연 100MΩ 이상"],["BM28 습도","40℃, 90~95%RH, 96시간"],["염수분무","카탈로그 항목 없음. 업계 35℃, NaCl 5%, 24~96시간 (IEC 60068-2-11 계열)"],["판정","소지 노출·부식 생성물·접촉저항"]],pt:["염수분무는 수명 예측이 아니라 도금 핀홀·니켈 하지 두께 스크리닝","시험 후 꺼내서 언제 측정하느냐(회복 시간·세척)를 표준화","땀 부식처럼 실제 환경과 다른 가속 조건이라는 걸 알고 쓴다 (도금 노트 특허 참고)"],df:["핀홀 부식","주석 변색","절연 저하"]},
+{n:"MSA·교정",c:"var(--cu)",cond:[["%GRR","10% 미만 합격, 10~30% 조건부, 30% 초과 불가 (AIAG 일반)"],["ndc","5 이상"],["계수형","Kappa 0.75 이상, 마스터 샘플 포함"],["외부 시험소","ISO/IEC 17025 인정 (IATF 7.1.5.3.2, 일반 지식)"]],pt:["관측 산포² = 공정 산포² + 측정 산포². 측정이 Cpk를 깎는다","비전·전기 검사기·시험 챔버·순단 모니터 모두 관리계획서에 있으면 MSA 대상","교정에서 기준 이탈이 나오면 그 장비로 판정한 지난 로트를 역추적"],df:["GRR 30% 초과","교정 이탈","마스터 손상"]}
+];
+const PR=[
+{k:"GT50",t:"GT50 · 자동차 W2B 1.0mm",temp:"−40~+125℃ (통전 온도 상승 포함)",cr:"초기 30mΩ / 시험 후 50mΩ",lim0:30,lim1:50,lock:"25N 이상",vib:"5~600Hz 3방향 8시간, 1µs 순단 없음",shock:"500m/s² 3축 양방향 10회",hum:"60℃ 90~95%RH 96h",prof:[[-40,30],[25,5],[125,30],[25,5]],cyc:1000,n:"헤더 LCP·소켓 PBT, 접점 금도금. 자동차라 시험 결과가 곧 PPAP와 정기 재검증 근거. 염수분무 값은 카탈로그에 없음."},
+{k:"BM28",t:"BM28 · 핸드셋 B2B 0.35mm",temp:"−55~+85℃",cr:"신호 70mΩ·전원 15mΩ / 10회 후 100·30mΩ",lim0:70,lim1:100,lock:"카탈로그 미기재",vib:"10~55Hz 0.75mm, 1µs 순단 없음",shock:"450m/s² 11ms 3축 양방향 3회",hum:"40℃ 90~95%RH 96h",prof:[[-55,30],[85,30]],cyc:5,n:"금 0.05µm 플래시, 내구 10회. 핸드셋은 열충격보다 낙하·리플로 휨·코플라나리티가 핵심. 판정기는 신호 접점 기준."}
+];
+let cur=3,prod=0;
+const $=s=>document.querySelector(s);
+function drawStrip(){$('#strip').innerHTML=ST.map((s,i)=>`<button type="button" class="st${i===cur?' on':''}" data-i="${i}" aria-pressed="${i===cur}">${s.n}<i style="background:${s.c}"></i></button>`).join('');
+const s=ST[cur];
+$('#stDetail').innerHTML=`<h3 style="margin-top:0">${cur+1}. ${s.n}</h3><table class="kv">${s.cond.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table><h3>관리포인트</h3><ul>${s.pt.map(p=>`<li>${p}</li>`).join('')}</ul><div>${s.df.map(d=>`<span class="tag">${d}</span>`).join('')}</div>`;}
+function profile(p){
+const W=600,H=200,L=50,R=20,T=20,B=30,tot=p.prof.reduce((a,b)=>a+b[1],0)*2,ymin=-60,ymax=140;
+const X=m=>L+(W-L-R)*m/tot,Y=t=>T+(H-T-B)*(ymax-t)/(ymax-ymin);
+let d='',m=0;for(let c=0;c<2;c++)p.prof.forEach(([t,du])=>{d+=(d?'L':'M')+X(m)+' '+Y(t)+' L'+X(m+du)+' '+Y(t)+' ';m+=du});
+let g=[-40,0,25,85,125].map(t=>`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(t)+4}" font-size="11" text-anchor="end" fill="var(--mute)">${t}℃</text>`).join('');
+g+=`<path d="${d}" fill="none" stroke="var(--cu)" stroke-width="3"/><text x="${L}" y="${H-8}" font-size="12" fill="var(--mute)">0분</text><text x="${W-R}" y="${H-8}" font-size="12" fill="var(--mute)" text-anchor="end">${tot}분 (2사이클 표시)</text>`;
+return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${p.k} 온도 사이클 프로파일">${g}</svg>`;}
+function drawProd(){$('#prods').innerHTML=PR.map((p,i)=>`<button type="button" class="${i===prod?'on':''}" data-p="${i}" aria-pressed="${i===prod}">${p.k}</button>`).join('');
+const p=PR[prod],per=p.prof.reduce((a,b)=>a+b[1],0),hrs=per*p.cyc/60;
+$('#fig').innerHTML=profile(p);
+$('#spec').innerHTML=[["사용 온도",p.temp],["접촉저항",p.cr],["락 강도",p.lock],["진동",p.vib],["충격",p.shock],["습도",p.hum],["온도 사이클",`${p.cyc.toLocaleString()}사이클 × ${per}분`],["시험 소요",hrs>48?`${Math.round(hrs).toLocaleString()}시간 ≈ ${(hrs/24).toFixed(1)}일`:`${hrs.toFixed(0)}시간`]].map(r=>`<div><span class="note">${r[0]}</span><b>${r[1]}</b></div>`).join('');
+$('#specNote').textContent=p.t+' · '+p.n+' 모두 히로세 카탈로그 값.';calcR();}
+function calcR(){const p=PR[prod],a=parseFloat($('#r0').value),b=parseFloat($('#r1').value);
+if(!isFinite(a)||!isFinite(b)){$('#rOut').textContent='숫자를 넣으세요.';return}
+const ok0=a<=p.lim0,ok1=b<=p.lim1,dR=b-a,trend=dR>(p.lim1-p.lim0)*0.5;
+$('#rOut').innerHTML=`<b class="${ok0&&ok1?(trend?'warn':'pass'):'fail'}">${ok0&&ok1?(trend?'합격 · 추세 경고':'합격'):'불합격'}</b><br>${p.k} 기준 초기 ${a} / ${p.lim0}mΩ ${ok0?'OK':'NG'}, 시험 후 ${b} / ${p.lim1}mΩ ${ok1?'OK':'NG'}, ΔR ${dR.toFixed(1)}mΩ.${ok0&&ok1&&trend?' 규격 여유의 절반 넘게 올랐다. 합격이어도 접압 저하·부식 원인부터 확인 (설명용 경고 기준).':''}`;}
+function calcG(){const ev=+$('#ev').value,av=+$('#av').value,pv=+$('#pv').value,tol=+$('#tol').value;
+if(!(ev>=0&&av>=0&&pv>0&&tol>0)){$('#gOut').textContent='0보다 큰 숫자를 넣으세요.';return}
+const grr=Math.hypot(ev,av),tv=Math.hypot(grr,pv),pt=6*grr/tol*100,ptv=grr/tv*100,ndc=Math.floor(1.41*pv/(grr||1e-9)),w=Math.max(pt,ptv);
+const v=w<10&&ndc>=5?['pass','합격']:w<=30?['warn','조건부 (용도·비용 보고 고객 협의)']:['fail','불가 (측정 시스템 개선 먼저)'];
+const big=ev>=av?'장비(반복성)가 크다 → 지그·고정·분해능부터':'사람(재현성)이 크다 → 측정 방법·속도·교육 표준화부터';
+$('#gOut').innerHTML=`<b class="${v[0]}">${v[1]}</b><br>%GRR 공차 대비 ${pt.toFixed(1)}%, 총변동 대비 ${ptv.toFixed(1)}%, ndc ${ndc}. ${big}.`;}
+$('#strip').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;drawStrip()}});
+$('#prods').addEventListener('click',e=>{const b=e.target.closest('button');if(b){prod=+b.dataset.p;drawProd()}});
+['r0','r1'].forEach(i=>$('#'+i).addEventListener('input',calcR));
+['ev','av','pv','tol'].forEach(i=>$('#'+i).addEventListener('input',calcG));
+
+const CASES=[
+["비전이 놓친 핀 휨: 범인은 조명","고객 라인에서 핀 휨 커넥터 발견. 인라인 비전 100% 합격 로트.","알고리즘 임계값","링 조명 LED 한쪽이 열화돼 밝기가 떨어져 있었음. 휜 핀 그림자가 배경과 구분이 안 됨. 교대 시작 마스터 샘플 확인은 '양품'만 돌려서 통과.","마스터 샘플에 불량·한도견본 포함, 조명 밝기 일일 기록, 마지막 정상 마스터 확인 이후 로트 재검","비전 검증은 양품이 통과하는지가 아니라 불량을 잡는지 확인하는 것이다."],
+["접촉저항이 너무 좋게 나온다: 측정 전압","신제품 접촉저항이 경쟁사 대비 30% 낮게 나와 보고 직전.","신소재 효과","측정기가 2단자, 개방 전압이 수 V. 접점 산화막이 측정 중 깨져(프리팅) 낮게 나옴. 리드 저항도 섞임.","4단자(켈빈)·개방 전압 20mV 이하 드라이 서킷으로 재측정, 측정 조건을 시험 성적서에 명기","너무 좋은 데이터는 축하가 아니라 의심의 대상이다."],
+["진동 시험 순단은 지그가 만들었다","자동차 커넥터 진동 중 1µs 순단 검출, PPAP 일정 지연.","락 구조, 단자 접압","고정 지그 공진 주파수가 시험 범위(5~600Hz) 안. 케이블 고정점이 바뀌어 하네스가 크게 흔들림.","지그 공진 탐색(무부하 스윕), 케이블 고정 길이·위치 사진 표준, 순단 모니터 감도 사전 검증 후 재시험","시험 결과가 바뀌면 제품보다 먼저 시험 방법이 바뀌었는지 본다."],
+["열충격 후 저항 상승: 소재 질별이 바뀌었다","정기 재검증 열충격 1,000사이클 후 일부 핀 50mΩ 근접, 이전 로트는 여유.","도금 두께","소재 공급사가 같은 합금 다른 질별(경도) 코일을 섞어 납품. 단자 접압이 낮아져 응력완화가 빨랐음. 수입검사는 밀시트 '합금명'만 확인.","밀시트 질별·경도까지 확인(수입검사 노트), 4M 변경 통보 의무화, 중간점(250·500사이클) 추세 관리","신뢰성 실패의 원인은 7주 전 입고장에 있다."],
+["염수분무 후 SMT 리드 부식점","주석 도금 리드에 염수분무 48시간 후 갈색 부식점.","시험기 농도","니켈 하지가 하한 쪽으로 쏠려 핀홀이 늘어남. 도금 라인 전류 밀도 분포 변경 이후 발생.","도금 XRF 두께 분포(끝단 포함) 확인, 핀홀 시험 추가, 도금 조건 변경을 4M으로 관리","염수분무는 도금 공정의 건강검진이다. 결과는 도금 라인 기록과 같이 본다."],
+["삽발력 Gage R&R 38%로 PPAP 반려","신규 측정기 MSA에서 %GRR 38%, 재현성(사람) 성분이 대부분.","측정기 분해능","측정자마다 커넥터를 잡는 위치와 당기는 속도가 다름. 한 명은 손으로 잡고 당김.","모터 구동 일정 속도, 전용 고정 지그, 측정 표준서(사진), 재교육 후 MSA 재실시 → 12%","사람 차이가 크면 사람을 탓하지 말고 사람이 달라질 수 없게 지그를 만든다."]
+];
+$('#cases').innerHTML=CASES.map((c,i)=>`<details><summary><span class="q">${i+1}</span>${c[0]}</summary><div class="dbody"><dl class="flow"><dt>증상</dt><dd>${c[1]}</dd><dt>처음 의심</dt><dd>${c[2]}</dd><dt>실제 원인</dt><dd class="hot">${c[3]}</dd><dt>즉시·재발 대책</dt><dd>${c[4]}</dd></dl><div class="lesson">${c[5]}</div></div></details>`).join('');
+const SENSE=[
+["측정값 끝자리가 계속 같다","분해능 부족, 화면 반올림, 손으로 옮겨 적기","측정기 원 데이터 확인, 분해능이 공차의 1/10 이하인지"],
+["비전 과검출률이 갑자기 오름","조명·렌즈 오염, 제품 색·광택 변화(도금 로트)","렌즈 청소, 마스터 샘플 재확인, 도금 로트 변경 여부"],
+["비전 과검출률이 갑자기 0에 가까움","카메라 정지·트리거 누락, 검사 바이패스","검사 수량 = 생산 수량인지, 바이패스 스위치 상태"],
+["전기 검사 재검 통과가 많음","프로브 오염·마모, 접촉 압력 부족","프로브 카운터, 청소·교체, 재검 통과품 별도 집계"],
+["접촉저항 산포가 커짐(평균은 같음)","프로브 위치 흔들림, 측정 리드 손상, 표면 오염","켈빈 프로브 상태, 측정 위치 표준, 제품 세척 이력"],
+["열충격 챔버 사이클 시간이 늘어남","냉동기 성능 저하, 과적재","제품 온도 실측, 적재량 기준, 냉매·필터 점검"],
+["진동 시험기 가속도 파형이 찌그러짐","가속도계 고정 불량, 지그 공진","가속도계 재부착, 지그 무부하 스윕"],
+["시험 성적서가 늘 '규격 내, 동일 값'","복사·이력 미측정 의심","원 데이터·측정 일시·장비 번호 확인"]
+];
+$('#sense').innerHTML=SENSE.map(s=>`<details><summary>${s[0]}</summary><div class="dbody"><dl class="flow"><dt>의심</dt><dd>${s[1]}</dd><dt>즉시 조치</dt><dd>${s[2]}</dd></dl></div></details>`).join('');
+const SEASON=[["여름·장마","검사실 습도 상승 → 절연저항 낮게, 정전기 적어 비전 이물 부착 감소","검사실 온습도 기록, 절연 측정 전 제품 컨디셔닝"],["겨울","정전기 → 이물 부착·비전 과검출, 차가운 제품 결로로 전기 검사 오판","이오나이저, 입고 후 상온 안정화"],["월요일·장기 정지 후","비전 조명 예열 전 첫 판정, 측정기 영점 표류","예열 시간 표준, 시작 전 마스터·영점 확인"],["신뢰성 챔버","냉동기·가습 노즐 고장으로 조건 이탈(설정은 정상)","독립 온습도 로거, 이탈 시 시험 유효성 판정 기준"],["측정기 교정 직후","기준이 바뀌어 데이터 계단 변화","교정 전후 같은 마스터 측정, 관리도에 교정 표시"],["신제품·4M 변경 몰릴 때","시험 챔버 대기열 → 7주 시험이 일정 병목","시험 일정 보드, 우선순위 기준, 중간점 판정 계획"]];
+$('#season').innerHTML=SEASON.map(r=>`<tr><td data-l="언제·어디서"><b>${r[0]}</b></td><td data-l="무슨 일이">${r[1]}</td><td data-l="미리 할 일">${r[2]}</td></tr>`).join('');
+const DT=[["외관 불량 유출","조명·렌즈, 마스터 미검증, 한도 판정 모호","불량 마스터 검증, 한도견본 사진, 재검 통과 집계"],["단자 누락·오삽입 유출","전기 검사 바이패스, 프로브 접촉 불량","검사 수량 대조, 프로브 관리"],["코플라나리티 유출","측정 기준면 차이, 고온 휨 미평가","도면 기준면 일치, 리플로 후 샘플 측정"],["접촉저항 과소 측정","2단자, 측정 전압 과다","4단자·드라이 서킷"],["락 강도 데이터 산포","속도·잡는 위치 차이","모터 구동·전용 지그"],["진동 순단 오검출","지그 공진, 케이블 고정","무부하 스윕, 고정 표준"],["열충격 저항 상승","소재 질별, 도금 두께, 하우징 변형","입고 질별 확인, 중간점 추세"],["습도 후 절연 저하","플럭스·이물 잔류, 하우징 흡습","세척 이력, 수지 건조 기록"],["염수 후 부식","니켈 하지·도금 핀홀","XRF 분포, 핀홀 시험"],["GRR 불가","분해능, 지그, 측정 방법","장비·지그 개선 먼저, 그다음 교육"]];
+$('#dtab').innerHTML=DT.map(r=>`<tr><td data-l="증상"><b>${r[0]}</b></td><td data-l="주 원인">${r[1]}</td><td data-l="대책">${r[2]}</td></tr>`).join('');
+const OC=[["비전·전기 검사기 마스터 확인 실패","즉시 정지 → 마지막 정상 확인 이후 로트 격리 → 원인 조치 후 마스터 재확인 → 격리 로트 재검"],["검사 바이패스·검사 수량 불일치","정지 → 불일치 구간 전수 재검 → 바이패스 권한·기록 점검"],["신뢰성 시험 중간점 규격 근접·실패","시험 유지하며 원인 조사 시작 → 같은 로트·같은 조건 출하품 범위 파악 → 품질 책임자 보고, 자동차는 고객 통보 판단 → 8D"],["시험 장비 조건 이탈(온도·가속도)","이탈 구간 기록 → 시험 유효성 판정(재시험 또는 연장) → 장비 수리·교정"],["측정기 교정 결과 기준 이탈","해당 장비로 판정한 지난 로트 영향 평가(IATF 7.1.5 계열) → 필요 시 재측정·고객 통보"],["검사·시험 방법 변경(장비·지그·프로그램·판정 기준)","4M 변경점: MSA 재실시, 관리계획서 개정, 자동차는 고객 승인 검토"]];
+$('#ocap').innerHTML=OC.map(o=>`<details><summary>${o[0]}</summary><div class="dbody">${o[1]}</div></details>`).join('');
+
+const RT=[
+{id:"d",t:"매일 (교대 시작 15분)",items:["비전: 마스터 샘플(양품·한도·불량) 통과 확인, 조명 밝기 기록","전기 검사: 프로브 카운터·청소, 단락·개방 마스터 확인","검사 수량 = 생산 수량 대조, 바이패스 스위치 OFF 확인","접촉저항 측정기 기준 저항(표준 저항) 측정","재검 통과율·과검출률 전일 추이 확인","신뢰성 챔버 조건 로그 이상 유무 확인","측정 데이터 원본 저장 확인 (손 기록 없음)"]},
+{id:"w",t:"매주",items:["진행 중 신뢰성 시험 중간 측정·일정 보드 갱신","비전 과검출 사진 검토 → 한도견본 업데이트 필요 여부","Cpk·관리도에서 측정 요인 의심 구간 표시","조립·도금·사출 노트와 이번 주 유출·이상 공유"]},
+{id:"m",t:"매월",items:["측정기 교정 일정·결과 확인, 이탈 시 영향 평가","순단 모니터 감도 검증, 진동 지그 상태 점검","시험 성적서 무작위 3건 원 데이터 대조","4M 변경 이력 대비 재시험 필요 항목 점검"]},
+{id:"q",t:"분기",items:["주요 측정기 Gage R&R·계수형 일치성 재평가","자동차 제품 정기 재검증(레이아웃·기능 시험) 계획 대비 실적 (IATF 8.6.2 계열)","외부 시험소 인정 범위(17025)·유효기간 확인","시험 결과 추세(ΔR·락 강도)로 공정 개선 과제 선정"]}
+];
+function pad(n){return String(n).padStart(2,'0')}
+function period(id){const d=new Date();if(id==='d')return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;if(id==='m')return `${d.getFullYear()}-${pad(d.getMonth()+1)}`;if(id==='q')return `${d.getFullYear()}-Q${Math.floor(d.getMonth()/3)+1}`;const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));return `w${m.getFullYear()}-${pad(m.getMonth()+1)}-${pad(m.getDate())}`}
+let store={};
+try{store=JSON.parse(localStorage.getItem('inspection-routine')||'{}')||{}}catch(e){store={}}
+function save(){try{localStorage.setItem('inspection-routine',JSON.stringify(store))}catch(e){}}
+function drawRoutine(){$('#routines').innerHTML=RT.map(r=>{const key=r.id+':'+period(r.id);const got=store[key]||[];const n=got.length;return `<div class="card" style="margin-bottom:14px"><div class="rowh"><h3 style="margin:0">${r.t}</h3><span class="note">${n} / ${r.items.length}</span></div><div class="bar"><i style="width:${Math.round(n/r.items.length*100)}%"></i></div>${r.items.map((it,i)=>{const on=got.includes(i);return `<label class="ck${on?' done':''}"><input type="checkbox" id="ck-${r.id}-${i}" data-r="${r.id}" data-i="${i}"${on?' checked':''}><span>${it}</span></label>`}).join('')}</div>`}).join('')}
+$('#routines').addEventListener('change',e=>{const c=e.target;if(!c.dataset.r)return;const key=c.dataset.r+':'+period(c.dataset.r);let a=store[key]||[];const i=+c.dataset.i;a=c.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);store[key]=a;save();drawRoutine()});
+$('#resetAll').addEventListener('click',()=>{store={};save();drawRoutine()});
+
+const QA=[
+["검사와 신뢰성 시험은 어떻게 다른가?","검사는 오늘 만든 제품이 도면 안인지, 시험은 그 설계·공정이 수명 동안 버티는지를 봅니다.","인라인 도통·비전은 100%이고, GT50 열충격은 −40↔125℃ 1,000사이클로 한 번에 약 1,167시간(48.6일)이 걸립니다.","자동차 GT50은 시험 결과가 PPAP와 정기 재검증의 근거입니다. 7주짜리 시험이라 4M 변경 일정의 병목이 되는 걸 감안해 중간점 측정으로 미리 경보를 보겠습니다."],
+["접촉저항은 어떻게 측정하나?","4단자(켈빈) 방식, 낮은 전압(드라이 서킷)으로 잽니다.","GT50 카탈로그 조건이 1mA DC·20mV AC, 초기 30mΩ·시험 후 50mΩ 이하입니다. 전압이 높으면 산화막이 깨져 실제보다 좋게 나옵니다.","절대값뿐 아니라 시험 전후 ΔR을 추세로 보겠습니다. 합격이어도 여유의 절반 넘게 오르면 접압이나 부식을 먼저 의심합니다."],
+["'1µs 이상 순단 없음'은 무슨 뜻인가?","진동 중 접점이 100만분의 1초라도 떨어지면 불합격이라는 뜻입니다.","GT50은 5~600Hz, 3방향 각 8시간(14.9Hz 이상 73.0m/s²), 충격 500m/s²에서 1µs 순단이 없어야 합니다. 자동차 ECU는 그 순간 신호를 잃습니다.","순단 모니터 감도와 지그 공진을 시험 전에 검증하겠습니다. 지그가 공진하면 제품이 아니라 지그를 시험한 겁니다."],
+["Gage R&R이 25%로 나오면?","조건부라서, 어느 성분이 큰지 보고 측정 시스템부터 고칩니다.","AIAG 일반 기준은 10% 미만 합격, 10~30% 조건부, 30% 초과 불가, ndc 5 이상입니다. 반복성이 크면 장비·지그, 재현성이 크면 방법·사람입니다.","락 25N을 재는 삽발력 측정은 속도와 잡는 위치 차이가 흔한 원인이라고 공부했습니다. 사람이 달라질 수 없게 지그와 속도를 고정하겠습니다."],
+["열충격 시험 중 불합격이 나오면?","시험은 계속하면서 범위부터 정합니다.","같은 소재 로트·도금 로트·성형 로트가 들어간 출하품을 이력으로 묶고, 중간점(250·500사이클) 데이터로 언제부터 변했는지 봅니다.","원인이 7주 전 입고장(소재 질별)에 있을 수 있어 수입검사 노트의 밀시트 확인 항목과 연결해 8D로 닫겠습니다."],
+["염수분무 시험의 한계는?","실제 수명을 예측하지 못한다는 점입니다.","35℃ NaCl 5% 연속 분무는 가속 조건이라 실제 환경(땀·황화·온습도 반복)과 부식 메커니즘이 다릅니다. 대신 도금 핀홀·니켈 하지 부족을 빠르게 걸러 줍니다.","GT50 카탈로그엔 염수분무 항목이 없어서, 쓴다면 도금 공정 스크리닝 용도로 쓰겠습니다. 한국HRS 땀 부식 대책 특허(이어폰 단자)도 같은 고민이라고 봤습니다."],
+["비전 검사기가 놓친 불량이 고객에서 나오면?","검사기를 측정기로 보고 마지막 정상 확인 시점부터 역추적합니다.","마스터 샘플(양품·한도·불량) 확인 기록, 조명 밝기, 바이패스 여부, 검사 수량 대조를 봅니다. 계수형 일치성은 Kappa 0.75 이상이 일반 기준입니다.","유출 원인과 함께 '왜 검사가 못 잡았나'를 따로 8D에 쓰겠습니다. 발생 원인과 유출 원인은 대책이 다릅니다."],
+["4M 변경 시 신뢰성 재시험 범위는 어떻게 정하나?","변경이 영향을 주는 고장 모드에 맞는 시험만 고릅니다.","소재 질별 변경 → 열충격·내열(응력완화)과 락 강도, 도금 변경 → 습도·염수·접촉저항, 수지·금형 변경 → 락 강도·내열·치수입니다.","자동차는 고객 통보와 PPAP 재제출 여부를 같이 판단합니다. PFMEA와 관리계획서에서 연결 고리를 찾아 근거를 남기겠습니다."],
+["검사 쪽 비용절감 아이디어는?","샘플링을 과학적으로 바꾸고, 재검·유출 손실을 줄이겠습니다.","정리해 둔 AQL 샘플링 개선은 연 1.7~6.6억(기준 3.3억), COPQ 절감은 9.4~37.4억(기준 18.7억)입니다(업계 가정 기반 추정).","단, 측정 시스템(GRR)과 공정 능력(Cpk)이 증명된 항목만 샘플링을 줄입니다. 검사를 줄이는 게 아니라 증명된 만큼 옮기는 겁니다."],
+["검사원이 오래 다녀야 하는 이유는?","숙련 검사원이 곧 측정 시스템이기 때문입니다.","외관 한도 판정은 사람 눈이 측정기라서, 사람이 바뀌면 재현성(AV)이 바뀝니다. 4M의 Man 변경입니다.","장인들의 판정 기준을 한도견본 사진과 판정 이유로 기록해 시스템에 남기고, 신입이 오래 남도록 사소한 것까지 정리하겠습니다(작업자 챕터 검사 탭)."]
+];
+$('#qas').innerHTML=QA.map((q,i)=>`<details><summary><span class="q">Q${i+1}</span>${q[0]}</summary><div class="dbody"><p><span class="k">결론</span>${q[1]}</p><p><span class="k">근거 숫자</span>${q[2]}</p><p><span class="k">히로세 연결</span>${q[3]}</p></div></details>`).join('');
+
+const TABS=['line','defect','routine','qa'];
+function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'line';TABS.forEach(x=>{document.getElementById('t-'+x).classList.toggle('on',x===t)});document.querySelectorAll('nav a').forEach(a=>{const on=a.dataset.t===t;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+window.addEventListener('hashchange',route);
+drawStrip();drawProd();calcG();drawRoutine();route();
+}
+</script>
+</body>
+</html>
