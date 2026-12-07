@@ -206,6 +206,56 @@
   .c-family .tag{background:#E6EEF8;color:#1A4B80}
   .c-family .open{background:#E6EEF8;color:#1A4B80}
 
+  /* ---------- 품질 · 실무 도구 (별도 섹션) ---------- */
+  .toolband{margin-top:28px}
+  .tool{
+    position:relative;
+    display:block;
+    overflow:hidden;
+    border-radius:var(--r-card);
+    padding:17px 16px 15px 19px;
+    background:linear-gradient(148deg,#1A2637 0%,#101A28 64%,#0C1420 100%);
+    border:1px solid #2B3B53;
+    box-shadow:0 1px 2px rgba(12,20,32,.10), 0 12px 26px rgba(12,20,32,.15);
+    color:#F5F2E9;
+    transition:transform .14s cubic-bezier(.34,1.56,.64,1), box-shadow .16s ease;
+  }
+  /* 왼쪽 산업 스트라이프 — '출하 10분 전' 앱의 야간 품질실 톤 */
+  .tool::before{
+    content:"";position:absolute;left:0;top:13px;bottom:13px;width:3px;border-radius:0 3px 3px 0;
+    background:repeating-linear-gradient(150deg,#F7BC61 0 6px,#4D3D28 6px 12px);
+  }
+  .tool::after{
+    content:"";position:absolute;right:-46px;top:-64px;width:196px;height:196px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,207,119,.18) 0%,rgba(255,207,119,0) 68%);
+    pointer-events:none;
+  }
+  .tool:active{
+    transform:translateY(1px) scale(.965);
+    box-shadow:0 1px 2px rgba(12,20,32,.14), 0 4px 10px rgba(12,20,32,.10);
+    transition:transform .07s ease-out, box-shadow .07s ease-out;
+  }
+  .thead{display:flex;align-items:center;gap:8px;position:relative;z-index:1}
+  .tkick{font-size:10.5px;font-weight:800;letter-spacing:.09em;color:#FFCF77}
+  .tbadge{
+    margin-left:auto;flex:0 0 auto;
+    font-size:10.5px;font-weight:800;letter-spacing:0;line-height:1;
+    padding:5px 8px;border-radius:999px;
+    background:rgba(255,207,119,.16);border:1px solid rgba(255,207,119,.42);color:#FFD98F;
+  }
+  .tname{display:block;position:relative;z-index:1;margin-top:10px;font-size:19px;font-weight:800;letter-spacing:-.04em;line-height:1.25}
+  .tdesc{display:block;position:relative;z-index:1;margin-top:7px;font-size:13px;font-weight:500;line-height:1.55;color:#C2CEDF;letter-spacing:-.005em}
+  .tfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px;position:relative;z-index:1}
+  .tfact{font-size:11.5px;font-weight:600;color:#94A4B9;letter-spacing:0;line-height:1.4}
+  .topen{
+    display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;
+    padding:9px 12px 9px 14px;border-radius:999px;
+    background:rgba(255,207,119,.14);border:1px solid rgba(255,207,119,.44);color:#FFD98F;
+    font-size:13px;font-weight:800;letter-spacing:-.01em;line-height:1;
+  }
+  .topen svg{display:block;width:13px;height:13px}
+  .tool:focus-visible{outline:3px solid rgba(255,207,119,.55);outline-offset:3px;border-radius:var(--r-card)}
+
   /* ---------- footer ---------- */
   .foot{margin-top:22px}
   .how{
@@ -261,6 +311,9 @@
     .card{padding:19px 18px 17px}
     .ct{font-size:19px}
     .cd{font-size:14px}
+    .tool{padding:19px 18px 17px 21px}
+    .tname{font-size:20px}
+    .tdesc{font-size:14px}
   }
   a:focus-visible, summary:focus-visible{
     outline:3px solid rgba(19,95,232,.4);
@@ -269,10 +322,11 @@
   }
   @media (hover:hover){
     .card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(25,31,40,.05), 0 16px 34px rgba(25,31,40,.09)}
+    .tool:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(12,20,32,.12), 0 18px 36px rgba(12,20,32,.20)}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.01ms!important;transition-duration:.01ms!important}
-    .card:active,.how summary:active{transform:none}
+    .card:active,.tool:active,.how summary:active{transform:none}
   }
 </style>
 </head>
@@ -453,6 +507,24 @@
       </li>
 
     </ul>
+
+    <section class="toolband" aria-labelledby="qtool">
+      <h2 class="sect" id="qtool">품질 · 실무 도구</h2>
+      <a class="tool" href="https://0909lsy-rgb.github.io/shipment/">
+        <span class="thead">
+          <span class="tkick">CASE 01 · 품질 판정</span>
+          <span class="tbadge">무료 체험</span>
+        </span>
+        <span class="tname">출하 10분 전</span>
+        <span class="tdesc">출하 판정·회색지대 대응 시뮬레이터 (ISO · IATF)</span>
+        <span class="tfoot">
+          <span class="tfact">야간 품질실 · 가상 사건 훈련판</span>
+          <span class="topen">열기
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </span>
+        </span>
+      </a>
+    </section>
   </main>
 
   <footer class="foot">
