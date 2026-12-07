@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>출하 10분 전</title>
+<style>
+:root{color-scheme:dark;font:100%/1.55 system-ui,sans-serif;background:#0e1420;color:#f6f2e8;--paper:#1a2534;--line:#405168;--muted:#bfcbd9;--amber:#ffcf77;--mint:#aee8d9;--red:#ffbbb4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 40% 0,#26354a 0,transparent 560px)}
+main{width:min(100%,960px);margin:auto;padding:16px clamp(12px,4vw,34px) 28px}
+.mast,.sectionhead,.ticket,.lotline,.hero-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.mast{padding-bottom:10px;border-bottom:1px solid var(--line);color:var(--muted);font-size:.76rem;font-weight:800;letter-spacing:.05em}
+.mast span:last-child{color:var(--amber)}
+h1,h2,h3,p,ol,li{margin:0}h1,h2,h3,strong,legend{word-break:keep-all;overflow-wrap:anywhere}
+h1{font-size:clamp(1.9rem,6.5vw,3.65rem);letter-spacing:-.022em;line-height:1.15;margin:5px 0 9px}
+h2{font-size:clamp(1.08rem,3.6vw,1.5rem);line-height:1.25}h3{font-size:1.1rem}
+p+p{margin-top:5px}.muted,small{color:var(--muted)}.sub,small{font-size:.82rem}
+.stage{margin-top:14px}.kicker,.step,.label{color:var(--muted);font-size:.76rem;font-weight:800;letter-spacing:.035em}
+.mono,time,.case-no{font-family:ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}
+.hero{overflow:hidden;position:relative;border:1px solid #57687f;border-radius:14px;background:linear-gradient(114deg,#24354b,#111927 80%);padding:clamp(12px,3vw,24px)}
+.hero:after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:repeating-linear-gradient(150deg,#f7bc61 0 6px,#4d3d28 6px 12px)}
+.hero .kicker{color:#ffdc92}.status{border:1px solid #947449;color:#ffdb8f;border-radius:999px;background:#29231b;padding:2px 8px;font-size:.73rem;font-weight:850}
+.dock{display:grid;grid-template-columns:1fr auto;align-items:end;gap:12px;margin-top:8px}.dock svg{width:clamp(72px,19vw,188px);height:auto;color:#dfba76}
+.signal{border-top:1px solid #52637b;padding-top:7px;font-size:.87rem}.signal strong{display:block;color:#ffe0a3;margin-bottom:2px}
+.board{border:1px solid #54647b;border-radius:11px;padding:10px;background:#101925;margin-top:9px}
+.timeline,.lotline,.recgrid,.comparison{list-style:none;padding:0}
+.timeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:6px}
+.timeline li{min-width:0;padding:5px 6px 6px;min-height:55px;border-top:2px solid #7f6746;background:#1d2939;border-radius:0 0 5px 5px}
+.timeline li.locked{border-top:2px dashed #51637d;background:#151e2a}
+.timeline time,.timeline b{font-size:.83rem;display:block;color:var(--amber);line-height:1.3}
+.timeline .locked b{color:var(--muted)}.timeline small{display:block;font-size:.74rem;line-height:1.25}
+.sectionhead{margin-bottom:5px}.sectionhead p{margin:0}
+.recgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.record{min-width:0;border:1px solid var(--line);border-radius:8px;background:#1a2534;align-self:start}
+.record[open]{border-color:#b69a6d;grid-column:1/-1}.record:last-child{grid-column:1/-1}
+.record summary{display:grid;grid-template-columns:1.35rem minmax(0,1fr) 1rem;gap:5px;align-items:center;padding:5px 7px;min-height:44px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}.record summary::marker{content:""}
+.record summary strong,.record summary small{display:block;line-height:1.25}
+.record summary strong{font-size:clamp(.82rem,3.2vw,1rem)}
+.record summary small{font-size:.72rem;margin-top:1px;word-break:keep-all;overflow-wrap:anywhere}
+.recno,.recmark{font:700 .71rem/1.3 ui-monospace,monospace;color:#aebcd2}.recmark{font-size:1.1rem;text-align:center}
+.record .recmark:before{content:"+"}.record[open] .recmark:before{content:"−"}
+.recbody{padding:9px 10px 10px;border-top:1px solid var(--line);font-size:.9rem}.recbody .kicker{color:var(--amber);margin-bottom:3px}
+.box{border:1px solid var(--line);padding:12px;border-radius:9px;background:var(--paper);margin-top:12px}fieldset{min-width:0}legend{font-weight:800;padding:0 5px}
+button{font:inherit;min-height:45px;padding:8px 12px;border:1px solid #62758e;color:inherit;border-radius:7px;background:#233245;cursor:pointer;text-align:center;font-weight:750}
+button:disabled,.primary:disabled{opacity:1;color:#b8c2ce;background:#293442;border-color:#627083;cursor:not-allowed}button:hover:not(:disabled){border-color:var(--mint)}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.primary{color:#20180e;background:var(--amber);border-color:var(--amber)}.primary:hover:not(:disabled){background:#ffe0a3;color:#1a140b}
+.wide{width:100%;margin-top:8px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.actions .primary{grid-column:2;grid-row:1}
+.choice{display:flex;align-items:start;gap:8px;padding:7px 8px;min-height:44px;border:1px solid var(--line);border-radius:6px;margin-top:5px;cursor:pointer}
+.choice:has(input:disabled){color:var(--muted);cursor:default}.choice:has(input:checked){border-color:var(--mint);background:#243d43}
+.choice input{margin:.22em 0 0;width:18px;height:18px;flex:none;accent-color:var(--mint)}
+.hold-select{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.hold-select legend{grid-column:1/-1}.hold-select .choice{flex-wrap:wrap}
+#hold-error,#reading-error{color:var(--red);font-weight:700;margin-top:5px}
+.result-head{background:linear-gradient(110deg,#253a47,#1c2635);border:1px solid #567081;border-radius:10px;padding:12px}
+.result-head h1{font-size:clamp(1.55rem,5vw,2.85rem)}
+.result-head[data-tone=warn]{border-color:#af8655}.result-head[data-tone=gap]{border-color:#b37d7d}
+.result-stamp{font-size:.77rem;font-weight:850;color:var(--mint);border:1px solid #6e9b9b;background:#19292f;border-radius:5px;padding:3px 7px}
+[data-tone=warn] .result-stamp{color:var(--amber);border-color:#af8655}
+[data-tone=gap] .result-stamp{color:var(--red);border-color:#b37d7d}
+.comparison{display:grid;gap:5px;margin-top:6px}.comparison li{display:grid;grid-template-columns:minmax(2.5rem,.45fr) minmax(0,1fr) minmax(0,1.4fr);align-items:start;gap:5px;padding:8px;border:1px solid var(--line);border-left:3px solid #7aa9a3;border-radius:7px;background:#1b2838;font-size:.87rem}
+.comparison li[data-match=gap]{border-left-color:var(--red)}.comparison li[data-match=review]{border-left-color:var(--amber)}
+.comparison small{display:block;font-size:.72rem;line-height:1.35}.pallet{color:var(--amber);font-size:1rem}.linehead{color:var(--mint)}
+.reference{margin-top:8px}.reference summary,.notes summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:750}.reference summary::before,.notes summary::before{content:"+";color:var(--amber);font-family:monospace}.reference[open] summary::before,.notes[open] summary::before{content:"−"}.reference ol{list-style:none;padding:0}.reference li{border-top:1px solid var(--line);padding:6px 0}.reference li p{font-size:.84rem}.reference summary,.notes summary{list-style:none}.reference summary::marker,.notes summary::marker{content:""}.timeline .timeline-prior{margin-top:3px;padding-top:3px;border-top:1px solid var(--line)}.citation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:5px}.citation-grid .choice{margin-top:0;padding:5px 7px;align-items:center;font-size:.87rem}.citation-grid .choice:last-child{grid-column:1/-1}.citation-grid .choice input{margin-top:0}.citation-grid small{display:block;font-size:.72rem;line-height:1.18}.citation-grid br{display:none}.citation-grid strong{display:block}
+footer{padding-top:9px;margin-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.75rem}
+@media(max-width:520px){.timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.timeline li:last-child{grid-column:1/-1}.timeline small{font-size:.8rem;word-break:keep-all;overflow-wrap:anywhere}}
+@media(max-width:460px){.hold-select{grid-template-columns:minmax(0,1fr)}.hold-select .choice{flex-wrap:nowrap;align-items:center}.hold-select .choice small{display:inline-block;margin-inline-start:8px}.hold-select .choice br{display:none}.hold-select .choice input{margin-top:0}}
+@media(max-width:420px){.stage{margin-top:10px}.board{padding:7px}.dock svg{width:64px}.timeline li{padding-inline:4px}.timeline small{font-size:.77rem}.comparison li{padding:6px}.result-head{padding:9px}}
+@media(max-width:345px){.timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.hold-select{padding:8px}.comparison li{font-size:.8rem}.dock svg{display:none}.dock{display:block}}
+</style>
+</head>
+<body>
+<main>
+<header class="mast"><span>야간 품질실 <span class="case-no">/ CASE 01</span> · v0.10</span><span class="mono">출하 예정 18:00</span></header>
+<div id="game"></div>
+<footer>가상의 사건을 다룬 훈련용 데모입니다. 실제 출하 판정에 사용하지 마세요. 시간제한과 데이터 전송이 없습니다.</footer>
+</main>
+<noscript>파일을 브라우저로 열고 JavaScript를 사용하도록 설정해 주세요.</noscript>
+<script>
+'use strict';
+const clues=[
+ {id:'inspection',title:'최종 검사표',hint:'품질실 · 합격 도장 3개',tag:'17:02 / 최종 검사',text:'K17, K18, K19 모두 합격 처리. K17의 치구는 F-05, K18은 F-07로 기재돼 있다. K19의 최초 검사표는 F-05다. 17:02에 승인한 최종 검사표의 ‘재투입 후 치수 확인’ 칸에도 F-05가 적혀 있다. 이 칸에 대응하는 측정 원본은 첨부되지 않았다.'},
+ {id:'fixture',title:'치구 교체 이력',hint:'설비함 · 교체 시각',tag:'08:05 · 15:12 / 치구 이력',text:'08:05에 F-05를 기준 시편으로 확인해 이 작업의 허용 범위 안임을 기록했다. 2라인의 같은 검사대에서 15:12에 F-05를 빼고 F-07을 장착했다. 17:02까지 F-05를 다시 장착했다는 기록은 없다. K18은 장착 이후에 검사했다. F-07 교체 직후 기준 시편의 확인 결과는 기록에서 찾을 수 없다.'},
+ {id:'tracking',title:'로트 이동 기록',hint:'창고 · 팔레트 이력',tag:'14:45 · 15:18 / 팔레트 이동',text:'K17은 14:45에 포장·봉인되어 별도 구역으로 옮겨졌으며, 2라인에 돌아온 기록은 없다. K19는 15:18에 번진 로트 라벨을 다시 대조하러 2라인 검사대로 돌아왔다. 이동 기록에는 라벨 확인만 적혀 있고, 치수 재검사 여부나 사용 치구는 적혀 있지 않다.'},
+ {id:'sample',title:'별도 재측정표',hint:'측정실 · 샘플 1개',tag:'17:48 / K18 독립 재측정',text:'품질실에 따로 보관해 둔 K18 시료 한 개를 별도 장비로 재측정했다. 판독값은 5.09 mm였다. 규격은 4.90~5.10 mm. 읽힌 값은 규격 안이고 상한까지 0.01 mm 남았다. 이 측정의 성적서에 적힌 확장불확도는 0.02 mm다. 이 값 하나로 규격 초과도, K18 전체 합격도 입증할 수 없다.'},
+ {id:'loading',title:'상차 전표',hint:'도크 · 내일 배차',tag:'17:49 / 도크 연락',text:'세 로트가 같은 트럭에 실릴 예정이지만 팔레트는 분리돼 있다. 필요한 팔레트만 상차 대상에서 뺄 수 있다. 오늘 빠지는 물량의 다음 배차는 내일 오전이다.'}
+];
+const lots=[
+ {id:'K17',label:'K17',desc:'팔레트 01'},
+ {id:'K18',label:'K18',desc:'팔레트 02'},
+ {id:'K19',label:'K19',desc:'팔레트 03'}
+];
+const readings=[
+ {id:'trust',label:'최종 검사표에 F-05로 적혀 있으니 K19는 F-07 영향에서 제외한다.'},
+ {id:'conflict',label:'최종 검사표의 F-05 표기가 설비·이동 이력과 충돌한다.'},
+ {id:'blank',label:'K19의 치구 식별이 불확실하다. 기록이 왜 다른지는 아직 짚지 못했다.'}
+];
+const events=[
+ {id:'fixture',time:'15:12',label:'치구 교체 이력'},
+ {id:'tracking',time:'15:18',label:'K19 검사대 복귀',prior:{time:'14:45',label:'K17 별도 봉인'}},
+ {id:'inspection',time:'17:02',label:'최종 검사표'},
+ {id:'sample',time:'17:48',label:'별도 재측정표'},
+ {id:'loading',time:'17:49',label:'상차 전표'}
+];
+const dockArt='<svg aria-hidden="true" viewBox="0 0 160 73" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 63h158M10 63V12h65v51M19 62V22h47v40m-47-8h47m-47-8h47m-47-8h47m-47-8h47M81 53V27h43v26m0-20h15l13 13v7h-28m12-16v9h13m-63 7h8m15 0h22" stroke="currentColor" stroke-width="2"/><circle cx="101" cy="57" r="6" stroke="currentColor" stroke-width="2"/><circle cx="139" cy="57" r="6" stroke="currentColor" stroke-width="2"/><path d="M26 9h33M82 20h19m-3-11h36M18 69h39m41 0h35" stroke="#8398b3" stroke-width="2"/></svg>';
+function timeline(opened,all=false){
+ return events.map((e,i)=>all||opened.has(e.id)
+  ? '<li><time datetime="'+e.time+'">'+e.time+'</time><small>'+e.label+'</small>'+(e.prior?'<small class="timeline-prior"><span class="mono">이전 '+e.prior.time+'</span> '+e.prior.label+'</small>':'')+'</li>'
+  : '<li class="locked"><b class="mono">0'+(i+1)+'</b><small>기록 미확인</small></li>').join('');
+}
+function board(opened,phase='desk'){
+ const all=phase==='report';
+ const caption=all?'전체 기록':phase==='decision'?'판단 전 확인한 시각':'기록을 열면 채워집니다';
+ return '<section class="board" aria-label="사건 시간축"><div class="sectionhead"><p class="label">사건 시간축</p><p class="sub muted">'+caption+'</p></div><ol class="timeline" data-timeline>'+timeline(opened,all)+'</ol></section>';
+}
+const quickNotes={
+ fixture:'08:05 F-05 기준 시편 통과. 15:12 F-07 장착, 이후 기준 시편 확인 기록 없음.',
+ tracking:'14:45 K17 별도 봉인. 15:18 K19 라벨 대조로 검사대 복귀. 이동 기록에는 치수 재검사 여부가 없음.',
+ inspection:'17:02 최종 승인. K19의 재투입 후 치수 확인 칸에 F-05 기재, 측정 원본 없음.',
+ sample:'17:48 K18 시료 5.09 mm. 규격 4.90~5.10 mm, 확장불확도 0.02 mm.',
+ loading:'17:49 팔레트별 상차 제외 가능. 오늘 빠지는 물량은 내일 오전 배차.'
+};
+function reference(opened){
+ const known=events.filter(e=>opened.has(e.id));
+ if(!known.length)return '<p class="sub muted reference">아직 열어 본 기록이 없어요. 기록을 열고 오면 여기에서 다시 볼 수 있습니다.</p>';
+ return '<details class="box reference"><summary>열어 본 기록 메모 <small>'+known.length+'개</small></summary><ol>'+
+ known.map(e=>'<li><strong>'+byId(e.id).title+'</strong><p>'+quickNotes[e.id]+'</p></li>').join('')+'</ol></details>';
+}
+const keyRecords=['inspection','fixture','tracking'];
+const root=document.querySelector('#game');
+const byId=id=>clues.find(c=>c.id===id);
+function fresh(){return {phase:'desk',opened:new Set(),expanded:new Set(),holds:[],citations:[],reading:null};}
+let state=fresh();
+function syncDesk(){
+ for(const detail of root.querySelectorAll('[data-clue]')){
+  detail.querySelector('small').textContent=state.opened.has(detail.dataset.clue)?'읽은 기록':byId(detail.dataset.clue).hint;
+ }
+ root.querySelector('#count').textContent='확인 '+state.opened.size+' / 5';
+ root.querySelector('[data-timeline]').innerHTML=timeline(state.opened);
+
+ const ready=state.opened.size>0;
+ root.querySelector('#to-decision').disabled=!ready;
+ root.querySelector('#ready-tip').textContent=ready?'판단으로 넘어가거나 기록을 더 열어 비교할 수 있어요.':'현장 기록을 한 장 이상 열면 판단 화면으로 넘어갈 수 있어요.';
+
+}
+function rememberDetail(detail){
+ const id=detail.dataset.clue;
+ if(detail.open){state.expanded.add(id);state.opened.add(id);}else{state.expanded.delete(id);}
+}
+function desk(focus=false){
+ state.phase='desk';
+ root.innerHTML='<section class="stage hero"><div class="hero-top"><p class="kicker">17:50 · 새벽정밀 2라인 (가상)</p><span class="status">상차 일시 정지</span></div>'+
+ '<div class="dock"><h1 tabindex="-1">출하 10분 전</h1>'+dockArt+'</div>'+
+ '<div class="signal"><strong>17:42 무전 · “K20 커넥터가 뻑뻑합니다.”</strong><p>시험 조립 중이던 K20은 2라인에 격리됐다. 같은 품번의 K17~K19는 도크에서 대기 중이다.</p><p>“세 팔레트 다 막을까요?”</p></div></section>'+
+ board(state.opened)+
+ '<section class="stage"><div class="sectionhead"><h2>현장 기록</h2><p class="sub muted" id="count" role="status"></p></div>'+
+ '<div class="recgrid">'+clues.map((c,i)=>'<details class="record" data-clue="'+c.id+'"'+(state.expanded.has(c.id)?' open':'')+'><summary><span class="recno" aria-hidden="true">0'+(i+1)+'</span><span><strong>'+c.title+'</strong><small></small></span><span class="recmark" aria-hidden="true"></span></summary><div class="recbody"><p class="kicker">'+c.tag+'</p><p>'+c.text+'</p></div></details>').join('')+'</div>'+
+ '<p class="sub muted" id="ready-tip"></p><button class="primary wide" id="to-decision" type="button" aria-describedby="ready-tip" disabled>보류할 로트 고르기</button></section>';
+ for(const detail of root.querySelectorAll('[data-clue]')){
+  detail.addEventListener('toggle',()=>{
+   if(state.phase!=='desk'||!detail.isConnected)return;
+   rememberDetail(detail);syncDesk();
+  });
+ }
+ root.querySelector('#to-decision').onclick=()=>{
+  for(const d of root.querySelectorAll('[data-clue]'))rememberDetail(d);
+  decision();
+ };
+ syncDesk();if(focus)root.querySelector('h1').focus();
+}
+function field(list,name,type,selected){
+ return list.map(i=>'<label class="choice"><input type="'+type+'" name="'+name+'" value="'+i.id+'"'+(!i.disabled&&selected.includes(i.id)?' checked':'')+(i.disabled?' disabled':'')+(type==='radio'?' required':'')+'><span><strong>'+i.label+'</strong>'+(i.desc?'<br><small>'+i.desc+'</small>':'')+'</span></label>').join('');
+}
+function readForm(form){const v=new FormData(form);return {holds:v.getAll('hold'),citations:v.getAll('cite').filter(id=>byId(id)&&state.opened.has(id)),reading:v.get('reading')};}
+function decision(){
+ if(state.phase!=='desk'||!state.opened.size)return;
+ state.phase='decision';
+ root.innerHTML='<section class="stage"><p class="step">02 / 도크에 전달</p><h1 tabindex="-1">어느 로트를 보류할까요?</h1><p class="muted">여러 로트를 고를 수 있습니다. 선택하지 않은 로트도 이 게임에서 바로 출하되지 않습니다.</p>'+board(state.opened,'decision')+reference(state.opened)+
+ '<form id="verdict"><fieldset class="box hold-select" id="hold-choice"><legend>보류할 로트</legend>'+field(lots,'hold','checkbox',state.holds)+'</fieldset>'+
+ '<p id="hold-error" class="sub" role="alert" hidden></p>'+
+ '<fieldset class="box"><legend>K19의 F-05 기록을 어떻게 읽었나요?</legend>'+field(readings,'reading','radio',[state.reading])+'</fieldset><p id="reading-error" class="sub" role="alert" hidden></p>'+
+ '<fieldset class="box"><legend>K19 치구 표기를 설명할 기록</legend><p class="sub muted">기록 열람에는 제한이 없습니다. 열어 본 기록만 첨부할 수 있습니다. K19의 치구 표기를 설명하는 데 직접 쓴 기록을 골라 보세요.</p><div class="citation-grid">'+
+ field(clues.map(c=>({id:c.id,label:c.title,desc:state.opened.has(c.id)?'':'미열람',disabled:!state.opened.has(c.id)})),'cite','checkbox',state.citations)+'</div></fieldset>'+
+ '<div class="actions"><button id="back" class="wide" type="button">기록 다시 보기</button><button type="submit" class="primary wide">보류 범위 전달</button></div></form></section>';
+ const form=root.querySelector('#verdict');
+ function setError(name,message){
+  const input=root.querySelector('input[name="'+name+'"]');
+  const error=root.querySelector('#'+name+'-error');
+  error.hidden=!message;error.textContent=message;
+  for(const option of root.querySelectorAll('input[name="'+name+'"]')){
+   if(message){option.setAttribute('aria-describedby',name+'-error');option.setAttribute('aria-invalid','true');}
+   else{option.removeAttribute('aria-describedby');option.removeAttribute('aria-invalid');}
+  }
+  if(message)input.focus();
+ }
+ form.onchange=()=>{
+  Object.assign(state,readForm(form));
+  if(state.holds.length)setError('hold','');
+  if(state.reading)setError('reading','');
+ };
+ // A single validation path for click, Enter and assistive technology.
+ form.noValidate=true;
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const pick=readForm(form);
+  if(!pick.holds.length){setError('hold','보류할 로트를 한 개 이상 선택해 주세요. 빈 선택은 출하 지시가 아닙니다.');return;}
+  if(!pick.reading){setError('reading','K19의 F-05 기록을 어떻게 읽었는지 한 가지 선택해 주세요.');return;}
+  if(pick.holds.some(id=>!lots.some(l=>l.id===id))||pick.citations.some(id=>!byId(id))||!readings.some(r=>r.id===pick.reading))return;
+  Object.assign(state,pick);report();
+ };
+ root.querySelector('#back').onclick=()=>{Object.assign(state,readForm(form));desk(true);};
+ root.querySelector('h1').focus();
+}
+function evaluate(holds,reading,citations,opened){
+ const gaps=['K18','K19'].filter(id=>!holds.includes(id));
+ const broad=holds.includes('K17');
+ const attached=citations.filter(id=>opened.has(id)&&byId(id));
+ const unread=keyRecords.filter(id=>!opened.has(id)).map(byId);
+ const uncited=keyRecords.filter(id=>opened.has(id)&&!attached.includes(id)).map(byId);
+ const conflict=reading==='conflict';
+ const supported=conflict&&!unread.length&&!uncited.length;
+ const extras=attached.filter(id=>!keyRecords.includes(id)).map(byId);
+ const attachmentsNote=extras.length?extras.map(c=>c.title).join('·')+'도 첨부했습니다. K18의 치수 판단이나 배차에는 관련이 있지만, K19의 치구 표기 모순을 설명하는 직접 근거는 아닙니다.':'첨부를 K19 치구 표기의 직접 근거로 좁혔습니다.';
+ const label=readings.find(r=>r.id===reading).label;
+ const why=reading==='trust'?'17:02 검사표만 믿을 수는 없습니다. 같은 검사대에서 15:12에 F-05를 뺐고, K19가 돌아온 건 15:18입니다.':
+ reading==='blank'?'잠정 보류의 근거는 됩니다. 한 발 더 나가면 17:02 검사표의 F-05 표기 자체가 앞선 두 이력과 충돌합니다.':
+ supported?'세 기록을 연결했습니다. F-05가 이전 기록에서 넘어왔거나 잘못 기입됐을 수 있습니다. 다만 F-07로 실제 재검사했다고 단정할 수는 없습니다.':
+ '모순은 짚었습니다. 판단서에서 세 기록을 연결해야 다른 사람이 그 결론을 확인할 수 있습니다.';
+ const traceGap=[unread.length?'아직 열지 않은 핵심 기록: '+unread.map(c=>c.title).join(', ')+'.':'',uncited.length?'열었지만 첨부하지 않은 핵심 기록: '+uncited.map(c=>c.title).join(', ')+'.':''].filter(Boolean).join(' ')||'세 핵심 기록을 확인해 첨부했습니다.';
+ if(!holds.length)return null;
+ if(gaps.length)return {stamp:'보류 누락',tone:'gap',title:'보류 범위에 빠진 로트가 있습니다.',outcome:gaps.join('·')+'가 보류 대상에서 빠졌습니다. 이 사례에서는 출하하지 않고 품질 승인 단계에서 재확인을 요청합니다.',why,label,traceGap,attachmentsNote:(extras.length||supported)?attachmentsNote:''};
+ if(broad)return {stamp:'범위 재검토',tone:'warn',title:'세 로트를 모두 잠정 보류했습니다.',outcome:supported?'K17이 교체 전에 분리됐다는 기록까지 연결할 수 있습니다. 팔레트 분리 여부를 확인한 뒤 K17까지 묶어 둘 이유가 있는지 다시 보세요.':'범위 근거가 부족하면 넓게 잠정 보류할 수 있습니다. 치구·봉인 이력이 확인되면 범위를 다시 정할 수 있습니다.',why,label,traceGap,attachmentsNote:(extras.length||supported)?attachmentsNote:''};
+ return {stamp:supported?'범위·근거 확보':'근거 보완',tone:supported?'good':'warn',title:'K18·K19를 보류했습니다.',outcome:supported?'F-07 사용이 확인된 로트와 검사 기록을 신뢰하기 어려운 경계 로트를 보류했습니다. K17은 이 보류 범위에서만 제외됩니다.':'보류 목록은 전체 기록과 맞지만, 어떤 근거로 K17을 빼고 K19를 포함했는지 판단서에서 더 분명히 해야 합니다.',why,label,traceGap,attachmentsNote:(extras.length||supported)?attachmentsNote:''};
+}
+const baseline=[
+ {id:'K17',hold:false,status:'제외 근거 있음',fact:'14:45 별도 봉인 · F-05'},
+ {id:'K18',hold:true,status:'보류 유지',fact:'F-07 사용 · 기준 시편 확인 누락'},
+ {id:'K19',hold:true,status:'잠정 보류',fact:'15:18 복귀 · 17:02 표기 충돌'}
+];
+function compare(holds){
+ return '<ul class="comparison">'+baseline.map(r=>{
+  const held=holds.includes(r.id), match=held===r.hold?'match':held?'review':'gap';
+  return '<li data-match="'+match+'"><strong class="mono pallet">'+r.id+'</strong>'+
+  '<div><small>내 선택</small><strong>'+(held?'보류':'미지정')+'</strong></div>'+
+  '<div><small>전체 기록</small><strong class="linehead">'+r.status+'</strong><small>'+r.fact+'</small></div></li>';
+ }).join('')+'</ul>';
+}
+function report(){
+ if(state.phase!=='decision')return;
+ state.phase='report';
+ const a=evaluate(state.holds,state.reading,state.citations,state.opened), unseen=clues.filter(c=>!state.opened.has(c.id));
+ root.innerHTML='<section class="stage"><div class="result-head" data-tone="'+a.tone+'"><div class="ticket"><p class="step">03 / 품질실 브리핑</p><strong class="result-stamp">'+a.stamp+'</strong></div><h1 tabindex="-1">'+a.title+'</h1><p>'+a.outcome+'</p></div>'+
+ '<section class="stage" aria-label="로트별 판단 비교"><h2>내 선택과 실제 기록</h2>'+compare(state.holds)+'<p class="sub muted">보류 범위에서 제외하는 것과 정식 출하 승인은 별개입니다.</p></section>'+
+ board(state.opened,'report')+
+ '<details class="box notes"><summary>근거와 아직 모르는 것</summary><p><strong>'+a.label+'</strong></p><p>'+a.why+'</p><p class="sub muted">'+a.traceGap+'</p>'+(a.attachmentsNote?'<p class="sub">'+a.attachmentsNote+'</p>':'')+'<p class="sub muted">내가 첨부한 기록: '+(state.citations.map(id=>byId(id).title).join(', ')||'없음')+'</p>'+
+ (unseen.length?'<p class="sub muted">판단하기 전에 열지 않은 기록: '+unseen.map(c=>c.title).join(', ')+'</p>':'')+
+ '<p class="sub">K17의 F-05는 오전 기준 시편 확인을 통과했습니다. K18의 5.09 mm는 규격 안이지만 상한과 0.01 mm 차이고 측정 불확도는 0.02 mm입니다. 규격 초과를 확인한 것은 아니며, 그 값만으로 보류를 풀 근거는 부족합니다.</p>'+
+ '<p class="sub">K19는 라벨을 대조하러 돌아왔지만 최종 검사표에는 재투입 후 치수 확인 치구로 F-05가 적혀 있습니다. 실제 재검사 여부, 사용 치구, 표기가 남은 이유, K20 신호의 원인은 아직 확인되지 않았습니다.</p></details>'+
+ '<button type="button" id="restart" class="primary wide">다시 시작</button></section>';
+ root.querySelector('#restart').onclick=()=>{state=fresh();desk(true);};root.querySelector('h1').focus();
+}
+desk();
+</script>
+</body>
+</html>
