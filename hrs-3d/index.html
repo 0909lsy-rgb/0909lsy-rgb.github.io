@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HRS코리아 20년 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 면접 전에 20년 역사를 한 번에 머리에 넣는 도구, 공정 3D 페이지와 한 세트
+   IDEA 시흥 공장 단지의 축소 모형: 연도 슬라이더를 움직이면 건물이 하나씩 올라감
+   PICTURE 연도 도로 뒤로 공장 건물, 앞으로 히로세 지분 띠, 위로 매출 선, 금색 수출탑
+   COLOUR 콘크리트 바닥, 잉크 흑회색, 동(copper) 주색=히로세 지분, 금=수출탑, 청록=품질 이정표
+   TYPE IBM Plex Sans KR 700 + 400
+   LAYOUT 노트북: 3D + 우측 연도 패널 / 폰: 제목, 3D, 연도 칩, 패널 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#121518);--ink:light-dark(#16181b,#eceeef);--mut:light-dark(#596068,#a4acb3);--card:light-dark(#fff,#1b1f23);--line:light-dark(#dcdeda,#2d3338);--floor:light-dark(#e6e7e2,#1d2226);--cu:light-dark(#b0532a,#e58a5a);--au:light-dark(#a87a06,#e6b740);--q:light-dark(#1f7a74,#5cc8bf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{padding:clamp(18px,3vw,32px) max(4vw,16px) 12px}
+h1{font-size:clamp(26px,4vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{margin:8px 0 0;color:var(--mut);max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:20px;padding:0 max(4vw,16px) 24px;align-items:start}
+.left{display:grid;gap:12px}
+.view{position:relative;height:min(62vh,580px);min-height:340px;border-radius:14px;overflow:hidden;background:var(--floor);border:1px solid var(--line);touch-action:none;cursor:grab}
+.view canvas{display:block;width:100%;height:100%}
+.lab{position:absolute;left:0;top:0;transform:translate(-50%,-100%);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:2px 8px;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:0 1px 2px #0002;transition:opacity .3s}
+.lab.au{border-color:var(--au)}.lab.q{border-color:var(--q);color:var(--q)}.lab.cu{border-color:var(--cu);color:var(--cu)}
+.lab.off{opacity:0}
+.tools{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+.tools button,.chip,.nav button{font:600 14px "IBM Plex Sans KR",sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tools button{padding:0 14px}
+button:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+.hint{position:absolute;left:12px;top:10px;font-size:13px;color:var(--mut);background:color-mix(in srgb,var(--card) 82%,transparent);padding:3px 8px;border-radius:6px}
+.fail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mut)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.chip{flex:none;padding:0 12px;scroll-snap-align:center;font-variant-numeric:tabular-nums}
+.chip.k{border-color:color-mix(in srgb,var(--cu) 55%,var(--line))}
+.chip[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:14px}
+.ph{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.yr{font-size:clamp(36px,5vw,48px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.panel h2{margin:6px 0 0;font-size:20px;line-height:1.3}
+.nav{display:flex;gap:6px}.nav button{width:44px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.f{border-top:2px solid var(--ink);padding-top:6px}
+.f b{display:block;font-size:22px;line-height:1.15;white-space:nowrap}
+.f span{display:block;font-size:13px;color:var(--mut)}
+.f.cu{border-color:var(--cu)}.f.au{border-color:var(--au)}
+.ev{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px}
+.ev li{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:8px}
+.t{font-size:12px;font-weight:700;text-align:center;border-radius:6px;padding:2px 0;height:fit-content}
+.t.kr{background:color-mix(in srgb,var(--cu) 16%,var(--card));color:var(--cu)}
+.t.jp{background:color-mix(in srgb,var(--mut) 16%,var(--card));color:var(--mut)}
+.t.in{background:color-mix(in srgb,var(--q) 16%,var(--card));color:var(--q)}
+.mean{border-left:3px solid var(--q);padding:2px 0 2px 12px;font-size:15px;margin:0}
+.mean b{color:var(--q)}
+.un{font-size:13px;color:var(--mut);margin:0}
+.arc{padding:0 max(4vw,16px) 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.arc div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.arc h3{margin:0 0 4px;font-size:17px}.arc p{margin:0;font-size:15px;color:var(--mut)}
+.src{padding:0 max(4vw,16px) 32px;font-size:13px;color:var(--mut)}
+.src a{color:inherit}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.view{height:52vh}}
+@media(prefers-reduced-motion:reduce){.lab{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>HRS코리아 20년, 공장 모형으로 보기</h1>
+<p class="sub">연도를 고르면 그해까지 지어진 건물만 올라옵니다. 동색 띠는 히로세 본사 지분, 금색 탑은 수출의탑, 선은 한국 법인 매출입니다.</p>
+</header>
+<section class="stage">
+<div class="left">
+<div class="view" id="view"><div class="hint">끌어서 돌리기 · 휠/두 손가락 확대</div>
+<div class="tools"><button id="play" type="button">▶ 재생</button><button id="all" type="button">전체 보기</button></div></div>
+<div class="leg"><span><i style="background:#9aa3ab"></i>공장 건물(높이=연면적)</span><span><i style="background:var(--cu)"></i>히로세 지분</span><span><i style="background:var(--au)"></i>수출의탑</span><span><i style="background:var(--q)"></i>품질 이정표</span><span><i style="background:#3b6fd8"></i>매출(억 원)</span></div>
+<div class="chips" id="chips" role="tablist" aria-label="연도"></div>
+</div>
+<article class="panel" aria-live="polite">
+<div class="ph"><div><div class="yr" id="yr"></div><h2 id="hd"></h2></div>
+<div class="nav"><button id="prev" type="button" aria-label="이전 연도">‹</button><button id="next" type="button" aria-label="다음 연도">›</button></div></div>
+<div class="figs" id="figs"></div>
+<ul class="ev" id="ev"></ul>
+<p class="mean" id="mean"></p>
+<p class="un">한국=한국 법인 · 본사=일본 히로세전기 · 업계=산업 전체 사건. 숫자 옆 연도는 그 값이 확인된 마지막 해입니다.</p>
+</article>
+</section>
+<section class="arc">
+<div><h3>지분 50% → 100%</h3><p>2010 75%, 2012 약 97%, 2015 100%. 2012년 본사가 밝힌 목적은 한국 고객과의 연계 강화.</p></div>
+<div><h3>공장 4번 확장</h3><p>B동 5,500평 → C동 7,000평·도금라인 → 정밀커넥터센터 10,705평 → 신관 6,045평. 매번 4M 변경관리가 품질의 일.</p></div>
+<div><h3>이익률 약 7% → 20.6%</h3><p>2010년 인수 당시 기사 기준 약 7%, FY25 감사보고서 20.6%. 수출은 1억불(2006) → 3억불(2025).</p></div>
+<div><h3>다음은 자동차</h3><p>2002 현대·기아 SQ마크 → IATF 16949 → 2026.9 자동차용 AMC 물류센터 착공(약 45억 엔).</p></div>
+</section>
+<p class="src">출처는 연표 문서와 같습니다: 회사 연혁(hirose.co.kr), 사람인 연혁, EDINET DB, M&amp;A Online·M&amp;A캐피탈파트너스·이투데이(지분), 스마트투데이 2025 무역의날 공적, 아주경제 NNA 2026, DART 감사보고서 FY24·FY25, 히로세 IR. 매출 선의 2011·2014는 연혁상 "달성" 연도, 2023~2025는 회계연도(4월~이듬해 3월) 값입니다.</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const Y0=2006,Y1=2026,SP=4.2,X=y=>(y-2016)*SP;
+const D={
+2006:{h:"B동 증설, 수출 1억불탑",e:[["kr","수출 1억불탑 수상, 공장 B동 증설(5,500평)"],["jp","사카이 회장, 한국 합작 공로로 한일경제인대상"],["jp","그룹 매출 1,155억 엔(+10.6%)"]],m:"공장: 신규 라인 초기유동관리와 설비 이관 품질이 핵심이던 시기"},
+2007:{h:"웨이하이 판매법인",e:[["kr","중국 웨이하이 무역법인 설립(2004 공장에 이어)"],["jp","쑤저우 법인 설립, 그룹 매출 1,180억 엔으로 위기 전 고점"]],m:"공장·고객: 해외 사업장까지 같은 품질 기준을 맞추는 일이 시작"},
+2008:{h:"금융위기, 우수 수위탁 기업",e:[["kr","중소기업청 수위탁 우수거래업체 선정"],["jp","금융위기로 그룹 매출 899억 엔(-23.9%)"]],m:"공급망: 협력사 품질관리(SQ)를 말할 때 근거"},
+2009:{h:"일관 생산라인 도입",e:[["kr","일관 생산라인 도입, 공정위 현금성 결제 우수업체"],["jp","그룹 매출 845억 엔(-6.0%) 바닥"]],m:"품질: 프레스~조립을 한 공장에서, 공정 간 로트 추적성의 출발점"},
+2010:{h:"도금라인 신설, 히로세 75%",k:1,e:[["kr","C동 증설(7,000평), 도금라인 신설, 이상엽 대표 취임"],["jp","12월 지분 50→75%, 연결 자회사로(약 25.7억 엔)"],["jp","당시 매출 111억 엔, 영업이익률 약 7%"]],m:"품질: 도금라인 = 지원 직무(표면처리)의 직접 뿌리"},
+2011:{h:"매출 2,000억, 동일본대지진",e:[["kr","연매출 2,000억 원, 최대주주 히로세로 변경"],["jp","동일본대지진으로 이치노세키·고리야마 공장 피해"]],m:"공급망: BCP와 생산지 변경 시 4M 고객 승인 이야기로 연결"},
+2012:{h:"히로세 약 97%",k:1,e:[["kr","대덕GDS, 보유 주식 72,500주 403.8억 원에 처분"],["jp","약 22% 추가 취득(약 30억 엔) → 약 97%"],["jp","목적: 한국 전자업체 고객과의 연계 강화"]],m:"고객: 한국 법인의 존재 이유는 고객 대응력"},
+2013:{h:"수출 2억불탑",e:[["kr","12월 수출 2억불탑"],["jp","그룹 매출 1,250억 엔(+30.3%)"]],m:"고객: 스마트폰 정점, 미세 피치 치수 Cpk가 매출과 직결"},
+2014:{h:"매출 4,000억, 베트남",e:[["kr","연매출 4,000억 원, 베트남 사무소 설치"]],m:"고객: 베트남은 지금 매출의 약 7%(FY25)"},
+2015:{h:"히로세 100%",k:1,e:[["kr","창립 30주년"],["jp","1월 남은 약 3% 취득 → 100% 완전 자회사"]],m:"본사 관계: 본사 표준·이전가격·기술료 체계 안으로"},
+2016:{h:"정밀커넥터센터 이전",k:1,e:[["kr","정밀커넥터센터 준공·본사 이전(10,705평)"],["jp","인도 법인 설립, 그룹 매출 1,151억 엔"]],m:"품질: 공장 이전 = 대규모 재검증, PFMEA·관리계획서·4M 승인"},
+2017:{h:"온실가스 목표 수립",e:[["kr","온실가스 감축 목표 수립 시작(현재 태양광 연 525MWh)"],["jp","그룹 매출 1,253억 엔(+8.8%)"]],m:"ESG: 고객 탄소·화학물질 데이터 요구 대응의 출발"},
+2018:{h:"IATF 16949 전환",e:[["in","9월 14일 ISO/TS 16949 효력 종료, IATF 16949로"],["jp","IFRS 적용, 중국 지주사 출범"]],m:"자동차: 이 회사 IATF 첫 취득 시점은 미확인(역질문 후보)"},
+2019:{h:"한일 갈등",e:[["in","7월 일본 수출규제·불매운동, 이 회사 영향 자료는 없음"],["jp","말레이시아 법인, 그룹 매출 1,218억 엔"]],m:"질문이 오면 '한국 고객 대응 거점'(2012 목적)으로 답하기"},
+2020:{h:"코로나, 사명 HRS코리아",e:[["kr","공채를 '에이치알에스코리아(주)' 이름으로 진행(변경 시점 미확인)"],["jp","본사 요코하마 이전, 그룹 매출 1,335억 엔(+9.7%)"]],m:"수요 급변기: 출하검사·AQL 운영이 이슈였을 것으로 추정"},
+2021:{h:"품질 직무=표면처리",e:[["kr","공채 품질 직무: 도금 품질관리·도금제품 검사, 일본어 우대"],["jp","그룹 매출 1,637억 엔(+22.6%)"]],m:"품질: 2010 도금라인이 채용 요건 1순위로"},
+2022:{h:"중화권 수출 70%",e:[["kr","수출 중 중화권 비중 70%"],["jp","도쿄 프라임 시장 이동, 영업이익 468억 엔 최대"]],m:"고객: 중화권 고객 CSR·클레임 대응 비중이 큼(추정)"},
+2023:{h:"주차빌딩, 매출 4,650억",e:[["kr","주차빌딩 준공(4,124평), 수출 2.19억불"],["kr","FY23 매출 4,650억, 영업이익 986억 원"],["jp","그룹 매출 1,655억 엔(-9.7%)"]],m:"비용: 물량이 줄면 COPQ가 이익을 더 크게 깎음"},
+2024:{h:"신관 준공",k:1,e:[["kr","정밀커넥터센터 신관(6,045평), 수출 2.47억불"],["kr","FY24 매출 5,650억, 영업이익 1,244억 원"],["jp","고리야마 신공장, 그룹 매출 1,894억 엔"]],m:"투자: 신관 가동 = 신규 라인 PPAP·초기유동관리"},
+2025:{h:"수출 3억불탑, 40주년",k:1,e:[["kr","3억불탑(3.04억불, 중화권 75%), IATF 16949, 폐수 664→64톤"],["kr","FY25 매출 6,236억, 영업이익 1,285억 원(20.6%)"],["jp","카마가타 신 사장 취임, S.E.R.(프로브) 인수"]],m:"품질·환경: 회사가 자랑한 것이 자동차 품질과 도금 공정"},
+2026:{h:"자동차 물류센터 착공",k:1,e:[["kr","AMC 물류센터 8층, 약 45억 엔, 2026.9 착공 → 2027.12"],["kr","4월 한일 APA 불성립(감사보고서)"],["jp","FY26 상반기 매출 +25.6%, 한국 매출 207억 엔(+16.6%)"]],m:"자동차: 로트 추적·선입선출·포장 라벨까지 출하 품질 범위가 넓어짐"}
+};
+const STK=y=>y<2010?50:y<2012?75:y<2015?97:100;
+const SALES=[[2011,2000,"연혁"],[2014,4000,"연혁"],[2023,4650,"FY23"],[2024,5650,"FY24"],[2025,6236,"FY25"]];
+const OPM=[[2010,"약 7%","인수 당시"],[2023,"21.2%","FY23"],[2024,"22.0%","FY24"],[2025,"20.6%","FY25"]];
+const EXP=[[2006,"1억불탑"],[2013,"2억불탑"],[2023,"2.19억불"],[2024,"2.47억불"],[2025,"3억불탑"]];
+const BLD=[[2006,"B동",5500],[2010,"C동·도금라인",7000],[2016,"정밀커넥터센터",10705],[2023,"주차빌딩",4124],[2024,"신관",6045],[2026,"AMC 물류센터",8000,1]];
+const QM=[[2009,"일관생산"],[2010,"도금라인"],[2018,"IATF 전환"],[2025,"폐수 90% 재활용"]];
+const TOW=[[2006,1],[2013,2],[2025,3]];
+const last=(a,y)=>{let r=null;for(const v of a)if(v[0]<=y)r=v;return r};
+const $=id=>document.getElementById(id);
+let cur=2010,ready=0;
+const chips=$("chips");
+for(let y=Y0;y<=Y1;y++){const b=document.createElement("button");b.className="chip"+(D[y].k?" k":"");b.type="button";b.role="tab";b.textContent=y;b.dataset.y=y;b.onclick=()=>go(y);chips.appendChild(b)}
+const TG={kr:"한국",jp:"본사",in:"업계"};
+function panel(){
+ const d=D[cur];$("yr").textContent=cur;$("hd").textContent=d.h;
+ const s=last(SALES,cur),o=last(OPM,cur),x=last(EXP,cur);
+ const f=[["cu","히로세 지분",(cur>=2012&&cur<2015?"약 ":"")+STK(cur)+"%",cur<2010?"합작(50%)":""],
+ ["","한국 매출",s?s[1].toLocaleString()+"억 원":"자료 없음",s?s[2]+(s[0]!==cur?" · "+s[0]:""):"2005년 1,000억 원"],
+ ["","영업이익률",o?o[1]:"자료 없음",o?o[2]+(o[0]!==cur?" · "+o[0]:""):""],
+ ["au","수출",x?x[1]:"—",x&&x[0]!==cur?x[0]+"년 기준":""]];
+ $("figs").innerHTML=f.map(v=>`<div class="f ${v[0]}"><span>${v[1]}</span><b>${v[2]}</b><span>${v[3]||"&nbsp;"}</span></div>`).join("");
+ $("ev").innerHTML=d.e.map(v=>`<li><span class="t ${v[0]}">${TG[v[0]]}</span><span>${v[1]}</span></li>`).join("");
+ $("mean").innerHTML="<b>의미</b> "+d.m;
+ for(const c of chips.children){const on=+c.dataset.y===cur;c.setAttribute("aria-current",on);if(on)c.scrollIntoView({block:"nearest",inline:"center",behavior:ready?"smooth":"auto"})}
+}
+function go(y){cur=Math.max(Y0,Math.min(Y1,y));panel();focusYear(cur)}
+$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
+addEventListener("keydown",e=>{if(e.key==="ArrowLeft")go(cur-1);if(e.key==="ArrowRight")go(cur+1)});
+let focusYear=()=>{},overview=()=>{};
+panel();ready=1;
+let playing=null;
+$("play").onclick=()=>{if(playing){clearInterval(playing);playing=null;$("play").textContent="▶ 재생";return}
+ if(cur>=Y1)go(Y0);$("play").textContent="■ 멈춤";playing=setInterval(()=>{if(cur>=Y1){clearInterval(playing);playing=null;$("play").textContent="▶ 재생";return}go(cur+1)},1600)};
+
+const view=$("view");
+try{
+ if(!window.THREE)throw 0;
+ const pr=document.createElement("i");view.appendChild(pr);const col=v=>{pr.style.color="var("+v+")";return new THREE.Color(getComputedStyle(pr).color||"#888")};
+ const dark=matchMedia("(prefers-color-scheme: dark)").matches&&document.documentElement.dataset.theme!=="light"||document.documentElement.dataset.theme==="dark";
+ const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;
+ view.prepend(R.domElement);
+ const S=new THREE.Scene();S.background=col("--floor");
+ const C=new THREE.PerspectiveCamera(40,1,.1,500);
+ S.add(new THREE.HemisphereLight(0xffffff,dark?0x223:0x998877,dark?.55:.75));
+ const sun=new THREE.DirectionalLight(0xffffff,dark?.7:.85);sun.position.set(-20,40,25);sun.castShadow=true;
+ Object.assign(sun.shadow.camera,{left:-60,right:60,top:30,bottom:-30});sun.shadow.mapSize.set(2048,1024);S.add(sun);
+ const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(140,50),M(col("--floor")));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
+ const road=new THREE.Mesh(new THREE.BoxGeometry(X(Y1)-X(Y0)+6,.06,2.2),M(dark?0x2b3036:0xcfd1cc));road.position.set(0,.03,1.2);road.receiveShadow=true;S.add(road);
+ const labs=[];
+ function lab(txt,cls,pos,y){const d=document.createElement("div");d.className="lab "+cls;d.textContent=txt;view.appendChild(d);labs.push({d,pos,y});return d}
+ for(let y=Y0;y<=Y1;y++){const t=new THREE.Mesh(new THREE.BoxGeometry(.08,.07,2.2),M(dark?0x59616a:0x9aa1a8));t.position.set(X(y),.05,1.2);S.add(t);if(y%5===1||y===Y1||D[y].k)lab(String(y),"",new THREE.Vector3(X(y),0,3),0)}
+ const anim=[];
+ // 건물
+ const gb=M(dark?0x6c757e:0xb8bec4),roof=M(col("--cu"));
+ BLD.forEach(([y,n,a,wip])=>{const g=new THREE.Group(),h=a/1000*1.1,w=3.4,dz=3.2;
+  const m=wip?new THREE.MeshStandardMaterial({color:col("--cu"),wireframe:true}):gb;
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,dz),m);b.position.y=h/2;b.castShadow=b.receiveShadow=true;g.add(b);
+  if(!wip){const r=new THREE.Mesh(new THREE.BoxGeometry(w+.1,.12,dz+.1),roof);r.position.y=h;g.add(r);
+   for(let i=0;i<Math.floor(h/1.2);i++){const s=new THREE.Mesh(new THREE.BoxGeometry(w+.02,.18,dz*.8),M(dark?0x9fb8d0:0x5f7487,{roughness:.3}));s.position.y=.8+i*1.2;g.add(s)}}
+  g.position.set(X(y),0,-3.4);S.add(g);anim.push({o:g,y});lab(n+(a&&!wip?" "+a.toLocaleString()+"평":" (착공)"),wip?"cu":"",new THREE.Vector3(X(y),h+.4,-3.4),y)});
+ // 수출탑
+ TOW.forEach(([y,n])=>{const h=n*2.6,g=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(.18,.42,h,6),M(col("--au"),{metalness:.15,roughness:.45}));c.position.y=h/2;c.castShadow=true;g.add(c);
+  const s=new THREE.Mesh(new THREE.OctahedronGeometry(.35),M(col("--au"),{metalness:.2,roughness:.3}));s.position.y=h+.35;g.add(s);
+  g.position.set(X(y)+1.6,0,-.9);S.add(g);anim.push({o:g,y});lab(n+"억불탑","au",new THREE.Vector3(X(y)+1.6,h+1,-.9),y)});
+ // 품질 이정표
+ QM.forEach(([y,n],i)=>{const g=new THREE.Group();const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.2),M(col("--q")));p.position.y=1.1;g.add(p);
+  const f=new THREE.Mesh(new THREE.BoxGeometry(.9,.5,.05),M(col("--q")));f.position.set(.45,1.95,0);g.add(f);
+  g.position.set(X(y)-1.2+(i===1?2.4:0),0,.6);S.add(g);anim.push({o:g,y});lab(n,"q",new THREE.Vector3(g.position.x,2.6,.6),y)});
+ // 지분 띠
+ const seg=[];for(let y=Y0;y<=Y1;y++){const s=STK(y)/100,w=SP*.96,z0=3.6,D2=3;
+  const a=new THREE.Mesh(new THREE.BoxGeometry(w,.25,D2*s),M(col("--cu")));a.position.set(X(y),.13,z0+D2*s/2);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,.12,D2*(1-s)+.001),M(dark?0x3a4047:0xd6d8d3));b.position.set(X(y),.06,z0+D2*s+D2*(1-s)/2);
+  S.add(a,b);seg.push({a,b,y})}
+ lab("히로세 50%","cu",new THREE.Vector3(X(2007),.3,7),2006);lab("75%","cu",new THREE.Vector3(X(2010.5),.3,7),2010);lab("약 97%","cu",new THREE.Vector3(X(2013),.3,7),2012);lab("100%","cu",new THREE.Vector3(X(2015),.3,7),2015);
+ // 매출 선
+ const pts=SALES.map(([y,v])=>new THREE.Vector3(X(y),4+v/1000*1.5,1.2));
+ const lineMat=new THREE.LineBasicMaterial({color:0x3b6fd8});
+ const lg=new THREE.BufferGeometry().setFromPoints(pts);const ln=new THREE.Line(lg,lineMat);S.add(ln);
+ SALES.forEach(([y,v],i)=>{const s=new THREE.Mesh(new THREE.SphereGeometry(.32,16,12),M(0x3b6fd8,{roughness:.4}));s.position.copy(pts[i]);S.add(s);anim.push({o:s,y});
+  const st=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,pts[i].y),M(0x3b6fd8,{transparent:true,opacity:.35}));st.position.set(pts[i].x,pts[i].y/2,1.2);S.add(st);anim.push({o:st,y});
+  lab(v.toLocaleString()+"억","",pts[i].clone().add(new THREE.Vector3(0,.7,0)),y)});
+ // 카메라
+ let th=-.35,ph=.55,dist=40,tx=X(cur),ttx=tx;
+ focusYear=y=>{ttx=X(y);if(dist>50)dist=40};
+ overview=()=>{ttx=0;dist=Math.max(60,innerWidth<600?110:75)};
+ $("all").onclick=overview;
+ let drag=null,pin=null;
+ view.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};view.setPointerCapture(e.pointerId)});
+ view.addEventListener("pointermove",e=>{if(!drag||pin)return;th-=(e.clientX-drag.x)*.006;ph=Math.max(.15,Math.min(1.35,ph+(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY}});
+ view.addEventListener("pointerup",()=>drag=null);
+ view.addEventListener("wheel",e=>{e.preventDefault();dist=Math.max(12,Math.min(120,dist*(1+e.deltaY*.001)))},{passive:false});
+ view.addEventListener("touchstart",e=>{if(e.touches.length===2)pin=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});
+ view.addEventListener("touchmove",e=>{if(e.touches.length===2&&pin){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);dist=Math.max(12,Math.min(120,dist*pin/d));pin=d}},{passive:true});
+ view.addEventListener("touchend",()=>pin=null);
+ const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();if(w<600&&dist<40)dist=40});ro.observe(view);
+ const v3=new THREE.Vector3();for(const a of anim)a.o.scale.setScalar(a.y<=cur?1:.001);
+ (function tick(){
+  tx+=(ttx-tx)*(rm?1:.08);
+  const T=new THREE.Vector3(tx,2.5,2.4);
+  C.position.set(T.x+dist*Math.sin(th)*Math.cos(ph),T.y+dist*Math.sin(ph),T.z+dist*Math.cos(th)*Math.cos(ph));C.lookAt(T);
+  for(const a of anim){const tg=a.y<=cur?1:.001,k=a.o.scale.x+(tg-a.o.scale.x)*(rm?1:.12);a.o.scale.setScalar(k);a.o.visible=k>.02}
+  for(const s of seg){const on=s.y<=cur;s.a.visible=s.b.visible=on}
+  ln.geometry.setDrawRange(0,SALES.filter(v=>v[0]<=cur).length);
+  const w=view.clientWidth,h=view.clientHeight;
+  for(const l of labs){v3.copy(l.pos).project(C);const off=l.y>cur||v3.z>1||Math.abs(v3.x)>1.05;l.d.classList.toggle("off",off);
+   l.d.style.left=((v3.x+1)/2*w)+"px";l.d.style.top=((1-v3.y)/2*h)+"px"}
+  R.render(S,C);requestAnimationFrame(tick)})();
+}catch(err){const f=document.createElement("div");f.className="fail";f.textContent="이 기기에서는 3D를 그릴 수 없습니다. 아래 연도 칩과 패널로 같은 내용을 볼 수 있습니다.";view.appendChild(f)}
+}
+</script>
+</body>
+</html>
