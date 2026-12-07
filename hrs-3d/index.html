@@ -225,7 +225,7 @@ try{
  overview=()=>{ttx=(X(Y1)+X(Y0))/2;dist=innerWidth<600?190:130};
  $("all").onclick=overview;
  let drag=null,pin=null;
- view.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};view.setPointerCapture(e.pointerId)});
+ view.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;drag={x:e.clientX,y:e.clientY};view.setPointerCapture(e.pointerId)});
  view.addEventListener("pointermove",e=>{if(!drag||pin)return;th-=(e.clientX-drag.x)*.006;ph=Math.max(.15,Math.min(1.35,ph+(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY}});
  view.addEventListener("pointerup",()=>drag=null);
  view.addEventListener("wheel",e=>{e.preventDefault();dist=Math.max(12,Math.min(220,dist*(1+e.deltaY*.001)))},{passive:false});
