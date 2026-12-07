@@ -135,11 +135,12 @@ footer a{color:inherit}
 </footer>
 <div class="probe" id="probe"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
 <script>
 {
 // 품질툴(QMS Lite). 버튼은 QT_URL#cpk-bm28 / #cpk-gt50 / #4m-bm28 / #4m-gt50 / #aql-bm28 / #aql-gt50 / #iatf-incoming / #iatf-assembly 로 엽니다
-const QT_URL = '../';  // QMS Lite가 이 폴더의 상위(qms-lite/)에 있음
+const QT_URL = '../index.html';  // QMS Lite가 상위 폴더에 있음 (file:// 로 열어도 동작하도록 파일명까지 지정)
 const QH={cpk:'이 제품 단자 피치 25군의 관리도와 Cpk·Ppk가 바로 계산돼 있습니다.','4m':'변경점 등록 양식이 이 공정 사례로 채워져 있습니다.',aql:'출하 로트의 시료 수와 합격 판정 개수가 바로 계산돼 있습니다.',iatf:'이 공정에 해당하는 IATF 16949 심사 질문이 열립니다.'};
 
 const SRC={
