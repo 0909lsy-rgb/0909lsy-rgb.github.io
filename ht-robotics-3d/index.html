@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HT로보틱스 공정 3D</title>
+<meta name="claude:search" content="HT로보틱스 공정 3D: 공정 설비를 3D 라인으로 보여 주고, 공정을 고르면 품질 포인트, 주요 불량, 검사 방법, 연결된 절감안과 면접 질문이 옆 패널에 나옵니다. 공장 라인 배치도 모형과 공정 사전학습 노트를 합친 형태입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 현장 사전학습 노트, 실무적이고 단정하게
+   IDEA: 공장 라인 배치도를 위에서 비스듬히 내려다보는 모형
+   PICTURE: 공정 설비 7개가 컨베이어 위에 놓인 3D 라인, 고른 공정이 불을 켬
+   COLOUR and TYPE: 회사 색 띠 한 장 + 흰 패널 + 열(소결·용해) 주황 강조, IBM Plex Sans KR
+   LAYOUT: 띠 제목 → 무대와 패널 나란히(좁으면 위아래) → 전체 공정 표 */
+:root{color-scheme:light dark;--band:#17303f;--band2:#0d1c26;--acc:#ff7a1a;
+--bg:light-dark(#ffffff,#0b0d0a);--ink:light-dark(#16191a,#eceee9);--mut:light-dark(#5b625f,#a3aaa5);
+--line:light-dark(#dfe2dd,#2a2f2b);--panel:light-dark(#ffffff,#12150f);--stage:light-dark(#e8ecee,#0f161b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+header.band{background:linear-gradient(160deg,var(--band),var(--band2));color:#f3f4ef}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.12;margin:0 0 12px;text-wrap:balance;max-width:24ch;font-weight:700}
+header p{margin:0;max-width:66ch;color:#d9ddd3;font-size:17px}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.stagebox{position:relative;background:var(--stage);border-radius:14px;overflow:hidden;height:clamp(340px,52vh,520px);touch-action:pan-y}
+.stagebox canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.tag{position:absolute;transform:translate(-50%,-100%);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none}
+.tag.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mut)}
+.fallback{position:absolute;inset:0;display:none;place-items:center;padding:20px;text-align:center;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{font:inherit;font-size:14px;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:flex;gap:8px;align-items:center}
+.chips button b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line);font-size:13px}
+.chips button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.chips button[aria-pressed=true] b{background:var(--acc);color:#fff}
+.chips button:focus-visible,.nav button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.panel h2{font-size:26px;line-height:1.2;margin:0 0 6px}
+.panel .k{font-size:13px;color:var(--mut);margin:16px 0 4px;font-weight:600}
+.panel ul{margin:0;padding-left:1.1em}.panel p{margin:0}
+.sv{display:grid;gap:6px;margin-top:4px}
+.sv div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 10px;border-radius:8px;background:light-dark(#f4f5f2,#1a1e17)}
+.sv span.a{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.sv .ex span.a{color:var(--mut);font-weight:600}
+.deep{margin-top:16px;padding:14px;border-radius:10px;background:light-dark(#f4f5f2,#1a1e17)}.deep .k{margin-top:12px}
+.mm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}.mm>div{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel)}.mm b{display:block}.mm span{display:block;font-size:13px;color:var(--mut)}.mm p{margin-top:6px;font-size:15px}.mm .man{border-color:var(--acc)}
+.rt{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:light-dark(#e6efe6,#18261a);margin:0 0 8px}.rt.m{background:var(--acc);color:#fff}
+.quad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.quad>div{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel)}.quad b{display:block}.quad .hot{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.quad ul{margin:6px 0 0;padding-left:1.1em}
+.core{margin-top:14px;font-size:18px;font-weight:700;color:#fff}
+.ask{margin-top:16px;padding:12px 14px;border-left:3px solid var(--acc);background:light-dark(#fbf3ec,#21170f)}
+.nav{display:flex;gap:8px;margin-top:16px}
+.nav button{flex:1;font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.sum{display:flex;flex-wrap:wrap;gap:24px;margin-top:20px;color:#f3f4ef}
+.sum div{font-size:14px;color:#cfd4c8}.sum b{display:block;font-size:30px;color:#fff;font-variant-numeric:tabular-nums;line-height:1.1}
+h3{font-size:22px;margin:0 0 12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-size:13px;font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{color:var(--mut);font-size:14px;max-width:80ch}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style></head><body>
+<header class="band"><div class="wrap">
+<h1>알루미늄 다이캐스팅, 기공 하나가 용해부터 출하까지 비용을 끕니다</h1><p>용해부터 출하까지 7개 공정을 돌려 보며 공정마다 품질 포인트와 연결된 절감안을 확인합니다. 데이터센터·ESS 신규 품목 램프업에서 가장 먼저 볼 곳은 1번 용해와 2번 다이캐스팅입니다.</p><p class="core">핵심은 하나입니다: 일을 줄이면서 공정의 산포를 줄인다.</p><p style="margin-top:6px">설비 공차는 장비를 바꾸지 않는 한 더 줄지 않지만, 사람의 손놀림은 장인급까지 줄일 수 있습니다. 그래서 공정마다 설비 산포와 사람 산포를 나누고, 투자 없이 줄일 수 있는 사람 산포부터 잡습니다.</p>
+<div class="sum" id="sum"></div>
+</div></header>
+<main class="band"><div class="wrap">
+<div class="main">
+<div><div class="stagebox" id="stage"><div class="fallback" id="fb">3D 화면을 불러오지 못했습니다. 아래 공정 버튼으로 내용을 볼 수 있습니다.</div><div class="hint">끌어서 돌려 보기 · 설비를 누르면 공정 선택</div></div>
+<div class="chips" id="chips" role="group" aria-label="공정 선택"></div></div>
+<section class="panel" id="panel" aria-live="polite"></section>
+</div>
+<section style="margin-top:40px"><h3>전체 공정 한눈에</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>공정</th><th>품질 포인트</th><th>주요 불량</th><th>검사</th><th>연결된 절감안</th><th class="n">억 원/년</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="note" style="margin-top:14px">공정 순서와 조건은 알루미늄 고압 다이캐스팅 하우징의 일반적인 공정을 정리한 것입니다. HT로보틱스 실제 공정(합금, 진공 다이캐스팅·함침 여부)은 면접에서 확인할 질문으로 남겼습니다. 절감 금액은 대시보드와 같은 추정치이며 가정은 대시보드 표에 있습니다. 이 페이지는 신입·외국인 작업자 교육 자료를 앱으로 만드는 방식의 예시이기도 합니다. 작업표준과 한도견본을 같은 방식으로 공정마다 묶을 수 있습니다.</p>
+</section>
+<section style="margin-top:40px"><h3>사람 산포를 장인급으로 줄이는 방법(설비 투자 0원)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>방법</th><th>하는 일</th><th>줄어드는 것</th></tr></thead><tbody>
+<tr><td>숙련 기법 표준화</td><td>가장 산포가 작은 고참의 동작을 공정별로 찍어 기준 동작으로 정한다</td><td>사람마다 다른 손놀림(작업자 간 산포)</td></tr>
+<tr><td>동영상 작업지도서(3개 국어)</td><td>기준 동작 영상에 베트남어·인도네시아어·영어 자막을 붙여 공정 앞 QR로 연다</td><td>신입·외국인 작업자의 학습 기간과 오조작</td></tr>
+<tr><td>작업자별 산포 피드백</td><td>측정값을 작업자·교대별로 나눠 매주 보여 준다(Cpk를 사람별로)</td><td>같은 작업자의 날마다 다른 결과(작업자 내 산포)</td></tr>
+<tr><td>숙련도 인증</td><td>공정별 1~3단계 인증, 3단계는 영상 강사 자격. 인증과 수당을 연결하도록 제안</td><td>숙련 이탈 위험, 교대 간 차이</td></tr>
+<tr><td>설비 산포는 따로 기록</td><td>설비 공차로 인한 산포는 장비 교체 검토 목록으로 분리해, 사람 탓으로 돌리지 않는다</td><td>원인 혼동, 현장 반발</td></tr>
+</tbody></table></div></section>
+<section style="margin-top:40px"><h3>공정 분류: 설비·자동화로 갈 곳과 사람으로 잡을 곳</h3>
+<p class="note" style="margin-bottom:12px">원칙: 사람을 도저히 구할 수 없고 변동이 큰 공정만 설비·자동화로 갑니다. 나머지는 빠른 교육, 핵심 작업 자세 교정, 현장 아이디어로 개선합니다. 인력 수급 난이도와 변동성은 공정 특성으로 잡은 1차 판단이며, 입사 후 실제 결원·이직 데이터로 다시 매깁니다.</p>
+<div class="quad" id="quad"></div></section>
+<section style="margin-top:40px"><h3>설비를 사기 전에: 애매한 설비가 고철이 되지 않게</h3>
+<p class="note" style="margin-bottom:12px">원인 분석 없이 산 설비는 산포를 못 줄이고 자리만 차지합니다. 순서는 늘 같습니다: 측정 산포 → 사람 산포 → 재료 산포를 먼저 없애고, 남은 설비 산포만 투자로 해결합니다.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>점검</th><th>확인 내용</th><th>통과 기준(예시)</th></tr></thead><tbody>
+<tr><td>1. 측정부터</td><td>측정계 Gage R&R. 측정이 흔들리면 공정 산포를 논할 수 없음</td><td>%GRR 10% 미만 양호, 30% 넘으면 측정부터 개선(AIAG MSA)</td></tr>
+<tr><td>2. 산포 분해</td><td>작업자 간·작업자 내·재료 로트·설비로 나눠 어디서 산포가 오는지 데이터로 확인</td><td>설비 몫이 전체 산포의 절반을 넘을 때만 설비 검토</td></tr>
+<tr><td>3. 요구 공정능력</td><td>고객 요구 Cpk와, 사람 산포를 없앤 뒤 남는 설비 산포로 도달 가능한지 계산</td><td>요구 Cpk(예: 1.33, 1.67)를 새 설비 없이 못 맞출 때만</td></tr>
+<tr><td>4. 구매 전 시험 가동</td><td>우리 제품·우리 재료로 데모 가동. 합격 기준을 구매 계약서에 적고 검수 때 확인</td><td>Cpk와 사이클 타임이 계약 기준 충족</td></tr>
+<tr><td>5. 운영과 회수</td><td>누가 운전·보수하는지, 교육 영상까지 준비됐는지, 절감액으로 몇 년에 회수되는지</td><td>담당자 지정, 회수 기간 합의</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:12px"><b>참고 사례, 일본 에이원정밀(エーワン精密):</b> 작업자가 1~2개 공정만 맡아 숙련을 깊게 쌓고, 관리직 없이 현장이 납기를 관리해 다른 회사가 7일 걸리는 납품을 하루에 합니다(오후 3시까지 주문은 당일 출하). 사람과 설비에 여유를 두어 고객의 급한 요구를 받고, 이익은 급여로 돌려줍니다. 창업 이래 경상이익률은 평균 35~40% 수준으로 소개됩니다. 설비를 늘리기보다 사람의 숙련과 흐름으로 이익을 낸 사례입니다. 출처: <a href="https://blogs.itmedia.co.jp/brand_ing/2010/08/post-f2c9.html">ITmedia 오피니언 블로그(2010)</a>, <a href="https://www.jp-life.japanpost.jp/business/assets/pdf/kampo_scope155.pdf">일본우정 간포생명 Scope 155</a>. 숫자는 기사 시점 기준입니다.</p></section>
+<section style="margin-top:40px"><h3>현장 고참을 움직이는 법</h3>
+<p class="note" style="margin-bottom:12px">새로 온 사람이 말로 하면 30년 고참은 꿈쩍하지 않습니다. 순서를 바꿉니다: 먼저 묻고, 고참의 일을 덜어 주고, 그 노하우에 고참 이름을 걸어 남깁니다.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>순서</th><th>할 일</th><th>이 회사에서</th></tr></thead><tbody>
+<tr><td>1. 첫 30일은 묻는다</td><td>개선안을 말하기 전에 공정마다 고참에게 질문하고 답을 적는다. 답은 나중에 FMEA·관리계획서의 근거가 된다</td><td>위 공정별 "고참에게 먼저 물을 질문" 7개</td></tr>
+<tr><td>2. 첫 개선은 고참 일을 덜어 주는 것</td><td>불량률 목표보다 먼저, 고참이 매일 손으로 하는 기록·보고·재검 하나를 자동화해 퇴근을 당겨 준다</td><td>샷별 조건과 캐비티별 기공 불량을 손으로 맞춰 보는 일을 자동 연결한다</td></tr>
+<tr><td>3. 말 대신 현물과 데이터</td><td>불량 현물과 파레토 1장을 들고 간다. 고참의 감을 데이터로 확인해 주는 형태가 가장 잘 먹힌다("말씀하신 그 자리가 실제로 제일 나쁩니다")</td><td>캐비티·샷별 기공 불량 지도</td></tr>
+<tr><td>4. 노하우에 이름을 건다</td><td>작업지도서·동영상에 "○○○ 반장 방식"으로 이름을 넣고, 교육 앱의 강사로 올린다</td><td>3개 국어 자막 영상의 첫 강사는 고참</td></tr>
+<tr><td>5. 공은 고참에게</td><td>대표 보고 때 개선 성과를 고참 이름으로 올린다. 다음 개선부터는 고참이 먼저 찾아온다</td><td>월간 KPI 1장에 개선 담당자 이름 표기</td></tr>
+<tr><td>6. 반대는 정보로 받는다</td><td>"그거 안 된다"의 이유를 그대로 FMEA 고장 모드로 적는다. 반대가 기록이 되면 다음 회의의 근거가 된다</td><td>공정별 산포 조건 목록에 추가</td></tr>
+</tbody></table></div></section>
+</div></main>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const D={"title": "HT로보틱스 공정 3D", "h1": "알루미늄 다이캐스팅, 기공 하나가 용해부터 출하까지 비용을 끕니다", "lead": "용해부터 출하까지 7개 공정을 돌려 보며 공정마다 품질 포인트와 연결된 절감안을 확인합니다. 데이터센터·ESS 신규 품목 램프업에서 가장 먼저 볼 곳은 1번 용해와 2번 다이캐스팅입니다.", "note": "공정 순서와 조건은 알루미늄 고압 다이캐스팅 하우징의 일반적인 공정을 정리한 것입니다. HT로보틱스 실제 공정(합금, 진공 다이캐스팅·함침 여부)은 면접에서 확인할 질문으로 남겼습니다. 절감 금액은 대시보드와 같은 추정치이며 가정은 대시보드 표에 있습니다.", "pal": {"band": "#17303f", "band2": "#0d1c26", "acc": "#ff7a1a", "stage": "#e8ecee", "stageN": "#0f161b", "part": "#c9cfd3", "metal": "#6f7d86"}, "st": [{"n": "용해·탈가스", "shape": "pot", "hot": 1, "what": "알루미늄 잉곳과 리턴재(런너·오버플로)를 녹이고 회전 탈가스로 수소를 뺍니다.", "ctq": ["용탕 수소량(감압응고 밀도지수)", "성분(Si·Fe·Cu)", "용탕 온도, 리턴재 비율"], "bad": "드로스(산화 손실), 가스 기공의 출발점", "insp": "감압응고 시험, 성분 분석, 온도 기록", "save": [["용해 드로스(알루미늄 산화 손실) 감량", "확정", 2.3], ["리턴재 재사용 비율 관리", "확정", 0.9]], "ask": "용해로별 투입량 대비 출탕량을 매일 재고 계십니까?", "mech": "알루미늄 용탕은 온도가 높을수록 수소가 많이 녹고, 응고하면서 빠져나와 가스 기공이 됩니다. 수소의 출처는 습기입니다: 잉곳 표면 수분, 리턴재에 남은 이형제, 예열 안 된 공구. 용탕을 휘젓거나 과열하면 드로스가 늘고, 드로스가 섞이면 산화물 개재물이 되어 가공면 결함과 누설로 이어집니다.", "params": ["용탕 온도(합금별 상한)", "탈가스 로터 회전수·가스 유량·시간", "감압응고 시험 밀도지수", "리턴재 비율 상한과 건조", "플럭스 양, 스키밍 주기"], "fail": "비 오는 날이나 겨울 아침 첫 샷에 기공이 느는 것은 잉곳·공구 예열 부족인 경우가 많습니다. 생산 압박이 오면 리턴재 비율이 슬그머니 올라갑니다.", "first": ["레이들·공구 예열 상태", "드로스 통 무게 기록이 있는지", "탈가스 로터 마모"], "vet": "기공이 많은 날, 용해 쪽에서 먼저 보시는 게 무엇입니까?", "mach": "보온로 온도 제어, 탈가스 장치 로터 상태", "man": "스키밍 동작(용탕 덜 휘젓기), 리턴재 투입 순서·건조 확인, 레이들 예열", "hire": "상", "var": "중", "route": "설비", "how": "고열 작업이라 사람 구하기 어려움: 자동 급탕·자동 탈가스 우선, 스키밍은 교육"}, {"n": "다이캐스팅", "shape": "die", "hot": 1, "what": "용탕을 고압으로 금형에 밀어 넣어 하우징을 만듭니다.", "ctq": ["1·2속 전환점과 사출 속도", "주조 압력, 금형 온도", "이형제 도포량"], "bad": "기공(가스·수축), 미성형, 냉간 겹침, 소착", "insp": "샘플 X선, 절단 검사, 외관", "save": [["다이캐스팅 기공 불량 0.5%p 개선", "확정", 5.8], ["신규 품목 램프업 초기 불량 축소(1개월 단축)", "확정", 1.8]], "ask": "주조 조건이 샷 단위로 기록되고 불량과 연결됩니까?", "mech": "가스 기공은 공기·이형제 가스가 갇혀 생깁니다(2속 전환이 늦거나 벤트·오버플로가 막힘). 수축 기공은 두꺼운 부위와 국부 고온부에서 증압이 늦거나 약할 때 생깁니다. 금형 온도가 낮고 저속 구간이 길면 냉간 겹침, 금형이 과열되고 이형제가 부족하면 소착이 납니다. 기공 위치가 가공면과 겹치면 누설이 됩니다.", "params": ["1속(슬리브 충진) 속도와 2속 전환 위치", "2속 속도, 증압 시간·압력", "부위별 금형 온도(냉각수 유량)", "이형제 희석비·분사 시간", "비스킷 두께 산포, 사이클 타임", "진공 다이캐스팅이면 진공 도달 시간"], "fail": "금형 냉각 라인이 막히거나 새면 특정 캐비티만 기공이 납니다. 캐비티별로 불량을 나누지 않으면 끝내 못 찾습니다. 신규 금형 시험 사출 때의 조건이 양산 조건과 달라, 양산으로 넘어가면 불량이 나는 일도 반복됩니다.", "first": ["샷별 사출 파형이 저장되는지", "캐비티 번호 각인", "열화상으로 본 금형 온도 분포", "비스킷 두께 산포"], "vet": "이 금형은 몇 번째 샷부터 양품이 나옵니까? 웜업 샷 기준이 있습니까?", "mach": "사출 실린더 응답, 금형 냉각 회로, 가공 공차", "man": "이형제 분사 거리·각도·시간, 금형 웜업 판단, 비스킷 두께 관리", "hire": "상", "var": "상", "route": "설비", "how": "취출 로봇·자동 이형제 스프레이·샷 모니터링. 웜업 판단은 고참 기준을 데이터로"}, {"n": "트리밍", "shape": "press", "what": "런너·오버플로·플래시를 프레스로 잘라 냅니다. 잘린 부분은 리턴재가 됩니다.", "ctq": ["절단면 품질", "트리밍 변형"], "bad": "변형, 찍힘", "insp": "외관, 형상 게이지", "save": [], "ask": "리턴재는 합금·품목별로 분리 보관됩니까?", "mech": "트리밍 금형 날이 닳거나 정렬이 틀어지면 절단면에 버와 찢김이 생기고, 제품 지지가 나쁘면 변형됩니다. 제품이 덜 식은 상태에서 자르면 변형이 커집니다.", "params": ["트리밍 전 냉각 시간", "지지 블록 상태", "트리밍 날 마모"], "fail": "트리밍 변형을 다이캐스팅 변형으로 오인해 주조 조건을 만지는 일이 생깁니다. 트리밍 전후 치수를 비교하면 갈립니다.", "first": ["트리밍 직전 제품 온도", "스크랩·리턴재 분리 보관"], "vet": "리턴재는 합금·품목별로 나눠 보관합니까?", "mach": "트리밍 프레스 정렬, 금형 날 공차", "man": "제품 안착 방향, 트리밍 전 냉각 대기 판단", "hire": "중", "var": "중", "route": "사람", "how": "제품 안착 방향·냉각 대기 교육"}, {"n": "디버링·쇼트", "shape": "mill", "what": "남은 버를 없애고 쇼트블라스트로 표면을 정리합니다.", "ctq": ["잔류 버", "쇼트볼·이물 잔류"], "bad": "이물이 기밀검사·조립 불량으로 넘어감", "insp": "외관, 청정도", "save": [], "ask": "조립 공정에서 발견되는 이물은 어느 공정에서 왔는지 추적됩니까?", "mech": "쇼트볼과 버 조각이 내부 유로·나사 구멍에 남으면 고객 조립 때 이물 클레임이 되고, 기밀검사 씰면도 상합니다. 쇼트를 과하게 하면 표면 바로 아래 기공이 드러납니다.", "params": ["쇼트 시간·투사량", "볼 크기 관리", "세척 후 청정도"], "fail": "고객 클레임 1위가 이물인 공장이 많습니다. 청정도(잔류 이물 무게)를 재기 시작하면 원인 공정이 보입니다.", "first": ["내부 유로 이물을 어떻게 확인하는지"], "vet": "조립 공정에서 나온 이물이 어느 공정에서 왔는지 추적됩니까?", "mach": "쇼트 장비 투사 균일도", "man": "볼·버 제거 확인 동작, 내부 유로 블로잉 순서", "hire": "상", "var": "중", "route": "설비", "how": "분진·소음 공정이라 사람 구하기 어려움: 로봇 디버링 검토, 유로 블로잉 순서는 교육"}, {"n": "CNC 가공", "shape": "cnc", "what": "실링면, 볼트 구멍, 냉각 유로를 가공합니다.", "ctq": ["평면도·위치도", "가공면에 드러나는 기공"], "bad": "가공 후 드러나는 기공. 가공비까지 버리는 가장 비싼 불량", "insp": "3차원 측정, 가공면 외관", "save": [], "ask": "가공 후 기공 불량은 주조 로트·샷까지 거슬러 갑니까?", "mech": "다이캐스팅 표면층은 치밀하고 안쪽에 기공이 몰려 있어, 깊이 깎을수록 기공이 드러나 씰면 누설이 됩니다. 얇은 벽은 클램핑 변형이, 공구 마모는 버와 치수 불량이 납니다.", "params": ["가공 여유(치밀한 표면층을 얼마나 남기나)", "클램핑 압력", "공구 수명", "절삭유 상태"], "fail": "가공 후 발견된 기공은 주조비에 가공비까지 버리는 가장 비싼 불량입니다. 금형 설계 단계에서 가공 여유를 최소로 합의하는 것이 가장 싸게 막는 길입니다.", "first": ["가공 후 기공 불량을 샷·캐비티까지 거슬러 갈 수 있는지"], "vet": "가공 후 기공 불량은 주조 로트·샷까지 거슬러 갑니까?", "mach": "스핀들·축 정밀도, 치구 공차", "man": "클램핑 순서와 토크, 공구 교체 시점 판단, 원점 세팅", "hire": "중", "var": "중", "route": "사람", "how": "클램핑 순서·토크 자세 교정"}, {"n": "기밀·치수검사", "shape": "scan", "what": "차압식 에어 리크 테스트로 누설을 보고 치수를 측정합니다. 병목이 되기 쉬운 공정입니다.", "ctq": ["누설량 판정 기준", "압력 유지시간", "측정 반복성(Gage R&R)"], "bad": "과잉 검사 시간, 고객 요구를 넘는 중복검사", "insp": "리크 테스터, 3차원 측정", "save": [["기밀검사 병목 택타임 5% 단축", "기대", 1.8], ["고객 요구 초과 중복검사 축소", "확정", 1.2]], "ask": "기밀검사 압력 유지시간은 어떤 근거로 정해졌습니까?", "mech": "차압식 누설 측정은 온도에 민감해, 세척 직후 따뜻한 제품을 바로 재면 압력 강하를 누설로 오판합니다. 지그 씰이 닳아도 가짜 누설이 납니다.", "params": ["시험 압력", "충전·안정·측정 시간", "제품 온도", "씰 교체 주기", "마스터 누설 시편 매일 확인"], "fail": "세척 후 바로 검사해 오판하고 재검이 늘어나는 일이 흔합니다. 함침 재작업에 기대면 원인 공정 개선이 늦어집니다.", "first": ["재검 비율", "마스터 확인 기록", "검사 때 제품 온도"], "vet": "재검해서 통과하는 비율이 얼마나 됩니까?", "mach": "리크 테스터 센서 분해능, 지그 씰 공차", "man": "제품 온도 대기, 씰면 청소, 지그 안착 동작", "hire": "중", "var": "중", "route": "사람", "how": "온도 대기·씰면 청소·지그 안착 동작 표준화"}, {"n": "조립·포장·출하", "shape": "assy", "what": "부품을 조립하고 방청 포장해 북미 등으로 해상 운송합니다.", "ctq": ["조립 토크·이물", "방청 포장 사양", "운송 중 습도"], "bad": "운송 중 백청(부식)·파손, 고객 클레임", "insp": "출하 검사, 포장 사양 점검", "save": [["북미 해상 운송 중 부식·파손 손실", "기대", 0.8], ["고객 클레임 비용 분담 조항 점검", "기대", 0.9], ["신규 품목 램프업 1개월 단축에 따른 매출·이익 조기 인식", "기대", 1.1]], "ask": "북미 고객 클레임 비용은 어떤 계약 조항으로 나뉩니까?", "mech": "알루미늄 백청은 습기, 염분, 포장 안 결로로 생깁니다. 해상 운송 중 컨테이너 안 결로가 대표 원인입니다.", "params": ["방청(VCI) 포장 사양", "흡습제 양", "포장 전 건조", "세척수 잔류"], "fail": "겨울에 출하한 물량이 적도를 지나며 결로로 부식 클레임이 되는 일이 반복됩니다.", "first": ["포장 직전 제품 온도와 건조 상태"], "vet": "북미 고객 클레임 비용은 어떤 계약 조항으로 나눕니까?", "mach": "체결 공구 토크 정밀도", "man": "포장 전 건조 확인, 흡습제·방청지 넣는 순서", "hire": "중", "var": "하", "route": "사람", "how": "포장 순서 영상 작업지도서"}], "firstwin": "샷별 조건과 캐비티별 기공 불량을 손으로 맞춰 보는 일을 자동 연결한다", "datax": "캐비티·샷별 기공 불량 지도"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=v=>v.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const all=D.st.flatMap(s=>s.save);
+const sure=all.filter(x=>x[1]==='확정').reduce((a,x)=>a+x[2],0),exp=all.filter(x=>x[1]!=='확정').reduce((a,x)=>a+x[2],0);
+document.getElementById('sum').innerHTML=`<div><b>${D.st.length}개</b>공정</div><div><b>${f1(sure)}억 원</b>확정 절감(연)</div><div><b>${f1(exp)}억 원</b>기대효과(연)</div><div><b>1.08억 원</b>채용 기준(총 인건비 × 1.5)</div>`;
+const svHtml=s=>s.save.length?s.save.map(x=>`<div class="${x[1]==='확정'?'':'ex'}"><span>[${esc(x[1])}] ${esc(x[0])}</span><span class="a">${x[2]?f1(x[2])+'억':'–'}</span></div>`).join(''):'<div><span>직접 연결된 절감안 없음. 앞뒤 공정 불량의 원인을 찾는 곳입니다.</span><span class="a">–</span></div>';
+document.getElementById('tb').innerHTML=D.st.map((s,i)=>`<tr><td><b>${i+1}. ${esc(s.n)}</b></td><td>${s.ctq.map(esc).join(', ')}</td><td>${esc(s.bad)}</td><td>${esc(s.insp)}</td><td>${s.save.map(x=>esc(x[0])+' ('+esc(x[1])+')').join('<br>')||'–'}</td><td class="n">${f1(s.save.reduce((a,x)=>a+x[2],0))}</td></tr>`).join('');
+const Q=[['사람 구하기 어려움 × 변동 큼','설비·자동화 우선',s=>s.hire==='상'&&s.var==='상',1],['사람 구하기 어려움 × 변동 보통 이하','자동화 검토, 그전까지 교육',s=>s.hire==='상'&&s.var!=='상',1],['사람 구할 수 있음 × 변동 큼','측정·교육·자세 교정 먼저, 남는 설비 산포만 보수',s=>s.hire!=='상'&&s.var==='상',0],['사람 구할 수 있음 × 변동 보통 이하','교육·자세 교정·아이디어',s=>s.hire!=='상'&&s.var!=='상',0]];
+document.getElementById('quad').innerHTML=Q.map(([h,a,f,hot])=>{const L=D.st.map((s,i)=>[s,i]).filter(([s])=>f(s));return `<div class="${hot?'hot':''}"><b>${h}</b><span class="note">${a}</span><ul>${L.length?L.map(([s,i])=>`<li>${i+1}. ${esc(s.n)}</li>`).join(''):'<li>해당 없음</li>'}</ul></div>`;}).join('');
+const chips=document.getElementById('chips');
+chips.innerHTML=D.st.map((s,i)=>`<button type="button" id="c${i}" aria-pressed="false"><b>${i+1}</b>${esc(s.n)}</button>`).join('');
+const panel=document.getElementById('panel');
+let cur=-1,onSel=()=>{};
+function sel(i){cur=(i+D.st.length)%D.st.length;const s=D.st[cur];
+ chips.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===cur));
+ panel.innerHTML=`<div class="k" style="margin-top:0">공정 ${cur+1} / ${D.st.length}</div><h2>${esc(s.n)}</h2><p class="rt ${s.route==='설비'?'m':''}">${s.route==='설비'?'설비·자동화로 해결':'교육·자세 교정·아이디어로 해결'} · 인력 수급 난이도 ${esc(s.hire)} · 변동성 ${esc(s.var)}</p><p style="margin:-4px 0 10px;font-size:14px">${esc(s.how)}</p><p>${esc(s.what)}</p>
+ <div class="k">품질 포인트(CTQ)</div><ul>${s.ctq.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
+ <div class="k">주요 불량</div><p>${esc(s.bad)}</p><div class="k">검사·측정</div><p>${esc(s.insp)}</p>
+ <div class="deep"><div class="k" style="margin-top:0">장인 노트: 불량이 생기는 원리</div><p>${esc(s.mech)}</p>
+ <div class="k">산포를 만드는 조건(먼저 고정할 파라미터)</div><ul>${s.params.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
+ <div class="mm"><div><b>설비 산포</b><span>새 장비·보수 없이는 더 줄지 않음</span><p>${esc(s.mach)}</p></div><div class="man"><b>사람 산포</b><span>장인급까지 줄일 수 있음, 투자 0원</span><p>${esc(s.man)}</p></div></div>
+ <div class="k">업계에서 반복되는 실패와 대응</div><p>${esc(s.fail)}</p>
+ <div class="k">현장에 가면 처음 확인할 것</div><ul>${s.first.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>
+ <div class="k">연결된 절감안(연)</div><div class="sv">${svHtml(s)}</div>
+ <div class="ask"><b>입사 첫 달, 고참에게 먼저 물을 질문</b><br>${esc(s.vet)}<br><br><b>면접에서 물어볼 질문</b><br>${esc(s.ask)}</div>
+ <div class="nav"><button type="button" id="pv">← 이전 공정</button><button type="button" id="nx">다음 공정 →</button></div>`;
+ document.getElementById('pv').onclick=()=>sel(cur-1);document.getElementById('nx').onclick=()=>sel(cur+1);
+ onSel(cur);}
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b)sel(+b.id.slice(1));});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')sel(cur+1);if(e.key==='ArrowLeft')sel(cur-1);});
+const stage=document.getElementById('stage');
+try{
+ if(!window.THREE)throw new Error('no three');
+ const T=THREE,P=D.pal,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;};
+ const r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;stage.prepend(r.domElement);
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(38,1,0.1,200);
+ sc.add(new T.HemisphereLight(0xffffff,0x667060,0.75));const sun=new T.DirectionalLight(0xffffff,0.85);sun.position.set(-8,14,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+ Object.assign(sun.shadow.camera,{left:-20,right:20,top:12,bottom:-12});sc.add(sun);
+ const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.15},o));
+ const part=M(P.part),metal=M(P.metal,{metalness:.5,roughness:.4}),band=M(P.band),hot=M(P.acc,{emissive:new T.Color(P.acc),emissiveIntensity:.9});
+ const box=(g,w,h,d,m,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y+h/2,z);o.castShadow=o.receiveShadow=true;g.add(o);return o;};
+ const cyl=(g,rt,rb,h,m,x,y,z,seg=28)=>{const o=new T.Mesh(new T.CylinderGeometry(rt,rb,h,seg),m);o.position.set(x,y+h/2,z);o.castShadow=true;g.add(o);return o;};
+ const glow=[];
+ const shapes={
+  hopper:g=>{box(g,1.8,.4,1.6,metal,0,0,0);cyl(g,.75,.75,1.1,part,0,.4,0);const c=new T.Mesh(new T.ConeGeometry(.75,.7,28),part);c.rotation.x=Math.PI;c.position.set(0,.4+1.1+.35,0);g.add(c);cyl(g,.12,.12,.4,metal,0,1.85+.0,0);},
+  press:g=>{box(g,1.8,.5,1.5,metal,0,0,0);[-.7,.7].forEach(x=>[-.55,.55].forEach(z=>cyl(g,.08,.08,2.2,metal,x,.5,z,12)));box(g,1.9,.45,1.6,band,0,2.7,0);box(g,.9,.3,.8,part,0,.5,0);},
+  furnace:g=>{box(g,2.2,2.1,1.8,band,0,0,0);const d=box(g,1.2,1.1,.06,hot,0,.45,.92);glow.push(d);cyl(g,.15,.15,.8,metal,.7,2.1,-.4,12);},
+  pot:g=>{box(g,2,.4,1.8,metal,0,0,0);cyl(g,.85,.7,1.3,band,0,.4,0);const t=cyl(g,.72,.72,.06,hot,0,1.68,0);glow.push(t);cyl(g,.06,.06,1.4,metal,.3,1.7,.1,10);},
+  die:g=>{box(g,2.6,.5,1.5,metal,0,0,0);box(g,.5,1.8,1.5,band,-1,.5,0);box(g,.5,1.8,1.5,band,.6,.5,0);[-.5,.5].forEach(z=>{const b=new T.Mesh(new T.CylinderGeometry(.07,.07,1.6,10),metal);b.rotation.z=Math.PI/2;b.position.set(-.2,2.1,z);g.add(b);});const s=box(g,.12,.9,1.1,hot,-.2,.75,0);glow.push(s);},
+  mill:g=>{box(g,2,1,1.6,band,0,0,0);const w=new T.Mesh(new T.CylinderGeometry(.55,.55,.25,32),metal);w.rotation.x=Math.PI/2;w.position.set(0,1.75,0);w.castShadow=true;g.add(w);g.userData.spin=w;box(g,1,.15,.9,part,0,1,0);},
+  scan:g=>{box(g,2,.5,1.5,metal,0,0,0);const a=new T.Mesh(new T.TorusGeometry(.95,.16,14,40,Math.PI),band);a.position.set(0,.5,0);a.castShadow=true;g.add(a);box(g,1.1,.12,.9,part,0,.5,0);},
+  stack:g=>{box(g,1.8,.4,1.6,metal,0,0,0);for(let i=0;i<6;i++)box(g,1.3,.14,1.1,i%2?band:part,0,.4+i*.15,0);box(g,1.8,.35,1.6,metal,0,1.9,0);[-.8,.8].forEach(x=>cyl(g,.07,.07,1.1,metal,x,.4+.4,0,10));},
+  target:g=>{box(g,2,.25,1.4,metal,0,0,0);[-.85,.85].forEach(x=>box(g,.12,2,.12,metal,x,.25,0));const p=box(g,1.4,1.4,.12,part,0,.55,0);[[.25,.3],[-.3,.1],[.05,-.3]].forEach(([x,y])=>{const h=new T.Mesh(new T.SphereGeometry(.08,12,10),M('#222'));h.position.set(x,1.25+y,.07);g.add(h);});},
+  cnc:g=>{box(g,2.2,2,1.7,band,0,0,0);box(g,1.1,.8,.05,M('#9fc3d4',{transparent:true,opacity:.55,metalness:.1}),-.2,.8,.86);box(g,.35,.9,.06,metal,.8,.6,.86);},
+  assy:g=>{box(g,2,.15,1.6,M('#8a6a45'),0,0,0);box(g,.85,.7,.7,part,-.45,.15,-.35);box(g,.85,.7,.7,part,.45,.15,-.35);box(g,.85,.7,.7,part,-.45,.15,.4);box(g,.85,.55,.7,band,.45,.15,.4);box(g,.85,.6,.7,part,0,.85,0);}
+ };
+ const gap=3.2,N=D.st.length,x0=-(N-1)*gap/2;
+ const floor=new T.Mesh(new T.PlaneGeometry(N*gap+6,9),M('#000',{transparent:true,opacity:0}));floor.rotation.x=-Math.PI/2;sc.add(floor);
+ const sh=new T.Mesh(new T.PlaneGeometry(N*gap+6,9),new T.ShadowMaterial({opacity:.18}));sh.rotation.x=-Math.PI/2;sh.position.y=.001;sh.receiveShadow=true;sc.add(sh);
+ const belt=new T.Mesh(new T.BoxGeometry(N*gap,.08,.7),M('#3b3f3a',{roughness:.9}));belt.position.set(0,.04,2);belt.receiveShadow=true;sc.add(belt);
+ const groups=[],pads=[],tags=[];
+ D.st.forEach((s,i)=>{const g=new T.Group();g.position.set(x0+i*gap,0,0);(shapes[s.shape]||shapes.cnc)(g);g.traverse(o=>{if(o.isMesh)o.userData.idx=i;});sc.add(g);groups.push(g);
+  const pad=new T.Mesh(new T.BoxGeometry(2.8,.05,2.6),M('#ffffff',{transparent:true,opacity:.0}));pad.position.set(x0+i*gap,.02,0);sc.add(pad);pads.push(pad);
+  const t=document.createElement('div');t.className='tag';t.textContent=(i+1)+' '+s.n;stage.appendChild(t);tags.push(t);});
+ const box3=new T.Box3();
+ let az=-.35,el=.62,dist=22,tx=0,ttx=0,dragging=false,px=0,moved=0;
+ const place=()=>{cam.position.set(tx+Math.sin(az)*dist*Math.cos(el),dist*Math.sin(el),Math.cos(az)*dist*Math.cos(el));cam.lookAt(tx,.9,0);};
+ const size=()=>{const W=stage.clientWidth,H=stage.clientHeight;r.setSize(W,H,false);cam.aspect=W/H;dist=W<520?30:W<800?24:21;cam.updateProjectionMatrix();};
+ const ro=new ResizeObserver(()=>{size();frame();});ro.observe(stage);
+ onSel=i=>{groups.forEach((g,j)=>{g.scale.setScalar(j===i?1.12:1);});pads.forEach((p,j)=>{p.material.color.set(P.acc);p.material.opacity=j===i?.35:0;});tags.forEach((t,j)=>t.classList.toggle('on',j===i));ttx=stage.clientWidth<800?x0+i*gap:(x0+i*gap)*.45;if(reduce)tx=ttx;frame();};
+ const rc=new T.Raycaster(),v2=new T.Vector2();
+ const cv=r.domElement;
+ cv.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;moved=0;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';});
+ cv.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-px;px=e.clientX;moved+=Math.abs(dx);az=Math.max(-1.1,Math.min(1.1,az-dx*.006));frame();});
+ cv.addEventListener('pointerup',e=>{dragging=false;cv.style.cursor='grab';if(moved<5){const b=cv.getBoundingClientRect();v2.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);rc.setFromCamera(v2,cam);const h=rc.intersectObjects(groups,true)[0];if(h)sel(h.object.userData.idx);}});
+ const pv=new T.Vector3();
+ function frame(){const bg=dark();sh.material.opacity=bg?.35:.18;place();r.render(sc,cam);
+  const W=stage.clientWidth,H=stage.clientHeight;tags.forEach((t,i)=>{box3.setFromObject(groups[i]);pv.set(groups[i].position.x,box3.max.y+.35,0).project(cam);
+   const x=(pv.x+1)/2*W,y=(1-pv.y)/2*H;const vis=x>30&&x<W-30;t.style.display=vis&&(W>=700||i===cur)?'':'none';t.style.left=x+'px';t.style.top=y+'px';});}
+ let t0=performance.now();
+ function loop(now){const dt=(now-t0)/1000;t0=now;
+  if(!reduce){tx+=(ttx-tx)*Math.min(1,dt*4);glow.forEach((m,k)=>m.material.emissiveIntensity=.7+.3*Math.sin(now/400+k));groups.forEach(g=>{if(g.userData.spin)g.userData.spin.rotation.z+=dt*3;});frame();}
+  requestAnimationFrame(loop);}
+ size();requestAnimationFrame(loop);
+}catch(err){document.getElementById('fb').style.display='grid';}
+sel(1);
+}
+</script>
+</body></html>

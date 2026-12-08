@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>품질 맞춤 제안서·KPI</title>
+<meta name="claude:search" content="지원 회사마다 회사명, 매출, 원가율, 증설 규모 같은 숫자만 바꾸면 품질 절감 항목과 금액, 채용 기준 대비 배수, 면접 오프닝 문장이 다시 계산되는 1장 제안서 템플릿입니다. 두 번째 화면은 중소 제조사 품질팀 표준 KPI 인덱스와 대표 보고용 월간 1장 예시입니다. 계산기와 보고서 양식을 합친 형태입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 대표 결재용 한 장, 숫자가 먼저인 실무 문서
+   IDEA: 왼쪽은 입력 칸이 있는 작업 메모, 오른쪽은 그대로 결재판에 올리는 제안서 한 장
+   PICTURE: 실시간으로 다시 계산되는 제안서 종이(합계, 배수, 항목 막대)
+   COLOUR and TYPE: 짙은 남색 띠, 흰 종이, 결재 도장 같은 주홍 강조, IBM Plex Sans KR
+   LAYOUT: 띠 제목과 탭 → 입력 | 제안서 두 단(좁으면 위아래) → KPI 탭은 표와 월간 1장 */
+:root{color-scheme:light dark;--band:#14233a;--acc:#d9481c;--ok:#1f7a4d;
+--bg:light-dark(#f3f4f6,#0c0f14);--paper:light-dark(#ffffff,#141922);--ink:light-dark(#151a22,#e8ebf0);--mut:light-dark(#5a6270,#9aa3b2);--line:light-dark(#dde1e7,#273041);--soft:light-dark(#f5f6f8,#1b212c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#eef1f6;padding:clamp(22px,3.5vw,44px) max(5vw,16px) 0}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.12;margin:0 0 8px;text-wrap:balance}
+header p{margin:0;color:#c4ccd9;max-width:68ch}
+.tabs{display:flex;gap:4px;margin-top:20px;flex-wrap:wrap}
+.tabs a{color:#c4ccd9;text-decoration:none;padding:12px 18px;border-radius:10px 10px 0 0;font-weight:600}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{padding:24px max(5vw,16px) 60px}
+.two{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:22px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px}
+.form h2,.card h2{font-size:20px;margin:0 0 12px}
+.preset{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.tabs a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+fieldset{border:0;padding:0;margin:0 0 14px}
+legend{font-weight:700;font-size:14px;color:var(--mut);margin-bottom:6px}
+label{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;font-size:14px;padding:4px 0}
+label.w{grid-template-columns:minmax(0,1fr)}
+input,textarea{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
+textarea{min-height:60px;resize:vertical}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:clamp(18px,3vw,36px);box-shadow:0 10px 30px rgba(10,20,40,.08)}
+.paper .to{font-size:13px;color:var(--mut)}
+.paper h2{font-size:clamp(22px,2.6vw,30px);line-height:1.2;margin:6px 0 10px;text-wrap:balance}
+.heroes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.heroes div{border-top:3px solid var(--ink);padding-top:8px;font-size:13px;color:var(--mut)}
+.heroes b{display:block;font-size:clamp(24px,3vw,34px);color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15}
+.heroes .good b{color:var(--ok)}.heroes .bad b{color:var(--acc)}
+.rows{display:grid;gap:8px;margin:10px 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:4px 10px;font-size:14px}
+.row .t{position:relative;grid-column:1/-1;height:10px;background:var(--soft);border-radius:3px}
+.row .f{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--ink)}
+.row.ex .f{background:var(--mut);opacity:.5}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.row small{color:var(--mut);display:block}
+.tline{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--acc)}
+.say{background:var(--soft);border-radius:8px;padding:12px 14px;margin-top:14px;font-size:15px}
+.say p{margin:0 0 8px}.say p:last-child{margin:0}
+.mut{color:var(--mut);font-size:13px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-size:13px;font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:12px}
+.tile .nm{font-size:13px;color:var(--mut)}
+.tile .vv{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
+.tile .tg{font-size:13px;white-space:nowrap}
+.tile .st{font-weight:700}.st.ok{color:var(--ok)}.st.no{color:var(--acc)}
+.spark{display:flex;gap:3px;align-items:flex-end;height:34px;margin-top:8px}
+.spark i{flex:1;background:var(--mut);opacity:.45;border-radius:2px 2px 0 0}
+.spark i:last-child{background:var(--ink);opacity:1}
+[hidden]{display:none!important}
+@media(max-width:960px){.two{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.heroes{grid-template-columns:minmax(0,1fr)}label{grid-template-columns:minmax(0,1fr) 104px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<header><div class="wrap">
+<h1>지원 회사마다 숫자만 바꾸면 나오는 품질 절감 제안서 한 장</h1>
+<p>회사명, 매출, 원가율, 증설 규모를 넣으면 절감 항목과 금액, 채용 기준 대비 배수, 면접 첫 문장이 바로 다시 계산됩니다. 입력값은 이 브라우저에 회사별로 저장됩니다.</p>
+<nav class="tabs"><a href="#proposal" id="t1">맞춤 제안서</a><a href="#kpi" id="t2">품질 KPI 인덱스</a></nav>
+</div></header>
+<main><div class="wrap">
+<section id="vProposal">
+<div class="two">
+<form class="card form" id="f" autocomplete="off">
+<h2>지원 회사 입력</h2>
+<div class="preset"><button type="button" data-p="sy">삼양컴텍 불러오기</button><button type="button" data-p="ht">HT로보틱스 불러오기</button><button type="button" data-p="blank">새 회사</button></div>
+<fieldset><legend>회사</legend>
+<label class="w">회사명<input id="co"></label>
+<label class="w">주력 제품<input id="prod"></label>
+<label class="w">병목·핵심 공정<input id="neck"></label>
+<label class="w">증설·신규 이슈(면접 문장에 그대로 들어감)<textarea id="issue"></textarea></label></fieldset>
+<fieldset><legend>재무(억 원, %)</legend>
+<label>연매출(억 원)<input type="number" id="rev" step="1"></label>
+<label>원가율(%)<input type="number" id="cr" step="0.5"></label>
+<label>영업이익률(%)<input type="number" id="om" step="0.1"></label>
+<label>원재료비 비중(%)<input type="number" id="mat" step="1"></label></fieldset>
+<fieldset><legend>증설·공정</legend>
+<label>증설분 월매출(억 원)<input type="number" id="mrev" step="1"></label>
+<label>램프업 초기 불량률(%)<input type="number" id="b0" step="1"></label>
+<label>목표 초기 불량률(%)<input type="number" id="b1" step="1"></label>
+<label>기본 불량 개선(%p)<input type="number" id="pp" step="0.1"></label>
+<label>병목이 막는 매출(억 원)<input type="number" id="nrev" step="10"></label>
+<label>병목 택타임 단축(%)<input type="number" id="tt" step="0.5"></label></fieldset>
+<fieldset><legend>사람·시간</legend>
+<label>품질 관련 인원(명)<input type="number" id="hc" step="1"></label>
+<label>통상시급(원)<input type="number" id="wage" step="500"></label>
+<label>중복검사 줄일 검사원(명)<input type="number" id="insp" step="1"></label>
+<label>문서 작성 절감(시간/년)<input type="number" id="doc" step="100"></label>
+<label>작업자 기인 불량 비용(억 원/년)<input type="number" id="hum" step="0.5"></label>
+<label>올해 설비 투자 계획(억 원)<input type="number" id="inv" step="1"></label>
+<label>희망 연봉(만 원)<input type="number" id="sal" step="100"></label>
+<label>1년 차 약속 비율(%)<input type="number" id="pr" step="5" min="30" max="100"></label></fieldset>
+<p class="mut">기본값은 업계 일반 가정입니다. 공시·기사에서 확인한 값으로 바꿀수록 제안서가 강해집니다.</p>
+</form>
+<div>
+<article class="paper" id="paper" aria-live="polite"></article>
+<div class="acts"><button type="button" class="pri" id="copy">제안서 글로 복사</button><span class="mut" id="cmsg"></span></div>
+<section class="card" id="neg" style="margin-top:22px"></section>
+</div>
+</div>
+</section>
+<section id="vKpi" hidden>
+<div class="card">
+<h2>중소 제조사 품질팀 표준 KPI 인덱스</h2>
+<p class="mut">축은 사용자의 기준을 따릅니다: <b>일</b>은 공수를 줄이는 지표, <b>산포</b>는 공정 산포(Cpk, 4M 변동)를 줄이는 지표, <b>결과</b>는 둘이 잘됐는지 보여 주는 지표입니다. 목표값은 처음 6개월 실적으로 기준선을 잡은 뒤 정하는 것이 원칙입니다. 아래 목표는 출발점으로 쓰는 일반적인 예시이며, 고객 요구치가 있으면 그것이 우선입니다. Gage R&R 판정 기준만 AIAG MSA 매뉴얼의 공개 기준입니다.</p>
+<div class="scroll"><table class="stack" id="ktab"><thead><tr><th>구분</th><th>KPI</th><th>산식</th><th>주기</th><th>목표 예시</th><th>보고 형식</th><th>연결된 절감안</th><th>축</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="card" style="margin-top:22px">
+<h2>대표 보고용 월간 1장 (예시)</h2>
+<p class="mut">아래 숫자는 형식을 보여 주는 예시 값입니다. 막대는 최근 6개월, 진한 막대가 이번 달입니다.</p>
+<div class="tiles" id="tiles"></div>
+<div class="say" style="margin-top:16px"><p><b>이번 달 한 줄(예시):</b> 신규 품목 초기 수율이 91%로 목표 95%에 못 미칩니다. 원인은 금형 온도 편차이며, 조건 표준화로 다음 달 94%를 목표로 합니다.</p><p><b>결재 요청(예시):</b> 기밀검사 지그 1벌 추가(380만 원), 택타임 5% 단축으로 3개월 안에 회수.</p></div>
+</div>
+</section>
+</div></main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=v=>isFinite(v)?v.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1}):'–';
+const f0=v=>isFinite(v)?Math.round(v).toLocaleString('ko-KR'):'–';
+const P={
+ sy:{co:'삼양컴텍',prod:'SiC 방탄 세라믹·특수장갑',neck:'소결',issue:'2026년 11월 가동한 구미 3공장이 막 돌기 시작해',rev:1546,cr:70,om:17,mat:30,mrev:24,b0:15,b1:5,pp:0.3,nrev:1546,tt:2,hc:30,wage:15000,insp:1,doc:3110,hum:2,sal:6000,pr:60,inv:10},
+ ht:{co:'HT로보틱스',prod:'알루미늄 다이캐스팅 하우징(데이터센터·ESS)',neck:'기밀검사',issue:'데이터센터·ESS 신규 품목이 쏟아져',rev:1291,cr:90,om:5.5,mat:35,mrev:20,b0:15,b1:5,pp:0.5,nrev:650,tt:5,hc:30,wage:15000,insp:3,doc:3110,hum:2,sal:6000,pr:60,inv:10},
+ blank:{co:'',prod:'',neck:'',issue:'',rev:1000,cr:80,om:7,mat:35,mrev:10,b0:15,b1:5,pp:0.3,nrev:1000,tt:3,hc:20,wage:15000,insp:1,doc:2000,hum:1,sal:6000,pr:60,inv:5}};
+const keys=Object.keys(P.blank);
+const KEY='qprop.v1';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+const save=()=>{try{const v=read();store.last=v.co||'_';store[store.last]=v;localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}};
+const read=()=>{const o={};keys.forEach(k=>{const el=$(k);o[k]=el.type==='number'?parseFloat(el.value):el.value.trim();});return o;};
+const fill=o=>keys.forEach(k=>{$(k).value=o[k]??P.blank[k]??'';});
+function calc(v){
+ const tl=v.sal/10000*1.2,tg=tl*1.5,hr=v.wage*1.5;
+ const it=[
+  ['증설 램프업 초기 불량 축소(1개월 단축)','확정',v.mrev*(v.b0-v.b1)/100*v.cr/100,`월 ${f1(v.mrev)}억 × 초기 불량 ${v.b0}%→${v.b1}% × 원가율 ${v.cr}%`,'가동 전 FAI·초기유동관리·4M 점검표','30일'],
+  [`기본 불량 ${v.pp}%p 개선`,'확정',v.rev*v.cr/100*v.pp/100,`매출 ${f0(v.rev)}억 × 원가율 ${v.cr}% × ${v.pp}%p`,'불량 파레토와 공정 조건 수집','30일'],
+  ['고객 요구 초과 중복검사 축소','확정',v.insp*0.4,`검사원 ${v.insp}명 × 인건비 4,000만 원`,'고객 요구와 사내 검사 항목 대조, Cpk 1.67 이상 샘플링 협의','60일'],
+  ['품질 문서 작성 감축(미리보기 = 내려받는 보고서)','확정',v.doc*hr/1e8,`연 ${f0(v.doc)}시간 × 잔업 시급 ${f0(hr)}원`,'성적서·보고서·8D 양식 자동화','90일'],
+  ['램프업 1개월 단축에 따른 매출·이익 조기 인식','기대',v.mrev*v.om/100,`월 ${f1(v.mrev)}억 × 영업이익률 ${v.om}%`,'고객 초도품 승인 일정 선확정','30일'],
+  [`${v.neck||'병목'} 공정 택타임 ${v.tt}% 단축`,'기대',v.nrev*v.tt/100*v.om/100,`병목이 막는 매출 ${f0(v.nrev)}억 × ${v.tt}% × 영업이익률 ${v.om}%`,'병목 조건의 과잉 마진을 데이터로 검증','90일'],
+  ['원재료 손실·단가 0.5% 개선','기대',v.rev*v.mat/100*0.005,`매출 × 원재료 ${v.mat}% × 0.5%`,'원료 로트별 수율 비교, 손실 측정','90일'],
+  ['교육 앱(사진·동영상 작업지도서, 3개 국어)','기대',v.hum*0.2,`작업자 기인 불량 ${f1(v.hum)}억 × 20%`,'공정별 영상 촬영과 자막','60일'],
+  ['설비 투자 전 품질 검증(고철 설비 방지)','기대',v.inv*0.1,`올해 설비 투자 계획 ${f1(v.inv)}억 × 10%(원인 분석 없이 사는 비중, 가정)`,'산포 분해(측정→사람→재료→설비) 후 구매 사양에 Cpk·사이클 타임 합격 기준 명시','상시']];
+ const Y=[1,2,1,1,0,3,2,2,1];const AX=[['재작업·재검 시간 감소','신규 라인 4M 조건 고정, 초기유동 관리로 Cpk 확보'],['선별·재작업 감소','핵심 파라미터 관리도로 공정 중심 이동 억제'],['검사원 공수 감소','Cpk 1.67 이상 확인된 항목만 축소'],['작성 공수 약 70% 감소','측정값 자동 수집으로 옮겨 적기 오류 제거'],['–','램프업 산포가 빨리 안정된 결과'],['병목 대기 감소','근거 없는 안전 마진을 데이터로 줄여 조건 산포 축소'],['–','원료 로트 간 산포를 수율로 관리'],['OJT 시간 절반','사람 산포(손놀림)를 장인급 기준 동작으로 축소'],['쓰지 않는 설비의 운영·보수 공수 방지','사람·측정 산포를 먼저 없애고 남은 설비 산포에만 투자']];it.forEach((x,i)=>x.push(Y[i],AX[i][0],AX[i][1]));
+ const y1=it.filter(x=>x[6]===1&&x[1]==='확정').reduce((a,x)=>a+x[2],0),promise=Math.max(y1*v.pr/100,0);
+ const sure=it.filter(x=>x[1]==='확정').reduce((a,x)=>a+x[2],0),exp=it.filter(x=>x[1]==='기대').reduce((a,x)=>a+x[2],0);
+ return {it,sure,exp,tl,tg,y1,promise,ratio:promise/tg,pay:tl/promise*12};}
+let last='';
+function render(){
+ const v=read(),c=calc(v),co=v.co||'지원 회사';
+ const max=Math.max(c.tg,...c.it.map(x=>x[2]))*1.08||1;
+ const G=[[1,'1년 차: 확정 항목만 약속','증설 램프업 안정화와 문서·검사 낭비 제거, 설비 투자 전 검증(기대효과는 약속에서 제외)'],[2,'2년 차 추가 과제','인증 대응과 AX 확대(불량 개선, 교육 앱, 원재료)'],[3,'3년 차 추가 과제','신규 고객·신규 품목 대응(병목 택타임)'],[0,'약속 밖 상승분','램프업이 줄면 따라오는 매출 조기 인식']];
+ const row=x=>`<div class="row ${x[1]==='확정'?'':'ex'}"><span>[${x[1]}·${x[5]}] ${esc(x[0])}<small>${esc(x[3])} · 첫 조치: ${esc(x[4])}</small><small>일 줄이기: ${esc(x[7])} · 산포 줄이기: ${esc(x[8])}</small></span><span class="v">${f1(x[2])}억</span><div class="t"><div class="f" style="width:${Math.max(0,x[2])/max*100}%"></div><div class="tline" style="left:${c.tg/max*100}%"></div></div></div>`;
+ $('paper').innerHTML=`<div class="to">대표이사 보고 · 품질 절감 제안 · ${esc(co)}</div>
+ <div class="to" style="margin-top:4px;font-weight:700;color:var(--ink)">일을 줄이면서 공정의 산포를 줄인다. 설비 산포보다 사람 산포부터.</div>
+ <h2>${esc(co)}에 1년 차에 약속하는 절감은 연 ${f1(c.promise)}억 원, 채용 비용의 ${f1(c.ratio)}배입니다</h2>
+ <div class="heroes"><div class="${c.ratio>=1?'good':'bad'}"><b>${f1(c.promise)}억</b>1년 차 약속(확정 항목 ${f1(c.y1)}억의 ${v.pr}%)</div><div><b>${f1(c.tg)}억</b>채용 기준(총 인건비 × 1.5)</div><div><b>${f1(c.pay)}개월</b>총 인건비 회수 기간</div></div>
+ ${G.map(([y,h,d])=>{const g=c.it.filter(x=>x[6]===y);return g.length?`<h3 style="font-size:16px;margin:18px 0 2px">${h} · 합계 ${f1(g.reduce((a,x)=>a+x[2],0))}억(확정 ${f1(g.filter(x=>x[1]==='확정').reduce((a,x)=>a+x[2],0))}억)</h3><div class="mut">${d}</div><div class="rows">${g.map(row).join('')}</div>`:'';}).join('')}
+ <p class="mut">주홍 세로선은 채용 기준 연 ${f1(c.tg)}억 원(연봉 ${f0(v.sal)}만 원 × 1.2[4대보험·퇴직금] × 1.5)입니다. 1년 차 약속은 확정 항목 합계의 ${v.pr}%로 낮춰 잡아, 초과 달성분이 다음 해 협상 근거가 되게 했습니다. 2·3년 차 과제는 약속이 아니라 단계별 계획이며, 매달 KPI 표로 진행을 합의합니다. 모든 금액은 공개 실적과 가정으로 만든 추정치입니다.</p>
+ <p class="mut"><b>참고 사례:</b> 일본 에이원정밀(エーワン精密)은 작업자가 1~2개 공정만 맡아 숙련을 깊게 쌓고, 관리직 없이 현장이 납기를 관리해 다른 회사가 7일 걸리는 납품을 하루에 합니다. 창업 이래 경상이익률이 평균 35~40% 수준으로 알려져 있습니다. 설비를 늘리기보다 사람의 숙련과 흐름으로 산포와 리드타임을 줄인 사례입니다.</p>
+ <div class="say"><p><b>면접 첫 30초:</b> "품질만 25년 했습니다. 직전 회사에서 품질 문서 작성 시간을 [ ]% 없앴습니다. IQC·공정/시장 지표·신제품·클레임 업무를 실무자 개인별 파이썬 자동화로 만들었고, 월 사용료는 0원이었습니다."</p>
+ <p><b>회사 이야기:</b> "${esc(co)}는 지금 ${esc(v.issue||'[증설·신규 이슈]')} 불량은 찍히고 매출은 안 찍히는 구간입니다. ${esc(v.prod||'[제품]')}의 램프업을 1개월 줄이는 것을 중심으로, 1년 차에 연 ${f1(c.promise)}억 원을 약속드리고 매달 KPI 표로 보고하겠습니다."</p>
+ <p><b>마지막:</b> "실무자가 쓸 수밖에 없는 도구를 만들어 일찍 퇴근하게 하는 것, 그게 제 AX입니다."</p></div>`;
+ $('neg').innerHTML=`<h2>본인용 메모: 기대치와 처우를 같이 묶는 조건 (제안서에는 넣지 않음)</h2>
+ <p class="mut">보여 준 절감액이 클수록 기대는 커지는데 연봉은 2년 뒤 멈추기 쉽습니다. 그래서 약속은 작게, 성과는 숫자로, 보상은 조건으로 미리 묶습니다. 아래 비율은 협상 출발점으로 쓰는 예시이며 법정 기준이나 업계 통계가 아닙니다.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>조건</th><th>제안 문구 예시</th><th>이 회사 숫자</th></tr></thead><tbody>
+ <tr><td><b>1년 후 재협상 조항</b></td><td>"입사 12개월 차에 월간 KPI 합의표 달성률을 기준으로 연봉을 다시 정한다"를 연봉계약서에 적음</td><td>약속 ${f1(c.promise)}억 달성 시 재협상</td></tr>
+ <tr><td><b>절감액 연동 성과급</b></td><td>회계로 확인된 확정 절감액의 5%를 연 1회 지급, 상한은 연봉의 20%</td><td>약속 달성 시 약 ${f0(c.promise*1e4*0.05)}만 원, 확정 전부 달성 시 약 ${f0(Math.min(c.y1*1e4*0.05,v.sal*0.2))}만 원</td></tr>
+ <tr><td><b>직급·권한</b></td><td>품질 책임자 직함, 부적합품 출하 정지 권한, 소액 개선 투자 전결(예: 건당 300만 원 이하)</td><td>권한이 있어야 1년 차 약속을 지킬 수 있다는 논리로 요청</td></tr>
+ <tr><td><b>2년 차 정체 방지</b></td><td>2년 차 과제(인증 대응·AX 확대)를 입사 때 문서로 합의하고, 달성 시 직급 한 단계 상향</td><td>2년 차 과제 합계 ${f1(c.it.filter(x=>x[6]===2).reduce((a,x)=>a+x[2],0))}억</td></tr>
+ <tr><td><b>장기 보상</b></td><td>중소기업 핵심인력 성과보상기금(내일채움공제) 가입 요청. 회사가 적립하고 만기 때 받는 구조</td><td>가입 자격과 회사 적립 비율은 공고로 확인 필요</td></tr>
+ </tbody></table></div>`;
+ last=`[${co} 품질 절감 제안]\n1년 차 약속 연 ${f1(c.promise)}억 원 / 채용 기준 ${f1(c.tg)}억 원 대비 ${f1(c.ratio)}배 / 회수 ${f1(c.pay)}개월\n`+c.it.map(x=>`- [${x[6]?x[6]+'년 차':'약속 밖'}·${x[1]}] ${x[0]}: ${f1(x[2])}억 (${x[3]}) 첫 조치: ${x[4]}`).join('\n')+`\n※ 공개 실적과 가정으로 만든 추정치`;
+ save();}
+$('f').addEventListener('input',render);
+$('f').addEventListener('submit',e=>e.preventDefault());
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.p;fill(store[P[p].co]||P[p]);render();}));
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last);$('cmsg').textContent='복사했습니다.';}catch(e){$('cmsg').textContent='복사가 막혀 있습니다. 제안서를 직접 선택해 복사하세요.';}});
+fill((store.last&&store[store.last])||P.sy);render();
+const K=[
+ ['결과','공정 불량률','공정 불량 수량 ÷ 생산 수량 × 1,000,000 (PPM)','일·주·월','전년 대비 30% 감소','추이 + 공정별 파레토','기본 불량 개선'],
+ ['결과','고객 불량 PPM','고객 반품·불합격 수량 ÷ 납품 수량 × 1,000,000','월','고객 요구치 이하(요구치가 없으면 전년 대비 50% 감소)','고객별 추이','클레임 비용 분담'],
+ ['결과','고객 클레임 건수·금액','접수 건수, 확정 비용 합계','월','건수 전년 대비 30% 감소','건별 목록 + 누계 금액','클레임 자동화'],
+ ['결과','실패비용률(COPQ)','(폐기 + 재작업 + 재검사 + 클레임 비용) ÷ 매출','월','매출 대비 1%p 감소','구성별 누적 막대','전체 절감안의 합'],
+ ['입고','수입검사 불합격률','불합격 로트 ÷ 입고 로트','월','공급사별 1% 이하','공급사 순위표','수입검사 중복 축소, 원재료 손실'],
+ ['입고','공급사 PPM','공급사 기인 불량 수량 ÷ 입고 수량 × 1,000,000','월','상위 5개 공급사 전년 대비 30% 감소','공급사별 추이','원재료 등급·단가'],
+ ['신제품','램프업 기간','양산 시작부터 정상 수율 도달까지 일수','품목별','계획 대비 1개월 단축','품목별 간트','증설 램프업 단축'],
+ ['신제품','초기 수율(FTY)','1차 합격 수량 ÷ 투입 수량','일·주','정상 품목 수율의 95% 이상','신규 품목 추이','램프업 초기 불량 축소'],
+ ['공정','병목 공정 가동률(OEE)','가동률 × 성능률 × 양품률','주','기준선 대비 5%p 향상','설비별 손실 분해','병목 택타임 단축'],
+ ['개선','8D 처리 리드타임','접수부터 효과 검증 완료까지 일수','건별','초기 대응 24시간, 원인·대책 14일 이내','미결 건 경과일 목록','클레임 회신 단축'],
+ ['개선','재발률','같은 원인으로 재발한 건 ÷ 종결 건','분기','5% 이하','재발 건 목록','기본 불량 개선'],
+ ['측정','계측기 교정 준수율, Gage R&R','기한 내 교정 대수 ÷ 대상 대수, %GRR','월','준수율 100%, %GRR 10% 미만 양호(10~30% 조건부)','미준수 목록','계측기 교정 주기 차등'],
+ ['AX','품질 문서 작성 공수','성적서·보고서·8D 작성 시간 합계','주','도입 전 대비 70% 감소','주간 시간 추이','문서 작성 감축'],
+ ['AX','품질 부문 잔업·특근 시간','1인당 월 잔업·특근 시간','월','전년 대비 30% 감소','인당 추이 + 금액 환산','잔업·특근비 절감'],
+ ['사람','교육 이수율·독립 투입 일수','작업지도서 시청·퀴즈 통과 인원 ÷ 대상, 입사부터 독립 작업까지 일수','월','이수율 100%, 투입 일수 50% 단축','신규 인원 목록','교육 앱'],
+ ['사람','작업자 기인 불량 금액','원인 코드 "작업 미숙·오조작" 불량 금액','월','전년 대비 20% 감소','추이 + 공정별','교육 앱']];
+const AXK=['결과','결과','결과','결과','산포','산포','산포','산포','산포·일','일','산포','산포','일','일','산포(사람)','산포(사람)'];
+document.querySelector('#ktab tbody').innerHTML=K.map((r,j)=>`<tr>${r.map((c,i)=>`<td>${i===1?'<b>'+esc(c)+'</b>':esc(c)}</td>`).join('')}<td>${AXK[j]}</td></tr>`).join('');
+const T=[['공정 불량률','PPM',[2100,1950,2200,1800,1650,1500],1600,1],['고객 불량','PPM',[120,95,140,80,70,60],80,1],['실패비용률','% 매출',[3.1,3.0,3.3,2.8,2.6,2.4],2.5,1],['수입검사 불합격률','%',[1.8,1.5,1.6,1.2,1.1,0.9],1.0,1],['신규 품목 초기 수율','%',[78,82,85,88,90,91],95,0],['8D 평균 리드타임','일',[24,21,19,17,15,13],14,1],['품질 문서 작성','시간/주',[62,60,48,36,25,19],20,1],['품질 잔업·특근','시간/인·월',[42,40,38,33,30,27],30,1]];
+$('tiles').innerHTML=T.map(([n,u,s,tg,low])=>{const v=s[s.length-1],ok=low?v<=tg:v>=tg,mx=Math.max(...s);
+ return `<div class="tile"><div class="nm">${esc(n)}</div><div class="vv">${v.toLocaleString('ko-KR')}<span class="mut"> ${esc(u)}</span></div><div class="tg">목표 ${tg.toLocaleString('ko-KR')} · <span class="st ${ok?'ok':'no'}">${ok?'달성':'미달'}</span></div><div class="spark" aria-label="최근 6개월 ${s.join(', ')}">${s.map(x=>`<i style="height:${x/mx*100}%"></i>`).join('')}</div></div>`;}).join('');
+const route=()=>{const k=location.hash==='#kpi';$('vKpi').hidden=!k;$('vProposal').hidden=k;$('t1').toggleAttribute('aria-current',!k);$('t2').toggleAttribute('aria-current',k);if(k)$('t2').setAttribute('aria-current','page');else $('t1').setAttribute('aria-current','page');};
+addEventListener('hashchange',route);route();
+}
+</script>
+</body></html>
