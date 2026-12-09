@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>품질 맞춤 제안서·KPI</title>
+<meta name="robots" content="noindex, nofollow">
 <meta name="claude:search" content="지원 회사마다 회사명, 매출, 원가율, 증설 규모 같은 숫자만 바꾸면 품질 절감 항목과 금액, 채용 기준 대비 배수, 면접 오프닝 문장이 다시 계산되는 1장 제안서 템플릿입니다. 두 번째 화면은 중소 제조사 품질팀 표준 KPI 인덱스와 대표 보고용 월간 1장 예시입니다. 계산기와 보고서 양식을 합친 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
@@ -140,6 +141,14 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 받침 판별: 회사명 뒤 조사(은/는, 이/가, 을/를, 와/과, 으로/로)를 받침에 맞춰 고른다 */
+const HANGUL_DIGIT={0:1,1:1,2:0,3:1,4:0,5:0,6:1,7:1,8:1,9:0};
+const hasJong=s=>{const t=String(s??'').trim();if(!t)return false;const c=t[t.length-1];const code=c.charCodeAt(0);
+ if(code>=0xac00&&code<=0xd7a3)return (code-0xac00)%28!==0;
+ if(/[0-9]/.test(c))return HANGUL_DIGIT[c]===1;
+ if(/[A-Za-z]/.test(c))return /[bcdkmnprstxz]/i.test(c);
+ return false;};
+const part=(word,withJong,withoutJong)=>hasJong(word)?withJong:withoutJong;
 const f1=v=>isFinite(v)?v.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1}):'–';
 const f0=v=>isFinite(v)?Math.round(v).toLocaleString('ko-KR'):'–';
 const P={
@@ -182,7 +191,7 @@ function render(){
  <p class="mut">주홍 세로선은 채용 기준 연 ${f1(c.tg)}억 원(연봉 ${f0(v.sal)}만 원 × 1.2[4대보험·퇴직금] × 1.5)입니다. 1년 차 약속은 확정 항목 합계의 ${v.pr}%로 낮춰 잡아, 초과 달성분이 다음 해 협상 근거가 되게 했습니다. 2·3년 차 과제는 약속이 아니라 단계별 계획이며, 매달 KPI 표로 진행을 합의합니다. 모든 금액은 공개 실적과 가정으로 만든 추정치입니다.</p>
  <p class="mut"><b>참고 사례:</b> 일본 에이원정밀(エーワン精密)은 작업자가 1~2개 공정만 맡아 숙련을 깊게 쌓고, 관리직 없이 현장이 납기를 관리해 다른 회사가 7일 걸리는 납품을 하루에 합니다. 창업 이래 경상이익률이 평균 35~40% 수준으로 알려져 있습니다. 설비를 늘리기보다 사람의 숙련과 흐름으로 산포와 리드타임을 줄인 사례입니다.</p>
  <div class="say"><p><b>면접 첫 30초:</b> "품질만 25년 했습니다. 직전 회사에서 품질 문서 작성 시간을 [ ]% 없앴습니다. IQC·공정/시장 지표·신제품·클레임 업무를 실무자 개인별 파이썬 자동화로 만들었고, 월 사용료는 0원이었습니다."</p>
- <p><b>회사 이야기:</b> "${esc(co)}는 지금 ${esc(v.issue||'[증설·신규 이슈]')} 불량은 찍히고 매출은 안 찍히는 구간입니다. ${esc(v.prod||'[제품]')}의 램프업을 1개월 줄이는 것을 중심으로, 1년 차에 연 ${f1(c.promise)}억 원을 약속드리고 매달 KPI 표로 보고하겠습니다."</p>
+ <p><b>회사 이야기:</b> "${esc(co)}${part(co,'은','는')} 지금 ${esc(v.issue||'[증설·신규 이슈]')} 불량은 찍히고 매출은 안 찍히는 구간입니다. ${esc(v.prod||'[제품]')}의 램프업을 1개월 줄이는 것을 중심으로, 1년 차에 연 ${f1(c.promise)}억 원을 약속드리고 매달 KPI 표로 보고하겠습니다."</p>
  <p><b>마지막:</b> "실무자가 쓸 수밖에 없는 도구를 만들어 일찍 퇴근하게 하는 것, 그게 제 AX입니다."</p></div>`;
  $('neg').innerHTML=`<h2>본인용 메모: 기대치와 처우를 같이 묶는 조건 (제안서에는 넣지 않음)</h2>
  <p class="mut">보여 준 절감액이 클수록 기대는 커지는데 연봉은 2년 뒤 멈추기 쉽습니다. 그래서 약속은 작게, 성과는 숫자로, 보상은 조건으로 미리 묶습니다. 아래 비율은 협상 출발점으로 쓰는 예시이며 법정 기준이나 업계 통계가 아닙니다.</p>
