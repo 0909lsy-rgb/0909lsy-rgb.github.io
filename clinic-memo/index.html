@@ -190,8 +190,9 @@
   .sheetbox p{margin:8px 0 18px;font-size:18px;font-weight:600;color:#404B5A;line-height:1.5}
   .sheetbtns{display:grid;gap:10px}
   .sheetbtns .ghost{min-height:60px;font-size:19px}
-  .wipe{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:14px;background:#C4302B;color:#fff;font-size:19px;font-weight:900;letter-spacing:-.03em;box-shadow:0 8px 18px rgba(196,48,43,.24);transition:transform .12s cubic-bezier(.34,1.56,.64,1)}
-  .wipe:active{transform:scale(.975)}
+  .keepbtn{display:flex;align-items:center;justify-content:center;min-height:62px;border-radius:14px;background:#1155D9;color:#fff;font-size:20px;font-weight:900;letter-spacing:-.03em;box-shadow:0 8px 18px rgba(17,85,217,.24);transition:transform .12s cubic-bezier(.34,1.56,.64,1)}
+  .keepbtn:active{transform:scale(.975)}
+  .sheetbtns .ghost.danger{min-height:60px;font-size:19px}
 
   /* ---------- 아주 크게 ---------- */
   html.huge body{background:#FFFFFF}
@@ -207,7 +208,7 @@
   :focus-visible{outline:3px solid #1155D9;outline-offset:2px;border-radius:12px}
   @media (prefers-reduced-motion:reduce){
     *{transition-duration:.01ms !important;animation-duration:.01ms !important}
-    .chip:active,.pick:active,.cta:active,.ghost:active,.segbtn:active,.tab:active,.wipe:active{transform:none}
+    .chip:active,.pick:active,.cta:active,.ghost:active,.segbtn:active,.tab:active,.keepbtn:active{transform:none}
   }
   @media (min-width:600px){
     .app{padding:22px 24px calc(104px + env(safe-area-inset-bottom))}
@@ -391,8 +392,8 @@
     <h3 id="confirmTitle">진료가 끝났나요?</h3>
     <p>적어 둔 내용을 모두 지웁니다. 지운 내용은 되돌릴 수 없어요.</p>
     <div class="sheetbtns">
-      <button class="wipe" id="doWipe" type="button">모두 지우기</button>
-      <button class="ghost" id="cancelWipe" type="button">그대로 두기</button>
+      <button class="keepbtn" id="cancelWipe" type="button">그대로 두기</button>
+      <button class="ghost danger" id="doWipe" type="button">모두 지우기</button>
     </div>
   </div>
 </div>
