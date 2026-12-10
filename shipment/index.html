@@ -92,10 +92,15 @@ body.spec-iso .spec-b.std-iso,body.spec-iatf .spec-b.std-iatf{display:inline-fle
 body.spec-iso .specmap li.std-iso,body.spec-iatf .specmap li.std-iatf{display:grid}
 .spec-section{display:none}
 body.spec-iso .spec-section,body.spec-iatf .spec-section{display:block}
+.casenav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+.casenav a{display:inline-flex;align-items:center;min-height:0;padding:4px 10px;border:1px solid #4a5c73;border-radius:999px;background:#182232;color:#cfdae7;font-size:.72rem;font-weight:800;letter-spacing:.02em;text-decoration:none}
+.casenav a:hover{border-color:var(--mint);color:#fff}
+.casenav a[aria-current=page]{background:#26374a;border-color:#7f97b2;color:#fff}
 </style>
 </head>
 <body>
 <main>
+<nav class="casenav" aria-label="케이스 이동"><a href="./" aria-current="page">CASE 01 · 야간 품질실</a><a href="./case02/">CASE 02 · 수입검사</a></nav>
 <header class="mast"><span>야간 품질실 <span class="case-no">/ CASE 01</span> · v0.10</span><span class="mast-right"><span class="mono">출하 예정 18:00</span><span class="spec-toggles" role="group" aria-label="규격 조항 보기"><button class="spec-toggle" id="spec-iso" type="button" aria-pressed="false" aria-label="ISO 9001 조항 보기" title="ISO 9001:2015 조항 표시">ISO</button><button class="spec-toggle" id="spec-iatf" type="button" aria-pressed="false" aria-label="IATF 16949 조항 보기" title="IATF 16949:2016 조항 표시">IATF</button></span></span></header>
 <div id="game"></div>
 <footer>가상의 사건을 다룬 훈련용 데모입니다. 실제 출하 판정에 사용하지 마세요. 시간제한과 데이터 전송이 없습니다.</footer>

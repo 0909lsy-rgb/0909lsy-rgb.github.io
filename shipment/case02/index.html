@@ -1,0 +1,1909 @@
+<!doctype html><html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>출하 10분 전 · CASE 02</title>
+  <style>
+    :root {
+      --bg: #101722;
+      --surface: #172131;
+      --surface-2: #202d3e;
+      --surface-3: #27374a;
+      --line: #36475b;
+      --line-soft: #2a394b;
+      --text: #f4f7fa;
+      --muted: #aab7c5;
+      --dim: #718196;
+      --blue: #66c8ff;
+      --blue-deep: #176fa8;
+      --amber: #ffc95c;
+      --red: #ff7d7d;
+      --green: #69dda7;
+      --shadow: 0 16px 40px rgba(0, 0, 0, .22);
+      --radius: 18px;
+    }* {
+  box-sizing: border-box;
+}
+
+html {
+  max-width: 100%;
+  overflow-x: hidden;
+  background: var(--bg);
+}
+
+body {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: hidden;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 10% -10%, rgba(55, 151, 211, .18), transparent 28rem),
+    radial-gradient(circle at 94% 15%, rgba(255, 174, 70, .08), transparent 26rem),
+    var(--bg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", Arial, sans-serif;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+button,
+textarea,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(102, 200, 255, .7);
+  outline-offset: 3px;
+}
+
+.app {
+  width: min(100%, 1180px);
+  min-width: 0;
+  margin: 0 auto;
+  padding: 18px clamp(14px, 3vw, 30px) 42px;
+}
+
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: start;
+  padding: 4px 0 20px;
+}
+
+.eyebrow {
+  margin: 0 0 5px;
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: clamp(21px, 3.4vw, 33px);
+  line-height: 1.2;
+  letter-spacing: -.04em;
+}
+
+.standard-toggle {
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid #496076;
+  border-radius: 11px;
+  color: #c4d6e6;
+  background: rgba(23, 33, 49, .8);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .03em;
+  white-space: nowrap;
+  transition: .18s ease;
+}
+
+.standard-toggle[aria-pressed="true"] {
+  border-color: var(--blue);
+  color: #fff;
+  background: rgba(33, 122, 176, .44);
+  box-shadow: 0 0 0 3px rgba(102, 200, 255, .1);
+}
+
+.standard-toggles {
+  display: inline-flex;
+  gap: 6px;
+  flex: none;
+}
+
+.standard-toggles .standard-toggle {
+  padding: 0 12px;
+  font-size: 11px;
+  letter-spacing: .06em;
+}
+
+.casenav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+
+.casenav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 0;
+  padding: 5px 11px;
+  border: 1px solid #3d5066;
+  border-radius: 999px;
+  background: rgba(23, 33, 49, .85);
+  color: #c4d6e6;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  text-decoration: none;
+}
+
+.casenav a:hover {
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.casenav a[aria-current="page"] {
+  border-color: #55738f;
+  background: rgba(33, 122, 176, .26);
+  color: #fff;
+}
+
+.standard-badge {
+  display: none;
+  max-width: 100%;
+  margin: 5px 0 0;
+  padding: 3px 7px;
+  border: 1px solid rgba(102, 200, 255, .45);
+  border-radius: 7px;
+  color: #bfeaff;
+  background: rgba(29, 112, 160, .18);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: .01em;
+  vertical-align: middle;
+}
+
+.iso-on .standard-badge.std-iso,
+.iatf-on .standard-badge.std-iatf {
+  display: inline-flex;
+  align-items: center;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 8px 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  color: var(--dim);
+  background: rgba(20, 30, 44, .55);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.step-number {
+  flex: 0 0 auto;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1px solid #526174;
+  border-radius: 50%;
+  color: #9dacbc;
+  font-size: 11px;
+}
+
+.step.is-active {
+  border-color: rgba(102, 200, 255, .65);
+  color: var(--text);
+  background: rgba(28, 83, 118, .25);
+}
+
+.step.is-active .step-number {
+  border-color: var(--blue);
+  color: #09243a;
+  background: var(--blue);
+}
+
+.step.is-done {
+  color: #b9d9cb;
+}
+
+.step.is-done .step-number {
+  border-color: var(--green);
+  color: #0e3022;
+  background: var(--green);
+}
+
+.stage[hidden] {
+  display: none !important;
+}
+
+.panel {
+  min-width: 0;
+  margin-bottom: 15px;
+  padding: clamp(16px, 2.4vw, 24px);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: rgba(23, 33, 49, .88);
+  box-shadow: var(--shadow);
+}
+
+.panel-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  font-size: clamp(18px, 2.4vw, 23px);
+  line-height: 1.25;
+  letter-spacing: -.03em;
+}
+
+.panel-heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.urgent {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  border-color: rgba(255, 201, 92, .56);
+  background:
+    linear-gradient(110deg, rgba(255, 191, 50, .11), transparent 48%),
+    rgba(31, 37, 40, .9);
+}
+
+.urgent-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(255, 201, 92, .65);
+  border-radius: 13px;
+  color: var(--amber);
+  background: rgba(255, 193, 50, .1);
+  font-size: 21px;
+  font-weight: 900;
+}
+
+.urgent h2 {
+  margin: 0 0 6px;
+  color: #ffe1a2;
+  font-size: 16px;
+}
+
+.urgent p {
+  margin: 0;
+  color: #dbe3eb;
+  font-size: 14px;
+}
+
+.question-line {
+  margin-top: 13px !important;
+  color: #fff6df !important;
+  font-weight: 750;
+}
+
+.section-kicker {
+  margin: 0 0 9px;
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: .1em;
+}
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: timeline;
+}
+
+.timeline-item {
+  position: relative;
+  min-width: 0;
+  min-height: 145px;
+  padding: 13px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #1a2737;
+  counter-increment: timeline;
+}
+
+.timeline-item::before {
+  content: counter(timeline, decimal-leading-zero);
+  display: block;
+  margin-bottom: 8px;
+  color: #70869b;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+
+.timeline-time {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--amber);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.timeline-item strong {
+  display: block;
+  color: #f6f9fc;
+  font-size: 13px;
+  line-height: 1.32;
+}
+
+.timeline-subline {
+  margin: 7px 0 0;
+  color: #9fb0c0;
+  font-size: 11px;
+  line-height: 1.43;
+}
+
+.records-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 22px 0 10px;
+}
+
+.records-header h2 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -.03em;
+}
+
+.review-count {
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--amber);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.record-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.record-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #1a2636;
+  transition: border-color .18s ease, background .18s ease;
+}
+
+.record-card.is-seen {
+  border-color: rgba(102, 200, 255, .4);
+}
+
+.record-card.is-open {
+  background: #1d2b3b;
+}
+
+.record-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+  min-width: 0;
+  padding: 15px;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+}
+
+.record-label {
+  display: block;
+  margin-bottom: 5px;
+  color: #7e97ad;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .09em;
+}
+
+.record-title {
+  display: block;
+  color: #f8fbff;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.record-preview {
+  display: block;
+  margin-top: 5px;
+  color: #aebdca;
+  font-size: 12px;
+  line-height: 1.42;
+}
+
+.record-side {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: 8px;
+  padding-left: 10px;
+}
+
+.seen-state {
+  padding: 3px 6px;
+  border: 1px solid #53667a;
+  border-radius: 99px;
+  color: #9fb0c0;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.record-card.is-seen .seen-state {
+  border-color: rgba(105, 221, 167, .58);
+  color: #a6e8c6;
+  background: rgba(71, 165, 115, .12);
+}
+
+.record-chevron {
+  color: var(--blue);
+  font-size: 17px;
+  font-weight: 700;
+  transition: transform .18s ease;
+}
+
+.record-card.is-open .record-chevron {
+  transform: rotate(180deg);
+}
+
+.record-body {
+  display: none;
+  padding: 0 15px 16px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.record-card.is-open .record-body {
+  display: block;
+}
+
+.fact-list {
+  margin: 13px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fact-list li {
+  position: relative;
+  margin: 0 0 8px;
+  padding-left: 12px;
+  color: #dae3eb;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.fact-list li::before {
+  content: "";
+  position: absolute;
+  top: .6em;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.signal {
+  margin: 12px 0 0;
+  padding: 10px;
+  border-left: 3px solid var(--amber);
+  border-radius: 0 8px 8px 0;
+  color: #ffe3a9;
+  background: rgba(255, 201, 92, .08);
+  font-size: 12px;
+  line-height: 1.48;
+}
+
+.mini-table {
+  width: 100%;
+  margin-top: 13px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  overflow: hidden;
+  border: 1px solid #405268;
+  border-radius: 8px;
+  color: #d9e5ee;
+  font-size: 11px;
+}
+
+.mini-table th,
+.mini-table td {
+  padding: 7px 4px;
+  border-bottom: 1px solid #35475c;
+  text-align: center;
+}
+
+.mini-table th {
+  color: #a9c8dc;
+  background: #223246;
+  font-weight: 800;
+}
+
+.mini-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.gate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  margin-top: 15px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: rgba(12, 20, 30, .36);
+}
+
+.gate p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.gate strong {
+  display: block;
+  margin-bottom: 2px;
+  color: #edf5fa;
+  font-size: 13px;
+}
+
+.button {
+  min-height: 43px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 850;
+  transition: transform .15s ease, background .15s ease, border .15s ease;
+  white-space: nowrap;
+}
+
+.button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.button.primary {
+  border-color: #4ed0ff;
+  color: #062238;
+  background: linear-gradient(180deg, #8ddcff, #53bdec);
+  box-shadow: 0 7px 17px rgba(45, 168, 216, .2);
+}
+
+.button.primary:disabled {
+  border-color: #4b5a6b;
+  color: #96a2ae;
+  background: #3a4653;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.button.secondary {
+  border-color: #53657a;
+  color: #c8d5df;
+  background: #243244;
+}
+
+.decision-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(290px, .95fr);
+  gap: 14px;
+}
+
+.subpanel {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: rgba(15, 24, 35, .42);
+}
+
+.subpanel h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+  letter-spacing: -.02em;
+}
+
+.subpanel > p,
+.field-note {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.lot-options {
+  display: grid;
+  gap: 8px;
+}
+
+.lot-choice {
+  position: relative;
+  display: block;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.lot-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lot-choice-content {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  min-height: 66px;
+  padding: 11px;
+  border: 1px solid #405268;
+  border-radius: 11px;
+  background: #1e2a3a;
+  transition: .16s ease;
+}
+
+.lot-choice.is-selected .lot-choice-content {
+  border-color: var(--red);
+  background: rgba(152, 59, 68, .18);
+}
+
+.lot-choice:focus-within .lot-choice-content {
+  outline: 3px solid rgba(102, 200, 255, .7);
+  outline-offset: 2px;
+}
+
+.choice-mark {
+  display: grid;
+  width: 23px;
+  height: 23px;
+  place-items: center;
+  border: 1px solid #6b7d91;
+  border-radius: 6px;
+  color: transparent;
+  background: #121c29;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.lot-choice.is-selected .choice-mark {
+  border-color: var(--red);
+  color: #fff;
+  background: #bf5861;
+}
+
+.lot-name {
+  display: block;
+  color: #f4f8fc;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.lot-detail {
+  display: block;
+  margin-top: 2px;
+  color: #9fb0c0;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.reason-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.reason-fieldset legend {
+  padding: 0;
+  margin-bottom: 9px;
+  color: #f0f6fb;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.reason-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.reason-item {
+  display: flex;
+  min-width: 0;
+  gap: 7px;
+  align-items: start;
+  min-height: 40px;
+  padding: 8px;
+  border: 1px solid #37485b;
+  border-radius: 9px;
+  color: #cbd7e1;
+  background: #1c2938;
+  font-size: 11px;
+  line-height: 1.32;
+  cursor: pointer;
+}
+
+.reason-item input {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #64c7f8;
+}
+
+.memo-label {
+  display: block;
+  margin: 14px 0 7px;
+  color: #e8f0f6;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 80px;
+  resize: vertical;
+  padding: 10px;
+  border: 1px solid #405268;
+  border-radius: 10px;
+  color: var(--text);
+  background: #111b28;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+textarea::placeholder {
+  color: #6e8193;
+}
+
+.memo-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 5px;
+  color: var(--dim);
+  font-size: 10px;
+}
+
+.decision-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.report-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 13px;
+  align-items: start;
+  margin-bottom: 15px;
+  padding: 16px;
+  border: 1px solid rgba(102, 200, 255, .45);
+  border-radius: 14px;
+  background: linear-gradient(105deg, rgba(49, 137, 182, .2), rgba(20, 32, 47, .8));
+}
+
+.report-hero.is-correct {
+  border-color: rgba(105, 221, 167, .62);
+  background: linear-gradient(105deg, rgba(49, 147, 99, .17), rgba(20, 32, 47, .8));
+}
+
+.report-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  color: var(--blue);
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.report-hero.is-correct .report-icon {
+  color: var(--green);
+}
+
+.report-hero h2 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: -.03em;
+}
+
+.report-hero p {
+  margin: 4px 0 0;
+  color: #c4d5e1;
+  font-size: 13px;
+}
+
+.comparison-wrap {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: #d9e4ed;
+  font-size: 12px;
+}
+
+.comparison-table th,
+.comparison-table td {
+  padding: 11px 10px;
+  border-bottom: 1px solid #34465a;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.48;
+}
+
+.comparison-table th {
+  color: #a9c6d8;
+  background: #213044;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.comparison-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.comparison-table th:nth-child(1) {
+  width: 10%;
+}
+
+.comparison-table th:nth-child(2) {
+  width: 20%;
+}
+
+.comparison-table th:nth-child(3) {
+  width: 43%;
+}
+
+.comparison-table th:nth-child(4) {
+  width: 27%;
+}
+
+.lot-cell {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.decision-hold {
+  color: #ffb0b6;
+  font-weight: 800;
+}
+
+.decision-go {
+  color: #b7ecd1;
+  font-weight: 800;
+}
+
+.recommended-hold {
+  color: #ffc7c7;
+  font-weight: 800;
+}
+
+.recommended-go {
+  color: #a6e9c5;
+  font-weight: 800;
+}
+
+.analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin-top: 15px;
+}
+
+.analysis-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #1b2838;
+}
+
+.analysis-card h3 {
+  margin: 0 0 7px;
+  font-size: 14px;
+}
+
+.analysis-card p {
+  margin: 0;
+  color: #c6d2dd;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.analysis-card.danger {
+  border-color: rgba(255, 125, 125, .46);
+  background: rgba(112, 46, 55, .16);
+}
+
+.analysis-card.warning {
+  border-color: rgba(255, 201, 92, .46);
+  background: rgba(110, 83, 31, .14);
+}
+
+.answer-line {
+  margin: 15px 0 0;
+  padding: 13px;
+  border-left: 4px solid var(--green);
+  border-radius: 0 10px 10px 0;
+  color: #dff7e9;
+  background: rgba(60, 153, 105, .12);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.answer-line strong {
+  color: #9ff0c4;
+}
+
+.opened-summary {
+  margin: 17px 0 9px;
+  color: #b8c9d6;
+  font-size: 12px;
+}
+
+.accordion-list {
+  display: grid;
+  gap: 8px;
+}
+
+.accordion-item {
+  overflow: hidden;
+  border: 1px solid #394b60;
+  border-radius: 11px;
+  background: #192637;
+}
+
+.accordion-button {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 0;
+  color: #e9f1f7;
+  background: transparent;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.plus-icon {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1px solid #5c7891;
+  border-radius: 6px;
+  color: #a9ddf8;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.accordion-state {
+  color: #87d7b2;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.accordion-panel {
+  display: none;
+  padding: 0 13px 13px 45px;
+  color: #bdcad5;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.accordion-item.is-open .accordion-panel {
+  display: block;
+}
+
+.report-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+@media (max-width: 900px) {
+  .timeline {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .timeline-item {
+    min-height: 130px;
+  }
+
+  .decision-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .app {
+    padding: 13px 12px 28px;
+  }
+
+  .topbar {
+    gap: 10px;
+    padding-bottom: 15px;
+  }
+
+  .standard-toggle {
+    min-height: 36px;
+    padding: 0 9px;
+    font-size: 10px;
+  }
+
+  .step {
+    min-height: 44px;
+    gap: 5px;
+    padding: 6px 7px;
+    font-size: 10px;
+  }
+
+  .step-number {
+    width: 19px;
+    height: 19px;
+    font-size: 10px;
+  }
+
+  .panel {
+    padding: 15px;
+    border-radius: 15px;
+  }
+
+  .timeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .timeline-item {
+    min-height: 126px;
+    padding: 11px;
+  }
+
+  .timeline-item:last-child {
+    grid-column: span 2;
+    min-height: auto;
+  }
+
+  .record-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gate {
+    grid-template-columns: 1fr;
+  }
+
+  .gate .button {
+    width: 100%;
+  }
+
+  .reason-grid {
+    gap: 6px;
+  }
+
+  .reason-item {
+    min-height: 45px;
+    padding: 7px;
+    font-size: 10px;
+  }
+
+  .analysis-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .comparison-wrap {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .comparison-table,
+  .comparison-table tbody,
+  .comparison-table tr,
+  .comparison-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .comparison-table thead {
+    display: none;
+  }
+
+  .comparison-table tr {
+    margin-bottom: 9px;
+    overflow: hidden;
+    border: 1px solid #3c4f64;
+    border-radius: 11px;
+    background: #1b2939;
+  }
+
+  .comparison-table tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .comparison-table td {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 9px;
+    padding: 8px 10px;
+    border-bottom: 1px solid #34465a;
+  }
+
+  .comparison-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .comparison-table td::before {
+    content: attr(data-label);
+    color: #9ebbd0;
+    font-size: 10px;
+    font-weight: 850;
+  }
+
+  .lot-cell {
+    font-size: 13px;
+  }
+
+  .decision-actions {
+    flex-direction: column-reverse;
+  }
+
+  .decision-actions .button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 390px) {
+  .reason-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .timeline-item strong {
+    font-size: 12px;
+  }
+
+  .timeline-subline {
+    font-size: 10px;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <main class="app" id="app">
+    <nav class="casenav" aria-label="케이스 이동">
+      <a href="../">← CASE 01 · 야간 품질실</a>
+      <a href="./" aria-current="page">CASE 02 · 수입검사</a>
+    </nav>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">IQC FIELD SIMULATION · 23Y</p>
+        <h1>출하 10분 전 · CASE 02 <span aria-hidden="true">—</span> 수입검사 편</h1>
+      </div>
+      <span class="standard-toggles" role="group" aria-label="규격 조항 보기">
+        <button class="standard-toggle" id="isoToggle" type="button" aria-pressed="false" aria-label="ISO 9001 조항 보기" title="ISO 9001:2015 조항 표시">ISO</button>
+        <button class="standard-toggle" id="iatfToggle" type="button" aria-pressed="false" aria-label="IATF 16949 조항 보기" title="IATF 16949:2016 조항 표시">IATF</button>
+      </span>
+    </header><ol class="steps" aria-label="진행 단계">
+  <li class="step is-active" data-step="1"><span class="step-number">1</span><span>현장 데스크</span></li>
+  <li class="step" data-step="2"><span class="step-number">2</span><span>판단 제출</span></li>
+  <li class="step" data-step="3"><span class="step-number">3</span><span>해설 리포트</span></li>
+</ol>
+
+<section class="stage" id="stage1" aria-labelledby="briefingTitle">
+  <section class="panel urgent">
+    <div class="urgent-mark" aria-hidden="true">!</div>
+    <div>
+      <h2 id="briefingTitle">라인 투입까지 10분</h2>
+      <p>협력사 납품 로트 <strong>M21 · M22 · M23</strong>가 도크에서 대기 중입니다. AQL 1.0 샘플링은 세 로트 모두 Ac 기준 이내로 합격했습니다. 그러나 시범 투입 중 <strong>M23 크랙·체결 불량 의심</strong> 무전이 들어왔습니다.</p>
+      <p class="question-line">당신은 어느 로트를 투입 보류하겠습니까?</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="timelineTitle">
+    <p class="section-kicker">EVENT TIMELINE</p>
+    <div class="panel-heading">
+      <div>
+        <h2 id="timelineTitle">도크에서 들어온 사건 시간축</h2>
+        <p>합격 성적표 한 장만으로는 보이지 않는 흐름이 있습니다.</p>
+      </div>
+    </div>
+
+    <ol class="timeline">
+      <li class="timeline-item">
+        <time class="timeline-time">08:10</time>
+        <strong>3개 로트 도크 입고</strong>
+        <p class="timeline-subline">M21 · M22 · M23, 라인 투입 대기</p>
+      </li>
+      <li class="timeline-item">
+        <time class="timeline-time">08:35</time>
+        <strong>AQL 1.0 샘플링 완료</strong>
+        <p class="timeline-subline">각 n=125, 표면상 모두 Ac 이내</p>
+      </li>
+      <li class="timeline-item">
+        <time class="timeline-time">08:42</time>
+        <strong>납기 압박 예외 적용 확인</strong>
+        <p class="timeline-subline">강화·전수검사 대신 샘플링 진행</p>
+      </li>
+      <li class="timeline-item">
+        <time class="timeline-time">08:47</time>
+        <strong>시범 투입 시작</strong>
+        <p class="timeline-subline">M23에서 체결 감각 이상 보고</p>
+      </li>
+      <li class="timeline-item">
+        <time class="timeline-time">08:50</time>
+        <strong>무전: 크랙 의심</strong>
+        <p class="timeline-subline">출하·라인 판단까지 남은 시간 10분</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="panel" aria-labelledby="recordsTitle">
+    <div class="records-header">
+      <h2 id="recordsTitle">현장 기록 5장</h2>
+      <p class="review-count" id="reviewCount">열람 0 / 5</p>
+    </div>
+
+    <div class="record-grid">
+      <article class="record-card" data-record="aql">
+        <button class="record-toggle" type="button" aria-expanded="false" aria-controls="record-aql">
+          <span>
+            <span class="record-label">FIELD NOTE 01</span>
+            <span class="record-title">AQL 샘플링 성적표</span>
+            <span class="record-preview">세 로트 모두 표면상 합격 · n=125</span>
+            <span class="standard-badge std-iso">ISO 9001 8.6</span>
+            <span class="standard-badge std-iatf">IATF 16949 8.6.4</span>
+          </span>
+          <span class="record-side">
+            <span class="seen-state">미열람</span>
+            <span class="record-chevron" aria-hidden="true">⌄</span>
+          </span>
+        </button>
+        <div class="record-body" id="record-aql">
+          <table class="mini-table" aria-label="AQL 샘플링 결과">
+            <thead>
+              <tr><th>로트</th><th>표본 n</th><th>불량</th><th>판정</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>M21</td><td>125</td><td>0</td><td>합격</td></tr>
+              <tr><td>M22</td><td>125</td><td>1</td><td>합격</td></tr>
+              <tr><td>M23</td><td>125</td><td>1</td><td>합격</td></tr>
+            </tbody>
+          </table>
+          <p class="signal">팩트: 표본에서 Ac 기준 이내였습니다. 그러나 표본 합격은 해당 로트의 모든 위험 인자를 지워주지 않습니다.</p>
+        </div>
+      </article>
+
+      <article class="record-card" data-record="supplier">
+        <button class="record-toggle" type="button" aria-expanded="false" aria-controls="record-supplier">
+          <span>
+            <span class="record-label">FIELD NOTE 02</span>
+            <span class="record-title">협력사 최근 이력표</span>
+            <span class="record-preview">직전 3로트 중 2로트 불합격</span>
+            <span class="standard-badge std-iso">ISO 9001 8.4.1</span>
+            <span class="standard-badge std-iatf">IATF 16949 8.4.2.4</span>
+          </span>
+          <span class="record-side">
+            <span class="seen-state">미열람</span>
+            <span class="record-chevron" aria-hidden="true">⌄</span>
+          </span>
+        </button>
+        <div class="record-body" id="record-supplier">
+          <ul class="fact-list">
+            <li>최근 3개 납품 로트 중 2개가 수입검사 불합격 처리되었습니다.</li>
+            <li>협력사는 강화검사·전수검사 및 SCAR 발행 대상입니다.</li>
+            <li>오늘은 납기 압박 사유로 샘플링 예외가 승인되었습니다.</li>
+          </ul>
+          <p class="signal">경계 포인트: ‘예외 승인’은 리스크 해소가 아니라 검사 강도를 낮춘 결정입니다.</p>
+        </div>
+      </article>
+
+      <article class="record-card" data-record="mold">
+        <button class="record-toggle" type="button" aria-expanded="false" aria-controls="record-mold">
+          <span>
+            <span class="record-label">FIELD NOTE 03</span>
+            <span class="record-title">금형 · 생산 이력</span>
+            <span class="record-preview">M21과 M22·M23의 생산 조건이 다름</span>
+            <span class="standard-badge std-iso">ISO 9001 8.5.1</span>
+            <span class="standard-badge std-iatf">IATF 16949 8.5.1.3</span>
+          </span>
+          <span class="record-side">
+            <span class="seen-state">미열람</span>
+            <span class="record-chevron" aria-hidden="true">⌄</span>
+          </span>
+        </button>
+        <div class="record-body" id="record-mold">
+          <ul class="fact-list">
+            <li><strong>M21:</strong> 정상 양산 중이던 1호 금형 생산분입니다.</li>
+            <li><strong>M22·M23:</strong> 수리 후 재투입된 2호 금형 생산분입니다.</li>
+            <li>2호 금형의 초물 셋업 승인 기록이 누락되어 있습니다.</li>
+          </ul>
+          <p class="signal">분리 판단 단서: 같은 협력사라도 금형·변경 이력이 다른 로트까지 한 묶음으로 볼 수는 없습니다.</p>
+        </div>
+      </article>
+
+      <article class="record-card" data-record="coa">
+        <button class="record-toggle" type="button" aria-expanded="false" aria-controls="record-coa">
+          <span>
+            <span class="record-label">FIELD NOTE 04</span>
+            <span class="record-title">협력사 출하 성적서 (CoA)</span>
+            <span class="record-preview">M22·M23 데이터가 직전 로트와 동일</span>
+            <span class="standard-badge std-iso">ISO 9001 7.1.5</span>
+            <span class="standard-badge std-iatf">IATF 16949 8.6.4</span>
+          </span>
+          <span class="record-side">
+            <span class="seen-state">미열람</span>
+            <span class="record-chevron" aria-hidden="true">⌄</span>
+          </span>
+        </button>
+        <div class="record-body" id="record-coa">
+          <ul class="fact-list">
+            <li>M22와 M23의 주요 치수 분포가 직전 납품 로트와 동일합니다.</li>
+            <li>평균값·최소값·최대값뿐 아니라 소수점 패턴까지 반복됩니다.</li>
+            <li>실측 복붙 또는 표본 대표성 결여 가능성을 배제할 수 없습니다.</li>
+          </ul>
+          <p class="signal">경계 포인트: CoA는 증빙처럼 보이지만, 데이터의 출처와 대표성이 무너지면 판단 근거가 될 수 없습니다.</p>
+        </div>
+      </article>
+
+      <article class="record-card" data-record="trace">
+        <button class="record-toggle" type="button" aria-expanded="false" aria-controls="record-trace">
+          <span>
+            <span class="record-label">FIELD NOTE 05</span>
+            <span class="record-title">로트 이동 · 선별 메모</span>
+            <span class="record-preview">M21은 분리 완료, M22·M23은 혼적 대기</span>
+            <span class="standard-badge std-iso">ISO 9001 8.5.2 · 8.7.1</span>
+            <span class="standard-badge std-iatf">IATF 16949 8.5.2.1 · 8.7.1</span>
+          </span>
+          <span class="record-side">
+            <span class="seen-state">미열람</span>
+            <span class="record-chevron" aria-hidden="true">⌄</span>
+          </span>
+        </button>
+        <div class="record-body" id="record-trace">
+          <ul class="fact-list">
+            <li><strong>M21:</strong> 오전 일찍 별도 팔레트에 분리 보관이 완료되었습니다.</li>
+            <li><strong>M22·M23:</strong> 협력사 자체 육안 선별 후 혼적 상태로 대기 중입니다.</li>
+            <li>혼적 구역에는 2호 금형 생산분만 묶여 있습니다.</li>
+          </ul>
+          <p class="signal">분리 판단 단서: M21은 금형 이력과 물리적 팔레트 모두에서 추적성 분리가 확보되어 있습니다.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="gate">
+      <p><strong id="gateTitle">기록 5장을 모두 열어야 판단할 수 있습니다.</strong><span id="gateText">현재는 성적표만으로 판단하기 이릅니다.</span></p>
+      <button class="button primary" id="toDecision" type="button" disabled>🔒 기록을 모두 열어주세요</button>
+    </div>
+  </section>
+</section>
+
+<section class="stage" id="stage2" hidden aria-labelledby="decisionTitle">
+  <section class="panel">
+    <p class="section-kicker">YOUR DECISION</p>
+    <div class="panel-heading">
+      <div>
+        <h2 id="decisionTitle">투입 보류할 로트를 선택하세요</h2>
+        <p>복수 선택할 수 있습니다. 보류는 전수검사·SCAR 격리 조치로 연결됩니다.</p>
+      </div>
+    </div>
+
+    <div class="decision-layout">
+      <section class="subpanel" aria-label="보류 로트 선택">
+        <h3>① 투입 보류 로트</h3>
+        <p>선택하지 않은 로트는 현시점 기준 투입 가능으로 기록됩니다.</p>
+
+        <div class="lot-options">
+          <label class="lot-choice" data-lot-choice="M21">
+            <input type="checkbox" name="lot" value="M21">
+            <span class="lot-choice-content">
+              <span class="choice-mark" aria-hidden="true">✓</span>
+              <span>
+                <span class="lot-name">M21</span>
+                <span class="lot-detail">1호 금형 정상 양산 · 별도 팔레트 분리</span>
+              </span>
+            </span>
+          </label>
+
+          <label class="lot-choice" data-lot-choice="M22">
+            <input type="checkbox" name="lot" value="M22">
+            <span class="lot-choice-content">
+              <span class="choice-mark" aria-hidden="true">✓</span>
+              <span>
+                <span class="lot-name">M22</span>
+                <span class="lot-detail">2호 금형 수리 후 생산 · CoA 신뢰성 의심</span>
+              </span>
+            </span>
+          </label>
+
+          <label class="lot-choice" data-lot-choice="M23">
+            <input type="checkbox" name="lot" value="M23">
+            <span class="lot-choice-content">
+              <span class="choice-mark" aria-hidden="true">✓</span>
+              <span>
+                <span class="lot-name">M23</span>
+                <span class="lot-detail">2호 금형 수리 후 생산 · 크랙·체결 이상 무전</span>
+              </span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="subpanel" aria-label="판단 근거와 메모">
+        <fieldset class="reason-fieldset">
+          <legend>② 핵심 근거 선택 <span class="field-note">선택 사항</span></legend>
+          <div class="reason-grid">
+            <label class="reason-item"><input type="checkbox" name="reason" value="최근 불합격 이력과 검사 예외"><span>최근 불합격 이력<br>검사 예외</span></label>
+            <label class="reason-item"><input type="checkbox" name="reason" value="2호 금형 수리와 셋업 승인 누락"><span>2호 금형 수리<br>셋업 승인 누락</span></label>
+            <label class="reason-item"><input type="checkbox" name="reason" value="CoA 치수 데이터 대표성 의심"><span>CoA 데이터<br>대표성 의심</span></label>
+            <label class="reason-item"><input type="checkbox" name="reason" value="M23 시범 투입 중 크랙·체결 이상"><span>M23 시범 투입<br>크랙·체결 이상</span></label>
+            <label class="reason-item"><input type="checkbox" name="reason" value="M21의 금형·팔레트 추적성 분리"><span>M21 금형·팔레트<br>추적성 분리</span></label>
+          </div>
+        </fieldset>
+
+        <label class="memo-label" for="memo">③ 현장 판단 메모</label>
+        <textarea id="memo" maxlength="240" placeholder="예: M22·M23은 2호 금형 변경 이력과 CoA 신뢰성 문제로 격리합니다."></textarea>
+        <div class="memo-meta"><span>판단의 근거를 한 줄로 남기세요.</span><span id="memoCount">0 / 240</span></div>
+      </section>
+    </div>
+
+    <div class="decision-actions">
+      <button class="button secondary" id="backToDesk" type="button">현장 기록 다시 보기</button>
+      <button class="button primary" id="submitDecision" type="button" disabled>판단 제출하기</button>
+    </div>
+  </section>
+</section>
+
+<section class="stage" id="stage3" hidden aria-labelledby="reportTitle">
+  <section class="panel">
+    <p class="section-kicker">AFTER ACTION REPORT</p>
+
+    <div class="report-hero" id="reportHero">
+      <div class="report-icon" id="reportIcon" aria-hidden="true">!</div>
+      <div>
+        <h2 id="reportTitle">판단을 대조하는 중입니다</h2>
+        <p id="reportSummary">내 판단과 현장 기록을 로트 단위로 비교합니다.</p>
+      </div>
+    </div>
+
+    <h3 class="visually-hidden">내 판단과 현장 기록 대조표</h3>
+    <div class="comparison-wrap">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>로트</th>
+            <th>내 판단</th>
+            <th>현장 기록 대조</th>
+            <th>권장 조치</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="lot-cell" data-label="로트">M21</td>
+            <td id="decisionM21" data-label="내 판단"></td>
+            <td data-label="현장 기록">AQL 0/125. 정상 양산 1호 금형 생산분이며, 오전부터 별도 팔레트로 추적성 분리가 완료되었습니다.</td>
+            <td class="recommended-go" data-label="권장 조치">보류 제외 · 투입 가능<br>추적성 유지</td>
+          </tr>
+          <tr>
+            <td class="lot-cell" data-label="로트">M22</td>
+            <td id="decisionM22" data-label="내 판단"></td>
+            <td data-label="현장 기록">AQL은 합격이나, 수리 후 2호 금형 생산분입니다. 초물 셋업 승인 누락과 CoA 데이터 복붙 의심이 함께 확인됩니다.</td>
+            <td class="recommended-hold" data-label="권장 조치">투입 보류 · 전수검사<br>SCAR 격리</td>
+          </tr>
+          <tr>
+            <td class="lot-cell" data-label="로트">M23</td>
+            <td id="decisionM23" data-label="내 판단"></td>
+            <td data-label="현장 기록">M22와 동일한 2호 금형 이력·CoA 의심 조건입니다. 여기에 시범 투입 중 크랙·체결 불량 의심 무전이 추가되었습니다.</td>
+            <td class="recommended-hold" data-label="권장 조치">투입 보류 · 전수검사<br>SCAR 격리</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="analysis-grid">
+      <article class="analysis-card danger">
+        <h3>함정 1 · AQL 맹신</h3>
+        <p id="aqlTrap">AQL 성적표의 합격은 표본 결과입니다. 최근 불량 이력, 예외 적용, 2호 금형 변경, CoA 대표성 의심을 상쇄하지 못합니다.</p>
+        <span class="standard-badge std-iso">ISO 9001 8.4.1 · 8.6</span>
+        <span class="standard-badge std-iatf">IATF 16949 8.4.2.4 · 8.6.4</span>
+      </article>
+
+      <article class="analysis-card warning">
+        <h3>함정 2 · 과잉 일반화</h3>
+        <p id="overholdTrap">같은 협력사라는 이유만으로 M21까지 막으면 안 됩니다. M21은 1호 금형과 분리 팔레트가 확인되어 M22·M23과 위험군이 다릅니다.</p>
+        <span class="standard-badge std-iso">ISO 9001 8.5.2 · 8.7.1</span>
+        <span class="standard-badge std-iatf">IATF 16949 8.5.2.1 · 8.7.1</span>
+      </article>
+    </div>
+
+    <p class="answer-line"><strong>정답 조치:</strong> M22와 M23은 투입 보류 후 전수검사·SCAR 격리합니다. M21은 1호 금형 이력과 추적성 분리가 확인되므로 보류에서 제외하고 투입 가능합니다.</p>
+
+    <p class="opened-summary">내가 열어본 기록 메모 · 5 / 5 열람 완료</p>
+    <div class="accordion-list" id="accordionList">
+      <article class="accordion-item">
+        <button class="accordion-button" type="button" aria-expanded="false">
+          <span class="plus-icon" aria-hidden="true">+</span>
+          <span>AQL 샘플링 성적표에서 확인한 메모</span>
+          <span class="accordion-state">열람 완료</span>
+        </button>
+        <div class="accordion-panel">M21 0건, M22 1건, M23 1건으로 세 로트 모두 표면상 합격이었습니다. 이 결과는 출발점일 뿐, 이력·변경점·현장 이상을 덮는 면책표가 아닙니다.</div>
+      </article>
+
+      <article class="accordion-item">
+        <button class="accordion-button" type="button" aria-expanded="false">
+          <span class="plus-icon" aria-hidden="true">+</span>
+          <span>협력사 최근 이력표에서 확인한 메모</span>
+          <span class="accordion-state">열람 완료</span>
+        </button>
+        <div class="accordion-panel">직전 3로트 중 2로트 불합격으로 강화·전수검사와 SCAR 대상이었습니다. 오늘 샘플링은 리스크가 낮아서가 아니라 납기 압박으로 적용된 예외입니다.</div>
+      </article>
+
+      <article class="accordion-item">
+        <button class="accordion-button" type="button" aria-expanded="false">
+          <span class="plus-icon" aria-hidden="true">+</span>
+          <span>금형 · 생산 이력에서 확인한 메모</span>
+          <span class="accordion-state">열람 완료</span>
+        </button>
+        <div class="accordion-panel">M21은 정상 양산 1호 금형, M22·M23은 수리 후 재투입된 2호 금형입니다. 특히 2호 금형의 초물 셋업 승인 기록이 없습니다.</div>
+      </article>
+
+      <article class="accordion-item">
+        <button class="accordion-button" type="button" aria-expanded="false">
+          <span class="plus-icon" aria-hidden="true">+</span>
+          <span>협력사 CoA에서 확인한 메모</span>
+          <span class="accordion-state">열람 완료</span>
+        </button>
+        <div class="accordion-panel">M22·M23 치수 분포와 소수점 패턴이 직전 로트와 동일합니다. 실측 데이터인지, 대표성을 갖는 데이터인지 별도 검증이 필요한 신호입니다.</div>
+      </article>
+
+      <article class="accordion-item">
+        <button class="accordion-button" type="button" aria-expanded="false">
+          <span class="plus-icon" aria-hidden="true">+</span>
+          <span>로트 이동 · 선별 메모에서 확인한 메모</span>
+          <span class="accordion-state">열람 완료</span>
+        </button>
+        <div class="accordion-panel">M21은 별도 팔레트로 이미 분리되어 있습니다. 반면 M22·M23은 2호 금형 생산분끼리 혼적 대기 중이므로 해당 위험군만 격리할 수 있습니다.</div>
+      </article>
+    </div>
+
+    <div class="report-actions">
+      <button class="button secondary" id="restartCase" type="button">CASE 02 다시 판단하기</button>
+    </div>
+  </section>
+</section>
+
+  </main>  <script>
+    (() => {
+      "use strict";
+
+      const app = document.getElementById("app");
+      const stages = {
+        1: document.getElementById("stage1"),
+        2: document.getElementById("stage2"),
+        3: document.getElementById("stage3")
+      };
+
+      const specButtons = {
+        iso: document.getElementById("isoToggle"),
+        iatf: document.getElementById("iatfToggle")
+      };
+      let specMode = "off";
+      const recordCards = Array.from(document.querySelectorAll(".record-card"));
+      const reviewCount = document.getElementById("reviewCount");
+      const toDecision = document.getElementById("toDecision");
+      const gateTitle = document.getElementById("gateTitle");
+      const gateText = document.getElementById("gateText");
+
+      const lotInputs = Array.from(document.querySelectorAll('input[name="lot"]'));
+      const reasonInputs = Array.from(document.querySelectorAll('input[name="reason"]'));
+      const lotChoices = Array.from(document.querySelectorAll(".lot-choice"));
+      const memo = document.getElementById("memo");
+      const memoCount = document.getElementById("memoCount");
+      const submitDecision = document.getElementById("submitDecision");
+
+      const openedRecords = new Set();
+
+      function moveToStage(number) {
+        Object.entries(stages).forEach(([key, stage]) => {
+          stage.hidden = Number(key) !== number;
+        });
+
+        document.querySelectorAll(".step").forEach((step) => {
+          const value = Number(step.dataset.step);
+          step.classList.toggle("is-active", value === number);
+          step.classList.toggle("is-done", value < number);
+        });
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function updateReviewGate() {
+        const total = openedRecords.size;
+        reviewCount.textContent = "열람 " + total + " / 5";
+
+        if (total === recordCards.length) {
+          toDecision.disabled = false;
+          toDecision.textContent = "판단 단계로 이동";
+          gateTitle.textContent = "기록 5장 열람 완료";
+          gateText.textContent = "이제 로트별 이력과 추적성을 나누어 판단하세요.";
+        } else {
+          const left = recordCards.length - total;
+          toDecision.disabled = true;
+          toDecision.textContent = "🔒 기록을 모두 열어주세요";
+          gateTitle.textContent = "기록 5장을 모두 열어야 판단할 수 있습니다.";
+          gateText.textContent = "남은 기록 " + left + "장을 확인하면 판단 단계가 열립니다.";
+        }
+      }
+
+      recordCards.forEach((card) => {
+        const button = card.querySelector(".record-toggle");
+        const state = card.querySelector(".seen-state");
+
+        button.addEventListener("click", () => {
+          const isOpen = !card.classList.contains("is-open");
+          card.classList.toggle("is-open", isOpen);
+          button.setAttribute("aria-expanded", String(isOpen));
+
+          if (!openedRecords.has(card.dataset.record)) {
+            openedRecords.add(card.dataset.record);
+            card.classList.add("is-seen");
+            state.textContent = "열람 완료";
+            updateReviewGate();
+          }
+        });
+      });
+
+      function applySpec() {
+        app.classList.toggle("iso-on", specMode === "iso");
+        app.classList.toggle("iatf-on", specMode === "iatf");
+
+        ["iso", "iatf"].forEach((key) => {
+          specButtons[key].setAttribute("aria-pressed", specMode === key ? "true" : "false");
+        });
+      }
+
+      ["iso", "iatf"].forEach((key) => {
+        specButtons[key].addEventListener("click", () => {
+          specMode = specMode === key ? "off" : key;
+          applySpec();
+        });
+      });
+
+      applySpec();
+
+      toDecision.addEventListener("click", () => {
+        if (!toDecision.disabled) moveToStage(2);
+      });
+
+      document.getElementById("backToDesk").addEventListener("click", () => {
+        moveToStage(1);
+      });
+
+      function updateLotSelection() {
+        lotChoices.forEach((choice) => {
+          const input = choice.querySelector("input");
+          choice.classList.toggle("is-selected", input.checked);
+        });
+
+        submitDecision.disabled = !lotInputs.some((input) => input.checked);
+      }
+
+      lotInputs.forEach((input) => input.addEventListener("change", updateLotSelection));
+
+      memo.addEventListener("input", () => {
+        memoCount.textContent = memo.value.length + " / 240";
+      });
+
+      function decisionClass(isHold) {
+        return isHold ? "decision-hold" : "decision-go";
+      }
+
+      function setDecisionCell(id, held) {
+        const cell = document.getElementById(id);
+        cell.className = decisionClass(held);
+        cell.textContent = held ? "투입 보류 선택" : "투입 가능 선택";
+      }
+
+      function renderReport(selected, reasons, userMemo) {
+        const hold = (lot) => selected.includes(lot);
+        const correct = hold("M22") && hold("M23") && !hold("M21");
+        const missingRiskLots = ["M22", "M23"].filter((lot) => !hold(lot));
+        const overHeldM21 = hold("M21");
+
+        setDecisionCell("decisionM21", hold("M21"));
+        setDecisionCell("decisionM22", hold("M22"));
+        setDecisionCell("decisionM23", hold("M23"));
+
+        const hero = document.getElementById("reportHero");
+        const icon = document.getElementById("reportIcon");
+        const title = document.getElementById("reportTitle");
+        const summary = document.getElementById("reportSummary");
+        const aqlTrap = document.getElementById("aqlTrap");
+        const overholdTrap = document.getElementById("overholdTrap");
+
+        hero.classList.toggle("is-correct", correct);
+
+        if (correct) {
+          icon.textContent = "✓";
+          title.textContent = "정확한 분리 판단";
+          summary.textContent = "M22·M23의 변경 리스크는 격리하고, M21의 추적성 분리는 살렸습니다.";
+        } else if (overHeldM21 && missingRiskLots.length === 0) {
+          icon.textContent = "!";
+          title.textContent = "과잉 보류 판단";
+          summary.textContent = "위험 로트는 잡았지만, M21까지 묶어 불필요한 라인 정지 가능성을 만들었습니다.";
+        } else if (missingRiskLots.length > 0) {
+          icon.textContent = "!";
+          title.textContent = "위험 로트 격리가 불완전합니다";
+          summary.textContent = missingRiskLots.join("·") + "의 2호 금형 변경 리스크를 AQL 합격만으로 통과시키면 안 됩니다.";
+        } else {
+          icon.textContent = "!";
+          title.textContent = "판단 근거를 다시 대조하세요";
+          summary.textContent = "로트별 금형 이력과 추적성 분리 여부를 기준으로 조치를 나눠야 합니다.";
+        }
+
+        if (missingRiskLots.length > 0) {
+          aqlTrap.textContent = missingRiskLots.join("·") + "는 AQL 합격이어도 투입 보류 대상입니다. 표본 합격은 최근 불량 이력, 검사 예외, 2호 금형 수리, 셋업 승인 누락, CoA 의심을 없애지 못합니다.";
+        } else {
+          aqlTrap.textContent = "AQL 합격을 최종 면책으로 보지 않았습니다. 표본 결과와 별개로 최근 이력·변경점·CoA 대표성을 함께 대조한 판단입니다.";
+        }
+
+        if (overHeldM21) {
+          overholdTrap.textContent = "M21까지 보류한 것은 과잉 일반화입니다. M21은 정상 양산 1호 금형 생산분이며 별도 팔레트 추적성도 확보되어 M22·M23 위험군과 분리됩니다.";
+        } else {
+          overholdTrap.textContent = "M21을 보류에서 제외한 것은 적절합니다. 같은 협력사여도 1호 금형 이력과 물리적 팔레트 분리가 확인된 로트까지 막을 이유는 없습니다.";
+        }
+
+        const reasonText = reasons.length ? reasons.join(" · ") : "선택한 체크 근거 없음";
+        const memoText = userMemo.trim() || "메모 없음";
+        const existing = document.getElementById("decisionMemoCard");
+
+        if (existing) existing.remove();
+
+        const memoCard = document.createElement("article");
+        memoCard.className = "analysis-card";
+        memoCard.id = "decisionMemoCard";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "내가 제출한 근거";
+
+        const text = document.createElement("p");
+        text.textContent = "체크: " + reasonText + " / 메모: " + memoText;
+
+        memoCard.append(heading, text);
+        document.querySelector(".analysis-grid").append(memoCard);
+      }
+
+      submitDecision.addEventListener("click", () => {
+        const selected = lotInputs.filter((input) => input.checked).map((input) => input.value);
+        if (!selected.length) return;
+
+        const reasons = reasonInputs.filter((input) => input.checked).map((input) => input.value);
+        renderReport(selected, reasons, memo.value);
+        moveToStage(3);
+      });
+
+      document.querySelectorAll(".accordion-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          const item = button.closest(".accordion-item");
+          const willOpen = !item.classList.contains("is-open");
+
+          document.querySelectorAll(".accordion-item").forEach((other) => {
+            other.classList.remove("is-open");
+            other.querySelector(".accordion-button").setAttribute("aria-expanded", "false");
+          });
+
+          if (willOpen) {
+            item.classList.add("is-open");
+            button.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+
+      document.getElementById("restartCase").addEventListener("click", () => {
+        lotInputs.forEach((input) => {
+          input.checked = false;
+        });
+
+        reasonInputs.forEach((input) => {
+          input.checked = false;
+        });
+
+        memo.value = "";
+        memoCount.textContent = "0 / 240";
+        updateLotSelection();
+
+        document.querySelectorAll(".accordion-item").forEach((item) => {
+          item.classList.remove("is-open");
+          item.querySelector(".accordion-button").setAttribute("aria-expanded", "false");
+        });
+
+        moveToStage(1);
+      });
+
+      updateReviewGate();
+      updateLotSelection();
+    })();
+  </script></body>
+</html>
