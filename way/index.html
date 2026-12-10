@@ -291,6 +291,30 @@
   .f .coordnote{margin:8px 2px 0;font-size:17px;font-weight:700;color:var(--ink3);line-height:1.45;letter-spacing:-.01em;overflow-wrap:anywhere}
   .f .coordnote.ok{color:var(--green)}
   .f .coordnote.warn{color:var(--orange)}
+  .f .geo{
+    display:flex;align-items:center;justify-content:center;width:100%;min-height:64px;margin-top:14px;
+    padding:12px 14px;border-radius:16px;border:1.5px solid var(--blue);
+    background:rgba(0,122,255,.08);color:var(--blue);
+    font-size:20px;font-weight:800;letter-spacing:-.025em;line-height:1.3;
+    transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .14s,opacity .14s;
+  }
+  .f .geo:active{transform:scale(.98)}
+  .f .geo[disabled]{opacity:.65;border-style:dashed}
+  .f .geonote{margin:8px 2px 0;font-size:17px;font-weight:700;color:var(--ink3);line-height:1.45;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .f .geonote:empty{display:none}
+  .f .geonote.ok{color:var(--green)}
+  .f .geonote.warn{color:var(--orange)}
+  .f details.more{margin-top:12px;padding-top:4px;border-top:1px solid var(--line)}
+  .f details.more summary{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    min-height:58px;padding:10px 2px;cursor:pointer;list-style:none;
+    font-size:19px;font-weight:800;color:var(--ink2);letter-spacing:-.02em;
+  }
+  .f details.more summary::-webkit-details-marker{display:none}
+  .f details.more summary .chev{flex:none;font-size:18px;color:var(--ink3);transition:transform .16s}
+  .f details.more[open] summary .chev{transform:rotate(180deg)}
+  .f details.more summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:12px}
+  .f details.more > label:first-of-type{margin-top:4px}
   .apply{
     display:flex;align-items:center;justify-content:center;width:100%;min-height:80px;margin-top:18px;
     border-radius:20px;background:var(--blue);color:#fff;border:0;
@@ -458,8 +482,8 @@
 
     <h1 class="famh">가족용 · 장소 미리 등록</h1>
     <p class="famp">한 번 저장하면 <b>이 폰에 계속 남아요.</b> 새로 열어도 그대로 보여요.</p>
-    <p class="famp" style="margin-top:8px">지도에서 찾을 이름은 정확히 적어 주세요. 예: ○○병원, ○○시장 정문. <b>1번은 언제나 집으로 가는 버튼</b>이에요.</p>
-    <p class="famp" style="margin-top:8px">지도 앱에서 장소를 찾은 뒤 주소창의 숫자(예: 36.1194, 128.3442)나 <b>공유 링크</b>를 ‘좌표 또는 지도 링크’ 칸에 붙여넣으면, 어르신이 버튼 한 번에 길찾기로 들어가요.</p>
+    <p class="famp" style="margin-top:8px">장소마다 <b>세 칸만</b> 채우면 돼요. 나머지 설정은 <b>‘자세히 설정’</b>에 접어 두었어요. <b>1번은 언제나 집으로 가는 버튼</b>이에요.</p>
+    <p class="famp" style="margin-top:8px">지금 그 장소에 있으면 <b>📍 지금 여기 위치 넣기</b>만 한 번 누르세요. 바로 길찾기가 연결돼요.</p>
 
     <div id="familyForms" class="f"></div>
 
@@ -926,18 +950,23 @@
     var html = '';
     places.forEach(function(p, i){
       html += '<fieldset><legend><i>' + (i + 1) + '</i>' + (i === 0 ? '집으로 (항상 1번)' : '장소 ' + (i + 1)) + '</legend>'
-        + '<label>버튼에 보일 이름</label><input data-f="name" data-i="' + i + '" maxlength="' + MAXLEN + '" value="' + esc(p.name) + '">'
-        + '<label>지도에서 찾을 이름·주소</label><input data-f="search" data-i="' + i + '" maxlength="' + MAXLEN + '" value="' + esc(p.search) + '">'
-        + '<label for="coordin-' + i + '">좌표 또는 지도 링크 (바로 길찾기용, 선택)</label>'
-        + '<input id="coordin-' + i + '" data-f="coord" data-i="' + i + '" type="text" maxlength="' + MAXCOORD + '" autocomplete="off" spellcheck="false" placeholder="36.1194, 128.3442 또는 지도 링크 붙여넣기" value="' + esc(p.coord || coordText(p)) + '">'
-        + '<p class="coordnote" id="coordnote-' + i + '"></p>'
+        + '<label>버튼 이름</label><input data-f="name" data-i="' + i + '" maxlength="' + MAXLEN + '" placeholder="예: 큰병원" value="' + esc(p.name) + '">'
+        + '<label>지도에서 찾을 곳</label><input data-f="search" data-i="' + i + '" maxlength="' + MAXLEN + '" placeholder="예: 구미차병원" value="' + esc(p.search) + '">'
+        + '<label>어르신께 보일 메모</label><input data-f="memo" data-i="' + i + '" maxlength="' + MAXLEN + '" placeholder="예: 앞 정류장 12번 버스, 4정거장" value="' + esc(p.memo) + '">'
+        + '<button type="button" class="geo" data-geo="' + i + '">📍 지금 여기 위치 넣기</button>'
+        + '<p class="geonote" id="geonote-' + i + '"></p>'
+        + '<details class="more">'
+        + '<summary>자세히 설정 (바로 길찾기 · 시간) <span class="chev" aria-hidden="true">▾</span></summary>'
         + '<label>출발지 (보통 ‘집’, 집에서 바로 가면 ‘현재 위치’)</label><input data-f="from" data-i="' + i + '" maxlength="' + MAXLEN + '" value="' + esc(p.from) + '">'
-        + '<label>가족 메모 (큰 글씨로 보여요)</label><input data-f="memo" data-i="' + i + '" maxlength="' + MAXLEN + '" value="' + esc(p.memo) + '">'
         + '<label>버스 안내 (예: 12번 버스 · 4정거장)</label><input data-f="bus" data-i="' + i + '" maxlength="' + MAXLEN + '" value="' + esc(p.bus) + '">'
         + '<div class="pair">'
         + '<div><label>걸리는 시간 (분)</label><input data-f="minutes" data-i="' + i + '" type="number" inputmode="numeric" min="1" max="240" value="' + p.minutes + '"></div>'
         + '<div><label>정거장 수</label><input data-f="stops" data-i="' + i + '" type="number" inputmode="numeric" min="0" max="60" value="' + p.stops + '"></div>'
         + '</div>'
+        + '<label for="coordin-' + i + '">지도에서 복사한 숫자·링크 (선택)</label>'
+        + '<input id="coordin-' + i + '" data-f="coord" data-i="' + i + '" type="text" maxlength="' + MAXCOORD + '" autocomplete="off" spellcheck="false" placeholder="지도 앱에서 복사한 링크나 숫자" value="' + esc(p.coord || coordText(p)) + '">'
+        + '<p class="coordnote" id="coordnote-' + i + '"></p>'
+        + '</details>'
         + '</fieldset>';
     });
     $('familyForms').innerHTML = html;
@@ -946,6 +975,9 @@
       updateCoordNote(idx, inp.value);
       inp.addEventListener('input', function(){ updateCoordNote(idx, inp.value); });
       inp.addEventListener('change', function(){ updateCoordNote(idx, inp.value); });
+    });
+    places.forEach(function(p, i){
+      geoNote(i, hasCoord(p) ? 'ok' : '', hasCoord(p) ? '✅ 지금 위치가 연결됐어요' : '');
     });
     $('fPhone').value = familyPhone;
     $('saveNote').hidden = true;
@@ -991,6 +1023,60 @@
     speak(ok
       ? ('저장했어요.' + (linked ? ' ' + linked + '곳은 바로 길찾기로 열려요.' : ''))
       : '저장하지 못했어요. 이 브라우저에서는 저장이 안 돼요.');
+  }
+
+  /* ---------- 지금 여기 위치 넣기 (원터치) ---------- */
+  function geoNote(i, cls, text){
+    var el = $('geonote-' + i);
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'geonote' + (cls ? ' ' + cls : '');
+  }
+  function geoPlace(i, lat, lng){
+    if (!places[i]) return false;
+    if (!coordOk(lat, lng)) return false;
+    places[i].lat = round6(lat);
+    places[i].lng = round6(lng);
+    places[i].coord = coordText(places[i]);
+    var inp = document.querySelector('#familyForms input[data-f="coord"][data-i="' + i + '"]');
+    if (inp) inp.value = places[i].coord;
+    updateCoordNote(i, places[i].coord);
+    geoNote(i, 'ok', '✅ 지금 위치가 연결됐어요');
+    save();
+    try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {}
+    return true;
+  }
+  function startGeo(i){
+    var btn = document.querySelector('#familyForms [data-geo="' + i + '"]');
+    var restore = function(text){
+      if (!btn) return;
+      btn.disabled = false;
+      btn.textContent = text || '📍 지금 여기 위치 넣기';
+    };
+    if (!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== 'function'){
+      geoNote(i, 'warn', '⚠️ 이 브라우저에서는 위치를 못 찾아요. ‘자세히 설정’에 링크를 붙여넣어 주세요.');
+      return;
+    }
+    if (btn){ btn.disabled = true; btn.textContent = '📡 지금 위치 찾는 중…'; }
+    geoNote(i, '', '📡 지금 위치를 찾고 있어요…');
+    var fallback = '⚠️ 위치를 못 찾았어요. 잠시 뒤 다시 눌러 보세요.';
+    try {
+      navigator.geolocation.getCurrentPosition(function(pos){
+        restore();
+        if (!pos || !pos.coords || !geoPlace(i, pos.coords.latitude, pos.coords.longitude)){
+          geoNote(i, 'warn', fallback);
+        }
+      }, function(err){
+        restore();
+        var msg = fallback;
+        if (err && err.code === 1) msg = '⚠️ 위치 사용을 허락해 주세요. 안 되면 ‘자세히 설정’에 링크를 붙여넣어 주세요.';
+        else if (err && err.code === 3) msg = '⚠️ 위치를 찾는 데 오래 걸려요. 잠시 뒤 다시 눌러 보세요.';
+        geoNote(i, 'warn', msg);
+      }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
+    } catch (e) {
+      restore();
+      geoNote(i, 'warn', fallback);
+    }
   }
 
   var resetArmed = false;
@@ -1067,6 +1153,12 @@
 
   $('btnFamily').addEventListener('click', function(){ openFamily(false); });
   $('btnApply').addEventListener('click', applyFamily);
+
+  $('familyForms').addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('[data-geo]') : null;
+    if (!t || t.disabled) return;
+    startGeo(parseInt(t.getAttribute('data-geo'), 10));
+  });
 
   $('btnReset').addEventListener('click', function(){
     if (!resetArmed){
