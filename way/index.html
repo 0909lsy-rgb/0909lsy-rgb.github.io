@@ -667,9 +667,9 @@
     if (i === 0) t += '지금 있는 곳에서 ' + p.search + '까지 ';
     else t += fromLabel(p, i) + '에서 ' + p.search + '까지 ';
     var b = busText(p);
-    if (b) t += b + '. ';
+    if (b) t += b.replace(/·/g, ',') + '. ';
     if (p.minutes) t += '약 ' + p.minutes + '분 걸려요. ';
-    if (p.memo) t += p.memo;
+    if (p.memo) t += p.memo.replace(/·/g, ',');
     return t;
   }
 
