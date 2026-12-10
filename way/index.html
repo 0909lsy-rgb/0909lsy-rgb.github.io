@@ -304,6 +304,26 @@
   .f .geonote:empty{display:none}
   .f .geonote.ok{color:var(--green)}
   .f .geonote.warn{color:var(--orange)}
+  .f .georow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .f .geobtn{
+    display:flex;align-items:center;justify-content:center;min-height:62px;padding:10px 8px;
+    border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink2);
+    font-family:inherit;font-size:18px;font-weight:800;letter-spacing:-.025em;line-height:1.3;
+    text-align:center;text-decoration:none;overflow-wrap:anywhere;
+    transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .14s;
+  }
+  .f .geobtn:active{transform:scale(.98)}
+  .f .geobtn.map{border-color:var(--blue);background:rgba(0,122,255,.06);color:var(--blue)}
+  .f .geohelp{margin:10px 2px 0;font-size:16px;font-weight:700;color:var(--ink3);line-height:1.5;letter-spacing:-.01em}
+  .f .geohelp b{font-weight:800;color:var(--ink2)}
+  .f .minimap{display:flex;gap:10px;margin-top:10px}
+  .f .minimap .miniact{
+    flex:1;display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 6px;
+    border-radius:14px;border:1.5px dashed var(--line);background:transparent;color:var(--ink2);
+    font-family:inherit;font-size:16px;font-weight:800;letter-spacing:-.02em;text-decoration:none;
+    overflow-wrap:anywhere;
+  }
+  .f .coordhint{margin:8px 2px 0;font-size:16px;font-weight:700;color:var(--ink3);line-height:1.5;letter-spacing:-.01em}
   .f details.more{margin-top:12px;padding-top:4px;border-top:1px solid var(--line)}
   .f details.more summary{
     display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -484,6 +504,7 @@
     <p class="famp">한 번 저장하면 <b>이 폰에 계속 남아요.</b> 새로 열어도 그대로 보여요.</p>
     <p class="famp" style="margin-top:8px">장소마다 <b>세 칸만</b> 채우면 돼요. 나머지 설정은 <b>‘자세히 설정’</b>에 접어 두었어요. <b>1번은 언제나 집으로 가는 버튼</b>이에요.</p>
     <p class="famp" style="margin-top:8px">지금 그 장소에 있으면 <b>📍 지금 여기 위치 넣기</b>만 한 번 누르세요. 바로 길찾기가 연결돼요.</p>
+    <p class="famp" style="margin-top:8px">그 장소에 없으면 <b>🗺️ 지도에서 찾아 찍기</b>를 누르세요. 지도에서 건물을 <b>길게 누르면</b> 위도·경도 숫자(예: <b>36.1194, 128.3442</b>)가 나와요. 그 숫자를 복사해 <b>📋 복사한 숫자 붙여넣기</b>를 누르면 바로 길찾기가 연결돼요. (컴퓨터에서는 지도를 마우스 오른쪽 버튼으로 누르면 숫자가 나와요.)</p>
 
     <div id="familyForms" class="f"></div>
 
@@ -600,6 +621,7 @@
         p.minutes = num(src.minutes, p.minutes, 1, 240);
         p.stops = num(src.stops, p.stops, 0, 60);
         p.coord = clampCoord(src.coord);
+        p.coordFrom = (src.coordFrom === 'geo' || src.coordFrom === 'paste' || src.coordFrom === 'manual') ? src.coordFrom : '';
         var cc = p.coord ? parseCoord(p.coord) : null;
         if (!cc){
           var sLat = (typeof src.lat === 'string') ? parseFloat(src.lat) : src.lat;
@@ -791,7 +813,12 @@
     var at = /@\s*(-?[0-9]{1,3}(?:[.][0-9]+)?)\s*,\s*(-?[0-9]{1,3}(?:[.][0-9]+)?)/.exec(s);
     if (at) add(parseFloat(at[1]), parseFloat(at[2]));
 
-    scan(/(-?[0-9]{1,3}[.][0-9]+)\s*,\s*(-?[0-9]{1,3}[.][0-9]+)/g);
+    // 구글 지도 장소 주소의 !3d(위도)!4d(경도) 꼴
+    var d3 = /!3d\s*(-?[0-9]{1,3}(?:[.][0-9]+))!4d\s*(-?[0-9]{1,3}(?:[.][0-9]+))/.exec(s);
+    if (d3) add(parseFloat(d3[1]), parseFloat(d3[2]));
+
+    // /maps/place/36.1194,+128.3442 처럼 앞에 +가 붙는 꼴도 받는다
+    scan(/\+?(-?[0-9]{1,3}[.][0-9]+)\s*,\s*\+?(-?[0-9]{1,3}[.][0-9]+)/g);
     scan(/(-?[0-9]{1,3}[.][0-9]+)\s+(-?[0-9]{1,3}[.][0-9]+)/g);
     scan(/위도\s*(-?[0-9]{1,3}(?:[.][0-9]+)?)\s*[,/]?\s*경도\s*(-?[0-9]{1,3}(?:[.][0-9]+)?)/g);
     if (!cands.length) return null;
@@ -852,6 +879,8 @@
     var r = coordNote(raw);
     el.textContent = r.text;
     el.className = 'coordnote' + (r.cls ? ' ' + r.cls : '');
+    var h = $('coordhint-' + i);
+    if (h) h.hidden = !!parseCoord(raw || '');
   }
 
   /* ---------- 간략 지도 ---------- */
@@ -954,6 +983,11 @@
         + '<label>지도에서 찾을 곳</label><input data-f="search" data-i="' + i + '" maxlength="' + MAXLEN + '" placeholder="예: 구미차병원" value="' + esc(p.search) + '">'
         + '<label>어르신께 보일 메모</label><input data-f="memo" data-i="' + i + '" maxlength="' + MAXLEN + '" placeholder="예: 앞 정류장 12번 버스, 4정거장" value="' + esc(p.memo) + '">'
         + '<button type="button" class="geo" data-geo="' + i + '">📍 지금 여기 위치 넣기</button>'
+        + '<div class="georow">'
+        + '<a class="geobtn map" data-pick="' + i + '" target="_blank" rel="noopener" href="' + esc(mapSearchUrl(i)) + '">🗺️ 지도에서 찾아 찍기</a>'
+        + '<button type="button" class="geobtn" data-paste="' + i + '">📋 복사한 숫자 붙여넣기</button>'
+        + '</div>'
+        + '<p class="geohelp" id="geohelp-' + i + '"' + (hasCoord(p) ? ' hidden' : '') + '>지도에서 건물을 <b>길게 누르면</b> 나오는 숫자(예: 36.1194, 128.3442)를 복사해 오세요.</p>'
         + '<p class="geonote" id="geonote-' + i + '"></p>'
         + '<details class="more">'
         + '<summary>자세히 설정 (바로 길찾기 · 시간) <span class="chev" aria-hidden="true">▾</span></summary>'
@@ -966,6 +1000,11 @@
         + '<label for="coordin-' + i + '">지도에서 복사한 숫자·링크 (선택)</label>'
         + '<input id="coordin-' + i + '" data-f="coord" data-i="' + i + '" type="text" maxlength="' + MAXCOORD + '" autocomplete="off" spellcheck="false" placeholder="지도 앱에서 복사한 링크나 숫자" value="' + esc(p.coord || coordText(p)) + '">'
         + '<p class="coordnote" id="coordnote-' + i + '"></p>'
+        + '<div class="minimap">'
+        + '<a class="miniact" data-pick="' + i + '" target="_blank" rel="noopener" href="' + esc(mapSearchUrl(i)) + '">🗺️ 지도 열기</a>'
+        + '<button type="button" class="miniact" data-paste="' + i + '">📋 붙여넣기</button>'
+        + '</div>'
+        + '<p class="coordhint" id="coordhint-' + i + '">비어 있으면 위 <b>🗺️ 지도 열기</b>로 건물을 길게 눌러 숫자를 복사한 뒤 <b>📋 붙여넣기</b>를 누르세요.</p>'
         + '</details>'
         + '</fieldset>';
     });
@@ -975,9 +1014,17 @@
       updateCoordNote(idx, inp.value);
       inp.addEventListener('input', function(){ updateCoordNote(idx, inp.value); });
       inp.addEventListener('change', function(){ updateCoordNote(idx, inp.value); });
+      // 길게 눌러 직접 붙여넣은 경우에도 바로 연결·저장한다
+      inp.addEventListener('paste', function(){
+        setTimeout(function(){
+          var c = parseCoord(inp.value);
+          if (c) coordSet(parseInt(idx, 10), c.lat, c.lng, 'paste');
+          else updateCoordNote(idx, inp.value);
+        }, 60);
+      });
     });
     places.forEach(function(p, i){
-      geoNote(i, hasCoord(p) ? 'ok' : '', hasCoord(p) ? '✅ 지금 위치가 연결됐어요' : '');
+      geoNote(i, hasCoord(p) ? 'ok' : '', hasCoord(p) ? (p.coordFrom && p.coordFrom !== 'geo' ? '✅ 바로 길찾기 연결됨' : '✅ 지금 위치가 연결됐어요') : '');
     });
     $('fPhone').value = familyPhone;
     $('saveNote').hidden = true;
@@ -996,9 +1043,14 @@
       if (f === 'coord'){
         var raw = clampCoord(inp.value);
         var c = raw ? parseCoord(raw) : null;
-        places[i].coord = c ? coordText(c) : raw;
+        var was = coordText(places[i]);
+        var next = c ? coordText(c) : raw;
+        places[i].coord = next;
         places[i].lat = c ? c.lat : null;
         places[i].lng = c ? c.lng : null;
+        // 값이 그대로면 어떻게 넣었는지(geo/paste)를 유지한다
+        if (!c) places[i].coordFrom = '';
+        else if (next !== was) places[i].coordFrom = 'manual';
         return;
       }
       if (f === 'minutes'){ places[i].minutes = num(inp.value, places[i].minutes, 1, 240); return; }
@@ -1025,6 +1077,96 @@
       : '저장하지 못했어요. 이 브라우저에서는 저장이 안 돼요.');
   }
 
+  /* ---------- 지도에서 찾아 찍기 · 복사한 숫자 붙여넣기 ----------
+     실제 기기에서 확인한 사실(2026-12-10): 모바일 지도 앱의 ‘공유 → 링크 복사’는
+     maps.app.goo.gl · naver.me · kko.kakao.com 같은 짧은 주소이고, 그 안에는
+     위도·경도 숫자가 없다(짧은 주소를 풀려면 서버가 필요해 브라우저에서는 불가능).
+     그래서 지도에서 건물을 ‘길게 누르면’ 나오는 숫자를 복사해 오도록 안내한다. */
+  var SHORT_LINK = /(maps\.app\.goo\.gl|goo\.gl\/maps|naver\.me|kko\.kakao\.com)/i;
+
+  function pickQuery(i){
+    var s = document.querySelector('#familyForms input[data-f="search"][data-i="' + i + '"]');
+    var n = document.querySelector('#familyForms input[data-f="name"][data-i="' + i + '"]');
+    var v = (s && s.value ? s.value.trim() : '') || (n && n.value ? n.value.trim() : '');
+    if (!v && places[i]) v = places[i].search || places[i].name || '';
+    return v;
+  }
+  function mapSearchUrl(i){
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(pickQuery(i));
+  }
+  function syncMapLinks(i){
+    var url = mapSearchUrl(i);
+    Array.prototype.forEach.call(document.querySelectorAll('#familyForms [data-pick="' + i + '"]'), function(a){
+      a.setAttribute('href', url);
+    });
+  }
+  function coordInputOf(i){
+    return document.querySelector('#familyForms input[data-f="coord"][data-i="' + i + '"]');
+  }
+  function setGeoHelp(i){
+    var el = $('geohelp-' + i);
+    if (el) el.hidden = hasCoord(places[i]);
+  }
+  function coordSet(i, lat, lng, from, msg){
+    if (!places[i] || !coordOk(lat, lng)) return false;
+    places[i].lat = round6(lat);
+    places[i].lng = round6(lng);
+    places[i].coord = coordText(places[i]);
+    places[i].coordFrom = from || '';
+    var inp = coordInputOf(i);
+    if (inp) inp.value = places[i].coord;
+    updateCoordNote(i, places[i].coord);
+    setGeoHelp(i);
+    geoNote(i, 'ok', msg || ('✅ 바로 길찾기 연결됨 (' + places[i].coord + ')'));
+    save();
+    try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {}
+    return true;
+  }
+  function openCoordManual(i, msg){
+    var fs = document.querySelectorAll('#familyForms fieldset')[i];
+    if (fs){
+      var d = fs.querySelector('details');
+      if (d) d.open = true;
+    }
+    var inp = coordInputOf(i);
+    if (inp){
+      try { inp.focus(); } catch (e) {}
+      try { inp.scrollIntoView({block: 'center'}); } catch (e) {}
+    }
+    geoNote(i, 'warn', msg);
+  }
+  function usePastedText(i, text){
+    var raw = String(text == null ? '' : text).trim();
+    if (!raw){
+      openCoordManual(i, '⚠️ 복사된 내용이 비어 있어요. 지도에서 숫자를 복사한 뒤 다시 눌러 주세요.');
+      return false;
+    }
+    var c = parseCoord(raw);
+    if (c) return coordSet(i, c.lat, c.lng, 'paste');
+    if (SHORT_LINK.test(raw)){
+      openCoordManual(i, '⚠️ 짧은 공유 링크에는 위치 숫자가 없어요! 지도에서 건물을 길게 누르면 나오는 숫자(예: 36.1194, 128.3442)를 복사해 주세요.');
+      return false;
+    }
+    if (/https?:\/\//i.test(raw)){
+      openCoordManual(i, '⚠️ 이 지도 링크에는 좌표 숫자가 없어요. 지도에서 건물을 길게 누르면 나오는 숫자(예: 36.1194, 128.3442)를 복사해 주세요.');
+      return false;
+    }
+    openCoordManual(i, '⚠️ 복사한 내용에서 좌표 숫자를 못 찾았어요. 지도에서 건물을 길게 누르면 나오는 숫자(예: 36.1194, 128.3442)를 복사해 주세요.');
+    return false;
+  }
+  function pasteHere(i){
+    var manual = '📋 자동으로 읽지 못했어요. 열린 칸을 길게 눌러 ‘붙여넣기’를 눌러 주세요.';
+    if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function'){
+      openCoordManual(i, '📋 이 브라우저는 자동 붙여넣기가 안 돼요. 열린 칸을 길게 눌러 ‘붙여넣기’를 눌러 주세요.');
+      return;
+    }
+    geoNote(i, '', '📋 복사한 숫자를 확인하고 있어요…');
+    var p;
+    try { p = navigator.clipboard.readText(); } catch (e) { openCoordManual(i, manual); return; }
+    if (!p || typeof p.then !== 'function'){ openCoordManual(i, manual); return; }
+    p.then(function(text){ usePastedText(i, text); }, function(){ openCoordManual(i, manual); });
+  }
+
   /* ---------- 지금 여기 위치 넣기 (원터치) ---------- */
   function geoNote(i, cls, text){
     var el = $('geonote-' + i);
@@ -1033,18 +1175,7 @@
     el.className = 'geonote' + (cls ? ' ' + cls : '');
   }
   function geoPlace(i, lat, lng){
-    if (!places[i]) return false;
-    if (!coordOk(lat, lng)) return false;
-    places[i].lat = round6(lat);
-    places[i].lng = round6(lng);
-    places[i].coord = coordText(places[i]);
-    var inp = document.querySelector('#familyForms input[data-f="coord"][data-i="' + i + '"]');
-    if (inp) inp.value = places[i].coord;
-    updateCoordNote(i, places[i].coord);
-    geoNote(i, 'ok', '✅ 지금 위치가 연결됐어요');
-    save();
-    try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {}
-    return true;
+    return coordSet(i, lat, lng, 'geo', '✅ 지금 위치가 연결됐어요');
   }
   function startGeo(i){
     var btn = document.querySelector('#familyForms [data-geo="' + i + '"]');
@@ -1155,9 +1286,28 @@
   $('btnApply').addEventListener('click', applyFamily);
 
   $('familyForms').addEventListener('click', function(e){
-    var t = e.target && e.target.closest ? e.target.closest('[data-geo]') : null;
-    if (!t || t.disabled) return;
-    startGeo(parseInt(t.getAttribute('data-geo'), 10));
+    var el = e.target && e.target.closest ? e.target : null;
+    if (!el) return;
+    var paste = el.closest('[data-paste]');
+    if (paste){ e.preventDefault(); pasteHere(parseInt(paste.getAttribute('data-paste'), 10)); return; }
+    var pick = el.closest('[data-pick]');
+    if (pick){
+      geoNote(parseInt(pick.getAttribute('data-pick'), 10), '',
+        '🗺️ 지도에서 건물을 길게 누르면 숫자가 나와요. 그 숫자를 복사한 뒤 📋 붙여넣기를 누르세요.');
+      return;   // 지도는 새 탭으로 그대로 연다
+    }
+    var g = el.closest('[data-geo]');
+    if (!g || g.disabled) return;
+    startGeo(parseInt(g.getAttribute('data-geo'), 10));
+  });
+
+  // 지도에서 찾을 곳·버튼 이름을 고치면 ‘지도에서 찾아 찍기’ 링크도 바로 따라간다
+  $('familyForms').addEventListener('input', function(e){
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var f = t.getAttribute('data-f');
+    var i = t.getAttribute('data-i');
+    if ((f === 'search' || f === 'name') && i !== null) syncMapLinks(parseInt(i, 10));
   });
 
   $('btnReset').addEventListener('click', function(){
