@@ -288,6 +288,9 @@
   }
   .f input:focus{outline:3px solid rgba(0,122,255,.35);outline-offset:1px;border-color:var(--blue);background:var(--card)}
   .f .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .f .coordnote{margin:8px 2px 0;font-size:17px;font-weight:700;color:var(--ink3);line-height:1.45;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .f .coordnote.ok{color:var(--green)}
+  .f .coordnote.warn{color:var(--orange)}
   .apply{
     display:flex;align-items:center;justify-content:center;width:100%;min-height:80px;margin-top:18px;
     border-radius:20px;background:var(--blue);color:#fff;border:0;
@@ -433,13 +436,13 @@
 
     <a class="mapbtn naver" id="linkNaver" href="#" target="_blank" rel="noopener">
       <span class="badge" aria-hidden="true">N</span>
-      <span class="lbl"><b>네이버지도로 길찾기</b><span>지도가 열리면 장소를 누르세요</span></span>
+      <span class="lbl"><b>네이버지도로 길찾기</b><span id="subNaver">지도가 열리면 장소를 누르세요</span></span>
     </a>
     <a class="mapbtn kakao" id="linkKakao" href="#" target="_blank" rel="noopener">
       <span class="badge" aria-hidden="true">K</span>
-      <span class="lbl"><b>카카오맵으로 길찾기</b><span>지도가 열리면 장소를 누르세요</span></span>
+      <span class="lbl"><b>카카오맵으로 길찾기</b><span id="subKakao">지도가 열리면 장소를 누르세요</span></span>
     </a>
-    <p class="mapnote">지도 앱에서 장소를 누르고 <b>‘길찾기’</b>를 한 번 더 누르면 돼요.</p>
+    <p class="mapnote" id="mapNote">지도 앱에서 장소를 누르고 <b>‘길찾기’</b>를 한 번 더 누르면 돼요.</p>
 
     <button class="action ghost" id="btnShow" type="button">주변 사람에게 보여주기</button>
 
@@ -456,6 +459,7 @@
     <h1 class="famh">가족용 · 장소 미리 등록</h1>
     <p class="famp">한 번 저장하면 <b>이 폰에 계속 남아요.</b> 새로 열어도 그대로 보여요.</p>
     <p class="famp" style="margin-top:8px">지도에서 찾을 이름은 정확히 적어 주세요. 예: ○○병원, ○○시장 정문. <b>1번은 언제나 집으로 가는 버튼</b>이에요.</p>
+    <p class="famp" style="margin-top:8px">지도 앱에서 장소를 찾은 뒤 주소창의 숫자(예: 36.1194, 128.3442)나 <b>공유 링크</b>를 ‘좌표 또는 지도 링크’ 칸에 붙여넣으면, 어르신이 버튼 한 번에 길찾기로 들어가요.</p>
 
     <div id="familyForms" class="f"></div>
 
@@ -511,12 +515,12 @@
 
   function defaults(){
     return [
-      {name:'집으로 가기', search:'우리 집', from:'현재 위치', memo:'1번만 누르면 집으로 가는 길이에요.', bus:'', minutes:20, stops:6},
-      {name:'큰병원', search:'예시 큰병원', from:'집', memo:'앞 정류장에서 12번 버스, 4정거장 가서 내리세요.', bus:'12번 버스 · 4정거장', minutes:15, stops:4},
-      {name:'시장', search:'예시 시장', from:'집', memo:'앞 정류장에서 7번 버스, 3정거장. 시장 정문에서 내리세요.', bus:'7번 버스 · 3정거장', minutes:10, stops:3},
-      {name:'경로당', search:'예시 경로당', from:'집', memo:'걸어서 5분. 골목 끝 파란 대문이 경로당이에요.', bus:'걸어서 5분', minutes:5, stops:0},
-      {name:'약국', search:'예시 약국', from:'집', memo:'큰길 건너편 약국. 신호등 초록불에 천천히 건너세요.', bus:'걸어서 7분', minutes:7, stops:0},
-      {name:'복지관', search:'예시 복지관', from:'집', memo:'앞 정류장에서 21번 버스, 5정거장 가서 내리세요.', bus:'21번 버스 · 5정거장', minutes:18, stops:5}
+      {name:'집으로 가기', search:'우리 집', from:'현재 위치', memo:'1번만 누르면 집으로 가는 길이에요.', bus:'', minutes:20, stops:6, lat:null, lng:null, coord:''},
+      {name:'큰병원', search:'예시 큰병원', from:'집', memo:'앞 정류장에서 12번 버스, 4정거장 가서 내리세요.', bus:'12번 버스 · 4정거장', minutes:15, stops:4, lat:null, lng:null, coord:''},
+      {name:'시장', search:'예시 시장', from:'집', memo:'앞 정류장에서 7번 버스, 3정거장. 시장 정문에서 내리세요.', bus:'7번 버스 · 3정거장', minutes:10, stops:3, lat:null, lng:null, coord:''},
+      {name:'경로당', search:'예시 경로당', from:'집', memo:'걸어서 5분. 골목 끝 파란 대문이 경로당이에요.', bus:'걸어서 5분', minutes:5, stops:0, lat:null, lng:null, coord:''},
+      {name:'약국', search:'예시 약국', from:'집', memo:'큰길 건너편 약국. 신호등 초록불에 천천히 건너세요.', bus:'걸어서 7분', minutes:7, stops:0, lat:null, lng:null, coord:''},
+      {name:'복지관', search:'예시 복지관', from:'집', memo:'앞 정류장에서 21번 버스, 5정거장 가서 내리세요.', bus:'21번 버스 · 5정거장', minutes:18, stops:5, lat:null, lng:null, coord:''}
     ];
   }
 
@@ -571,6 +575,14 @@
         p.bus = clampText(src.bus);
         p.minutes = num(src.minutes, p.minutes, 1, 240);
         p.stops = num(src.stops, p.stops, 0, 60);
+        p.coord = clampCoord(src.coord);
+        var cc = p.coord ? parseCoord(p.coord) : null;
+        if (!cc){
+          var sLat = (typeof src.lat === 'string') ? parseFloat(src.lat) : src.lat;
+          var sLng = (typeof src.lng === 'string') ? parseFloat(src.lng) : src.lng;
+          if (coordOk(sLat, sLng)) cc = {lat: sLat, lng: sLng};
+        }
+        if (cc && coordOk(cc.lat, cc.lng)){ p.lat = round6(cc.lat); p.lng = round6(cc.lng); }
       }
       places = base;
       savedByFamily = true;
@@ -707,16 +719,115 @@
     if (viewNow !== 'home') show('home');
   });
 
+  /* ---------- 좌표 알아보기 ---------- */
+  var MAXCOORD = 500;
+  var UA = navigator.userAgent || '';
+  var isMobile = /Android|iPhone|iPad|iPod/i.test(UA) || (/Macintosh/i.test(UA) && (navigator.maxTouchPoints || 0) > 1);
+
+  function isNum(n){ return typeof n === 'number' && isFinite(n); }
+  function round6(n){ return Math.round(n * 1e6) / 1e6; }
+  function coordOk(lat, lng){
+    return isNum(lat) && isNum(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180
+      && !(lat === 0 && lng === 0);
+  }
+  function isKorea(lat, lng){ return lat >= 33 && lat <= 43 && lng >= 124 && lng <= 132; }
+  function fmtNum(n){ return String(round6(n)); }
+  function hasCoord(p){ return !!p && coordOk(p.lat, p.lng); }
+  function coordText(p){ return hasCoord(p) ? fmtNum(p.lat) + ', ' + fmtNum(p.lng) : ''; }
+  function clampCoord(v){ return (typeof v === 'string') ? v.slice(0, MAXCOORD).trim() : ''; }
+
+  /* 가족이 붙여넣는 여러 모양에서 위도·경도를 찾아낸다.
+     - 36.1194, 128.3442 · 36.1194 128.3442
+     - map.kakao.com/link/map/이름,37.3952,127.1104 (link/to, link/by도 같은 꼴)
+     - .../@37.3952,127.1104,17z
+     - dlat=37.3952&dlng=127.1104 · lat=..&lng=..
+     - 위도 36.1194 경도 128.3442 */
+  function parseCoord(text){
+    var s = String(text == null ? '' : text).trim();
+    if (!s) return null;
+    if (s.indexOf('%') !== -1){ try { s = decodeURIComponent(s); } catch (e) {} }
+
+    var cands = [];
+    function add(lat, lng){ if (coordOk(lat, lng)) cands.push({lat: round6(lat), lng: round6(lng)}); }
+    function scan(re){
+      var m;
+      while ((m = re.exec(s))) add(parseFloat(m[1]), parseFloat(m[2]));
+    }
+    function q(name){
+      var m = new RegExp('(^|[?&#])' + name + '=(-?[0-9]{1,3}(?:[.][0-9]+)?)').exec(s);
+      if (m) return parseFloat(m[2]);
+      return null;
+    }
+
+    var dlat = q('dlat'), dlng = q('dlng');
+    if (dlat !== null && dlng !== null) add(dlat, dlng);
+    var qlat = q('lat'), qlng = q('lng');
+    if (qlat !== null && qlng !== null) add(qlat, qlng);
+
+    var at = /@\s*(-?[0-9]{1,3}(?:[.][0-9]+)?)\s*,\s*(-?[0-9]{1,3}(?:[.][0-9]+)?)/.exec(s);
+    if (at) add(parseFloat(at[1]), parseFloat(at[2]));
+
+    scan(/(-?[0-9]{1,3}[.][0-9]+)\s*,\s*(-?[0-9]{1,3}[.][0-9]+)/g);
+    scan(/(-?[0-9]{1,3}[.][0-9]+)\s+(-?[0-9]{1,3}[.][0-9]+)/g);
+    scan(/위도\s*(-?[0-9]{1,3}(?:[.][0-9]+)?)\s*[,/]?\s*경도\s*(-?[0-9]{1,3}(?:[.][0-9]+)?)/g);
+    if (!cands.length) return null;
+    for (var i = 0; i < cands.length; i++){
+      if (isKorea(cands[i].lat, cands[i].lng)) return cands[i];
+    }
+    return cands[0];
+  }
+
   /* ---------- 지도 링크 ----------
-     이름만으로는 지도에서 경로를 만들 수 없어서(출발·도착 좌표가 필요),
-     실제로 열리는 '장소 검색'으로 보낸다. 지도에서 장소를 고르면 길찾기는 한 번 더. */
-  function naverUrl(p){
+     좌표가 있으면 도착지(출발지까지 있으면 출발·도착)가 채워진 길찾기로 바로 보내고,
+     좌표가 없으면 예전처럼 실제로 열리는 '장소 검색'으로 보낸다. */
+  function isFromHome(p){
+    var f = (p && p.from ? p.from : '집').trim();
+    return f === '집';
+  }
+  function homePlace(){ return places[0]; }
+
+  function naverSearchUrl(p){
     var q = p.search || p.name;
     return 'https://map.naver.com/?query=' + encodeURIComponent(q) + '&menu=location';
   }
+  function kname(name){
+    // 카카오 링크는 '이름,위도,경도'를 쉼표로 나누므로 이름 속 쉼표는 띄어 쓴다
+    return encodeURIComponent(String(name == null ? '' : name).replace(/,/g, ' '));
+  }
   function kakaoUrl(p){
-    var q = p.search || p.name;
-    return 'https://map.kakao.com/link/search/' + encodeURIComponent(q);
+    var h = homePlace();
+    if (hasCoord(p)){
+      if (p !== h && isFromHome(p) && hasCoord(h)){
+        return 'https://map.kakao.com/link/by/traffic/'
+          + kname(h.name) + ',' + fmtNum(h.lat) + ',' + fmtNum(h.lng)
+          + '/' + kname(p.name) + ',' + fmtNum(p.lat) + ',' + fmtNum(p.lng);
+      }
+      return 'https://map.kakao.com/link/to/'
+        + kname(p.name) + ',' + fmtNum(p.lat) + ',' + fmtNum(p.lng);
+    }
+    return 'https://map.kakao.com/link/search/' + encodeURIComponent(p.search || p.name);
+  }
+  function naverAppUrl(p){
+    var h = homePlace();
+    var u = 'nmap://route/public?dlat=' + fmtNum(p.lat) + '&dlng=' + fmtNum(p.lng)
+      + '&dname=' + encodeURIComponent(p.name);
+    if (p !== h && isFromHome(p) && hasCoord(h)){
+      u += '&slat=' + fmtNum(h.lat) + '&slng=' + fmtNum(h.lng) + '&sname=' + encodeURIComponent(h.name);
+    }
+    return u + '&appname=0909lsy-rgb.github.io';
+  }
+  function coordNote(raw){
+    var c = raw ? parseCoord(raw) : null;
+    if (c) return {cls: 'ok', text: '✅ 바로 길찾기 연결됨 (' + fmtNum(c.lat) + ', ' + fmtNum(c.lng) + ')'};
+    if (!raw) return {cls: '', text: '좌표가 없으면 지도 검색으로 열려요'};
+    return {cls: 'warn', text: '⚠️ 좌표를 못 찾았어요 — 지도 검색으로 열려요'};
+  }
+  function updateCoordNote(i, raw){
+    var el = $('coordnote-' + i);
+    if (!el) return;
+    var r = coordNote(raw);
+    el.textContent = r.text;
+    el.className = 'coordnote' + (r.cls ? ' ' + r.cls : '');
   }
 
   /* ---------- 간략 지도 ---------- */
@@ -770,8 +881,14 @@
       $('dMemoBox').hidden = true;
     }
 
-    $('linkNaver').href = naverUrl(p);
+    $('linkNaver').href = naverSearchUrl(p);
     $('linkKakao').href = kakaoUrl(p);
+    var direct = hasCoord(p);
+    $('subKakao').textContent = direct ? '바로 길찾기 화면이 열려요' : '지도가 열리면 장소를 누르세요';
+    $('subNaver').textContent = (isMobile && direct) ? '네이버지도 앱으로 대중교통 바로 열기' : '지도가 열리면 장소를 누르세요';
+    $('mapNote').innerHTML = direct
+      ? '큰 버튼을 누르면 <b>길찾기 화면이 바로 열려요.</b><br>지도 앱이 없으면 장소 검색으로 열려요.'
+      : '지도 앱에서 장소를 누르고 <b>‘길찾기’</b>를 한 번 더 누르면 돼요.';
 
     drawRoute(p);
     show('detail');
@@ -811,6 +928,9 @@
       html += '<fieldset><legend><i>' + (i + 1) + '</i>' + (i === 0 ? '집으로 (항상 1번)' : '장소 ' + (i + 1)) + '</legend>'
         + '<label>버튼에 보일 이름</label><input data-f="name" data-i="' + i + '" maxlength="' + MAXLEN + '" value="' + esc(p.name) + '">'
         + '<label>지도에서 찾을 이름·주소</label><input data-f="search" data-i="' + i + '" maxlength="' + MAXLEN + '" value="' + esc(p.search) + '">'
+        + '<label for="coordin-' + i + '">좌표 또는 지도 링크 (바로 길찾기용, 선택)</label>'
+        + '<input id="coordin-' + i + '" data-f="coord" data-i="' + i + '" type="text" maxlength="' + MAXCOORD + '" autocomplete="off" spellcheck="false" placeholder="36.1194, 128.3442 또는 지도 링크 붙여넣기" value="' + esc(p.coord || coordText(p)) + '">'
+        + '<p class="coordnote" id="coordnote-' + i + '"></p>'
         + '<label>출발지 (보통 ‘집’, 집에서 바로 가면 ‘현재 위치’)</label><input data-f="from" data-i="' + i + '" maxlength="' + MAXLEN + '" value="' + esc(p.from) + '">'
         + '<label>가족 메모 (큰 글씨로 보여요)</label><input data-f="memo" data-i="' + i + '" maxlength="' + MAXLEN + '" value="' + esc(p.memo) + '">'
         + '<label>버스 안내 (예: 12번 버스 · 4정거장)</label><input data-f="bus" data-i="' + i + '" maxlength="' + MAXLEN + '" value="' + esc(p.bus) + '">'
@@ -821,6 +941,12 @@
         + '</fieldset>';
     });
     $('familyForms').innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll('#familyForms input[data-f="coord"]'), function(inp){
+      var idx = inp.getAttribute('data-i');
+      updateCoordNote(idx, inp.value);
+      inp.addEventListener('input', function(){ updateCoordNote(idx, inp.value); });
+      inp.addEventListener('change', function(){ updateCoordNote(idx, inp.value); });
+    });
     $('fPhone').value = familyPhone;
     $('saveNote').hidden = true;
     disarmReset();
@@ -835,6 +961,14 @@
       var i = parseInt(inp.getAttribute('data-i'), 10);
       var f = inp.getAttribute('data-f');
       if (!places[i]) return;
+      if (f === 'coord'){
+        var raw = clampCoord(inp.value);
+        var c = raw ? parseCoord(raw) : null;
+        places[i].coord = c ? coordText(c) : raw;
+        places[i].lat = c ? c.lat : null;
+        places[i].lng = c ? c.lng : null;
+        return;
+      }
       if (f === 'minutes'){ places[i].minutes = num(inp.value, places[i].minutes, 1, 240); return; }
       if (f === 'stops'){ places[i].stops = num(inp.value, places[i].stops, 0, 60); return; }
       var v = clampText(inp.value);
@@ -846,13 +980,17 @@
     familyPhone = clampText($('fPhone').value);
     savedByFamily = true;
     var ok = save();
+    var linked = 0;
+    places.forEach(function(p){ if (hasCoord(p)) linked++; });
     renderHome();
     $('saveNote').hidden = false;
     $('saveNote').textContent = ok
-      ? '저장했어요. 이 폰에 남았어요.'
+      ? '저장했어요. 이 폰에 남았어요.' + (linked ? ' (' + linked + '곳은 바로 길찾기로 열려요)' : '')
       : '이 브라우저에서는 저장이 안 돼요. 화면을 닫으면 사라져요.';
     show('home');
-    speak(ok ? '저장했어요.' : '저장하지 못했어요. 이 브라우저에서는 저장이 안 돼요.');
+    speak(ok
+      ? ('저장했어요.' + (linked ? ' ' + linked + '곳은 바로 길찾기로 열려요.' : ''))
+      : '저장하지 못했어요. 이 브라우저에서는 저장이 안 돼요.');
   }
 
   var resetArmed = false;
@@ -961,6 +1099,28 @@
     if (!t) return;
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (err) {}
   }, {passive: true});
+
+  // 네이버지도: 폰에서는 앱 대중교통 길찾기를 먼저 시도하고, 앱이 안 열리면(1.2초 뒤에도 화면이 보이면) 장소 검색으로 넘어간다.
+  var naverTimer = 0;
+  $('linkNaver').addEventListener('click', function(e){
+    var p = places[current];
+    if (!isMobile || !hasCoord(p)) return;
+    e.preventDefault();
+    if (naverTimer){ clearTimeout(naverTimer); naverTimer = 0; }
+    try {
+      window.location.href = naverAppUrl(p);
+    } catch (err) {
+      window.location.href = naverSearchUrl(p);
+      return;
+    }
+    naverTimer = setTimeout(function(){
+      naverTimer = 0;
+      if (document.visibilityState === 'visible') window.location.href = naverSearchUrl(places[current]);
+    }, 1200);
+  });
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'hidden' && naverTimer){ clearTimeout(naverTimer); naverTimer = 0; }
+  });
 
   /* ---------- 시작 ---------- */
   load();
