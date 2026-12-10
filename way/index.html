@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F2F2F7">
+<title>어르신 큰 버튼 지도 · 집·병원·시장 가는 길 한 번에</title>
+<meta name="description" content="1번부터 6번까지 큰 버튼만 누르면 집·병원·시장 가는 길을 큰 글씨로 보여 주고, 네이버지도·카카오맵 길찾기로 이어 주는 어르신용 화면. 가족이 장소를 미리 저장해 두면 이 폰에 그대로 남습니다.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23007AFF'/%3E%3Cpath d='M32 13c-8.8 0-16 7-16 15.7C16 40 32 52 32 52s16-12 16-23.3C48 20 40.8 13 32 13z' fill='%23FFFFFF'/%3E%3Ccircle cx='32' cy='29' r='6' fill='%23007AFF'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23007AFF'/%3E%3Cpath d='M32 13c-8.8 0-16 7-16 15.7C16 40 32 52 32 52s16-12 16-23.3C48 20 40.8 13 32 13z' fill='%23FFFFFF'/%3E%3Ccircle cx='32' cy='29' r='6' fill='%23007AFF'/%3E%3C/svg%3E">
+<meta name="application-name" content="큰 버튼 지도">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="큰 버튼 지도">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KindHour Studio">
+<meta property="og:title" content="어르신 큰 버튼 지도">
+<meta property="og:description" content="1~6번 큰 버튼으로 집·병원·시장 가는 길을 큰 글씨로. 가족이 장소를 미리 저장해 두는 어르신용 화면.">
+<meta property="og:url" content="https://0909lsy-rgb.github.io/way/">
+<meta name="twitter:card" content="summary">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+  :root{
+    color-scheme:light dark;
+    --bg:#F2F2F7;
+    --card:#FFFFFF;
+    --ink:#0B0B0F;
+    --ink2:#3C3C43;
+    --ink3:#6C6C70;
+    --line:rgba(60,60,67,.12);
+    --line-soft:rgba(60,60,67,.07);
+    --shadow:0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.05);
+    --blue:#007AFF;
+    --green:#248A3D;
+    --red:#D70015;
+    --orange:#A75B00;
+    --indigo:#4B3FCB;
+    --teal:#00736D;
+    --memo-bg:#FFF8E5;
+    --memo-line:#F3D16A;
+    --memo-ink:#6B4700;
+    --memo-sub:#8A5F00;
+    --map-bg:#EDF1EA;
+    --map-road:#FFFFFF;
+    --map-block:#DCE7D6;
+    --map-line:#0A6CD8;
+    --naver-bg:#F0FBF4; --naver-line:#B7E7C9; --naver-ink:#0B5B2E; --naver-badge:#03C75A; --naver-badge-ink:#0B2B18;
+    --kakao-bg:#FFFBEB; --kakao-line:#F2DE8C; --kakao-ink:#5A4400; --kakao-badge:#FEE500; --kakao-badge-ink:#3C1E1E;
+    --home-bg:#FFF6F6; --home-line:#F6C9C6;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#000000;
+      --card:#1C1C1E;
+      --ink:#FFFFFF;
+      --ink2:#E5E5EA;
+      --ink3:#AEAEB2;
+      --line:rgba(255,255,255,.14);
+      --line-soft:rgba(255,255,255,.08);
+      --shadow:none;
+      --blue:#0A84FF;
+      --green:#30D158;
+      --red:#FF453A;
+      --orange:#FF9F0A;
+      --indigo:#7D7AFF;
+      --teal:#40C8E0;
+      --memo-bg:#3A2A0A;
+      --memo-line:#7A5A10;
+      --memo-ink:#FFE08A;
+      --memo-sub:#FFD60A;
+      --map-bg:#141A14;
+      --map-road:#2C3038;
+      --map-block:#1E2A1C;
+      --map-line:#3D9BFF;
+      --naver-bg:#0E2A1B; --naver-line:#1E4A31; --naver-ink:#BDF0CE; --naver-badge:#03C75A; --naver-badge-ink:#0B2B18;
+      --kakao-bg:#2A2408; --kakao-line:#4A3F10; --kakao-ink:#FFE28A; --kakao-badge:#FEE500; --kakao-badge-ink:#3C1E1E;
+      --home-bg:#2A1416; --home-line:#5C2A2E;
+    }
+  }
+
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Helvetica Neue","Malgun Gothic","맑은 고딕",system-ui,"Segoe UI",Roboto,sans-serif;
+    font-size:18px;
+    line-height:1.5;
+    letter-spacing:-.022em;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+    min-height:100vh;
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom),0px);
+  }
+  button,a.btn{font:inherit;color:inherit;letter-spacing:inherit;border:0;background:none;cursor:pointer;text-decoration:none}
+  h1,h2,p{margin:0;padding:0}
+  .wrap{max-width:620px;margin:0 auto;padding:14px 16px 44px}
+
+  /* ---------- 공통 카드 ---------- */
+  .card{
+    background:var(--card);border:1px solid var(--line-soft);border-radius:22px;
+    box-shadow:var(--shadow);padding:18px;
+  }
+  .card + .card{margin-top:12px}
+  .sect{
+    margin:22px 6px 10px;font-size:20px;font-weight:800;letter-spacing:-.035em;color:var(--ink);
+  }
+  .sect small{display:block;margin-top:3px;font-size:17px;font-weight:600;color:var(--ink3);letter-spacing:-.01em}
+
+  /* ---------- 상단: 시계 · 날짜 · 챙길 것 ---------- */
+  .clock{font-size:clamp(48px,12.5vw,64px);font-weight:800;letter-spacing:-.045em;line-height:1.02;font-variant-numeric:tabular-nums}
+  .date{margin-top:6px;font-size:21px;font-weight:700;color:var(--ink2);letter-spacing:-.02em}
+  .divider{height:1px;background:var(--line);margin:16px 0 14px}
+  .prep{font-size:20px;font-weight:700;color:var(--ink2);letter-spacing:-.02em}
+  .prep b{display:block;margin-top:5px;font-size:clamp(25px,7vw,29px);font-weight:800;color:var(--ink);letter-spacing:-.04em}
+  .weather{margin-top:14px;font-size:19px;font-weight:600;color:var(--ink2);line-height:1.5;letter-spacing:-.015em}
+  .weather b{color:var(--ink);font-weight:800}
+
+  /* ---------- 소리 ---------- */
+  .soundrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .sq{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-height:74px;padding:12px 10px;border-radius:18px;
+    background:var(--card);border:1px solid var(--line);color:var(--ink);
+    font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1.25;
+    box-shadow:var(--shadow);
+    transition:transform .12s cubic-bezier(.34,1.56,.64,1);
+  }
+  .sq:active{transform:scale(.97)}
+  .sq .sub{font-size:16px;font-weight:700;color:var(--ink3);letter-spacing:-.01em}
+  .sq.on{background:var(--blue);border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(0,122,255,.24)}
+  .sq.on .sub{color:rgba(255,255,255,.85)}
+
+  /* ---------- 장소 버튼 1~6 ---------- */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .place{
+    position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;
+    text-align:left;min-height:158px;padding:16px;border-radius:22px;
+    background:var(--card);border:1px solid var(--line-soft);color:var(--ink);
+    box-shadow:var(--shadow);
+    transition:transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .14s;
+  }
+  .place:active{transform:scale(.97)}
+  .place .num{
+    width:56px;height:56px;border-radius:50%;flex:none;
+    display:grid;place-items:center;font-size:29px;font-weight:800;color:#fff;
+    letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  }
+  .place .name{font-size:clamp(28px,7.4vw,34px);font-weight:800;line-height:1.16;letter-spacing:-.045em}
+  .place .hint{font-size:18px;font-weight:600;color:var(--ink2);line-height:1.35;letter-spacing:-.02em}
+  .place.home{background:var(--home-bg);border-color:var(--home-line)}
+  .place.home::after{
+    content:"항상 1번";position:absolute;right:12px;top:14px;
+    font-size:15px;font-weight:800;color:var(--red);letter-spacing:-.01em;
+  }
+  .n1{background:#D70015}
+  .n2{background:#0A5BD3}
+  .n3{background:#1E7B3C}
+  .n4{background:#A75B00}
+  .n5{background:#4B3FCB}
+  .n6{background:#00736D}
+
+  /* ---------- 아래 큰 버튼 ---------- */
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .btn{
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    min-height:78px;padding:14px 12px;border-radius:20px;
+    background:var(--card);border:1px solid var(--line);color:var(--ink);
+    font-size:23px;font-weight:800;line-height:1.25;letter-spacing:-.035em;
+    box-shadow:var(--shadow);
+    transition:transform .12s cubic-bezier(.34,1.56,.64,1);
+  }
+  .btn:active{transform:scale(.975)}
+  .btn.danger{background:var(--red);border-color:transparent;color:#fff;box-shadow:0 10px 22px rgba(215,0,21,.24)}
+  .btn.call{background:var(--blue);border-color:transparent;color:#fff;box-shadow:0 10px 22px rgba(0,122,255,.24)}
+
+  .minilink{
+    display:block;width:100%;margin-top:18px;padding:14px 10px;min-height:56px;
+    border-radius:16px;background:transparent;color:var(--ink2);
+    font-size:19px;font-weight:700;letter-spacing:-.02em;text-decoration:underline;text-underline-offset:4px;
+  }
+  .minilink:active{background:var(--line-soft)}
+  .note{margin:6px 6px 0;font-size:17px;font-weight:600;color:var(--ink3);line-height:1.55;text-align:center;letter-spacing:-.01em}
+  .made{margin:22px 0 0;text-align:center;font-size:15px;font-weight:600;color:var(--ink3);letter-spacing:0}
+
+  /* ---------- 상세 ---------- */
+  .back{
+    display:flex;align-items:center;gap:8px;width:100%;min-height:62px;padding:12px 18px;
+    border-radius:18px;background:var(--card);border:1px solid var(--line);color:var(--ink);
+    font-size:22px;font-weight:800;letter-spacing:-.03em;box-shadow:var(--shadow);
+    transition:transform .12s cubic-bezier(.34,1.56,.64,1);
+  }
+  .back:active{transform:scale(.975)}
+  .back svg{width:22px;height:22px;flex:none}
+
+  .destnum{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:19px;font-weight:800;color:var(--ink3);letter-spacing:-.02em}
+  .destnum i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-style:normal;font-size:17px;font-weight:800}
+  .dest{margin-top:6px;font-size:clamp(40px,11vw,54px);font-weight:800;line-height:1.1;letter-spacing:-.05em}
+  .fromto{margin-top:10px;font-size:21px;font-weight:700;color:var(--ink2);line-height:1.45;letter-spacing:-.02em}
+  .fromto .arrow{color:var(--ink3);padding:0 4px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;
+    background:var(--card);border:1px solid var(--line);font-size:18px;font-weight:700;
+    color:var(--ink2);letter-spacing:-.02em;box-shadow:var(--shadow);
+  }
+  .pill b{color:var(--ink);font-weight:800}
+
+  .memo{
+    margin-top:16px;padding:16px 18px;border-radius:22px;
+    background:var(--memo-bg);border:1px solid var(--memo-line);
+  }
+  .memo .lb{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:800;color:var(--memo-sub);letter-spacing:.01em}
+  .memo .lb::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--memo-sub);flex:none}
+  .memo .tx{margin-top:6px;font-size:clamp(26px,7.6vw,32px);font-weight:800;line-height:1.34;letter-spacing:-.04em;color:var(--memo-ink)}
+
+  .mapcard{margin-top:16px;padding:10px;border-radius:22px;background:var(--card);border:1px solid var(--line-soft);box-shadow:var(--shadow)}
+  .mapcard svg{display:block;width:100%;height:auto;border-radius:16px}
+  .mapbg{fill:var(--map-bg)}
+  .roads{stroke:var(--map-road);fill:none;stroke-linecap:round}
+  .blocks{fill:var(--map-block)}
+  .route{stroke:var(--map-line);fill:none;stroke-linecap:round}
+  .stopdot{fill:var(--card);stroke:var(--map-line)}
+  .startdot{fill:var(--map-line);stroke:var(--card)}
+  .pinbody{fill:var(--red)}
+  .pinhole{fill:#fff}
+  .svglabel{font-weight:800;letter-spacing:-.02em}
+  .mapcap{margin-top:8px;padding:2px 8px 6px;text-align:center;font-size:17px;font-weight:600;color:var(--ink3);line-height:1.5;letter-spacing:-.01em}
+
+  .action{
+    display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+    min-height:78px;padding:15px 16px;margin-top:12px;border-radius:20px;
+    font-size:24px;font-weight:800;line-height:1.25;letter-spacing:-.04em;text-align:center;
+    transition:transform .12s cubic-bezier(.34,1.56,.64,1);
+  }
+  .action:active{transform:scale(.98)}
+  .action.voice{background:var(--blue);color:#fff;border:0;box-shadow:0 10px 22px rgba(0,122,255,.26)}
+  .action.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--ink);box-shadow:var(--shadow)}
+  .action svg{width:26px;height:26px;flex:none}
+
+  .mapbtn{
+    display:flex;align-items:center;gap:12px;width:100%;min-height:76px;
+    margin-top:12px;padding:13px 16px;border-radius:20px;border:1px solid;
+    text-align:left;transition:transform .12s cubic-bezier(.34,1.56,.64,1);
+  }
+  .mapbtn:active{transform:scale(.98)}
+  .mapbtn .badge{
+    width:46px;height:46px;border-radius:13px;flex:none;
+    display:grid;place-items:center;font-size:22px;font-weight:900;letter-spacing:0;
+  }
+  .mapbtn .lbl{min-width:0}
+  .mapbtn .lbl b{display:block;font-size:22px;font-weight:800;letter-spacing:-.035em;line-height:1.2}
+  .mapbtn .lbl span{display:block;margin-top:2px;font-size:16px;font-weight:700;opacity:.8;letter-spacing:-.01em}
+  .mapbtn.naver{background:var(--naver-bg);border-color:var(--naver-line);color:var(--naver-ink)}
+  .mapbtn.naver .badge{background:var(--naver-badge);color:var(--naver-badge-ink)}
+  .mapbtn.kakao{background:var(--kakao-bg);border-color:var(--kakao-line);color:var(--kakao-ink)}
+  .mapbtn.kakao .badge{background:var(--kakao-badge);color:var(--kakao-badge-ink)}
+  .mapnote{margin:12px 8px 0;font-size:17px;font-weight:600;color:var(--ink3);line-height:1.55;text-align:center;letter-spacing:-.01em}
+
+  .legal{margin:26px 8px 0;font-size:16px;font-weight:600;color:var(--ink3);line-height:1.6;text-align:center;letter-spacing:-.01em}
+
+  /* ---------- 가족용 등록 ---------- */
+  .famh{font-size:clamp(30px,8.4vw,36px);font-weight:800;letter-spacing:-.05em;margin:18px 2px 0;line-height:1.2}
+  .famp{margin:10px 2px 0;font-size:19px;font-weight:600;color:var(--ink2);line-height:1.55;letter-spacing:-.01em}
+  .famp b{font-weight:800;color:var(--ink)}
+  fieldset{
+    margin:14px 0 0;padding:16px 16px 18px;border-radius:22px;
+    background:var(--card);border:1px solid var(--line-soft);box-shadow:var(--shadow);
+  }
+  legend{padding:0 8px;font-size:21px;font-weight:800;letter-spacing:-.03em}
+  legend i{display:inline-grid;place-items:center;width:26px;height:26px;margin-right:6px;border-radius:50%;background:var(--ink);color:var(--bg);font-style:normal;font-size:16px;font-weight:800;vertical-align:2px}
+  .f label{display:block;margin:14px 0 7px;font-size:18px;font-weight:800;color:var(--ink2);letter-spacing:-.02em}
+  .f label:first-of-type{margin-top:6px}
+  .f input{
+    display:block;width:100%;min-height:62px;padding:12px 15px;
+    border:1px solid var(--line);border-radius:15px;
+    background:var(--bg);color:var(--ink);
+    font-family:inherit;font-size:21px;font-weight:700;letter-spacing:-.02em;
+  }
+  .f input:focus{outline:3px solid rgba(0,122,255,.35);outline-offset:1px;border-color:var(--blue);background:var(--card)}
+  .f .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .apply{
+    display:flex;align-items:center;justify-content:center;width:100%;min-height:80px;margin-top:18px;
+    border-radius:20px;background:var(--blue);color:#fff;border:0;
+    font-size:25px;font-weight:800;letter-spacing:-.04em;
+    box-shadow:0 12px 26px rgba(0,122,255,.28);
+    transition:transform .12s cubic-bezier(.34,1.56,.64,1);
+  }
+  .apply:active{transform:scale(.985)}
+  .savenote{margin:12px 8px 0;text-align:center;font-size:17px;font-weight:700;color:var(--green);line-height:1.5;letter-spacing:-.01em}
+  .resetbox{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+  .reset{
+    display:block;width:100%;min-height:60px;padding:12px;border-radius:16px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink2);
+    font-size:19px;font-weight:800;letter-spacing:-.02em;box-shadow:var(--shadow);
+    transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .14s,color .14s;
+  }
+  .reset:active{transform:scale(.98)}
+  .reset.armed{background:var(--red);border-color:transparent;color:#fff}
+  .resetnote{margin:9px 6px 0;font-size:16px;font-weight:600;color:var(--ink3);text-align:center;line-height:1.5}
+
+  /* ---------- 전체화면 ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:50;background:var(--card);color:var(--ink);
+    display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+    padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + max(env(safe-area-inset-bottom),0px));
+    overflow-y:auto;
+  }
+  .overlay .q{font-size:clamp(26px,7.4vw,34px);font-weight:700;color:var(--ink2);letter-spacing:-.03em;line-height:1.3}
+  .overlay .bigdest{
+    margin:10px 0 4px;font-size:clamp(54px,15.5vw,86px);font-weight:800;line-height:1.08;
+    letter-spacing:-.06em;color:var(--blue);
+  }
+  .overlay .busline{margin-top:10px;font-size:clamp(24px,6.6vw,30px);font-weight:800;letter-spacing:-.035em;line-height:1.35}
+  .overlay .memo2{
+    margin-top:14px;max-width:520px;padding:14px 18px;border-radius:20px;
+    background:var(--memo-bg);border:1px solid var(--memo-line);color:var(--memo-ink);
+    font-size:clamp(21px,5.8vw,26px);font-weight:800;line-height:1.4;letter-spacing:-.03em;
+  }
+  .overlay .steps{margin-top:16px;font-size:clamp(21px,6vw,26px);font-weight:700;line-height:1.55;color:var(--ink2);letter-spacing:-.02em}
+  .overlay .steps b{font-weight:800;color:var(--ink)}
+  .overlay .close{
+    width:100%;max-width:520px;min-height:80px;margin-top:30px;padding:14px;border-radius:20px;
+    border:1.5px solid var(--ink);background:var(--card);color:var(--ink);
+    font-size:25px;font-weight:800;letter-spacing:-.04em;
+    transition:transform .12s cubic-bezier(.34,1.56,.64,1);
+  }
+  .overlay .close:active{transform:scale(.98)}
+  .overlay .stack{width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px;margin-top:24px}
+  .overlay .stack .close{margin-top:0}
+  .overlay .stack .action{margin-top:0}
+  .overlay .stack .btn{margin-top:0}
+
+  :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:14px}
+  @media (prefers-reduced-motion:reduce){
+    *{transition-duration:.01ms !important;animation-duration:.01ms !important}
+    .place:active,.btn:active,.sq:active,.action:active,.mapbtn:active,.apply:active,.back:active,.reset:active,.overlay .close:active{transform:none}
+  }
+  @media (min-width:600px){
+    .wrap{padding:20px 24px 52px}
+    .place{min-height:168px;padding:18px}
+    .dest{font-size:52px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= 첫 화면 ================= -->
+  <main id="view-home">
+    <section class="card" aria-label="지금 시간과 나가기 전 챙길 것">
+      <div class="clock" id="clock">--:--</div>
+      <div class="date" id="date"></div>
+      <div class="divider"></div>
+      <div class="prep">나가기 전 챙기세요<b>지갑 · 핸드폰 · 열쇠</b></div>
+      <p class="weather">날씨 보고 챙기세요 — <b>비 오면 우산</b> · <b>추우면 외투</b> · <b>햇볕 강하면 모자</b></p>
+    </section>
+
+    <div class="soundrow" aria-label="소리 조절">
+      <button class="sq on" id="btnSoundUp" type="button">🔊 소리 크기<span class="sub" id="soundLevel">지금: 크게</span></button>
+      <button class="sq" id="btnSoundOff" type="button">🔇 소리 끄기<span class="sub">바로 멈춰요</span></button>
+    </div>
+
+    <h2 class="sect">어디로 가세요?<small>큰 번호를 한 번만 누르세요</small></h2>
+    <div class="grid" id="placeGrid"></div>
+
+    <div class="row">
+      <button class="btn danger" id="btnLost" type="button">길 잃었어요<br>도와주세요</button>
+      <button class="btn call" id="btnCall" type="button">가족에게<br>전화하기</button>
+    </div>
+
+    <button class="minilink" id="btnFamily" type="button">가족용 · 장소 미리 등록하기</button>
+    <p class="note" id="homeNote">지금은 예시 장소예요. 가족이 실제 장소로 바꿔 주세요.</p>
+
+    <p class="legal">본 앱은 지도 서비스 길찾기 연결을 돕는 개인 편의 도구입니다.<br>실시간 배차·운행 정보는 연결된 지도 앱에서 확인하세요.</p>
+    <p class="made">Made by KindHour Studio · 카인드아워스튜디오</p>
+  </main>
+
+  <!-- ================= 목적지 ================= -->
+  <main id="view-detail" hidden>
+    <button class="back" data-go="home" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      처음으로
+    </button>
+
+    <div class="destnum"><i id="dNum">1</i>번</div>
+    <h1 class="dest" id="dName">집으로 가기</h1>
+    <p class="fromto" id="dFromTo"></p>
+    <div class="chips" id="dChips"></div>
+
+    <div class="memo" id="dMemoBox">
+      <div class="lb">가족 메모</div>
+      <div class="tx" id="dMemo"></div>
+    </div>
+
+    <div class="mapcard">
+      <svg id="routeSvg" viewBox="0 0 640 360" role="img" aria-label="출발지에서 도착지까지 가는 순서를 점과 선으로 보여 주는 간략한 그림">
+        <rect class="mapbg" x="0" y="0" width="640" height="360" rx="18"/>
+        <g class="roads" stroke-width="24">
+          <path d="M-10 88 H650"/><path d="M-10 262 H650"/>
+          <path d="M132 -10 V370"/><path d="M420 -10 V370"/>
+          <path d="M-10 356 L650 20"/>
+        </g>
+        <g class="blocks">
+          <rect x="158" y="112" width="236" height="126" rx="20"/>
+          <rect x="452" y="288" width="164" height="56" rx="16"/>
+          <rect x="12" y="292" width="96" height="54" rx="16"/>
+        </g>
+        <path class="route" id="routePath" d="M64 288 C 104 224, 128 178, 202 168 S 330 226, 400 190 S 508 150, 552 112" stroke-width="15"/>
+        <g id="stopDots"></g>
+        <path class="pinbody" id="destPin" d="M552 44c-19 0-33 14-33 32 0 22 33 48 33 48s33-26 33-48c0-18-14-32-33-32z"/>
+        <circle class="pinhole" cx="552" cy="76" r="11"/>
+        <circle class="startdot" cx="64" cy="288" r="13" stroke-width="5"/>
+        <text class="svglabel" id="svgFrom" x="64" y="326" font-size="24" text-anchor="middle" fill="var(--map-line)">출발</text>
+        <text class="svglabel" x="552" y="152" font-size="24" text-anchor="middle" fill="var(--red)">도착</text>
+      </svg>
+      <p class="mapcap">출발에서 도착까지 순서만 보여 주는 그림이에요.<br>자세한 길은 아래 지도 앱에서 확인하세요.</p>
+    </div>
+
+    <button class="action voice" id="btnVoice" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5.5L6.8 9H3.6v6h3.2L11 18.5z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>
+      크게 듣기
+    </button>
+
+    <a class="mapbtn naver" id="linkNaver" href="#" target="_blank" rel="noopener">
+      <span class="badge" aria-hidden="true">N</span>
+      <span class="lbl"><b>네이버지도로 길찾기</b><span>지도가 열리면 장소를 누르세요</span></span>
+    </a>
+    <a class="mapbtn kakao" id="linkKakao" href="#" target="_blank" rel="noopener">
+      <span class="badge" aria-hidden="true">K</span>
+      <span class="lbl"><b>카카오맵으로 길찾기</b><span>지도가 열리면 장소를 누르세요</span></span>
+    </a>
+    <p class="mapnote">지도 앱에서 장소를 누르고 <b>‘길찾기’</b>를 한 번 더 누르면 돼요.</p>
+
+    <button class="action ghost" id="btnShow" type="button">주변 사람에게 보여주기</button>
+
+    <p class="legal">본 앱은 지도 서비스 길찾기 연결을 돕는 개인 편의 도구입니다.<br>실시간 배차·운행 정보는 연결된 지도 앱에서 확인하세요.</p>
+  </main>
+
+  <!-- ================= 가족용 등록 ================= -->
+  <main id="view-family" hidden>
+    <button class="back" data-go="home" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      처음으로
+    </button>
+
+    <h1 class="famh">가족용 · 장소 미리 등록</h1>
+    <p class="famp">한 번 저장하면 <b>이 폰에 계속 남아요.</b> 새로 열어도 그대로 보여요.</p>
+    <p class="famp" style="margin-top:8px">지도에서 찾을 이름은 정확히 적어 주세요. 예: ○○병원, ○○시장 정문. <b>1번은 언제나 집으로 가는 버튼</b>이에요.</p>
+
+    <div id="familyForms" class="f"></div>
+
+    <fieldset class="f">
+      <legend>☎️ 가족 전화번호</legend>
+      <label for="fPhone">전화번호 (예: 010-0000-0000)</label>
+      <input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000">
+    </fieldset>
+
+    <button class="apply" id="btnApply" type="button">이대로 저장하기</button>
+    <p class="savenote" id="saveNote" hidden>저장했어요. 이 폰에 남았어요.</p>
+
+    <div class="resetbox">
+      <button class="reset" id="btnReset" type="button">예시로 되돌리기</button>
+      <p class="resetnote" id="resetNote">처음 예시 장소로 돌아가요. 저장한 내용은 지워져요.</p>
+    </div>
+
+    <p class="legal">본 앱은 지도 서비스 길찾기 연결을 돕는 개인 편의 도구입니다.<br>저장한 내용은 이 기기 안에만 남습니다.</p>
+    <p class="made">Made by KindHour Studio · 카인드아워스튜디오</p>
+  </main>
+</div>
+
+<!-- 보여주기 -->
+<div class="overlay" id="overlayShow" hidden role="dialog" aria-modal="true" aria-label="주변 사람에게 보여주기">
+  <p class="q">여기서 내리면 돼요?</p>
+  <div class="bigdest" id="showDest">—</div>
+  <div class="busline" id="showBus"></div>
+  <div class="memo2" id="showMemo" hidden></div>
+  <button class="close" data-close="overlayShow" type="button">닫기</button>
+</div>
+
+<!-- 길 잃었을 때 -->
+<div class="overlay" id="overlayLost" hidden role="dialog" aria-modal="true" aria-label="길 잃었을 때 도움">
+  <p class="q">괜찮아요.<br>천천히 하세요.</p>
+  <div class="steps">1. 안전한 곳에 서세요<br>2. 아래 버튼 중 <b>하나만</b> 누르세요</div>
+  <div class="stack">
+    <a class="btn call" id="lostCall" href="#" style="min-height:78px">가족에게 전화하기</a>
+    <button class="action ghost" id="lostShow" type="button">주변 사람에게 보여주기</button>
+    <button class="btn" id="lostHome" type="button" style="min-height:78px">1번 · 집으로 가기</button>
+  </div>
+  <button class="close" data-close="overlayLost" type="button">닫기</button>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'kindhour.way.v2';
+  var SOUND_NAMES = ['작게','보통','크게','아주 크게'];
+  var SOUND_VOL = [0.45, 0.7, 1, 1];
+  var SOUND_RATE = [0.95, 0.9, 0.84, 0.72];
+  var MAXLEN = 120;
+
+  function defaults(){
+    return [
+      {name:'집으로 가기', search:'우리 집', from:'현재 위치', memo:'1번만 누르면 집으로 가는 길이에요.', bus:'', minutes:20, stops:6},
+      {name:'큰병원', search:'예시 큰병원', from:'집', memo:'앞 정류장에서 12번 버스, 4정거장 가서 내리세요.', bus:'12번 버스 · 4정거장', minutes:15, stops:4},
+      {name:'시장', search:'예시 시장', from:'집', memo:'앞 정류장에서 7번 버스, 3정거장. 시장 정문에서 내리세요.', bus:'7번 버스 · 3정거장', minutes:10, stops:3},
+      {name:'경로당', search:'예시 경로당', from:'집', memo:'걸어서 5분. 골목 끝 파란 대문이 경로당이에요.', bus:'걸어서 5분', minutes:5, stops:0},
+      {name:'약국', search:'예시 약국', from:'집', memo:'큰길 건너편 약국. 신호등 초록불에 천천히 건너세요.', bus:'걸어서 7분', minutes:7, stops:0},
+      {name:'복지관', search:'예시 복지관', from:'집', memo:'앞 정류장에서 21번 버스, 5정거장 가서 내리세요.', bus:'21번 버스 · 5정거장', minutes:18, stops:5}
+    ];
+  }
+
+  var places = defaults();
+  var familyPhone = '';
+  var soundStep = 2;
+  var soundMuted = false;
+  var current = 0;
+  var savedByFamily = false;
+
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function clampText(v){ return (typeof v === 'string') ? v.slice(0, MAXLEN).trim() : ''; }
+  function num(v, fallback, min, max){
+    var n = parseInt(v, 10);
+    if (isNaN(n)) return fallback;
+    if (n < min) n = min;
+    if (n > max) n = max;
+    return n;
+  }
+
+  /* ---------- 저장 ---------- */
+  var canStore = true;
+  try {
+    localStorage.setItem(KEY + '.probe', '1');
+    localStorage.removeItem(KEY + '.probe');
+  } catch (e) { canStore = false; }
+
+  function load(){
+    if (!canStore) return;
+    var raw;
+    try { raw = localStorage.getItem(KEY); } catch (e) { return; }
+    if (!raw) return;
+    var o;
+    try { o = JSON.parse(raw); } catch (e) { return; }
+    if (!o || typeof o !== 'object') return;
+
+    if (Array.isArray(o.places)){
+      var base = defaults();
+      for (var i = 0; i < base.length; i++){
+        var src = o.places[i];
+        if (!src || typeof src !== 'object') continue;
+        var p = base[i];
+        p.name = clampText(src.name) || p.name;
+        p.search = clampText(src.search) || p.search;
+        p.from = clampText(src.from) || p.from;
+        p.memo = clampText(src.memo);
+        p.bus = clampText(src.bus);
+        p.minutes = num(src.minutes, p.minutes, 1, 240);
+        p.stops = num(src.stops, p.stops, 0, 60);
+      }
+      places = base;
+      savedByFamily = true;
+    }
+    if (typeof o.phone === 'string') familyPhone = clampText(o.phone);
+    if (o.sound && typeof o.sound === 'object'){
+      soundStep = num(o.sound.step, soundStep, 0, 3);
+      soundMuted = !!o.sound.muted;
+    }
+  }
+
+  function save(){
+    if (!canStore) return false;
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        v: 2, places: places, phone: familyPhone,
+        sound: { step: soundStep, muted: soundMuted }
+      }));
+      return true;
+    } catch (e) { canStore = false; return false; }
+  }
+
+  /* ---------- 시간 ---------- */
+  function tick(){
+    var now = new Date();
+    var h = now.getHours(), m = now.getMinutes();
+    var ampm = h < 12 ? '오전' : '오후';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    $('clock').textContent = ampm + ' ' + h12 + ':' + (m < 10 ? '0' : '') + m;
+    try {
+      $('date').textContent = new Intl.DateTimeFormat('ko-KR', {month:'long', day:'numeric', weekday:'long'}).format(now);
+    } catch (e) {
+      $('date').textContent = (now.getMonth() + 1) + '월 ' + now.getDate() + '일';
+    }
+  }
+
+  /* ---------- 소리 ---------- */
+  function renderSound(){
+    $('soundLevel').textContent = soundMuted ? '지금: 꺼짐' : '지금: ' + SOUND_NAMES[soundStep];
+    $('btnSoundUp').classList.toggle('on', !soundMuted);
+    $('btnSoundOff').classList.toggle('on', soundMuted);
+  }
+
+  var voiceReady = false;
+  function koVoice(){
+    if (!('speechSynthesis' in window)) return null;
+    var vs = window.speechSynthesis.getVoices() || [];
+    for (var i = 0; i < vs.length; i++){
+      if (vs[i].lang && vs[i].lang.toLowerCase().indexOf('ko') === 0) return vs[i];
+    }
+    return null;
+  }
+  if ('speechSynthesis' in window){
+    try {
+      window.speechSynthesis.addEventListener('voiceschanged', function(){ voiceReady = true; });
+    } catch (e) {}
+  }
+
+  function speak(text){
+    try { if (navigator.vibrate) navigator.vibrate([50, 40, 50]); } catch (e) {}
+    if (soundMuted) return;
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      u.rate = SOUND_RATE[soundStep];
+      u.volume = SOUND_VOL[soundStep];
+      var v = koVoice();
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  /* ---------- 장소 문구 ---------- */
+  function busText(p){
+    if (p.bus) return p.bus;
+    if (p.minutes) return '걸어서 ' + p.minutes + '분';
+    return '';
+  }
+  function hintText(p, i){
+    if (i === 0) return p.bus || '어디서든 1번';
+    return busText(p);
+  }
+  function isHere(from){
+    return !from || /현재\s*위치|내\s*위치|지금\s*위치|여기/.test(from);
+  }
+  function fromLabel(p, i){
+    if (i === 0) return '지금 있는 곳';
+    return p.from || '집';
+  }
+  function speakText(p, i){
+    var t = p.name + ' 가는 길이에요. ';
+    if (i === 0) t += '지금 있는 곳에서 ' + p.search + '까지 ';
+    else t += fromLabel(p, i) + '에서 ' + p.search + '까지 ';
+    var b = busText(p);
+    if (b) t += b + '. ';
+    if (p.minutes) t += '약 ' + p.minutes + '분 걸려요. ';
+    if (p.memo) t += p.memo;
+    return t;
+  }
+
+  /* ---------- 첫 화면 ---------- */
+  function renderHome(){
+    var html = '';
+    places.forEach(function(p, i){
+      html += '<button type="button" class="place' + (i === 0 ? ' home' : '') + '" data-place="' + i + '">'
+        + '<span class="num n' + (i + 1) + '">' + (i + 1) + '</span>'
+        + '<span class="name">' + esc(p.name) + '</span>'
+        + '<span class="hint">' + esc(hintText(p, i)) + '</span>'
+        + '</button>';
+    });
+    $('placeGrid').innerHTML = html;
+    $('homeNote').textContent = savedByFamily
+      ? '가족이 저장한 장소예요. 새로 열어도 그대로 보여요.'
+      : '지금은 예시 장소예요. 가족이 실제 장소로 바꿔 주세요.';
+  }
+
+  /* ---------- 화면 전환 ---------- */
+  var viewNow = 'home';
+  function show(view){
+    viewNow = view;
+    ['home','detail','family'].forEach(function(v){
+      var el = $('view-' + v);
+      if (el) el.hidden = (v !== view);
+    });
+    window.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function(b){
+    b.addEventListener('click', function(){ show(b.getAttribute('data-go')); });
+  });
+
+  window.addEventListener('popstate', function(){
+    if (viewNow !== 'home') show('home');
+  });
+
+  /* ---------- 지도 링크 ----------
+     이름만으로는 지도에서 경로를 만들 수 없어서(출발·도착 좌표가 필요),
+     실제로 열리는 '장소 검색'으로 보낸다. 지도에서 장소를 고르면 길찾기는 한 번 더. */
+  function naverUrl(p){
+    var q = p.search || p.name;
+    return 'https://map.naver.com/?query=' + encodeURIComponent(q) + '&menu=location';
+  }
+  function kakaoUrl(p){
+    var q = p.search || p.name;
+    return 'https://map.kakao.com/link/search/' + encodeURIComponent(q);
+  }
+
+  /* ---------- 간략 지도 ---------- */
+  function drawRoute(p){
+    var path = $('routePath');
+    var g = $('stopDots');
+    g.textContent = '';
+    var total = path.getTotalLength();
+    var n = Math.max(p.stops, 0);
+    // 정거장이 너무 많으면 그림이 빽빽해져 최대 9개까지만 그린다
+    var draw = Math.min(n, 9);
+    for (var k = 1; k <= draw; k++){
+      var pt = path.getPointAtLength(total * k / (draw + 1));
+      var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', pt.x.toFixed(1));
+      c.setAttribute('cy', pt.y.toFixed(1));
+      c.setAttribute('r', '9');
+      c.setAttribute('stroke-width', '4');
+      c.setAttribute('class', 'stopdot');
+      g.appendChild(c);
+    }
+    $('svgFrom').textContent = '출발';
+  }
+
+  /* ---------- 상세 ---------- */
+  function openPlace(i){
+    current = i;
+    var p = places[i];
+    try { if (navigator.vibrate) navigator.vibrate(45); } catch (e) {}
+
+    $('dNum').textContent = String(i + 1);
+    $('dName').textContent = p.name;
+
+    if (i === 0){
+      $('dFromTo').innerHTML = '지금 있는 곳 <span class="arrow">→</span> ' + esc(p.search);
+    } else {
+      $('dFromTo').innerHTML = esc(p.from || '집') + ' <span class="arrow">→</span> ' + esc(p.search);
+    }
+
+    var chips = '';
+    var b = busText(p);
+    if (b) chips += '<span class="pill">🚌 <b>' + esc(b) + '</b></span>';
+    if (p.minutes) chips += '<span class="pill">⏱ <b>약 ' + p.minutes + '분</b></span>';
+    if (p.stops > 0 && String(b).indexOf('정거장') === -1) chips += '<span class="pill">📍 <b>' + p.stops + '정거장</b></span>';
+    $('dChips').innerHTML = chips;
+
+    if (p.memo){
+      $('dMemoBox').hidden = false;
+      $('dMemo').textContent = p.memo;
+    } else {
+      $('dMemoBox').hidden = true;
+    }
+
+    $('linkNaver').href = naverUrl(p);
+    $('linkKakao').href = kakaoUrl(p);
+
+    drawRoute(p);
+    show('detail');
+    try { if (history.pushState) history.pushState({v: 'detail'}, ''); } catch (e) {}
+  }
+
+  /* ---------- 보여주기 / 길 잃었을 때 ---------- */
+  function openShow(){
+    var p = places[current];
+    $('showDest').textContent = p.name;
+    var b = busText(p);
+    $('showBus').textContent = b;
+    $('showBus').hidden = !b;
+    if (p.memo){ $('showMemo').textContent = p.memo; $('showMemo').hidden = false; }
+    else { $('showMemo').hidden = true; }
+    $('overlayLost').hidden = true;
+    $('overlayShow').hidden = false;
+    try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {}
+  }
+
+  function callHref(){
+    var digits = familyPhone.replace(/[^0-9+]/g, '');
+    return digits ? 'tel:' + digits : null;
+  }
+  function goCall(e){
+    var href = callHref();
+    if (href){ window.location.href = href; return; }
+    if (e) e.preventDefault();
+    $('overlayLost').hidden = true;
+    openFamily(true);
+  }
+
+  /* ---------- 가족용 등록 ---------- */
+  function openFamily(forPhone){
+    var html = '';
+    places.forEach(function(p, i){
+      html += '<fieldset><legend><i>' + (i + 1) + '</i>' + (i === 0 ? '집으로 (항상 1번)' : '장소 ' + (i + 1)) + '</legend>'
+        + '<label>버튼에 보일 이름</label><input data-f="name" data-i="' + i + '" maxlength="' + MAXLEN + '" value="' + esc(p.name) + '">'
+        + '<label>지도에서 찾을 이름·주소</label><input data-f="search" data-i="' + i + '" maxlength="' + MAXLEN + '" value="' + esc(p.search) + '">'
+        + '<label>출발지 (보통 ‘집’, 집에서 바로 가면 ‘현재 위치’)</label><input data-f="from" data-i="' + i + '" maxlength="' + MAXLEN + '" value="' + esc(p.from) + '">'
+        + '<label>가족 메모 (큰 글씨로 보여요)</label><input data-f="memo" data-i="' + i + '" maxlength="' + MAXLEN + '" value="' + esc(p.memo) + '">'
+        + '<label>버스 안내 (예: 12번 버스 · 4정거장)</label><input data-f="bus" data-i="' + i + '" maxlength="' + MAXLEN + '" value="' + esc(p.bus) + '">'
+        + '<div class="pair">'
+        + '<div><label>걸리는 시간 (분)</label><input data-f="minutes" data-i="' + i + '" type="number" inputmode="numeric" min="1" max="240" value="' + p.minutes + '"></div>'
+        + '<div><label>정거장 수</label><input data-f="stops" data-i="' + i + '" type="number" inputmode="numeric" min="0" max="60" value="' + p.stops + '"></div>'
+        + '</div>'
+        + '</fieldset>';
+    });
+    $('familyForms').innerHTML = html;
+    $('fPhone').value = familyPhone;
+    $('saveNote').hidden = true;
+    disarmReset();
+    show('family');
+    if (forPhone){
+      setTimeout(function(){ try { $('fPhone').focus(); } catch (e) {} }, 120);
+    }
+  }
+
+  function applyFamily(){
+    Array.prototype.forEach.call(document.querySelectorAll('#familyForms input'), function(inp){
+      var i = parseInt(inp.getAttribute('data-i'), 10);
+      var f = inp.getAttribute('data-f');
+      if (!places[i]) return;
+      if (f === 'minutes'){ places[i].minutes = num(inp.value, places[i].minutes, 1, 240); return; }
+      if (f === 'stops'){ places[i].stops = num(inp.value, places[i].stops, 0, 60); return; }
+      var v = clampText(inp.value);
+      if (f === 'name' && !v) return;          // 이름은 비우지 않는다
+      if (f === 'search'){ places[i].search = v || places[i].name; return; }
+      if (f === 'from'){ places[i].from = v || (i === 0 ? '현재 위치' : '집'); return; }
+      places[i][f] = v;
+    });
+    familyPhone = clampText($('fPhone').value);
+    savedByFamily = true;
+    var ok = save();
+    renderHome();
+    $('saveNote').hidden = false;
+    $('saveNote').textContent = ok
+      ? '저장했어요. 이 폰에 남았어요.'
+      : '이 브라우저에서는 저장이 안 돼요. 화면을 닫으면 사라져요.';
+    show('home');
+    speak(ok ? '저장했어요.' : '저장하지 못했어요. 이 브라우저에서는 저장이 안 돼요.');
+  }
+
+  var resetArmed = false;
+  var resetTimer = 0;
+  function disarmReset(){
+    resetArmed = false;
+    if (resetTimer){ clearTimeout(resetTimer); resetTimer = 0; }
+    var b = $('btnReset');
+    if (!b) return;
+    b.classList.remove('armed');
+    b.textContent = '예시로 되돌리기';
+    $('resetNote').textContent = '처음 예시 장소로 돌아가요. 저장한 내용은 지워져요.';
+  }
+  function resetToExample(){
+    places = defaults();
+    familyPhone = '';
+    savedByFamily = false;
+    if (canStore){ try { localStorage.removeItem(KEY); } catch (e) {} }
+    renderHome();
+    disarmReset();
+    $('saveNote').hidden = true;
+    show('home');
+    speak('예시로 되돌렸어요.');
+  }
+
+  /* ---------- 이벤트 ---------- */
+  tick();
+  setInterval(tick, 15000);
+
+  $('placeGrid').addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('[data-place]') : null;
+    if (!t) return;
+    openPlace(parseInt(t.getAttribute('data-place'), 10));
+  });
+
+  $('btnSoundUp').addEventListener('click', function(){
+    soundMuted = false;
+    soundStep = (soundStep + 1) % 4;
+    renderSound();
+    save();
+    speak('소리를 ' + SOUND_NAMES[soundStep] + '로 바꿨어요. 이렇게 들려요.');
+  });
+  $('btnSoundOff').addEventListener('click', function(){
+    soundMuted = true;
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(45); } catch (e) {}
+    renderSound();
+    save();
+  });
+
+  $('btnVoice').addEventListener('click', function(){
+    speak(speakText(places[current], current));
+  });
+
+  $('btnShow').addEventListener('click', openShow);
+  $('lostShow').addEventListener('click', openShow);
+
+  $('btnLost').addEventListener('click', function(){
+    try { if (navigator.vibrate) navigator.vibrate([70, 50, 70]); } catch (e) {}
+    $('overlayShow').hidden = true;
+    $('overlayLost').hidden = false;
+  });
+  $('lostHome').addEventListener('click', function(){
+    $('overlayLost').hidden = true;
+    openPlace(0);
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function(b){
+    b.addEventListener('click', function(){ $(b.getAttribute('data-close')).hidden = true; });
+  });
+
+  $('btnCall').addEventListener('click', goCall);
+  $('lostCall').addEventListener('click', goCall);
+
+  $('btnFamily').addEventListener('click', function(){ openFamily(false); });
+  $('btnApply').addEventListener('click', applyFamily);
+
+  $('btnReset').addEventListener('click', function(){
+    if (!resetArmed){
+      resetArmed = true;
+      $('btnReset').classList.add('armed');
+      $('btnReset').textContent = '정말 되돌릴까요? 한 번 더 누르세요';
+      $('resetNote').textContent = '저장한 장소가 모두 지워지고 예시로 돌아가요.';
+      resetTimer = setTimeout(disarmReset, 6000);
+      try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
+      return;
+    }
+    resetToExample();
+  });
+
+  $('fPhone').addEventListener('input', function(){
+    var v = $('fPhone').value.replace(/[^0-9]/g, '').slice(0, 11);
+    if (v.length === 11) $('fPhone').value = v.slice(0, 3) + '-' + v.slice(3, 7) + '-' + v.slice(7);
+    else if (v.length === 10) $('fPhone').value = v.slice(0, 3) + '-' + v.slice(3, 6) + '-' + v.slice(6);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape') return;
+    if (!$('overlayShow').hidden) $('overlayShow').hidden = true;
+    if (!$('overlayLost').hidden) $('overlayLost').hidden = true;
+  });
+
+  // 손맛: 누르는 순간 아주 짧은 진동
+  document.addEventListener('pointerdown', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('.place,.btn,.sq,.action,.mapbtn,.apply,.back,.reset,.overlay .close') : null;
+    if (!t) return;
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (err) {}
+  }, {passive: true});
+
+  /* ---------- 시작 ---------- */
+  load();
+  renderSound();
+  renderHome();
+  show('home');
+})();
+</script>
+</body>
+</html>
