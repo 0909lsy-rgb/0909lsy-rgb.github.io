@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://unpkg.com https://cdn.jsdelivr.net blob:; style-src 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; script-src 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; connect-src https://nominatim.openstreetmap.org https://photon.komoot.io; form-action 'none'; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F2F2F7">
@@ -343,6 +343,7 @@
     transition:transform .12s cubic-bezier(.34,1.56,.64,1);
   }
   .apply:active{transform:scale(.985)}
+  .f fieldset.picked{border-color:var(--green);box-shadow:0 0 0 3px rgba(36,138,61,.28)}
   .savenote{margin:12px 8px 0;text-align:center;font-size:17px;font-weight:700;color:var(--green);line-height:1.5;letter-spacing:-.01em}
   .resetbox{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
   .reset{
@@ -386,6 +387,102 @@
   .overlay .stack .close{margin-top:0}
   .overlay .stack .action{margin-top:0}
   .overlay .stack .btn{margin-top:0}
+
+  /* ---------- 앱 안 지도 피커 ---------- */
+  html.map-open,html.map-open body{overflow:hidden !important}
+  .mapsheet{
+    position:fixed;inset:0;z-index:70;display:flex;
+    background:rgba(0,0,0,.38);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  }
+  .mapsheet-inner{
+    display:flex;flex-direction:column;width:100%;height:100%;min-height:0;overflow:hidden;
+    background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;
+    padding-top:env(safe-area-inset-top);
+        -webkit-animation:mapslide .26s cubic-bezier(.22,1,.36,1);
+        animation:mapslide .26s cubic-bezier(.22,1,.36,1);
+  }
+  @-webkit-keyframes mapslide{from{-webkit-transform:translateY(18px);transform:translateY(18px);opacity:.6}to{-webkit-transform:none;transform:none;opacity:1}}
+  @keyframes mapslide{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+  .maphead{display:flex;align-items:center;gap:10px;padding:10px 14px 10px;border-bottom:1px solid var(--line-soft)}
+  .maphead h2{flex:1;min-width:0;font-size:21px;font-weight:800;letter-spacing:-.035em;line-height:1.25}
+  .mapx{
+    flex:none;min-height:56px;padding:0 16px;border-radius:14px;
+    border:1px solid var(--line);background:var(--bg);color:var(--ink);
+    font-size:18px;font-weight:800;letter-spacing:-.02em;
+  }
+  .mapx:active{transform:scale(.97)}
+  .mapsearch{display:flex;gap:8px;padding:12px 14px 6px}
+  .mapsearch input{
+    flex:1;min-width:0;min-height:58px;padding:10px 14px;
+    border:1px solid var(--line);border-radius:15px;background:var(--bg);color:var(--ink);
+    font-family:inherit;font-size:19px;font-weight:700;letter-spacing:-.02em;
+  }
+  .mapsearch input:focus{outline:3px solid rgba(0,122,255,.35);outline-offset:1px;border-color:var(--blue);background:var(--card)}
+  .mapsearch button{
+    flex:none;min-height:58px;padding:0 18px;border-radius:15px;border:0;
+    background:var(--blue);color:#fff;font-size:19px;font-weight:800;letter-spacing:-.03em;
+    box-shadow:0 6px 16px rgba(0,122,255,.22);
+  }
+  .mapsearch button:active{transform:scale(.97)}
+  .mapstatus{margin:6px 16px 0;font-size:17px;font-weight:700;color:var(--ink2);line-height:1.45;letter-spacing:-.01em}
+  .mapstatus:empty{display:none}
+  .mapresults{
+    display:flex;flex-direction:column;gap:8px;margin:10px 14px 0;
+    max-height:min(28vh,230px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  }
+  .mapres{
+    display:block;width:100%;min-height:58px;padding:11px 14px;text-align:left;
+    border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    box-shadow:var(--shadow);font:inherit;letter-spacing:inherit;
+  }
+  .mapres:active{transform:scale(.985);background:var(--bg)}
+  .mapres b{display:block;font-size:19px;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+  .mapres span{display:block;margin-top:2px;font-size:15px;font-weight:600;color:var(--ink3);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mapwrap{
+    position:relative;flex:1 1 auto;min-height:190px;margin:12px 14px 0;
+    border-radius:20px;overflow:hidden;border:1px solid var(--line-soft);background:var(--map-bg);
+  }
+  #mapCanvas{position:absolute;inset:0;background:var(--map-bg)}
+  .maplocate{
+    position:absolute;right:10px;bottom:30px;z-index:500;min-height:56px;padding:0 14px;
+    border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    font:inherit;font-size:17px;font-weight:800;letter-spacing:-.02em;box-shadow:0 2px 10px rgba(0,0,0,.18);
+  }
+  .maplocate:active{transform:scale(.97)}
+  .mapfoot{flex:none;padding:12px 14px calc(12px + max(env(safe-area-inset-bottom),0px));border-top:1px solid var(--line-soft);background:var(--card)}
+  .mappick{display:flex;flex-direction:column;gap:2px;margin:0 2px 10px;min-height:48px}
+  .mappick b{font-size:19px;font-weight:800;letter-spacing:-.03em;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mappick span{font-size:17px;font-weight:700;color:var(--ink3);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .mapok{
+    display:flex;align-items:center;justify-content:center;width:100%;min-height:70px;
+    border-radius:20px;border:0;background:var(--blue);color:#fff;
+    font:inherit;font-size:23px;font-weight:800;letter-spacing:-.04em;
+    box-shadow:0 12px 26px rgba(0,122,255,.28);
+    transition:transform .12s cubic-bezier(.34,1.56,.64,1),opacity .14s;
+  }
+  .mapok:active{transform:scale(.985)}
+  .mapok[disabled]{opacity:.42;box-shadow:none}
+  .waypin{background:none;border:0}
+  .waypin i{
+    display:block;width:30px;height:30px;border-radius:50%;
+    background:var(--red);border:3px solid #fff;
+    box-shadow:0 0 0 2px rgba(0,0,0,.18), 0 4px 10px rgba(0,0,0,.35);
+  }
+  .leaflet-container{font-family:inherit;font-size:15px;line-height:1.3;letter-spacing:-.01em}
+  .leaflet-control-attribution{font-size:11px}
+  .leaflet-top .leaflet-control{margin:8px 0 0 8px}
+  .leaflet-bottom .leaflet-control{margin:0 4px 2px 0}
+  .leaflet-control-zoom a{width:44px;height:44px;line-height:44px;font-size:24px}
+  @media (min-width:700px){
+    .mapsheet{align-items:center;justify-content:center;padding:24px}
+    .mapsheet-inner{width:min(760px,100%);height:min(88vh,860px);border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+    .mapsearch input{font-size:20px}
+    .mapok{min-height:68px}
+  }
+  @media (max-height:700px){
+    .mapwrap{min-height:160px}
+    .mapresults{max-height:22vh}
+  }
 
   :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:14px}
   @media (prefers-reduced-motion:reduce){
@@ -504,7 +601,7 @@
     <p class="famp">한 번 저장하면 <b>이 폰에 계속 남아요.</b> 새로 열어도 그대로 보여요.</p>
     <p class="famp" style="margin-top:8px">장소마다 <b>세 칸만</b> 채우면 돼요. 나머지 설정은 <b>‘자세히 설정’</b>에 접어 두었어요. <b>1번은 언제나 집으로 가는 버튼</b>이에요.</p>
     <p class="famp" style="margin-top:8px">지금 그 장소에 있으면 <b>📍 지금 여기 위치 넣기</b>만 한 번 누르세요. 바로 길찾기가 연결돼요.</p>
-    <p class="famp" style="margin-top:8px">그 장소에 없으면 <b>🗺️ 지도에서 찾아 찍기</b>를 누르세요. 지도에서 건물을 <b>길게 누르면</b> 위도·경도 숫자(예: <b>36.1194, 128.3442</b>)가 나와요. 그 숫자를 복사해 <b>📋 복사한 숫자 붙여넣기</b>를 누르면 바로 길찾기가 연결돼요. (컴퓨터에서는 지도를 마우스 오른쪽 버튼으로 누르면 숫자가 나와요.)</p>
+    <p class="famp" style="margin-top:8px">그 장소에 없으면 <b>🗺️ 지도에서 찾아 찍기</b>를 누르세요. 이 화면 안에서 지도가 열려요. 위 칸에 적은 이름(예: 구미차병원)으로 검색해 지도를 옮긴 뒤, <b>지도를 눌러 빨간 점을 옮기고</b> <b>이 위치로 정하기</b>만 누르면 바로 길찾기가 연결돼요. 지도 앱에서 복사해 둔 숫자가 있으면 <b>📋 복사한 숫자 붙여넣기</b>를 눌러도 돼요.</p>
 
     <div id="familyForms" class="f"></div>
 
@@ -546,6 +643,30 @@
     <button class="btn" id="lostHome" type="button" style="min-height:78px">1번 · 집으로 가기</button>
   </div>
   <button class="close" data-close="overlayLost" type="button">닫기</button>
+</div>
+
+<!-- 지도에서 위치 찍기 (앱 안 지도) -->
+<div class="mapsheet" id="mapPicker" hidden role="dialog" aria-modal="true" aria-label="지도에서 위치 찍기">
+  <div class="mapsheet-inner">
+    <div class="maphead">
+      <h2>🗺️ 지도에서 위치 찍기</h2>
+      <button class="mapx" id="mapClose" type="button">닫기</button>
+    </div>
+    <div class="mapsearch">
+      <input id="mapQuery" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" maxlength="120" placeholder="예: 구미차병원" aria-label="찾을 곳 이름">
+      <button id="mapSearchBtn" type="button">검색</button>
+    </div>
+    <p class="mapstatus" id="mapStatus" role="status" aria-live="polite"></p>
+    <div class="mapresults" id="mapResults" hidden></div>
+    <div class="mapwrap">
+      <div id="mapCanvas" role="application" aria-label="지도. 누르면 그 자리로 빨간 점이 옮겨집니다."></div>
+      <button class="maplocate" id="mapLocate" type="button">📍 내 위치로</button>
+    </div>
+    <div class="mapfoot">
+      <div class="mappick" id="mapPickInfo"><b>지도를 눌러 위치를 정하세요</b><span></span></div>
+      <button class="mapok" id="mapConfirm" type="button" disabled>이 위치로 정하기</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -621,7 +742,7 @@
         p.minutes = num(src.minutes, p.minutes, 1, 240);
         p.stops = num(src.stops, p.stops, 0, 60);
         p.coord = clampCoord(src.coord);
-        p.coordFrom = (src.coordFrom === 'geo' || src.coordFrom === 'paste' || src.coordFrom === 'manual') ? src.coordFrom : '';
+        p.coordFrom = (src.coordFrom === 'geo' || src.coordFrom === 'paste' || src.coordFrom === 'manual' || src.coordFrom === 'map') ? src.coordFrom : '';
         var cc = p.coord ? parseCoord(p.coord) : null;
         if (!cc){
           var sLat = (typeof src.lat === 'string') ? parseFloat(src.lat) : src.lat;
@@ -984,10 +1105,10 @@
         + '<label>어르신께 보일 메모</label><input data-f="memo" data-i="' + i + '" maxlength="' + MAXLEN + '" placeholder="예: 앞 정류장 12번 버스, 4정거장" value="' + esc(p.memo) + '">'
         + '<button type="button" class="geo" data-geo="' + i + '">📍 지금 여기 위치 넣기</button>'
         + '<div class="georow">'
-        + '<a class="geobtn map" data-pick="' + i + '" target="_blank" rel="noopener" href="' + esc(mapSearchUrl(i)) + '">🗺️ 지도에서 찾아 찍기</a>'
+        + '<button type="button" class="geobtn map" data-pick="' + i + '">🗺️ 지도에서 찾아 찍기</button>'
         + '<button type="button" class="geobtn" data-paste="' + i + '">📋 복사한 숫자 붙여넣기</button>'
         + '</div>'
-        + '<p class="geohelp" id="geohelp-' + i + '"' + (hasCoord(p) ? ' hidden' : '') + '>지도에서 건물을 <b>길게 누르면</b> 나오는 숫자(예: 36.1194, 128.3442)를 복사해 오세요.</p>'
+        + '<p class="geohelp" id="geohelp-' + i + '"' + (hasCoord(p) ? ' hidden' : '') + '>‘🗺️ 지도에서 찾아 찍기’를 누르면 이 화면에서 지도가 열려요. 지도를 눌러 위치를 정하세요.</p>'
         + '<p class="geonote" id="geonote-' + i + '"></p>'
         + '<details class="more">'
         + '<summary>자세히 설정 (바로 길찾기 · 시간) <span class="chev" aria-hidden="true">▾</span></summary>'
@@ -1001,10 +1122,10 @@
         + '<input id="coordin-' + i + '" data-f="coord" data-i="' + i + '" type="text" maxlength="' + MAXCOORD + '" autocomplete="off" spellcheck="false" placeholder="지도 앱에서 복사한 링크나 숫자" value="' + esc(p.coord || coordText(p)) + '">'
         + '<p class="coordnote" id="coordnote-' + i + '"></p>'
         + '<div class="minimap">'
-        + '<a class="miniact" data-pick="' + i + '" target="_blank" rel="noopener" href="' + esc(mapSearchUrl(i)) + '">🗺️ 지도 열기</a>'
+        + '<button type="button" class="miniact" data-pick="' + i + '">🗺️ 지도 열기</button>'
         + '<button type="button" class="miniact" data-paste="' + i + '">📋 붙여넣기</button>'
         + '</div>'
-        + '<p class="coordhint" id="coordhint-' + i + '">비어 있으면 위 <b>🗺️ 지도 열기</b>로 건물을 길게 눌러 숫자를 복사한 뒤 <b>📋 붙여넣기</b>를 누르세요.</p>'
+        + '<p class="coordhint" id="coordhint-' + i + '">비어 있으면 위 <b>🗺️ 지도 열기</b>로 지도를 띄워 위치를 찍으세요. 지도 앱에서 복사한 숫자를 붙여넣어도 됩니다.</p>'
         + '</details>'
         + '</fieldset>';
     });
@@ -1018,8 +1139,10 @@
       inp.addEventListener('paste', function(){
         setTimeout(function(){
           var c = parseCoord(inp.value);
-          if (c) coordSet(parseInt(idx, 10), c.lat, c.lng, 'paste');
-          else updateCoordNote(idx, inp.value);
+          if (c) { coordSet(parseInt(idx, 10), c.lat, c.lng, 'paste'); return; }
+          var pc = findPlusCode(inp.value);
+          if (pc) { resolvePlusCode(parseInt(idx, 10), pc, inp.value); return; }
+          updateCoordNote(idx, inp.value);
         }, 60);
       });
     });
@@ -1091,15 +1214,6 @@
     if (!v && places[i]) v = places[i].search || places[i].name || '';
     return v;
   }
-  function mapSearchUrl(i){
-    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(pickQuery(i));
-  }
-  function syncMapLinks(i){
-    var url = mapSearchUrl(i);
-    Array.prototype.forEach.call(document.querySelectorAll('#familyForms [data-pick="' + i + '"]'), function(a){
-      a.setAttribute('href', url);
-    });
-  }
   function coordInputOf(i){
     return document.querySelector('#familyForms input[data-f="coord"][data-i="' + i + '"]');
   }
@@ -1143,15 +1257,18 @@
     }
     var c = parseCoord(raw);
     if (c) return coordSet(i, c.lat, c.lng, 'paste');
+    // 구글 플러스 코드(예: 4C3F+F94 구미시 경상북도)도 받아 준다
+    var pc = findPlusCode(raw);
+    if (pc){ resolvePlusCode(i, pc, raw); return true; }
     if (SHORT_LINK.test(raw)){
-      openCoordManual(i, '⚠️ 짧은 공유 링크에는 위치 숫자가 없어요! 지도에서 건물을 길게 누르면 나오는 숫자(예: 36.1194, 128.3442)를 복사해 주세요.');
+      openCoordManual(i, '⚠️ 짧은 공유 링크에는 위치 숫자가 없어요! 위 🗺️ 지도에서 찾아 찍기로 찍거나, 지도 앱에서 숫자(예: 36.1194, 128.3442)를 복사해 주세요.');
       return false;
     }
     if (/https?:\/\//i.test(raw)){
-      openCoordManual(i, '⚠️ 이 지도 링크에는 좌표 숫자가 없어요. 지도에서 건물을 길게 누르면 나오는 숫자(예: 36.1194, 128.3442)를 복사해 주세요.');
+      openCoordManual(i, '⚠️ 이 지도 링크에는 좌표 숫자가 없어요. 위 🗺️ 지도에서 찾아 찍기로 찍거나, 숫자(예: 36.1194, 128.3442)를 복사해 주세요.');
       return false;
     }
-    openCoordManual(i, '⚠️ 복사한 내용에서 좌표 숫자를 못 찾았어요. 지도에서 건물을 길게 누르면 나오는 숫자(예: 36.1194, 128.3442)를 복사해 주세요.');
+    openCoordManual(i, '⚠️ 복사한 내용에서 좌표 숫자를 못 찾았어요. 위 🗺️ 지도에서 찾아 찍기로 찍거나, 숫자(예: 36.1194, 128.3442)를 복사해 주세요.');
     return false;
   }
   function pasteHere(i){
@@ -1165,6 +1282,472 @@
     try { p = navigator.clipboard.readText(); } catch (e) { openCoordManual(i, manual); return; }
     if (!p || typeof p.then !== 'function'){ openCoordManual(i, manual); return; }
     p.then(function(text){ usePastedText(i, text); }, function(){ openCoordManual(i, manual); });
+  }
+
+  /* ---------- 앱 안 지도 피커 ----------
+     Leaflet(지도 라이브러리)·타일·검색은 ‘지도에서 찾아 찍기’를 처음 누를 때만 불러온다.
+     첫 화면과 상세 화면에서는 외부 요청이 하나도 나가지 않는다. */
+  var OLC_ALPHA = '23456789CFGHJMPQRVWX';
+  var OLC_PLUS_RE = new RegExp('(^|[^' + OLC_ALPHA + '])([' + OLC_ALPHA + ']{2,8}\\+[' + OLC_ALPHA + ']{1,4})', 'i');
+  var LEAFLET_SRC = [
+    {js: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', css: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'},
+    {js: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js', css: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'}
+  ];
+
+  var mapObj = null, mapMarker = null, mapSel = null, mapSelName = '', mapI = 0;
+  var mapReady = false, mapLoading = false, mapCbs = [], mapSeq = 0, mapList = [], mapTouched = false;
+
+  /* 구글 플러스 코드(Open Location Code) 읽기 — 10·11자리면 바로, 짧은 코드는 지명으로 기준점을 잡아 복원 */
+  function olcDecode(clean){
+    clean = String(clean || '').toUpperCase().replace(/[+0]/g, '').slice(0, 15);
+    if (clean.length < 2) return null;
+    var lat = -90, lng = -180, i, a, b;
+    var digits = Math.min(clean.length, 10);
+    var pv = 160000;                 // 20^4 (1/8000도 단위)
+    for (i = 0; i < digits; i += 2){
+      a = OLC_ALPHA.indexOf(clean.charAt(i));
+      b = OLC_ALPHA.indexOf(clean.charAt(i + 1));
+      if (a < 0 || b < 0) return null;
+      lat += a * pv / 8000;
+      lng += b * pv / 8000;
+      if (i < digits - 2) pv = Math.floor(pv / 20);
+    }
+    var latPrec = pv / 8000, lngPrec = pv / 8000;
+    if (clean.length > 10){
+      var rowPv = 625, colPv = 256;                 // 5^4, 4^4
+      var latFinal = 25000000, lngFinal = 8192000;  // 8000*5^5, 8000*4^5
+      var end = Math.min(clean.length, 15);
+      for (i = 10; i < end; i++){
+        a = OLC_ALPHA.indexOf(clean.charAt(i));
+        if (a < 0) return null;
+        lat += Math.floor(a / 4) * rowPv / latFinal;
+        lng += (a % 4) * colPv / lngFinal;
+        if (i < end - 1){ rowPv = Math.floor(rowPv / 5); colPv = Math.floor(colPv / 4); }
+      }
+      latPrec = rowPv / latFinal;
+      lngPrec = colPv / lngFinal;
+    }
+    return {lat: lat + latPrec / 2, lng: lng + lngPrec / 2};
+  }
+  function olcEncode(lat, lng){
+    lat = Math.max(-90, Math.min(90, lat));
+    lng = ((lng + 180) % 360 + 360) % 360 - 180;
+    var latV = Math.round((lat + 90) * 8000);
+    var lngV = Math.round((lng + 180) * 8000);
+    var out = '', pv = 160000, a, b, i;
+    for (i = 0; i < 5; i++){
+      a = Math.floor(latV / pv);
+      b = Math.floor(lngV / pv);
+      if (a < 0) a = 0; if (a > 19) a = 19;
+      if (b < 0) b = 0; if (b > 19) b = 19;
+      latV -= a * pv; lngV -= b * pv;
+      out += OLC_ALPHA.charAt(a) + OLC_ALPHA.charAt(b);
+      if (i < 4) pv = Math.floor(pv / 20);
+    }
+    return out;
+  }
+  function findPlusCode(text){
+    var m = OLC_PLUS_RE.exec(String(text == null ? '' : text));
+    if (!m) return '';
+    var code = m[2].toUpperCase();
+    return code.replace('+', '').length >= 2 ? code : '';
+  }
+  function resolvePlusCode(i, code, raw){
+    var plusPos = code.indexOf('+');
+    var clean = code.replace('+', '');
+    if (plusPos === 8 || clean.length >= 10){
+      var c0 = olcDecode(clean);
+      if (c0 && coordOk(c0.lat, c0.lng)){
+        coordSet(i, c0.lat, c0.lng, 'paste', '✅ 플러스 코드로 바로 길찾기 연결됨');
+        return;
+      }
+    }
+    var text = String(raw || '');
+    var at = text.toUpperCase().indexOf(code);
+    var rest = at >= 0 ? text.slice(at + code.length) : '';
+    rest = rest.replace(/^[\s,()·]+/, '').replace(/[\s,()·]+$/, '').trim();
+    var refQ = rest || pickQuery(i);
+    if (!refQ){
+      openCoordManual(i, '⚠️ 짧은 플러스 코드는 지명이 함께 있어야 읽을 수 있어요(예: 4C3F+F94 구미시 경상북도). 지도에서 직접 찍어 주세요.');
+      return;
+    }
+    geoNote(i, '', '📋 플러스 코드의 기준 위치를 찾고 있어요…');
+    geocodeFirst(refQ).then(function(pt){
+      if (!pt){
+        openCoordManual(i, '⚠️ 플러스 코드의 지명(‘' + refQ + '’)을 찾지 못했어요. 지명까지 함께 붙여넣거나 지도에서 직접 찍어 주세요.');
+        return;
+      }
+      var pad = 8 - plusPos;
+      var full = olcEncode(pt.lat, pt.lng).slice(0, pad) + clean;
+      var c = olcDecode(full);
+      if (c && coordOk(c.lat, c.lng)){
+        coordSet(i, c.lat, c.lng, 'paste', '✅ 플러스 코드로 바로 길찾기 연결됨');
+      } else {
+        openCoordManual(i, '⚠️ 플러스 코드를 읽지 못했어요. 지도에서 직접 찍어 주세요.');
+      }
+    }, function(){
+      openCoordManual(i, '⚠️ 플러스 코드를 확인하지 못했어요. 인터넷이 되는 곳에서 다시 눌러 주세요.');
+    });
+  }
+
+  /* 검색은 Nominatim을 먼저, 안 되면 Photon으로 (둘 다 API 키 불필요·CORS 허용) */
+  function mapFetchJSON(url, ms){
+    return new Promise(function(resolve, reject){
+      var settled = false, ctrl = null, timer = 0;
+      function finish(fn, v){
+        if (settled) return;
+        settled = true;
+        if (timer) clearTimeout(timer);
+        fn(v);
+      }
+      try { if (typeof AbortController === 'function') ctrl = new AbortController(); } catch (e) {}
+      timer = setTimeout(function(){
+        try { if (ctrl) ctrl.abort(); } catch (e) {}
+        finish(reject, new Error('timeout'));
+      }, ms || 9000);
+      var opt = {headers: {'Accept': 'application/json'}, mode: 'cors', cache: 'no-store', credentials: 'omit'};
+      if (ctrl) opt.signal = ctrl.signal;
+      fetch(url, opt).then(function(res){
+        if (!res || !res.ok) throw new Error('http ' + (res ? res.status : 0));
+        return res.json();
+      }).then(function(j){ finish(resolve, j); }, function(e){ finish(reject, e); });
+    });
+  }
+  function splitParts(s){
+    return String(s || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean);
+  }
+  function nominatimSearch(q){
+    var url = 'https://nominatim.openstreetmap.org/search?format=json&countrycodes=kr&accept-language=ko&limit=6&q=' + encodeURIComponent(q);
+    return mapFetchJSON(url, 9000).then(function(arr){
+      var out = [];
+      if (!Array.isArray(arr)) return out;
+      arr.forEach(function(r){
+        var lat = parseFloat(r.lat), lng = parseFloat(r.lon);
+        if (!coordOk(lat, lng)) return;
+        var parts = splitParts(r.display_name);
+        var nm = (r.name && String(r.name).trim()) || parts[0] || '';
+        var sub = parts.slice(1).filter(function(p){
+          return p !== '대한민국' && !/^[0-9]{5}$/.test(p);
+        }).slice(0, 3).join(' · ');
+        out.push({lat: lat, lng: lng, name: nm, sub: sub});
+      });
+      return out;
+    });
+  }
+  function photonSearch(q){
+    var url = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=8';
+    return mapFetchJSON(url, 9000).then(function(o){
+      var fs = (o && o.features) || [], out = [];
+      fs.forEach(function(f){
+        var p = (f && f.properties) || {};
+        if (String(p.countrycode || '').toUpperCase() !== 'KR') return;
+        var c = f.geometry && f.geometry.coordinates;
+        if (!c || c.length < 2) return;
+        var lat = parseFloat(c[1]), lng = parseFloat(c[0]);
+        if (!coordOk(lat, lng)) return;
+        var nm = p.name || p.street || p.locality || p.city || '이름 없는 곳';
+        var sub = [p.street && p.street !== nm ? p.street : '', p.locality || '', p.city || '', p.state || '']
+          .filter(Boolean).slice(0, 3).join(' · ');
+        out.push({lat: lat, lng: lng, name: nm, sub: sub});
+      });
+      return out;
+    });
+  }
+  function geocodeFirst(q){
+    function fallback(){ return photonSearch(q).then(function(l){ return (l && l.length) ? l[0] : null; }, function(){ return null; }); }
+    return nominatimSearch(q).then(function(l){ return (l && l.length) ? l[0] : fallback(); }, fallback);
+  }
+
+  function distKm(a, b){
+    var R = 6371, rad = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+      + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(Math.abs(s))));
+  }
+  function sortRefPoint(){
+    var p = places[mapI];
+    if (p && hasCoord(p)) return {lat: p.lat, lng: p.lng};
+    var h = places[0];
+    if (hasCoord(h)) return {lat: h.lat, lng: h.lng};
+    return null;
+  }
+  function cleanResults(list){
+    var out = [], i, j, dup;
+    for (i = 0; i < list.length; i++){
+      dup = false;
+      for (j = 0; j < out.length; j++){
+        if (String(list[i].name) === String(out[j].name) && distKm(list[i], out[j]) < 0.03){ dup = true; break; }
+      }
+      if (!dup) out.push(list[i]);
+    }
+    var ref = sortRefPoint();
+    if (ref) out.sort(function(a, b){ return distKm(ref, a) - distKm(ref, b); });
+    return out.slice(0, 5);
+  }
+
+  function mapStatus(text){
+    var el = $('mapStatus');
+    if (el) el.textContent = text || '';
+  }
+  function loadLeaflet(cb){
+    if (window.L && window.L.map) { cb(null); return; }
+    var idx = 0, done = false, timer = 0;
+    function finish(err){
+      if (done) return;
+      done = true;
+      if (timer) clearTimeout(timer);
+      cb(err || null);
+    }
+    function tryNext(){
+      if (done) return;
+      if (idx >= LEAFLET_SRC.length){ finish(new Error('leaflet')); return; }
+      var src = LEAFLET_SRC[idx++];
+      var css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = src.css;
+      document.head.appendChild(css);
+      var s = document.createElement('script');
+      s.src = src.js;
+      s.async = true;
+      s.onload = function(){ if (window.L && window.L.map) finish(null); else tryNext(); };
+      s.onerror = function(){ tryNext(); };
+      document.head.appendChild(s);
+    }
+    timer = setTimeout(function(){ finish(new Error('leaflet-timeout')); }, 14000);
+    tryNext();
+  }
+  function pinIcon(){
+    return window.L.divIcon({className: 'waypin', html: '<i></i>', iconSize: [30, 30], iconAnchor: [15, 15]});
+  }
+  function showPin(on){
+    if (!mapObj || !mapMarker) return;
+    if (on){ if (!mapObj.hasLayer(mapMarker)) mapMarker.addTo(mapObj); }
+    else { if (mapObj.hasLayer(mapMarker)) mapObj.removeLayer(mapMarker); }
+  }
+  function ensureMap(cb){
+    if (mapReady && mapObj){ cb(null); return; }
+    mapCbs.push(cb);
+    if (mapLoading) return;
+    mapLoading = true;
+    loadLeaflet(function(err){
+      mapLoading = false;
+      var list = mapCbs;
+      mapCbs = [];
+      if (err || !window.L || !window.L.map){
+        for (var k = 0; k < list.length; k++){ try { list[k](err || new Error('leaflet')); } catch (e) {} }
+        return;
+      }
+      if (!mapObj){
+        try {
+          mapObj = window.L.map('mapCanvas', {zoomControl: true, attributionControl: true});
+          window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19, minZoom: 4,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+          }).addTo(mapObj);
+          mapMarker = window.L.marker([36.12, 128.34], {
+            draggable: true, icon: pinIcon(), keyboard: false, zIndexOffset: 1000
+          });
+          mapMarker.on('dragend', function(){
+            var ll = mapMarker.getLatLng();
+            mapTouched = true;
+            setPick(ll.lat, ll.lng, '');
+          });
+          mapObj.on('click', function(e){
+            mapTouched = true;
+            setPick(e.latlng.lat, e.latlng.lng, '');
+          });
+          mapReady = true;
+        } catch (e) {
+          for (var m = 0; m < list.length; m++){ try { list[m](e); } catch (e2) {} }
+          return;
+        }
+      }
+      for (var n = 0; n < list.length; n++){ try { list[n](null); } catch (e3) {} }
+    });
+  }
+  function updatePickInfo(){
+    var box = $('mapPickInfo'), btn = $('mapConfirm');
+    if (!box || !btn) return;
+    var b = box.querySelector('b'), s = box.querySelector('span');
+    if (!mapSel){
+      b.textContent = '지도를 눌러 위치를 정하세요';
+      s.textContent = '';
+      btn.disabled = true;
+      return;
+    }
+    b.textContent = mapSelName || '지도에서 찍은 위치';
+    s.textContent = fmtNum(mapSel.lat) + ', ' + fmtNum(mapSel.lng);
+    btn.disabled = false;
+  }
+  function setPick(lat, lng, name){
+    if (!coordOk(lat, lng)) return;
+    mapSel = {lat: round6(lat), lng: round6(lng)};
+    mapSelName = name || '';
+    if (mapObj && mapMarker){
+      mapMarker.setLatLng([mapSel.lat, mapSel.lng]);
+      showPin(true);
+    }
+    updatePickInfo();
+  }
+  function clearPick(){
+    mapSel = null;
+    mapSelName = '';
+    showPin(false);
+    updatePickInfo();
+  }
+  function mapStart(){
+    var h = places[0];
+    if (hasCoord(h)) return {lat: h.lat, lng: h.lng, z: 14};
+    return {lat: 36.2, lng: 127.9, z: 7};
+  }
+  function renderResults(list){
+    var box = $('mapResults');
+    if (!box) return;
+    if (!list || !list.length){ box.innerHTML = ''; box.hidden = true; return; }
+    var html = '';
+    list.forEach(function(r, n){
+      html += '<button type="button" class="mapres" data-ri="' + n + '">'
+        + '<b>' + esc(r.name || '이름 없는 곳') + '</b>'
+        + '<span>' + esc(r.sub || (fmtNum(r.lat) + ', ' + fmtNum(r.lng))) + '</span>'
+        + '</button>';
+    });
+    box.innerHTML = html;
+    box.hidden = false;
+  }
+  function goToResult(r){
+    if (!r || !mapObj) return;
+    mapObj.setView([r.lat, r.lng], 17);
+    setPick(r.lat, r.lng, r.name || '');
+  }
+  function runMapSearch(q, opts){
+    opts = opts || {};
+    if (!q){
+      mapStatus('찾을 곳 이름을 적고 검색을 눌러 주세요. (예: 구미차병원, 인의동)');
+      return;
+    }
+    var seq = ++mapSeq;
+    mapStatus('‘' + q + '’을(를) 찾는 중…');
+    $('mapResults').hidden = true;
+    $('mapResults').innerHTML = '';
+    function ok(list){
+      if (seq !== mapSeq) return;
+      mapList = cleanResults(list || []);
+      renderResults(mapList);
+      if (!mapList.length){
+        mapStatus('‘' + q + '’을(를) 찾지 못했어요. 동 이름이나 큰 건물 이름으로 바꿔 보세요.');
+        return;
+      }
+      mapStatus('');
+      if (!opts.keepView && !mapTouched) goToResult(mapList[0]);
+    }
+    function fail(){
+      if (seq !== mapSeq) return;
+      mapStatus('검색이 잠시 안 돼요. 지도를 손가락으로 눌러 찍어도 돼요.');
+    }
+    function viaPhoton(){ photonSearch(q).then(function(l){ ok(l); }, fail); }
+    nominatimSearch(q).then(function(l){
+      if (seq !== mapSeq) return;
+      if (l && l.length) ok(l); else viaPhoton();
+    }, function(){
+      if (seq !== mapSeq) return;
+      viaPhoton();
+    });
+  }
+  function openMapPicker(i){
+    if (!places[i]) return;
+    mapI = i;
+    var p = places[i];
+    var has = hasCoord(p);
+    mapTouched = false;
+    mapSeq++;
+    mapList = [];
+    $('mapResults').hidden = true;
+    $('mapResults').innerHTML = '';
+    clearPick();
+    $('mapQuery').value = pickQuery(i);
+    $('mapPicker').hidden = false;
+    document.documentElement.classList.add('map-open');
+    mapStatus(has ? '저장된 위치를 보여 줍니다. 다시 찍으면 바뀝니다.' : '지도를 눌러 빨간 점을 옮기세요. 빨간 점을 끌어도 됩니다.');
+    if (!isMobile){ try { $('mapQuery').focus(); } catch (e) {} }
+    ensureMap(function(err){
+      if ($('mapPicker').hidden) return;
+      if (err){
+        mapStatus('지도를 불러오지 못했어요. 인터넷을 확인한 뒤 다시 눌러 보세요. (📋 복사한 숫자 붙여넣기로도 할 수 있어요)');
+        return;
+      }
+      try { mapObj.invalidateSize(); } catch (e) {}
+      setTimeout(function(){ try { mapObj.invalidateSize(); } catch (e) {} }, 80);
+      if (hasCoord(p)){
+        mapObj.setView([p.lat, p.lng], 16);
+        setPick(p.lat, p.lng, p.search || p.name);
+      } else {
+        var st = mapStart();
+        mapObj.setView([st.lat, st.lng], st.z);
+      }
+      var q = $('mapQuery').value.trim();
+      if (q) runMapSearch(q, {auto: true, keepView: hasCoord(p)});
+    });
+  }
+  function closeMapPicker(){
+    mapSeq++;
+    $('mapPicker').hidden = true;
+    document.documentElement.classList.remove('map-open');
+    if (mapObj){ try { mapObj.stop(); } catch (e) {} }
+    var btn = document.querySelector('#familyForms [data-pick="' + mapI + '"]');
+    if (btn){ try { btn.focus({preventScroll: true}); } catch (e) {} }
+  }
+  function confirmPick(){
+    if (!mapSel) return;
+    var i = mapI;
+    // 지도에서 찾은 이름과 카드의 ‘지도에서 찾을 곳’을 맞춰 둔다 (저장 후에도 서로 어긋나지 않게)
+    var q = $('mapQuery').value.trim();
+    var sInp = document.querySelector('#familyForms input[data-f="search"][data-i="' + i + '"]');
+    if (q){
+      if (sInp && sInp.value.trim() !== q) sInp.value = q;
+      if (places[i]) places[i].search = clampText(q);
+    }
+    if (!coordSet(i, mapSel.lat, mapSel.lng, 'map', '✅ 바로 길찾기 연결됨')){
+      mapStatus('위치를 다시 찍어 주세요.');
+      return;
+    }
+    closeMapPicker();
+    var fs = document.querySelectorAll('#familyForms fieldset')[i];
+    if (fs){
+      fs.classList.add('picked');
+      setTimeout(function(){ try { fs.classList.remove('picked'); } catch (e) {} }, 1600);
+      try { fs.scrollIntoView({block: 'center'}); } catch (e) {}
+    }
+    try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+  }
+  function locateMe(){
+    var btn = $('mapLocate');
+    if (!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== 'function'){
+      mapStatus('이 브라우저에서는 내 위치를 못 찾아요. 지도를 직접 눌러 찍어 주세요.');
+      return;
+    }
+    var label = btn.textContent;
+    var restore = function(){ btn.disabled = false; btn.textContent = label; };
+    btn.disabled = true;
+    btn.textContent = '📡 찾는 중…';
+    try {
+      navigator.geolocation.getCurrentPosition(function(pos){
+        restore();
+        if (!pos || !pos.coords || !mapObj){ mapStatus('내 위치를 못 찾았어요. 지도를 직접 눌러 찍어 주세요.'); return; }
+        var lat = pos.coords.latitude, lng = pos.coords.longitude;
+        mapObj.setView([lat, lng], 16);
+        setPick(lat, lng, '내 위치');
+        mapStatus('내 위치로 옮겼어요. 맞으면 아래 큰 버튼을 누르세요.');
+      }, function(err){
+        restore();
+        var msg = '내 위치를 못 찾았어요. 지도를 직접 눌러 찍어 주세요.';
+        if (err && err.code === 1) msg = '위치 사용을 허락해 주세요. 안 되면 지도를 직접 눌러 찍어 주세요.';
+        mapStatus(msg);
+      }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
+    } catch (e) {
+      restore();
+      mapStatus('내 위치를 못 찾았어요. 지도를 직접 눌러 찍어 주세요.');
+    }
   }
 
   /* ---------- 지금 여기 위치 넣기 (원터치) ---------- */
@@ -1292,22 +1875,34 @@
     if (paste){ e.preventDefault(); pasteHere(parseInt(paste.getAttribute('data-paste'), 10)); return; }
     var pick = el.closest('[data-pick]');
     if (pick){
-      geoNote(parseInt(pick.getAttribute('data-pick'), 10), '',
-        '🗺️ 지도에서 건물을 길게 누르면 숫자가 나와요. 그 숫자를 복사한 뒤 📋 붙여넣기를 누르세요.');
-      return;   // 지도는 새 탭으로 그대로 연다
+      e.preventDefault();
+      openMapPicker(parseInt(pick.getAttribute('data-pick'), 10));
+      return;
     }
     var g = el.closest('[data-geo]');
     if (!g || g.disabled) return;
     startGeo(parseInt(g.getAttribute('data-geo'), 10));
   });
 
-  // 지도에서 찾을 곳·버튼 이름을 고치면 ‘지도에서 찾아 찍기’ 링크도 바로 따라간다
-  $('familyForms').addEventListener('input', function(e){
-    var t = e.target;
-    if (!t || !t.getAttribute) return;
-    var f = t.getAttribute('data-f');
-    var i = t.getAttribute('data-i');
-    if ((f === 'search' || f === 'name') && i !== null) syncMapLinks(parseInt(i, 10));
+  // ---------- 앱 안 지도 피커 이벤트 ----------
+  $('mapClose').addEventListener('click', closeMapPicker);
+  $('mapConfirm').addEventListener('click', confirmPick);
+  $('mapLocate').addEventListener('click', locateMe);
+  $('mapSearchBtn').addEventListener('click', function(){
+    runMapSearch($('mapQuery').value.trim(), {});
+  });
+  $('mapQuery').addEventListener('keydown', function(e){
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    runMapSearch($('mapQuery').value.trim(), {});
+  });
+  $('mapResults').addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('[data-ri]') : null;
+    if (!b) return;
+    var r = mapList[parseInt(b.getAttribute('data-ri'), 10)];
+    if (!r) return;
+    mapTouched = true;
+    goToResult(r);
   });
 
   $('btnReset').addEventListener('click', function(){
@@ -1331,6 +1926,7 @@
 
   document.addEventListener('keydown', function(e){
     if (e.key !== 'Escape') return;
+    if (!$('mapPicker').hidden){ closeMapPicker(); return; }
     if (!$('overlayShow').hidden) $('overlayShow').hidden = true;
     if (!$('overlayLost').hidden) $('overlayLost').hidden = true;
   });
