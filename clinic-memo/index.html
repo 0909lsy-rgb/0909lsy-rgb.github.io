@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F2F5FB">
+<title>병원 갈 때 큰 글씨 메모 · 진료실에서 보여 주는 한 장</title>
+<meta name="description" content="어디가 불편한지·언제부터인지·먹는 약·여쭐 말을 큰 글씨 한 장으로 만들어 진료실에서 그대로 보여 주는 메모장. 설치 없이 브라우저에서, 기록은 기기 안에만.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231155D9'/%3E%3Crect x='14' y='13' width='36' height='38' rx='7' fill='%23FFFFFF'/%3E%3Cpath d='M22 24h20M22 32h20M22 40h12' stroke='%231155D9' stroke-width='4.4' stroke-linecap='round'/%3E%3Ccircle cx='47' cy='17' r='9.4' fill='%230F9D58'/%3E%3Cpath d='M47 12.8v8.4M42.8 17h8.4' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231155D9'/%3E%3Crect x='14' y='13' width='36' height='38' rx='7' fill='%23FFFFFF'/%3E%3Cpath d='M22 24h20M22 32h20M22 40h12' stroke='%231155D9' stroke-width='4.4' stroke-linecap='round'/%3E%3Ccircle cx='47' cy='17' r='9.4' fill='%230F9D58'/%3E%3Cpath d='M47 12.8v8.4M42.8 17h8.4' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="application-name" content="병원 갈 때 메모">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="병원 메모">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KindHour Studio">
+<meta property="og:title" content="병원 갈 때 큰 글씨 메모">
+<meta property="og:description" content="어디가 불편한지·먹는 약·여쭐 말을 큰 글씨 한 장으로. 진료실에서 그대로 보여 주세요.">
+<meta property="og:url" content="https://0909lsy-rgb.github.io/clinic-memo/">
+<meta name="twitter:card" content="summary">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{
+    background:#F2F5FB;
+    color:#111820;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","맑은 고딕",system-ui,"Segoe UI",Roboto,sans-serif;
+    font-size:18px;
+    line-height:1.5;
+    letter-spacing:-.02em;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    min-height:100dvh;
+  }
+  button{font-family:inherit;font-size:inherit;color:inherit;border:0;background:none;cursor:pointer;letter-spacing:inherit;line-height:inherit}
+  input,textarea{font-family:inherit;font-size:19px;letter-spacing:inherit}
+  h1,h2,h3,p{margin:0;padding:0}
+  a{color:#1155D9}
+
+  /* ---------- shell ---------- */
+  .app{max-width:480px;margin:0 auto;padding:12px 16px calc(96px + env(safe-area-inset-bottom))}
+  .top{display:flex;align-items:center;gap:11px;padding:4px 2px 14px}
+  .logo{display:block;width:44px;height:44px;border-radius:13px;flex:0 0 auto;box-shadow:0 4px 10px rgba(17,85,217,.22)}
+  .brand{min-width:0}
+  .brand b{display:block;font-size:22px;font-weight:800;letter-spacing:-.035em;line-height:1.22}
+  .brand small{display:block;font-size:16px;font-weight:700;color:#4A5563;margin-top:2px;letter-spacing:-.01em}
+
+  /* ---------- cards ---------- */
+  .card{background:#fff;border:1px solid #E3E9F3;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(16,24,40,.05)}
+  .h2{display:flex;align-items:flex-start;gap:9px;font-size:21px;font-weight:800;letter-spacing:-.035em;line-height:1.3}
+  .num{display:inline-grid;place-items:center;width:29px;height:29px;flex:0 0 auto;border-radius:9px;background:#E7EEFD;color:#1155D9;font-size:18px;font-weight:900;margin-top:1px}
+  .hint{margin:7px 0 12px;font-size:18px;font-weight:600;color:#5B6570;line-height:1.45;letter-spacing:-.01em}
+
+  /* ---------- chips ---------- */
+  .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .chip{
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    min-height:56px;padding:12px 8px;
+    border:2px solid #DCE3EE;border-radius:14px;background:#fff;
+    color:#1A2330;font-size:19px;font-weight:800;letter-spacing:-.025em;line-height:1.25;
+    transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .14s,border-color .14s,color .14s,box-shadow .14s;
+  }
+  .chip:active{transform:scale(.965)}
+  .chip .mk{margin-right:5px;font-size:17px;opacity:.45;font-weight:900}
+  .chip[aria-pressed="true"]{background:#1155D9;border-color:#1155D9;color:#fff;box-shadow:0 7px 16px rgba(17,85,217,.26)}
+  .chip[aria-pressed="true"] .mk{opacity:1}
+
+  .picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pick{
+    display:flex;align-items:center;justify-content:center;
+    min-height:60px;padding:12px 8px;
+    border:2px solid #DCE3EE;border-radius:14px;background:#fff;
+    color:#1A2330;font-size:20px;font-weight:800;letter-spacing:-.03em;
+    transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .14s,border-color .14s,color .14s,box-shadow .14s;
+  }
+  .pick:active{transform:scale(.965)}
+  .pick[aria-pressed="true"]{background:#0E7C61;border-color:#0E7C61;color:#fff;box-shadow:0 7px 16px rgba(14,124,97,.24)}
+
+  /* ---------- fields ---------- */
+  .sub-lbl{display:block;margin:14px 0 7px;font-size:18px;font-weight:800;color:#2A3442;letter-spacing:-.02em}
+  .field{
+    display:block;width:100%;
+    border:2px solid #DCE3EE;border-radius:14px;background:#FBFCFE;
+    padding:12px 14px;color:#111820;font-size:19px;font-weight:600;line-height:1.45;
+    transition:border-color .14s,background .14s;
+  }
+  textarea.field{min-height:66px;resize:vertical}
+  .field::placeholder{color:#667085;font-weight:600}
+  .field:focus{outline:3px solid #C3D6FB;outline-offset:1px;border-color:#1155D9;background:#fff}
+  .note{margin:9px 0 0;font-size:16px;font-weight:600;color:#5B6570;line-height:1.5;letter-spacing:-.01em}
+
+  /* ---------- CTA ---------- */
+  .cta{
+    display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+    min-height:66px;padding:14px 16px;margin-top:2px;
+    border-radius:18px;background:#1155D9;color:#fff;
+    font-size:23px;font-weight:900;letter-spacing:-.035em;
+    box-shadow:0 10px 22px rgba(17,85,217,.28);
+    transition:transform .12s cubic-bezier(.34,1.56,.64,1),box-shadow .14s;
+  }
+  .cta:active{transform:scale(.985);box-shadow:0 5px 12px rgba(17,85,217,.24)}
+  .cta svg{width:23px;height:23px;flex:0 0 auto}
+  .cta-note{margin:10px 2px 0;text-align:center;font-size:16px;font-weight:600;color:#5B6570;line-height:1.5}
+
+  /* ---------- show screen ---------- */
+  .showlead{display:flex;align-items:center;gap:8px;margin:2px 2px 12px;font-size:18px;font-weight:800;color:#0E7C61;letter-spacing:-.02em}
+  .showlead svg{width:20px;height:20px;flex:0 0 auto}
+  .paper{
+    background:#fff;border:2px solid #C9D3E2;border-radius:22px;
+    padding:16px 16px 18px;
+    box-shadow:0 3px 16px rgba(16,24,40,.07);
+  }
+  .stamp{margin:0 0 12px;font-size:16px;font-weight:700;color:#5B6570;letter-spacing:0;line-height:1.4}
+  .blk{padding:12px 0 13px;border-top:1px dashed #DDE4EE}
+  .blk:first-of-type{border-top:0;padding-top:0}
+  .lb{font-size:18px;font-weight:800;color:#404B5A;letter-spacing:-.01em;line-height:1.35}
+  .vl{margin-top:3px;font-size:30px;font-weight:900;color:#0B1220;line-height:1.32;letter-spacing:-.035em;white-space:pre-line}
+  .vl.none{font-size:22px;font-weight:700;color:#5B6570;letter-spacing:-.02em}
+  .ask{background:#FFF6DC;border:2px solid #F0C33C;border-radius:16px;padding:12px 14px 13px}
+  .ask .lb{color:#7A5A00}
+  .ask .vl{font-size:28px;color:#231A00}
+  .emptybox{background:#fff;border:2px dashed #C9D3E2;border-radius:20px;padding:22px 16px;text-align:center}
+  .emptybox p{font-size:20px;font-weight:800;color:#2A3442;line-height:1.45}
+  .emptybox .small{margin-top:6px;font-size:18px;font-weight:600;color:#5B6570}
+  .emptybox .cta{margin-top:16px;font-size:21px;min-height:60px}
+
+  /* controls */
+  .ctl{display:grid;gap:10px;margin-top:16px}
+  .seg{display:flex;gap:8px;padding:5px;background:#fff;border:2px solid #DCE3EE;border-radius:16px}
+  .segbtn{
+    flex:1 1 0;min-height:56px;border-radius:12px;
+    font-size:19px;font-weight:800;letter-spacing:-.025em;color:#1A2330;
+    transition:background .14s,color .14s,transform .12s cubic-bezier(.34,1.56,.64,1);
+  }
+  .segbtn:active{transform:scale(.965)}
+  .segbtn[aria-pressed="true"]{background:#1155D9;color:#fff;box-shadow:0 5px 12px rgba(17,85,217,.22)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ghost{
+    display:flex;align-items:center;justify-content:center;
+    min-height:58px;padding:12px 8px;border-radius:14px;
+    background:#fff;border:2px solid #DCE3EE;color:#1A2330;
+    font-size:18px;font-weight:800;letter-spacing:-.03em;line-height:1.25;text-align:center;
+    transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .14s;
+  }
+  .ghost:active{transform:scale(.965)}
+  .ghost.danger{color:#B42318;border-color:#F1C7C1;background:#FFF8F7}
+
+  /* ---------- 보여 주기 화면: 몰입 모드 ---------- */
+  body.showmode .top{display:none}
+  body.showmode .tabbar{display:none}
+  body.showmode .app{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+
+  /* ---------- legal ---------- */
+  .legal{margin:18px 4px 0;font-size:16px;font-weight:600;color:#5B6570;line-height:1.55;letter-spacing:-.01em;text-align:center}
+  .legal b{color:#3F4A58;font-weight:800}
+
+  /* ---------- tabbar ---------- */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.97);
+    border-top:1px solid #E3E9F3;
+    -webkit-backdrop-filter:saturate(180%) blur(10px);
+    backdrop-filter:saturate(180%) blur(10px);
+  }
+  .tabwrap{max-width:480px;margin:0 auto;display:flex;gap:8px}
+  .tab{
+    flex:1 1 0;min-width:0;min-height:58px;padding:6px 4px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    border-radius:15px;color:#404B5A;font-size:18px;font-weight:800;letter-spacing:-.03em;line-height:1.2;
+    transition:background .14s,color .14s,transform .12s cubic-bezier(.34,1.56,.64,1);
+  }
+  .tab:active{transform:scale(.97)}
+  .tab .step{font-size:16px;font-weight:900;opacity:.7;letter-spacing:0}
+  .tab[aria-selected="true"]{background:#1155D9;color:#fff;box-shadow:0 6px 16px rgba(17,85,217,.26)}
+  .tab[aria-selected="true"] .step{opacity:.85}
+
+  /* ---------- confirm sheet ---------- */
+  .sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom));background:rgba(11,18,32,.46)}
+  .sheetbox{width:100%;max-width:480px;background:#fff;border-radius:22px;padding:20px 18px;box-shadow:0 -6px 30px rgba(11,18,32,.2)}
+  .sheetbox h3{font-size:22px;font-weight:900;letter-spacing:-.035em;line-height:1.3}
+  .sheetbox p{margin:8px 0 18px;font-size:18px;font-weight:600;color:#404B5A;line-height:1.5}
+  .sheetbtns{display:grid;gap:10px}
+  .sheetbtns .ghost{min-height:60px;font-size:19px}
+  .wipe{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:14px;background:#C4302B;color:#fff;font-size:19px;font-weight:900;letter-spacing:-.03em;box-shadow:0 8px 18px rgba(196,48,43,.24);transition:transform .12s cubic-bezier(.34,1.56,.64,1)}
+  .wipe:active{transform:scale(.975)}
+
+  /* ---------- 아주 크게 ---------- */
+  html.huge body{background:#FFFFFF}
+  html.huge .paper{background:#FFFFFF;border-color:#0B1220;border-width:3px}
+  html.huge .stamp{font-size:17px;color:#1A2330}
+  html.huge .lb{font-size:20px;color:#1A2330}
+  html.huge .vl{font-size:38px;color:#000000;line-height:1.28}
+  html.huge .vl.none{font-size:24px;color:#404B5A}
+  html.huge .ask{background:#FFF3C0;border-color:#B8860B}
+  html.huge .ask .lb{color:#231A00}
+  html.huge .ask .vl{font-size:36px;color:#000000}
+
+  :focus-visible{outline:3px solid #1155D9;outline-offset:2px;border-radius:12px}
+  @media (prefers-reduced-motion:reduce){
+    *{transition-duration:.01ms !important;animation-duration:.01ms !important}
+    .chip:active,.pick:active,.cta:active,.ghost:active,.segbtn:active,.tab:active,.wipe:active{transform:none}
+  }
+  @media (min-width:600px){
+    .app{padding:22px 24px calc(104px + env(safe-area-inset-bottom))}
+    .brand b{font-size:24px}
+    .card{padding:19px}
+    .chip{min-height:60px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <rect width="64" height="64" rx="15" fill="#1155D9"/>
+      <rect x="14" y="13" width="36" height="38" rx="7" fill="#FFFFFF"/>
+      <path d="M22 24h20M22 32h20M22 40h12" stroke="#1155D9" stroke-width="4.4" stroke-linecap="round"/>
+      <circle cx="47" cy="17" r="9.4" fill="#0F9D58"/>
+      <path d="M47 12.8v8.4M42.8 17h8.4" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>
+    <div class="brand">
+      <b>병원 갈 때 메모</b>
+      <small>선생님께 보여 주는 큰 글씨 한 장</small>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ 1. 메모 쓰기 ============ -->
+    <section id="writeScreen" aria-label="메모 쓰기">
+
+      <div class="card">
+        <h2 class="h2"><span class="num">1</span><span>어디가 불편하세요?</span></h2>
+        <p class="hint">해당하는 것을 눌러 주세요. 여러 개 눌러도 됩니다.</p>
+        <div class="chips" id="symChips">
+          <button class="chip" type="button" aria-pressed="false" data-g="sym" data-v="어지러움"><span class="mk" aria-hidden="true">○</span>어지러움</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="sym" data-v="무릎이 아파요"><span class="mk" aria-hidden="true">○</span>무릎이 아파요</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="sym" data-v="허리가 아파요"><span class="mk" aria-hidden="true">○</span>허리가 아파요</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="sym" data-v="잠을 못 자요"><span class="mk" aria-hidden="true">○</span>잠을 못 자요</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="sym" data-v="속이 쓰려요"><span class="mk" aria-hidden="true">○</span>속이 쓰려요</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="sym" data-v="기침·가래"><span class="mk" aria-hidden="true">○</span>기침 · 가래</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="sym" data-v="머리가 아파요"><span class="mk" aria-hidden="true">○</span>머리가 아파요</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="sym" data-v="혈압이 높아요"><span class="mk" aria-hidden="true">○</span>혈압이 높아요</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="sym" data-v="어깨가 결려요"><span class="mk" aria-hidden="true">○</span>어깨가 결려요</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="sym" data-v="소화가 안 돼요"><span class="mk" aria-hidden="true">○</span>소화가 안 돼요</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="sym" data-v="손발이 저려요"><span class="mk" aria-hidden="true">○</span>손발이 저려요</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="sym" data-v="열이 나요"><span class="mk" aria-hidden="true">○</span>열이 나요</button>
+        </div>
+        <label class="sub-lbl" for="symText">직접 쓰기 (고르기 어려우면 여기에)</label>
+        <textarea class="field" id="symText" rows="2" maxlength="200" placeholder="예) 계단을 오르면 숨이 차요"></textarea>
+      </div>
+
+      <div class="card">
+        <h2 class="h2"><span class="num">2</span><span>언제부터 그랬나요?</span></h2>
+        <p class="hint">한 가지만 골라 주세요.</p>
+        <div class="picks" id="periodPicks">
+          <button class="pick" type="button" aria-pressed="false" data-g="period" data-v="오늘부터">오늘부터</button>
+          <button class="pick" type="button" aria-pressed="false" data-g="period" data-v="며칠 전부터">며칠 전부터</button>
+          <button class="pick" type="button" aria-pressed="false" data-g="period" data-v="일주일 넘게">일주일 넘게</button>
+          <button class="pick" type="button" aria-pressed="false" data-g="period" data-v="오래전부터">오래전부터</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="h2"><span class="num">3</span><span>드시는 약 · 알레르기</span></h2>
+        <p class="hint">지금 드시는 약을 눌러 주세요.</p>
+        <div class="chips" id="medChips">
+          <button class="chip" type="button" aria-pressed="false" data-g="med" data-v="혈압약"><span class="mk" aria-hidden="true">○</span>혈압약</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="med" data-v="당뇨약"><span class="mk" aria-hidden="true">○</span>당뇨약</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="med" data-v="아스피린"><span class="mk" aria-hidden="true">○</span>아스피린</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="med" data-v="혈전약"><span class="mk" aria-hidden="true">○</span>혈전약</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="med" data-v="콜레스테롤약"><span class="mk" aria-hidden="true">○</span>콜레스테롤약</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="med" data-v="위장약"><span class="mk" aria-hidden="true">○</span>위장약</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="med" data-v="관절약"><span class="mk" aria-hidden="true">○</span>관절약</button>
+          <button class="chip" type="button" aria-pressed="false" data-g="med" data-v="영양제"><span class="mk" aria-hidden="true">○</span>영양제</button>
+        </div>
+        <label class="sub-lbl" for="medText">약 이름 직접 쓰기</label>
+        <textarea class="field" id="medText" rows="2" maxlength="200" placeholder="예) 아침에 먹는 약 이름"></textarea>
+        <label class="sub-lbl" for="allergy">알레르기 (없으면 비워 두세요)</label>
+        <input class="field" id="allergy" type="text" maxlength="100" placeholder="예) 먹으면 두드러기가 나는 약">
+        <p class="note">약 봉투 사진은 <a href="https://0909lsy-rgb.github.io/med/" target="_blank" rel="noopener">《오늘 약》</a>에 따로 보관할 수 있어요. 이 앱은 이 기기 안에만 저장합니다.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="h2"><span class="num">4</span><span>선생님께 꼭 물어볼 말</span></h2>
+        <p class="hint">두 줄까지 적어 보세요.</p>
+        <textarea class="field" id="ask" rows="2" maxlength="200" placeholder="예) 이 약 식전에 먹나요?"></textarea>
+      </div>
+
+      <div class="card">
+        <h2 class="h2"><span class="num">5</span><span>보호자 연락처 (안 써도 됩니다)</span></h2>
+        <p class="hint">진료 중에 연락할 곳이 있으면 적어 두세요.</p>
+        <input class="field" id="guardian" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="전화번호">
+      </div>
+
+      <button class="cta" id="goShow" type="button">
+        선생님께 보여 주기
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <p class="cta-note" id="saveNote">적은 내용은 이 기기 안에만 저장됩니다.</p>
+
+      <p class="legal"><b>본 앱은 의료기기나 진단 도구가 아닌 개인 진료 메모 참고용입니다.</b> 기록은 기기 안에만 저장됩니다.</p>
+    </section>
+
+    <!-- ============ 2. 선생님 보여 주기 ============ -->
+    <section id="showScreen" aria-label="선생님께 보여 주기" hidden>
+      <p class="showlead" id="showLead">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        이 화면을 그대로 보여 주세요
+      </p>
+
+      <article class="paper" id="paper" aria-live="polite">
+        <p class="stamp" id="stamp">—</p>
+
+        <div class="blk">
+          <p class="lb">어디가 불편해요</p>
+          <p class="vl" id="vSym">—</p>
+        </div>
+
+        <div class="blk">
+          <p class="lb">언제부터</p>
+          <p class="vl" id="vPeriod">—</p>
+        </div>
+
+        <div class="blk">
+          <p class="lb">먹는 약 · 알레르기</p>
+          <p class="vl" id="vMed">—</p>
+        </div>
+
+        <div class="blk ask" id="askBlk" hidden>
+          <p class="lb">여쭐 말</p>
+          <p class="vl" id="vAsk">—</p>
+        </div>
+
+        <div class="blk" id="guardBlk" hidden>
+          <p class="lb">보호자 연락처</p>
+          <p class="vl" id="vGuard">—</p>
+        </div>
+      </article>
+
+      <div class="emptybox" id="emptyBox" hidden>
+        <p>아직 적은 내용이 없어요</p>
+        <p class="small">먼저 메모를 적어 주세요.</p>
+        <button class="cta" id="goWrite" type="button">
+          메모 쓰러 가기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <div class="ctl" id="ctl">
+        <div class="seg" role="group" aria-label="글씨 크기">
+          <button class="segbtn" id="szNormal" type="button" aria-pressed="true">보통</button>
+          <button class="segbtn" id="szHuge" type="button" aria-pressed="false">아주 크게</button>
+        </div>
+        <div class="row2">
+          <button class="ghost" id="btnEdit" type="button">고쳐 쓰기</button>
+          <button class="ghost danger" id="btnDone" type="button">진료 끝났어요</button>
+        </div>
+        <p class="note" style="text-align:center;margin-top:2px">진료가 끝나면 ‘진료 끝났어요’를 눌러 내용을 지웁니다.</p>
+      </div>
+
+      <p class="legal"><b>본 앱은 의료기기나 진단 도구가 아닌 개인 진료 메모 참고용입니다.</b> 기록은 기기 안에만 저장됩니다.</p>
+    </section>
+  </main>
+</div>
+
+<nav class="tabbar" aria-label="화면 이동">
+  <div class="tabwrap">
+    <button class="tab" id="tabWrite" type="button" aria-selected="true" aria-controls="writeScreen">
+      <span class="step">1</span>
+      <span>메모 쓰기</span>
+    </button>
+    <button class="tab" id="tabShow" type="button" aria-selected="false" aria-controls="showScreen">
+      <span class="step">2</span>
+      <span>선생님 보여 주기</span>
+    </button>
+  </div>
+</nav>
+
+<div class="sheet" id="confirm" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="sheetbox">
+    <h3 id="confirmTitle">진료가 끝났나요?</h3>
+    <p>적어 둔 내용을 모두 지웁니다. 지운 내용은 되돌릴 수 없어요.</p>
+    <div class="sheetbtns">
+      <button class="wipe" id="doWipe" type="button">모두 지우기</button>
+      <button class="ghost" id="cancelWipe" type="button">그대로 두기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'kindhour.clinicMemo.v1';
+  var MAXS = 400;
+
+  var S = {
+    sym: [], period: '', symText: '', meds: [],
+    medText: '', allergy: '', ask: '', guardian: '',
+    huge: false, at: 0
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var root = document.documentElement;
+
+  /* ---------- 저장 / 불러오기 ---------- */
+  var canStore = true;
+  try {
+    localStorage.setItem(KEY + '.probe', '1');
+    localStorage.removeItem(KEY + '.probe');
+  } catch (e) { canStore = false; }
+
+  function str(v){ return (typeof v === 'string') ? v.slice(0, MAXS) : ''; }
+  function arr(v){ return Array.isArray(v) ? v.filter(function(x){ return typeof x === 'string'; }).slice(0, 20) : []; }
+
+  function load(){
+    if (!canStore) return;
+    var raw;
+    try { raw = localStorage.getItem(KEY); } catch (e) { return; }
+    if (!raw) return;
+    var o;
+    try { o = JSON.parse(raw); } catch (e) { return; }
+    if (!o || typeof o !== 'object') return;
+    S.sym = arr(o.sym);
+    S.meds = arr(o.meds);
+    S.period = str(o.period);
+    S.symText = str(o.symText);
+    S.medText = str(o.medText);
+    S.allergy = str(o.allergy);
+    S.ask = str(o.ask);
+    S.guardian = str(o.guardian);
+    S.huge = !!o.huge;
+    S.at = (typeof o.at === 'number' && isFinite(o.at)) ? o.at : 0;
+  }
+
+  var saveTimer = 0;
+  function saveNow(){
+    if (!canStore) { return; }
+    S.at = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(S)); }
+    catch (e) { canStore = false; setSaveNote(); }
+  }
+  function saveSoon(){
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){ saveTimer = 0; saveNow(); }, 220);
+  }
+
+  function setSaveNote(){
+    var n = $('saveNote');
+    if (!n) return;
+    n.textContent = canStore
+      ? '적은 내용은 이 기기 안에만 저장됩니다.'
+      : '이 브라우저에서는 저장이 안 됩니다. 화면을 닫으면 내용이 사라져요.';
+  }
+
+  /* ---------- 화면 채우기 ---------- */
+  function fillInputs(){
+    $('symText').value = S.symText;
+    $('medText').value = S.medText;
+    $('allergy').value = S.allergy;
+    $('ask').value = S.ask;
+    $('guardian').value = S.guardian;
+
+    var chips = document.querySelectorAll('.chip');
+    for (var i = 0; i < chips.length; i++){
+      var c = chips[i], g = c.getAttribute('data-g'), v = c.getAttribute('data-v');
+      var on = (g === 'sym') ? S.sym.indexOf(v) > -1 : S.meds.indexOf(v) > -1;
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var picks = document.querySelectorAll('.pick');
+    for (var j = 0; j < picks.length; j++){
+      picks[j].setAttribute('aria-pressed', picks[j].getAttribute('data-v') === S.period ? 'true' : 'false');
+    }
+  }
+
+  function wd(d){
+    return ['일','월','화','수','목','금','토'][d.getDay()];
+  }
+  function stampText(){
+    var d = S.at ? new Date(S.at) : new Date();
+    var h = d.getHours(), ap = h < 12 ? '오전' : '오후';
+    var hh = h % 12; if (hh === 0) hh = 12;
+    var mm = d.getMinutes(); if (mm < 10) mm = '0' + mm;
+    return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + wd(d) + ') ' + ap + ' ' + hh + ':' + mm + ' 적음';
+  }
+
+  function hasAny(){
+    return !!(S.sym.length || S.symText.trim() || S.period ||
+              S.meds.length || S.medText.trim() || S.allergy.trim() ||
+              S.ask.trim() || S.guardian.trim());
+  }
+
+  function setVal(el, text, emptyMsg){
+    if (text) {
+      el.textContent = text;
+      el.classList.remove('none');
+    } else {
+      el.textContent = emptyMsg;
+      el.classList.add('none');
+    }
+  }
+
+  function render(){
+    var cards = hasAny();
+    $('paper').hidden = !cards;
+    $('emptyBox').hidden = cards;
+    $('showLead').hidden = !cards;
+    $('ctl').hidden = !cards;
+
+    if (cards){
+      $('stamp').textContent = stampText();
+
+      var sym = S.sym.slice();
+      if (S.symText.trim()) sym.push(S.symText.trim());
+      setVal($('vSym'), sym.join('\n'), '아직 적지 않았어요');
+
+      setVal($('vPeriod'), S.period, '아직 고르지 않았어요');
+
+      var med = [];
+      if (S.meds.length) med.push(S.meds.join(' · '));
+      if (S.medText.trim()) med.push(S.medText.trim());
+      var medTxt = med.join('\n');
+      if (S.allergy.trim()) medTxt = (medTxt ? medTxt + '\n' : '') + '알레르기 · ' + S.allergy.trim();
+      setVal($('vMed'), medTxt, '따로 적지 않았어요');
+
+      var ask = S.ask.trim();
+      $('askBlk').hidden = !ask;
+      if (ask) $('vAsk').textContent = ask;
+
+      var g = S.guardian.trim();
+      $('guardBlk').hidden = !g;
+      if (g) $('vGuard').textContent = g;
+    }
+
+    $('szNormal').setAttribute('aria-pressed', S.huge ? 'false' : 'true');
+    $('szHuge').setAttribute('aria-pressed', S.huge ? 'true' : 'false');
+    if (S.huge) root.classList.add('huge'); else root.classList.remove('huge');
+  }
+
+  /* ---------- 탭 ---------- */
+  var current = 'write';
+  function go(which, push){
+    current = (which === 'show') ? 'show' : 'write';
+    var isShow = current === 'show';
+    $('writeScreen').hidden = isShow;
+    $('showScreen').hidden = !isShow;
+    $('tabWrite').setAttribute('aria-selected', isShow ? 'false' : 'true');
+    $('tabShow').setAttribute('aria-selected', isShow ? 'true' : 'false');
+    document.body.classList.toggle('showmode', isShow);
+    if (isShow) render();
+    if (push){
+      try { history.replaceState(null, '', isShow ? '#show' : '#write'); } catch (e) {}
+    }
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- 입력 이벤트 ---------- */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if (!t || !t.closest) return;
+
+    var chip = t.closest('.chip');
+    if (chip){
+      var g = chip.getAttribute('data-g') === 'sym' ? 'sym' : 'meds';
+      var v = chip.getAttribute('data-v');
+      var i = S[g].indexOf(v);
+      if (i > -1) S[g].splice(i, 1); else S[g].push(v);
+      chip.setAttribute('aria-pressed', i > -1 ? 'false' : 'true');
+      saveSoon();
+      return;
+    }
+
+    var pick = t.closest('.pick');
+    if (pick){
+      var pv = pick.getAttribute('data-v');
+      S.period = (S.period === pv) ? '' : pv;
+      var picks = document.querySelectorAll('.pick');
+      for (var k = 0; k < picks.length; k++){
+        picks[k].setAttribute('aria-pressed', picks[k].getAttribute('data-v') === S.period ? 'true' : 'false');
+      }
+      saveSoon();
+      return;
+    }
+  });
+
+  function bindField(id, prop){
+    var el = $(id);
+    el.addEventListener('input', function(){
+      S[prop] = el.value.slice(0, MAXS);
+      saveSoon();
+    });
+    el.addEventListener('blur', function(){ if (saveTimer){ clearTimeout(saveTimer); saveTimer = 0; } saveNow(); });
+  }
+  bindField('symText', 'symText');
+  bindField('medText', 'medText');
+  bindField('allergy', 'allergy');
+  bindField('ask', 'ask');
+  bindField('guardian', 'guardian');
+
+  $('goShow').addEventListener('click', function(){ saveNow(); go('show', true); });
+  $('goWrite').addEventListener('click', function(){ go('write', true); });
+  $('btnEdit').addEventListener('click', function(){ go('write', true); });
+  $('tabWrite').addEventListener('click', function(){ go('write', true); });
+  $('tabShow').addEventListener('click', function(){ saveNow(); go('show', true); });
+
+  $('szNormal').addEventListener('click', function(){ S.huge = false; render(); saveNow(); });
+  $('szHuge').addEventListener('click', function(){ S.huge = true; render(); saveNow(); });
+
+  $('btnDone').addEventListener('click', function(){ $('confirm').hidden = false; });
+  $('cancelWipe').addEventListener('click', function(){ $('confirm').hidden = true; });
+  $('doWipe').addEventListener('click', function(){
+    S.sym = []; S.meds = []; S.period = ''; S.symText = ''; S.medText = '';
+    S.allergy = ''; S.ask = ''; S.guardian = ''; S.at = 0;
+    if (canStore){ try { localStorage.removeItem(KEY); } catch (e) {} }
+    $('confirm').hidden = true;
+    fillInputs();
+    render();
+    go('write', true);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !$('confirm').hidden) $('confirm').hidden = true;
+  });
+
+  window.addEventListener('pagehide', function(){ if (saveTimer){ clearTimeout(saveTimer); saveTimer = 0; } saveNow(); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'hidden' && saveTimer){ clearTimeout(saveTimer); saveTimer = 0; saveNow(); }
+  });
+
+  /* 터치 손맛 */
+  document.addEventListener('pointerdown', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('.chip,.pick,.cta,.ghost,.segbtn,.tab,.wipe') : null;
+    if (!t) return;
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (err) {}
+  }, { passive: true });
+
+  /* ---------- 시작 ---------- */
+  load();
+  fillInputs();
+  setSaveNote();
+  render();
+  var startShow = (location.hash === '#show');
+  go(startShow ? 'show' : 'write', false);
+})();
+</script>
+</body>
+</html>
