@@ -168,13 +168,13 @@ img{display:block;max-width:100%}
 
 /* ---------- game ---------- */
 .game-wrap{max-width:640px;margin:0 auto}
-.game-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.game-head{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;margin-bottom:6px}
 .icon-btn{flex:0 0 48px;width:48px;height:48px;border-radius:15px;background:var(--card);
   border:2px solid var(--line);display:grid;place-items:center;font-size:21px}
 .icon-btn svg{width:24px;height:24px}
-.q-progress{flex:1}
-.q-progress .bar{margin:0 0 5px;height:13px}
-.q-label{font-size:15px;font-weight:900;color:var(--sub)}
+.q-progress{flex:1;min-width:0}
+.q-progress .bar{margin:0;height:13px}
+.q-label{flex:1 1 100%;min-width:0;font-size:15px;font-weight:900;color:var(--sub)}
 .score-chip{background:var(--deep);color:var(--yellow);font-weight:900;font-size:17px;
   padding:11px 16px;border-radius:15px;white-space:nowrap}
 .scene{position:relative;border-radius:26px;overflow:hidden;box-shadow:var(--shadow);border:2px solid var(--line)}
@@ -1279,7 +1279,7 @@ body{background:linear-gradient(180deg,#f3dfc6 0,var(--bg) 300px)}
   .step-text .now{font-size:21px!important}
   .choice{min-height:72px!important;font-size:20px!important;border-radius:19px}
   .action-row .btn{min-height:56px;font-size:15.5px;padding:10px 6px;line-height:1.25;white-space:nowrap}
-  .game-head{gap:9px}
+  .game-head{column-gap:9px}
   .q-label{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .score-chip{font-size:16px;padding:10px 13px}
   .timer-text{font-size:12.5px}
@@ -1811,10 +1811,10 @@ body{background:linear-gradient(180deg,#f0d7ba 0,var(--bg) 280px)}
       </button>
       <div class="q-progress">
         <div class="bar"><i id="q-bar" style="width:0%"></i></div>
-        <div class="q-label" id="q-label">문제 1 / 5 · 자취생 전용요리</div>
       </div>
       <div class="score-chip" id="score-chip">0점</div>
       <button class="icon-btn" id="btn-sound" aria-label="소리 켜기 끄기"></button>
+      <div class="q-label" id="q-label">문제 1 / 5 · 자취생 전용요리</div>
     </div>
 
     <div class="timer-row" aria-live="off">
