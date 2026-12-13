@@ -3832,7 +3832,7 @@ function startChallenge(decoded){
   S.challengeReplay=S.playedChallenges.indexOf(decoded.code)>=0;
   var queue=decoded.names.map(findDish);
   beep([523,659,784],.2);
-  startRound("challenge",queue,{label:"친구 도전장"});
+  startRound("challenge",queue,{label:"같은 5문제"});
   if(S.challengeReplay)
     setMC("mc-face-game","mc-line-game","mc-bubble-game",
       "이미 푼 도전장이에요. 등급 점수는 다시 붙지 않지만, 점수 비교는 그대로예요!","wow");
