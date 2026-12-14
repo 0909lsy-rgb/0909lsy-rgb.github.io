@@ -8715,7 +8715,7 @@
     lang = next === 'en' ? 'en' : 'ko';
     try{ localStorage.setItem(LANG_KEY, lang); }catch(e){}
     document.documentElement.lang = lang;
-    document.title = lang === 'en' ? '3-Min Tidy — One Zone Reset' : '집안 정리 조작감 프로토타입 보완본';
+    document.title = lang === 'en' ? '3-Min Tidy — One Zone Reset' : '오늘 3분, 한 구역 싹';
     langToggle.querySelectorAll('button').forEach(function(b){
       var on = b.getAttribute('data-lang') === lang;
       b.classList.toggle('active', on);
