@@ -2471,13 +2471,10 @@
   .stat-box span{ font-size:11px; }
   .stat-box:nth-child(n+4){ padding:8px 4px; background:transparent; }
   .stat-box:nth-child(n+4) strong{ font-size:14.5px; color:var(--sub); }
-  .bowan-list{ margin:10px 0 0; padding:0; list-style:none; display:grid; gap:8px; }
-  .bowan-list li{
-    font-size:13px; line-height:1.55; color:var(--sub); font-weight:600;
-    background:rgba(14,138,123,.07); border-radius:14px; padding:10px 12px;
-  }
-  .bowan-list b{ color:var(--ink); }
-  @media (prefers-color-scheme:dark){ .bowan-list li{ background:rgba(95,214,194,.10); } }
+  /* 스튜디오 소식 링크 — 내 기록 맨 아래, 손가락으로 누르기 좋게 */
+  .studio-news{ margin:2px 0 0; padding:4px 0 14px; text-align:center; font-size:12.5px; font-weight:800; line-height:1.5; }
+  .studio-news a{ color:var(--teal,#0e8a7b); text-decoration:none; border-bottom:1px solid rgba(14,138,123,.32); padding:0 1px 1px; }
+  @media (prefers-color-scheme:dark){ .studio-news a{ color:#5fd6c2; border-bottom-color:rgba(95,214,194,.40); } }
 
   @media (max-height:720px){
     .ba-wipe{ height:134px; }
@@ -3433,16 +3430,6 @@
       <p class="sub">같은 구역을 다시 하면 단계가 올라 더 어려워져요. S등급에 도전해 보세요.</p>
       <ul class="done-list" id="gradeList"></ul>
     </div>
-    <div class="panel bowan-panel">
-      <h2>보완본에서 바꾼 것</h2>
-      <p class="sub">기존본과 나란히 놓고 비교해 보세요. 이 보완본의 기록은 기존본과 따로 저장돼요.</p>
-      <ul class="bowan-list">
-        <li><b>첫 화면</b> — 흐름은 한 줄로 줄이고, 오늘 카드엔 제목·시작 버튼·실제 3분 한 줄만 남겼어요.</li>
-        <li><b>전후</b> — 완료 카드에서 더 크게, ‘전 보기·후 보기’ 버튼과 방향키로도 비교해요. 홈에서도 전후 카드를 위로 올렸어요.</li>
-        <li><b>실제 3분</b> — 전후 바로 아래에서 타이머 → 도장 순서가 한눈에 보여요. 통계는 작은 한 줄로만 남아요.</li>
-        <li><b>게임 중</b> — 남은 시간을 제일 크게, 등급·어지러움은 작게 눌러 스테이지를 넓혔어요. 사건 문과 마무리 표적도 쓸지 않고 톡 눌러 처리돼요.</li>
-      </ul>
-    </div>
     <div class="panel">
       <h2>실제로 한 뒤, 딱 1개만</h2>
       <p class="sub">실제로 했어요 도장을 찍은 구역만 수납 제품 하나를 추천해요. 많이 사지 말고, 제자리 하나만 만들어요.</p>
@@ -3452,6 +3439,7 @@
       </div>
       <button class="btn-wide btn-plain" id="resetAllBtn" type="button">집 전체 다시 어지르기</button>
     </div>
+    <p class="studio-news"><a href="https://0909lsy-rgb.github.io/" target="_blank" rel="noopener noreferrer">KindHour Studio 소식 · 업데이트</a></p>
   </section>
 
   <nav class="bottom" aria-label="앱 메뉴">
@@ -8155,8 +8143,7 @@
     '같은 구역을 다시 하면 단계가 올라 더 어려워져요. S등급에 도전해 보세요.':
       'Replay a zone and the level rises. Chase that Grade S.',
     '보완본에서 바꾼 것':'What is new here',
-    '기존본과 나란히 놓고 비교해 보세요. 이 보완본의 기록은 기존본과 따로 저장돼요.':
-      'Records here save separately from the original version.',
+    'KindHour Studio 소식 · 업데이트':'KindHour Studio News & Updates',
     '첫 화면':'Home', '전후':'Before/after', '실제 3분':'Real-life 3 min', '게임 중':'In game',
     '— 흐름은 한 줄로 줄이고, 오늘 카드엔 제목·시작 버튼·실제 3분 한 줄만 남겼어요.':
       '— One-line flow; today\'s card keeps just the title, start button, and real-life line.',
