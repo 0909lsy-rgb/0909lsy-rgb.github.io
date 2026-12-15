@@ -52,7 +52,7 @@ F.addEventListener('load', function () {
     var w = F.contentWindow, d = F.contentDocument;
     if (!w || !d || !w.renderStatic) { OUT.textContent = 'app did not load'; return; }
     var seq = [];
-    [320, 360, 390].forEach(function (width) {
+    [320, 360, 375, 390, 430].forEach(function (width) {
       ['ko', 'en'].forEach(function (lang) {
         seq.push(function (next) {
           withWidth(w, width, function () {
@@ -83,7 +83,7 @@ F.addEventListener('load', function () {
               audit(w, d, lang + '/add@' + width, width);
               w.openShareSheet(w.__longStory); audit(w, d, lang + '/share@' + width, width);
               w.openGradeTable(); audit(w, d, lang + '/grade@' + width, width);
-              w.openFundSheet(w.stories[1]); audit(w, d, lang + '/fund@' + width, width);
+              w.openFundSheet(w.__longStory); audit(w, d, lang + '/fund@' + width, width);
               w.openReboot(); audit(w, d, lang + '/reboot@' + width, width);
               w.closeSheet(); w.showView('Deck');
             } catch (e) { report.stages.push({ label: lang + '@' + width, error: e.message }); }
