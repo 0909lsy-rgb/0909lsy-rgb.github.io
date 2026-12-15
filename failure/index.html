@@ -2670,7 +2670,7 @@ function wireFunding(s){
   if(fb)fb.onclick=function(){openFundSheet(s)};
 }
 function openFundSheet(s){
-  if(s.mine){toast(t("fundOwnNote"));return}
+  if(!s.idea||s.mine){toast(t(s.mine?"fundOwnNote":"fundPrivateNote"));return}
   var amounts=FUND_AMOUNTS[LANG],existing=state.funding[s.id],selTier=fundTier(existing);
   var anon=!!(existing&&existing.anon);
   var closed=!isPublic(s)||isCrisisStory(s);
