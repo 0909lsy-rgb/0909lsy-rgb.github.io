@@ -1925,7 +1925,7 @@ function renderMyRecord(){
   document.getElementById("myRecord").innerHTML=
     '<div class="gradeRow"><span class="gradeMedal">'+MEDAL_IC+'</span>'+
     '<span><span class="gradeName">'+esc(g.cur.name[LANG])+'</span>'+
-    '<span class="gradeSub" style="display:block">'+esc(t("myRecord"))+' · '+g.pts+' pts · '+esc(sub)+'</span></span></div>'+
+    '<span class="gradeSub" style="display:block">'+esc(t("myRecord"))+' · '+g.pts+(LANG==="ko"?"점":" pts")+' · '+esc(sub)+'</span></span></div>'+
     '<div class="gbar"><i style="width:'+g.pct+'%"></i></div>'+
     '<div class="statRow">'+
       '<div class="stat"><div class="k">'+esc(t("votesL"))+'</div><div class="v">'+voteCount()+'</div></div>'+
@@ -2350,7 +2350,7 @@ var SAMPLE_HONOR=[
  {who:'0917',people:1240,patron:7,months:26},{who:6630,people:386,patron:5,months:14},
  {who:2044,people:128,patron:4,months:9},{who:7781,people:47,patron:3,months:5},
  {who:3355,people:18,patron:2,months:3}];
-function honorDetail(people){return fmt("honorPeople",people)}
+function honorDetail(people){return fmt("honorPeople",Number(people).toLocaleString())}
 function axisChipsHtml(){
   var my=myHonor(),ml=honorLevel(my.people),pt=myPatronTier(),mo=myMonths(),cl=contLevel(mo);
   return '<div class="axisRow">'+
@@ -2367,7 +2367,7 @@ function renderHonor(){
     return '<div class="honorRow"><span class="hb">'+TROPHY+'</span>'+
       '<span style="flex:1;min-width:0"><span class="hn">'+esc(t("contestant"))+' #'+h.who+'</span>'+
       '<span class="hd">Lv.'+lv.lv+' '+esc(t("lv"+lv.lv))+' · '+esc(honorDetail(h.people))+
-        ' · '+esc(CONT_NAMES[cl-1][LANG])+' '+h.months+(LANG==="ko"?"개월":" mo")+'</span></span>'+
+        ' · '+esc(CONT_NAMES[cl-1][LANG])+' ('+h.months+(LANG==="ko"?"개월":" mo")+')</span></span>'+
       patronChip(h.patron)+'</div>'}).join("");
   var myRow='<div class="honorRow me"><span class="hb">'+TROPHY+'</span>'+
       '<span style="flex:1;min-width:0"><span class="hn">'+esc(t("honorYou"))+'</span>'+
