@@ -3,10 +3,11 @@
 <title>mobile audit harness</title>
 <style>body{font:14px/1.4 monospace;margin:0;padding:8px}pre{white-space:pre-wrap}iframe{border:1px solid #999;display:block}</style>
 <pre id="out">loading…</pre>
-<iframe id="f" src="/failure/" width="390" height="844"></iframe>
+<iframe id="f" src="/failure/?cb=x" width="390" height="844"></iframe>
 <script>
 var OUT = document.getElementById('out');
 var F = document.getElementById('f');
+F.src = '/failure/?cb=' + Date.now();
 var report = { stages: [] };
 
 function audit(w, d, label, width) {
@@ -36,7 +37,7 @@ function audit(w, d, label, width) {
   }
   var ds = d.documentElement.scrollWidth, bs = d.body.scrollWidth;
   report.stages.push({
-    label: label, width: width, docScrollW: ds, bodyScrollW: bs,
+    label: label, width: width, css430: d.head.innerHTML.indexOf('max-width:430px') >= 0, docScrollW: ds, bodyScrollW: bs,
     horizontalOverflow: ds > width + 1 || bs > width + 1,
     problems: problems.slice(0, 12), problemCount: problems.length
   });
