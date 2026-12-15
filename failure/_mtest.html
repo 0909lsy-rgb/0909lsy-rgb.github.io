@@ -1,0 +1,82 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>mobile audit harness</title>
+<style>body{font:14px/1.4 monospace;margin:0;padding:8px}pre{white-space:pre-wrap}iframe{border:1px solid #999;display:block}</style>
+<pre id="out">loading…</pre>
+<iframe id="f" src="/failure/" width="390" height="844"></iframe>
+<script>
+var OUT = document.getElementById('out');
+var F = document.getElementById('f');
+var report = { stages: [] };
+
+function vw(w) { return w.innerWidth; }
+
+function audit(w, d, label) {
+  var view = vw(w);
+  var problems = [];
+  var all = d.querySelectorAll('.wrap *, nav *, .overlay *');
+  var seen = {};
+  for (var i = 0; i < all.length; i++) {
+    var el = all[i];
+    var r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) continue;
+    if (r.right > view + 0.6 || r.left < -0.6) {
+      var key = el.tagName + (el.id || '') + (el.className || '') + Math.round(r.right);
+      if (seen[key]) continue; seen[key] = 1;
+      problems.push('OVERFLOW ' + el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') +
+        (el.className ? '.' + String(el.className).trim().replace(/\s+/g, '.') : '') +
+        ' [' + Math.round(r.left) + '→' + Math.round(r.right) + '] "' + (el.textContent || '').trim().slice(0, 20) + '"');
+    }
+  }
+  var ds = d.documentElement.scrollWidth, bs = d.body.scrollWidth;
+  report.stages.push({
+    label: label,
+    innerWidth: view,
+    docScrollW: ds,
+    bodyScrollW: bs,
+    horizontalOverflow: ds > view + 1 || bs > view + 1,
+    problems: problems.slice(0, 18),
+    problemCount: problems.length
+  });
+}
+
+function step(w, d, label, fn) {
+  try { if (fn) fn(w); } catch (e) { report.stages.push({ label: label, error: e.message }); return; }
+  audit(w, d, label);
+}
+
+F.addEventListener('load', function () {
+  setTimeout(function () {
+    var w = F.contentWindow, d = F.contentDocument;
+    if (!w || !d || !w.renderStatic) { OUT.textContent = 'app did not load'; return; }
+    try { w.state.lang = 'ko'; w.LANG = 'ko'; w.renderStatic(); } catch (e) {}
+    step(w, d, 'ko/deck');
+    step(w, d, 'ko/deck-voted', function (w) { w.state.voted[w.stories[0].id] = w.stories[0].reasons[0][0]; w.renderCard(); });
+    step(w, d, 'ko/rank', function (w) { w.showView('Rank'); w.renderSeason(); w.renderWeekly(); w.renderHonor(); w.renderPlus(); w.renderRank(); w.renderMyRecord(); });
+    step(w, d, 'ko/add', function (w) { w.showView('Add'); });
+    step(w, d, 'en/deck', function (w) { w.LANG = 'en'; w.state.lang = 'en'; w.renderStatic(); w.showView('Deck'); });
+    step(w, d, 'en/rank', function (w) { w.showView('Rank'); });
+    step(w, d, 'en/add', function (w) { w.showView('Add'); });
+    step(w, d, 'en/deck-max', function (w) {
+      w.showView('Deck');
+      // worst case card: longest title/story/amount among stories
+      var best = w.stories.slice().sort(function (a, b) {
+        return (b.title.en.length + b.story.en.length + b.amount.en.length) - (a.title.en.length + a.story.en.length + a.amount.en.length);
+      })[0];
+      w.filter = 'all'; w.idx = Math.max(0, w.deck().findIndex(function (x) { return x.id === best.id; })); w.renderCard();
+    });
+    step(w, d, 'en/sheet-share', function (w) { w.openShareSheet(w.stories[0]); });
+    step(w, d, 'en/sheet-gradetable', function (w) { w.openGradeTable(); });
+    step(w, d, 'en/sheet-fund', function (w) { w.openFundSheet(w.stories[1]); });
+    step(w, d, 'en/ceremony', function (w) { w.closeSheet(); w.openCeremony(); });
+    step(w, d, 'en/reboot', function (w) { w.closeCeremony(); w.openReboot(); });
+    step(w, d, 'en/gildy', function (w) { w.closeSheet(); w.openGildy(); });
+    step(w, d, 'en/consent', function (w) { w.closeSheet(); w.openConsent(function () {}, function () {}); });
+    step(w, d, 'en/help', function (w) { w.closeSheet(); w.openHelp(); });
+    step(w, d, 'en/more', function (w) { w.closeSheet(); w.openMoreSheet(w.stories[0]); });
+    w.closeSheet();
+    report.done = true;
+    OUT.textContent = JSON.stringify(report, null, 1);
+  }, 1500);
+});
+</script>
