@@ -2375,7 +2375,7 @@
     .btn-real-stamp.ready{ animation:none; }
   }
 
-  /* ===== 보완본: 중요도 순서로 다시 세우기 =====
+  /* ===== 중요도 순서로 다시 세우기 =====
      첫 화면은 시작 버튼, 완료 카드는 전후 → 실제 3분, 게임 중은 남은 시간.
      나머지는 전부 한 단계 작게 눌러 주인공이 먼저 보이게 한다. */
   .version-chip{
@@ -2937,12 +2937,60 @@
     #timerBox strong{ font-size:21px; }
   }
 
+  /* ===== 벤치마킹 반영: 에너지 선택 · 더 작게 · 놓친 날 용서 =====
+     상위 습관 앱의 원리만 가져온다: 에너지에 맞춰 크기를 정하고,
+     절반으로 줄여도 도장은 그대로, 쉬었다 와도 연속은 끊기지 않는다. */
+  .rest-note{
+    margin:0 0 12px; padding:9px 12px; border-radius:14px;
+    background:rgba(255,197,61,.22); border:1.5px dashed rgba(255,197,61,.8);
+    font-size:13px; font-weight:800; line-height:1.45; word-break:keep-all;
+  }
+  .rest-note[hidden]{ display:none; }
+  .energy-row{ display:flex; align-items:center; gap:9px; margin:0 0 12px; }
+  .energy-label{ flex:0 0 auto; font-size:12.5px; font-weight:900; opacity:.94; }
+  .energy-seg{
+    flex:1; min-width:0; display:grid; grid-template-columns:repeat(3,1fr); gap:4px;
+    background:rgba(255,255,255,.18); padding:4px; border-radius:99px;
+  }
+  .energy-btn{
+    min-height:44px; border-radius:99px; background:transparent; color:#fff;
+    font-size:13.5px; font-weight:900; line-height:1.15; padding:6px 2px;
+    transition:transform .12s ease, background .15s ease, color .15s ease;
+  }
+  .energy-btn small{
+    display:block; font-size:10px; font-weight:800; opacity:.88; margin-top:1px;
+    white-space:nowrap; letter-spacing:-.02em;
+  }
+  .energy-btn.active{ background:#fff; color:#0a5c50; box-shadow:0 6px 14px rgba(0,0,0,.22); }
+  .energy-btn:active{ transform:scale(.96); }
+  .real-clock{ flex-wrap:wrap; }
+  .real-clock span{ min-width:0; line-height:1.25; }
+  .btn-real-smaller{
+    flex:0 0 auto; margin-left:auto; min-height:44px; padding:8px 13px;
+    border-radius:99px; white-space:nowrap;
+    background:rgba(255,197,61,.22); color:#ffe9a8;
+    border:1.5px dashed rgba(255,197,61,.85);
+    font-size:13px; font-weight:900; transition:transform .12s ease, opacity .15s ease;
+  }
+  .btn-real-smaller:active{ transform:scale(.95); }
+  .btn-real-smaller:disabled{ opacity:.55; cursor:default; }
+  .btn-real-smaller[hidden]{ display:none; }
+  @media (max-height:720px){
+    .energy-row{ margin-bottom:10px; }
+    .energy-btn{ min-height:42px; font-size:13px; }
+    .rest-note{ margin-bottom:10px; padding:8px 11px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .energy-btn,.btn-real-smaller{ transition:none; }
+  }
+
   /* KO/EN 전환 (3-Min Tidy 영문 버전) */
   .lang-toggle{ flex:0 0 auto; display:flex; gap:2px; padding:2px; border-radius:99px;
     background:var(--panel); border:2px solid var(--line); box-shadow:0 3px 10px rgba(16,74,64,.10); }
   .lang-toggle button{ min-height:26px; padding:2px 10px; border-radius:99px; background:transparent;
     color:var(--sub); font-size:12px; font-weight:900; letter-spacing:.03em; }
   .lang-toggle button.active{ background:var(--teal); color:#fff; }
+  html[lang="en"] .energy-btn small{ font-size:9.5px; }
   html[lang="en"] .week-day strong{ font-size:10.5px; white-space:normal; line-height:1.15; }
   html[lang="en"] .week-day span{ font-size:8.5px; white-space:normal; }
 </style>
@@ -2977,6 +3025,15 @@
       <p class="today-kicker">오늘 한 곳</p>
       <h2 id="todayTitle">오늘의 한 곳</h2>
       <p id="todayDesc"></p>
+      <p class="rest-note" id="restNote" hidden></p>
+      <div class="energy-row" id="energyRow" role="group" aria-label="에너지 고르기">
+        <span class="energy-label">오늘 에너지</span>
+        <div class="energy-seg">
+          <button type="button" class="energy-btn" data-energy="low" aria-pressed="false">Low<small>1분·한 표면</small></button>
+          <button type="button" class="energy-btn active" data-energy="steady" aria-pressed="true">보통<small>3분·한 구역</small></button>
+          <button type="button" class="energy-btn" data-energy="good" aria-pressed="false">좋아요<small>3분·한 곳 더</small></button>
+        </div>
+      </div>
       <button class="btn-start" id="todayStartBtn" type="button">오늘 한 곳 치우기 →</button>
       <button class="today-real-btn" id="todayRealBtn" type="button" hidden>실제 3분 타이머 열고 도장 찍기 →</button>
       <div class="dirt-gauge" aria-label="오늘 구역 어지러움 게이지">
@@ -3336,7 +3393,7 @@
             <div class="rec-body">
               <p class="real-line"><b id="realTitle">지금 실제로 3분</b><span id="realText"></span></p>
               <div class="real-timer" id="realTimerBox">
-                <div class="real-clock"><strong id="realClock">3:00</strong><span id="realClockLabel">실제 3분 타이머</span></div>
+                <div class="real-clock"><strong id="realClock">3:00</strong><span id="realClockLabel">실제 3분 타이머</span><button class="btn-real-smaller" id="realSmallerBtn" type="button" aria-label="더 작게 — 절반만 해도 도장 그대로">더 작게</button></div>
                 <div class="real-bar" role="progressbar" aria-label="실제 3분 타이머 남은 시간" aria-valuemin="0" aria-valuemax="180" aria-valuenow="180" id="realBarWrap"><i id="realBarFill"></i></div>
                 <p class="real-hint" id="realHint">폰을 내려놓고 실제로 해요. 끝나면 소리·진동으로 알려드려요.</p>
                 <div class="real-btns">
@@ -3513,6 +3570,25 @@
     stairs:{ title:'계단 위 물건 치우기', text:'계단에 올려둔 물건만 제자리로 옮겨요. 오르내리기가 안전해져요.' },
     yard:{ title:'화분 하나 물 주기', text:'현관 옆 화분 하나만 챙겨도 아침 한 바퀴가 시작돼요.' }
   };
+  /* 작은 승리판: 에너지 Low(1분)나 '더 작게'를 눌렀을 때의 한 표면만.
+     범위를 줄여도 도장 +30점은 그대로다 — 작게 해도 끝낸 건 끝낸 것. */
+  var REAL_SMALL = {
+    sink:{ title:'싱크대 한쪽만 물기 닦기', text:'한쪽 면만 닦아요. 나머지는 그대로 둬도 작은 승리예요.' },
+    pantry:{ title:'선반 앞줄만 라벨 돌리기', text:'앞줄 물건만 라벨이 보이게 돌려요. 한 줄이면 끝이에요.' },
+    living:{ title:'소파 앞 바닥만 바구니에', text:'소파 앞 한 자리만 담아요. 거실 전체는 안 해도 돼요.' },
+    fridge:{ title:'문 쪽 한 칸만 날짜 확인', text:'한 칸만 보고 지난 것만 버려요. 나머지는 내일 봐도 돼요.' },
+    closet:{ title:'옷걸이 3개만 바로 세우기', text:'자주 입는 옷 3벌만 간격을 맞춰요. 문 열 때 바로 보여요.' },
+    bathroom:{ title:'거울 가운데만 한 번 닦기', text:'얼굴 보이는 가운데만 닦아요. 그걸로 충분해요.' },
+    desk:{ title:'책상 한쪽 종이만 모으기', text:'한쪽에 있는 종이만 한 더미로 모아요. 분류는 안 해요.' },
+    warehouse:{ title:'상자 하나에 이름만 붙이기', text:'이름표 하나만 붙여요. 찾는 시간이 바로 줄어요.' },
+    basement:{ title:'입구 한 걸음만 비우기', text:'입구 앞 한 걸음만 비워요. 들어가기가 쉬워져요.' },
+    rooftop:{ title:'집게 5개만 한곳에 모으기', text:'집게 5개만 바구니에 모아도 바람 걱정이 줄어요.' },
+    stairs:{ title:'계단 한 칸만 비우기', text:'한 칸에 올려둔 것만 제자리로 옮겨요.' },
+    yard:{ title:'화분 하나만 물 주기', text:'현관 옆 화분 하나만 챙겨요. 그걸로 한 바퀴 시작이에요.' }
+  };
+  /* 오늘 에너지: Low면 실제 미션이 1분·한 표면 작은 승리가 된다.
+     기록과 함께 저장돼 다음에 열어도 그대로다. */
+  var energy = 'steady';
   /* 전후 장면: 구역마다 그 구역 물건을 그린다.
      같은 물건이 전에는 흩어지고 기울어 있고, 후에는 줄 맞춰 놓인다.
      items의 두 번째 값이 '전'일 때만 붙는 흩어짐 변형이다. */
@@ -3725,12 +3801,14 @@
      게임 다음 실제 3분을 마쳤다는 확인이고, 제품 추천 1개는
      이 도장이 찍힌 뒤에만 열린다. 저장돼 다음 날에도 남는다. */
   var realStamps = {};
+  /* 놓친 날 용서: 며칠 쉬었다 와도 연속은 끊기지 않고, 밀린 목록도 없다.
+     연속은 '온 날 수'로 세고, 오늘 한 곳만 하면 그대로 이어진다. */
   function dayStreakState(){
     if(!dayStreak.lastDay) return { count:0, state:'none' };
     var d = dayDiff(dayStreak.lastDay, todayStr());
     if(d <= 0) return { count:dayStreak.count, state:'today' };
     if(d === 1) return { count:dayStreak.count, state:'yesterday' };
-    return { count:0, state:'broken' };
+    return { count:dayStreak.count, state:'rested', gap:d };
   }
   var eventsCleared = 0;
   /* 히든스테이지: 기본 7구역을 다 끝내거나, 연속 3구역·S등급 2개 중 하나를 채우면 열린다.
@@ -4023,6 +4101,11 @@
   function fmtElapsed(sec){
     sec = Math.round(sec);
     return sec >= 60 ? Math.floor(sec/60) + '분 ' + (sec%60) + '초' : sec + '초';
+  }
+  /* 미션 길이 표기: 180초는 '3분 0초'가 아니라 '3분'으로 */
+  function fmtDur(sec){
+    sec = Math.round(sec);
+    return sec % 60 === 0 ? (sec/60) + '분' : fmtElapsed(sec);
   }
   function resetTimer(){
     timer.running = false; timer.remain = diff().time; timer.zone = state.current;
@@ -4512,11 +4595,14 @@
     m.doneDay = todayStr();
     lastCompleteDay = m.doneDay;
     if(dayStreak.lastDay !== m.doneDay){
-      dayStreak.count = (dayStreak.lastDay && dayDiff(dayStreak.lastDay, m.doneDay) === 1)
-        ? dayStreak.count + 1 : 1;
+      var streakGap = dayStreak.lastDay ? dayDiff(dayStreak.lastDay, m.doneDay) : 0;
+      /* 쉬었다 온 날도 연속은 그대로 이어진다. 칭찬은 완료 카드에 모은다. */
+      if(streakGap > 1) praise('쉬었다 와도 <b>연속 그대로!</b>', null, id);
+      dayStreak.count = dayStreak.lastDay ? dayStreak.count + 1 : 1;
       dayStreak.lastDay = m.doneDay;
       if(dayStreak.count > dayStreak.best) dayStreak.best = dayStreak.count;
     }
+    if(energy === 'low') praise('에너지 Low에도 <b>작은 승리</b> 해냈어요', null, id);
     baHistory = baHistory.filter(function(e){ return e.id !== id; });
     baHistory.push({ id:id, day:m.doneDay, grade:m.grade, elapsed:Math.round(m.elapsed||0),
       points:missionPoints(id), member:(currentMember ? currentMember.name : '') });
@@ -4703,8 +4789,41 @@
      카드를 닫아도 타이머는 계속 가고, 끝나면 소리·진동·토스트로 알린다.
      일찍 끝나면 바로 도장을 찍을 수 있고, 도장 뒤에만 제품 1개가 열린다. */
   var REAL_TOTAL = 180;
-  var realTimer = { zone:null, remain:REAL_TOTAL, running:false, started:false,
+  /* 크기 단계: 0=한 구역 3분, 1=한 표면(에너지 Low면 1분, 더 작게면 1분 30초),
+     2=그 절반. 어느 단계든 도장 +30점은 그대로다. */
+  var realTimer = { zone:null, remain:REAL_TOTAL, total:REAL_TOTAL, size:0,
+    planEnergy:'steady', doneSec:0, running:false, started:false,
     finished:false, interval:null, endAt:0, wakeLock:null };
+  function defaultRealSize(){ return energy === 'low' ? 1 : 0; }
+  function realTotalFor(size){
+    if(energy === 'low') return size >= 2 ? 30 : 60;
+    return size >= 2 ? 45 : size === 1 ? 90 : REAL_TOTAL;
+  }
+  function realPlanFor(id, size){
+    var small = REAL_SMALL[id] || REAL_DO[id];
+    if(size >= 2) return { title:'절반만 · ' + small.title,
+      text:'딱 절반만 해요. 나머지는 내일이어도 도장은 그대로예요.' };
+    return size === 1 ? small : REAL_DO[id];
+  }
+  function resetRealPlan(id){
+    realTimer.zone = id;
+    realTimer.size = defaultRealSize();
+    realTimer.total = realTotalFor(realTimer.size);
+    realTimer.remain = realTimer.total;
+    realTimer.planEnergy = energy;
+    realTimer.doneSec = 0;
+    realTimer.running = false;
+    realTimer.started = false;
+    realTimer.finished = false;
+    realTimer.startRemain = realTimer.remain;
+  }
+  /* 구간마다 실제로 한 시간을 적립한다. 중간에 절반으로 줄여도
+     이미 한 시간은 도장 기록에서 사라지지 않는다. */
+  function bankRealElapsed(){
+    var seg = (realTimer.startRemain || 0) - Math.max(0, realTimer.remain);
+    if(seg > 0) realTimer.doneSec = (realTimer.doneSec || 0) + seg;
+    realTimer.startRemain = Math.max(0, realTimer.remain);
+  }
   function realStampToday(id){
     var s = realStamps[id];
     return (s && s.day === todayStr()) ? s : null;
@@ -4721,6 +4840,9 @@
       timerBtn:document.getElementById('realTimerBtn'),
       stampBtn:document.getElementById('realStampBtn'),
       resetBtn:document.getElementById('realResetBtn'),
+      smallerBtn:document.getElementById('realSmallerBtn'),
+      title:document.getElementById('realTitle'),
+      text:document.getElementById('realText'),
       locked:document.getElementById('buyLocked'),
       buy:document.getElementById('buyLine'),
       mark:document.getElementById('realStampMark')
@@ -4741,9 +4863,21 @@
     var id = realTimer.zone;
     var stamp = realStampToday(id);
     var remain = Math.max(0, realTimer.remain);
+    var total = realTimer.total || REAL_TOTAL;
+    var plan = realPlanFor(id, realTimer.size || 0);
+    if(el.title) el.title.textContent = '지금 실제로 ' + fmtDur(total) + ' · ' + plan.title;
+    if(el.text) el.text.textContent = plan.text;
     el.clock.textContent = fmtTime(remain);
-    el.bar.style.width = (remain / REAL_TOTAL * 100) + '%';
-    if(el.barWrap) el.barWrap.setAttribute('aria-valuenow', String(Math.round(remain)));
+    el.bar.style.width = (remain / total * 100) + '%';
+    if(el.barWrap){
+      el.barWrap.setAttribute('aria-valuemax', String(total));
+      el.barWrap.setAttribute('aria-valuenow', String(Math.round(remain)));
+    }
+    if(el.smallerBtn){
+      el.smallerBtn.hidden = !!stamp;
+      el.smallerBtn.disabled = (realTimer.size || 0) >= 2;
+      el.smallerBtn.textContent = (realTimer.size || 0) >= 2 ? '가장 작아요' : '더 작게';
+    }
     el.box.classList.toggle('running', realTimer.running);
     el.box.classList.toggle('finished', realTimer.finished && !stamp);
     el.panel.classList.toggle('stamped', !!stamp);
@@ -4767,7 +4901,7 @@
         var chainEl = document.getElementById('chainLine');
         if(chainEl && typeof chain !== 'undefined'){
           chainEl.innerHTML = '<b>' + poss + '</b> 기여도 +' + missionPoints(id) + '점' +
-            ' (실제 3분 도장 +30점 포함) · 연속 <b>' + chain.count + '구역</b> 반짝 중 · 다음 한 곳 완료 시 <b>+' +
+            ' (실제 도장 +30점 포함) · 연속 <b>' + chain.count + '구역</b> 반짝 중 · 다음 한 곳 완료 시 <b>+' +
             Math.min(100, Math.max(1, chain.count) * 20) + '점</b>';
         }
       }else{
@@ -4781,16 +4915,16 @@
       el.hint.textContent = CONFIG[id].name + ' 실제 행동까지 마쳤어요' +
         (stamp.sec ? ' (' + fmtElapsed(stamp.sec) + ')' : '') +
         '. 이제 아래 딱 1개만 보면 돼요.';
-      el.timerBtn.textContent = '✓ 실제 3분 완료';
+      el.timerBtn.textContent = '✓ 실제 ' + fmtDur(total) + ' 완료';
       el.timerBtn.disabled = true;
       el.stampBtn.textContent = '도장 완료 ✓';
       el.stampBtn.disabled = true;
       el.stampBtn.classList.add('done');
       el.stampBtn.classList.remove('ready');
     }else if(realTimer.finished){
-      el.label.textContent = '3분 끝났어요';
+      el.label.textContent = fmtDur(total) + ' 끝났어요';
       el.hint.textContent = '실제로 했으면 도장을 찍어요. 아직이면 조금 더 해도 돼요.';
-      el.timerBtn.textContent = '▶ 3분 다시 시작';
+      el.timerBtn.textContent = '▶ ' + fmtDur(total) + ' 다시 시작';
       el.timerBtn.disabled = false;
       el.stampBtn.textContent = '실제로 했어요';
       el.stampBtn.disabled = false;
@@ -4806,16 +4940,18 @@
       el.stampBtn.classList.remove('done','ready','waiting');
     }else if(realTimer.started){
       el.label.textContent = '일시정지 중';
-      el.hint.textContent = '멈춰 있어요. 이어서 하거나, 다 했으면 도장을 찍어요.';
+      el.hint.textContent = '멈춰 있어요. 이어서 하거나, 더 작게로 줄이거나, 다 했으면 도장을 찍어요.';
       el.timerBtn.textContent = '▶ 이어서 하기';
       el.timerBtn.disabled = false;
       el.stampBtn.textContent = '실제로 했어요';
       el.stampBtn.disabled = false;
       el.stampBtn.classList.remove('done','ready','waiting');
     }else{
-      el.label.textContent = '실제 3분 타이머';
-      el.hint.textContent = '폰 내려놓고 실제로 해요. 끝나면 알려드려요.';
-      el.timerBtn.textContent = '▶ 실제 3분 시작';
+      el.label.textContent = '실제 ' + fmtDur(total) + ' 타이머';
+      el.hint.textContent = (realTimer.size || 0) > 0
+        ? '줄인 만큼만 해요. 도장 +30점은 그대로예요. 끝나면 알려드려요.'
+        : '폰 내려놓고 실제로 해요. 크면 더 작게로 절반만 해도 도장 그대로예요.';
+      el.timerBtn.textContent = '▶ 실제 ' + fmtDur(total) + ' 시작';
       el.timerBtn.disabled = false;
       el.stampBtn.textContent = '실제로 했어요';
       el.stampBtn.disabled = false; /* 눌리게 둔다 — 누르면 타이머부터 켜진다 */
@@ -4825,12 +4961,12 @@
   }
   function setupRealDo(id){
     /* 같은 구역 타이머가 돌고 있으면 그대로 이어 보여준다(카드 닫았다 열어도).
-       다른 구역 카드가 열리면 그 구역 기준으로 새로 준비한다. */
-    if(realTimer.zone !== id){
+       다른 구역이거나 에너지가 바뀌었으면 그 기준으로 새로 준비한다.
+       줄여둔 크기는 에너지를 바꾸기 전까지 그대로 둔다. */
+    if(realTimer.zone !== id || (!realTimer.started && realTimer.planEnergy !== energy)){
       stopRealInterval();
       releaseRealWakeLock();
-      realTimer = { zone:id, remain:REAL_TOTAL, running:false, started:false,
-        finished:false, interval:null, endAt:0, wakeLock:null };
+      resetRealPlan(id);
     }
     var el = realEls();
     if(el.buy) el.buy.classList.remove('reveal');
@@ -4839,6 +4975,7 @@
   }
   function finishRealTimer(){
     realTimer.remain = 0;
+    bankRealElapsed();
     realTimer.running = false;
     realTimer.finished = true;
     stopRealInterval();
@@ -4847,15 +4984,15 @@
     chime();
     setTimeout(chime, 650);
     vibrate([120,80,120,80,240]);
-    toast('실제 3분 끝났어요. 했으면 도장을 찍어요.');
-    hostSay('실제 3분 끝났어요! 도장 찍을 시간이에요!', 'wow');
+    toast('실제 ' + fmtDur(realTimer.total || REAL_TOTAL) + ' 끝났어요. 했으면 도장을 찍어요.');
+    hostSay('실제 ' + fmtDur(realTimer.total || REAL_TOTAL) + ' 끝났어요! 도장 찍을 시간이에요!', 'wow');
   }
   /* 남은 시간은 벽시계와 틱 중 더 많이 지난 쪽으로 잰다.
      폰을 내려놓아 인터벌이 늦어지면 벽시계가, 시계가 멈춘 환경이면
      틱이 시간을 끌고 가서 어느 쪽에서도 3:00에 붙어 있지 않다. */
   function currentRealRemain(){
     var wall = (realTimer.endAt - Date.now()) / 1000;
-    var ticked = (realTimer.startRemain || REAL_TOTAL) - (realTimer.ticks || 0) * 0.25;
+    var ticked = (realTimer.startRemain || realTimer.total || REAL_TOTAL) - (realTimer.ticks || 0) * 0.25;
     return Math.max(0, Math.min(wall, ticked));
   }
   function tickRealTimer(){
@@ -4869,7 +5006,8 @@
     realTimer.zone = id;
     if(realStampToday(id)) return;
     if(realTimer.finished || realTimer.remain <= 0){
-      realTimer.remain = REAL_TOTAL;
+      realTimer.remain = realTimer.total || REAL_TOTAL;
+      realTimer.doneSec = 0;
       realTimer.finished = false;
     }
     realTimer.started = true;
@@ -4891,6 +5029,7 @@
   }
   function pauseRealTimer(){
     realTimer.remain = currentRealRemain();
+    bankRealElapsed();
     realTimer.running = false;
     stopRealInterval();
     releaseRealWakeLock();
@@ -4903,11 +5042,35 @@
   document.getElementById('realResetBtn').addEventListener('click', function(){
     stopRealInterval();
     releaseRealWakeLock();
-    realTimer.remain = REAL_TOTAL;
-    realTimer.running = false;
-    realTimer.started = false;
-    realTimer.finished = false;
+    resetRealPlan(realTimer.zone || state.current);
     renderRealDo();
+  });
+  /* 더 작게: 시간과 범위를 절반으로 줄여도 도장은 그대로.
+     도는 중이면 멈춰서 줄이고, 이어서 하기 버튼으로 다시 간다. */
+  document.getElementById('realSmallerBtn').addEventListener('click', function(){
+    var id = realTimer.zone || state.current;
+    if(realStampToday(id) || (realTimer.size || 0) >= 2) return;
+    if(realTimer.running){
+      realTimer.remain = currentRealRemain();
+      bankRealElapsed();
+      realTimer.running = false;
+      stopRealInterval();
+      releaseRealWakeLock();
+    }else if(realTimer.started && !realTimer.finished){
+      bankRealElapsed();
+    }
+    if(realTimer.finished) realTimer.doneSec = 0;
+    realTimer.size = (realTimer.size || 0) + 1;
+    realTimer.total = Math.max(30, Math.round((realTimer.total || REAL_TOTAL) / 2));
+    realTimer.remain = realTimer.started && !realTimer.finished
+      ? Math.max(15, Math.round(realTimer.remain / 2))
+      : realTimer.total;
+    realTimer.finished = false;
+    realTimer.startRemain = realTimer.remain;
+    tone(520, 760, 0.14, 0.16);
+    vibrate(15);
+    renderRealDo();
+    toast('절반으로 줄였어요 · ' + fmtDur(realTimer.total) + '만 해도 도장 +30점 그대로예요.');
   });
   document.getElementById('realStampBtn').addEventListener('click', function(){
     var id = realTimer.zone || state.current;
@@ -4918,13 +5081,13 @@
     }
     if(!realTimer.started && !realTimer.finished){
       startRealTimer();
-      toast('실제 3분 타이머를 켰어요. 다 하면 다시 눌러 도장을 찍어요.');
+      toast('실제 ' + fmtDur(realTimer.total || REAL_TOTAL) + ' 타이머를 켰어요. 다 하면 다시 눌러 도장을 찍어요.');
       hostSay('타이머 켰어요! 폰 내려놓고 실제로 해요. 끝나면 알려드려요!', 'wow');
       return;
     }
     if(realTimer.running) realTimer.remain = currentRealRemain();
-    var elapsed = realTimer.finished ? REAL_TOTAL
-      : Math.max(1, Math.round(REAL_TOTAL - Math.max(0, realTimer.remain)));
+    bankRealElapsed();
+    var elapsed = Math.max(1, Math.round(realTimer.doneSec || 0));
     stopRealInterval();
     releaseRealWakeLock();
     realTimer.running = false;
@@ -4950,6 +5113,7 @@
         try{ (fn && !fn.hidden ? fn : el.buy).scrollIntoView({ block:'nearest', behavior:'smooth' }); }catch(e){}
       }, 120);
     }
+    if((realTimer.size || 0) > 0) praise('작은 승리도 <b>도장 그대로!</b>', null, id);
     thock();
     setTimeout(chime, 180);
     vibrate([40,60,40,60,140]);
@@ -5014,7 +5178,7 @@
     wipe.addEventListener('pointermove', function(e){ if(dragging) setWipe(e); });
     wipe.addEventListener('pointerup', function(){ dragging = false; wipe._dragging = false; });
     wipe.addEventListener('pointercancel', function(){ dragging = false; wipe._dragging = false; });
-    /* 보완본: 끌지 않아도 전/후를 한 번에 — 버튼과 방향키 */
+    /* 끌지 않아도 전/후를 한 번에 — 버튼과 방향키 */
     function wipeNow(){
       var v = parseFloat(wipe.style.getPropertyValue('--wipe'));
       return isNaN(v) ? 58 : v;
@@ -6273,6 +6437,8 @@
     lines.push(shareStamp
       ? '실제로 했어요 도장 완료 ✓ · ' + REAL_DO[todayZone].title +
         (shareStamp.sec ? ' (' + fmtElapsed(shareStamp.sec) + ')' : '')
+      : energy === 'low'
+      ? '오늘 실제로 1분 · 한 표면만 · ' + REAL_SMALL[todayZone].title
       : '오늘 실제로 3분 · ' + REAL_DO[todayZone].title);
     lines.push('내일은 ' + CONFIG[tomorrowZone].name + ' ' + CONFIG[tomorrowZone].action +
       ' · 사건 예고 ' + EVENT_INFO[tomorrowZone].name + '. 3분이면 돼요.');
@@ -6362,6 +6528,24 @@
     if(!state.missions[state.current].done && state.missions[state.current].progress === 0) resetTimer();
     toast('난이도 ' + diff().label + ' · 제한 ' + fmtTime(diff().time) + ' · 마무리 ' + diff().finale + '개' +
       (difficulty==='hard' || difficulty==='legend' ? ' · 2차 사건' : difficulty==='normal' ? ' · Lv2부터 2차 사건' : ''));
+    renderDynamic(true);
+    saveSoon();
+  });
+  document.getElementById('energyRow').addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('.energy-btn') : null;
+    if(!btn) return;
+    ensureAudio(); pop();
+    energy = btn.getAttribute('data-energy');
+    /* 아직 시작 안 한 실제 미션은 새 에너지 크기로 바로 바꾼다 */
+    if(realTimer.zone && !realTimer.started && !realStampToday(realTimer.zone)){
+      stopRealInterval();
+      releaseRealWakeLock();
+      resetRealPlan(realTimer.zone);
+      renderRealDo();
+    }
+    toast(energy === 'low' ? '에너지 Low · 실제 1분, 한 표면만 해요. 도장은 그대로예요.'
+      : energy === 'good' ? '에너지 좋아요 · 실제 3분 하고 한 곳 더 이어가요.'
+      : '보통 에너지 · 실제 3분, 한 구역 해요.');
     renderDynamic(true);
     saveSoon();
   });
@@ -6500,7 +6684,7 @@
       '|' + difficulty + '|' + ORDER.map(function(id){ var q=state.missions[id]; return q.level+(q.bestGrade||'')+q.mistakes; }).join(',') +
       '|' + (typeof course !== 'undefined' ? course.count + (course.bestGrade||'') : '') +
       '|' + chain.count + ':' + chain.best + '|' + dayStreak.count + ':' + (dayStreak.lastDay || '') +
-      '|' + eventsCleared + '|' + (dailyBonusGiven ? 1 : 0) +
+      '|' + eventsCleared + '|' + (dailyBonusGiven ? 1 : 0) + '|' + energy +
       '|' + (hiddenUnlocked ? 1 : 0) + ':' + sGradeCount() +
       '|' + ORDER.map(function(id){ var s=realStamps[id]; return s ? s.day : ''; }).join(',') +
       '|' + (state.missions[todayZone].eventPhase||'') + '|' + (state.missions[state.current].eventPhase||'');
@@ -6512,8 +6696,23 @@
     var memberSubj = currentMember.id === 'me' ? (lang === 'en' ? 'I' : '내가') : currentMember.name + (lang === 'en' ? '' : '가');
     var memberPoss = currentMember.id === 'me' ? (lang === 'en' ? 'my' : '내') : currentMember.name;
     var startBtn = document.getElementById('todayStartBtn');
-    startBtn.textContent = todayDone ? '오늘 완료 · 카드 열기 →' : '오늘 한 곳 치우기 →';
+    startBtn.textContent = todayDone ? '오늘 완료 · 카드 열기 →'
+      : energy === 'low' ? '작은 승리 시작하기 →' : '오늘 한 곳 치우기 →';
     startBtn.classList.toggle('done', todayDone);
+    document.querySelectorAll('.energy-btn').forEach(function(b){
+      var on = b.getAttribute('data-energy') === energy;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    /* 쉬었다 온 날: 밀린 목록 없이 오늘 한 곳만 보여준다 */
+    var dsHome = dayStreakState();
+    var restNote = document.getElementById('restNote');
+    if(restNote){
+      var rested = dsHome.state === 'rested' && !todayDone;
+      restNote.hidden = !rested;
+      if(rested) restNote.textContent =
+        '쉬었다 와도 연속 ' + dsHome.count + '일은 그대로예요. 밀린 목록 없이, 오늘 한 곳만요.';
+    }
     document.getElementById('todayBonus').textContent =
       dailyBonusGiven ? '오늘 보너스 +50점 받았어요' : '완료 보너스 +50점';
     updateGoalLine();
@@ -6553,13 +6752,22 @@
         ? '<b>실제 3분 도장 완료 ✓</b>' +
           (todayStamp.sec ? ' ' + fmtElapsed(todayStamp.sec) : '') +
           ' · 가족 기여도에 쌓였어요.'
+        : energy === 'low'
+        ? (todayDone ? '<b>실제 1분 · 한 표면만</b> ' : '<b>끝나면 실제 1분 · 한 표면만</b> ') +
+          REAL_SMALL[todayZone].title + ' · 작은 승리도 도장 +30점 그대로예요.'
         : todayDone
         ? '<b>실제 3분</b> ' + REAL_DO[todayZone].title +
-          ' · 도장 +30점, ' + memberPoss + ' 기여도에 쌓여요.'
+          ' · 도장 +30점, ' + memberPoss + ' 기여도에 쌓여요.' +
+          (energy === 'good' ? ' 에너지 좋으면 다음 구역까지 이어가요.' : '')
         : '<b>끝나면 실제 3분</b> ' + REAL_DO[todayZone].title +
-          ' · 도장 +30점이 가족 기여도에 쌓여요.';
+          ' · 도장 +30점이 가족 기여도에 쌓여요.' +
+          (energy === 'good' ? ' 에너지 좋으면 다음 구역까지 이어가요.' : '');
     }
-    if(todayRealBtn) todayRealBtn.hidden = !(todayDone && !todayStamp);
+    if(todayRealBtn){
+      todayRealBtn.hidden = !(todayDone && !todayStamp);
+      todayRealBtn.textContent = energy === 'low'
+        ? '실제 1분 타이머 열고 도장 찍기 →' : '실제 3분 타이머 열고 도장 찍기 →';
+    }
 
     /* 매일 여는 이유 한 줄: 어제 전후 → 오늘 한 곳 → 실제 3분 → 가족 기여도.
        지금 단계만 노랗게 빛나고, 끝난 단계는 청록으로 채워진다. */
@@ -6577,7 +6785,7 @@
           strong: CONFIG[todayZone].name,
           note: todayDone ? '✓ 반짝 완료' : '어지러움 ' + todayDirt + '%',
           state: todayDone ? 'done-step' : 'now' },
-        { key:'real', small:'실제 3분',
+        { key:'real', small: energy === 'low' ? '실제 1분' : '실제 3분',
           strong: todayStamp ? '도장 완료 ✓'
             : ({ sink:'물기 닦기', pantry:'한 칸 줄 세우기', living:'바구니 모으기', fridge:'날짜 확인',
                  closet:'옷걸이 5개', bathroom:'거울 닦기', desk:'종이 모으기', warehouse:'상자 이름표',
@@ -6600,6 +6808,7 @@
       document.getElementById('loopStreak').textContent =
         dsLoop.state === 'today' && dsLoop.count >= 2 ? dsLoop.count + '일 연속 중'
         : dsLoop.state === 'yesterday' && dsLoop.count >= 1 ? '어제까지 ' + dsLoop.count + '일 연속'
+        : dsLoop.state === 'rested' && dsLoop.count >= 1 ? '연속 ' + dsLoop.count + '일 · 쉬어도 그대로'
         : '하루 한 곳이면 돼요';
       document.getElementById('dailyLoopNext').innerHTML = todayStamp
         ? '오늘 흐름 완성 ✓ <b>' + CONFIG[todayZone].name + '</b> 전후가 내일 카드로 남아요. 내일은 <b>' +
@@ -6607,6 +6816,8 @@
         : todayDone
         ? '게임은 끝났어요. 이제 <b>실제 3분 · ' + REAL_DO[todayZone].title +
           '</b>만 하면 도장 +30점이 ' + memberPoss + ' 기여도에 쌓여요.'
+        : dsLoop.state === 'rested'
+        ? '밀린 건 없어요. 오늘 <b>' + CONFIG[todayZone].name + '</b> 한 곳만 하면 연속이 이어져요.'
         : lastBaLoop && !baIsToday
         ? dayLabel(lastBaLoop.day) + ' <b>' + josa(CONFIG[lastBaLoop.id].name,'을','를') + '</b> 반짝 만들었어요. 오늘은 <b>' +
           CONFIG[todayZone].name + '</b> 한 곳만 이어가면 ' + memberPoss + ' 기여도가 쌓여요.'
@@ -6624,7 +6835,9 @@
         { label:'모레', id:dayAfterTomorrowZone, cls:'', note:'사건·' + EVENT_INFO[dayAfterTomorrowZone].name }
       ];
       var dsNow = dayStreakState();
-      var streakFoot = (dsNow.state === 'yesterday' && dsNow.count >= 1 && !todayDone)
+      var streakFoot = (dsNow.state === 'rested' && dsNow.count >= 1 && !todayDone)
+        ? '쉬었다 와도 <b>' + dsNow.count + '일 연속</b> 그대로 · 밀린 목록 없이 오늘 한 곳만 끝내면 <b>' + (dsNow.count + 1) + '일</b>이에요'
+        : (dsNow.state === 'yesterday' && dsNow.count >= 1 && !todayDone)
         ? '어제까지 <b>' + dsNow.count + '일 연속</b> 중 · 오늘 한 곳 끝내면 <b>' + (dsNow.count + 1) + '일 연속</b>이에요'
         : (dsNow.state === 'today' && dsNow.count >= 2)
         ? '<b>' + dsNow.count + '일 연속</b> 중 · 내일 <b>' + CONFIG[tomorrowZone].name + '</b>까지 이으면 ' + (dsNow.count + 1) + '일이에요'
@@ -6661,6 +6874,9 @@
         : todayDone
           ? '이번 주 <b>' + weekDone + '/' + BASE_ORDER.length + '곳</b> · 내일은 <b>' +
             CONFIG[tomorrowZone].name + '</b> 차례예요.'
+          : dayStreakState().state === 'rested'
+          ? '이번 주 <b>' + weekDone + '/' + BASE_ORDER.length + '곳</b> · 밀린 건 없어요. 오늘 <b>' +
+            CONFIG[todayZone].name + '</b>만 끝내면 이어져요.'
           : '이번 주 <b>' + weekDone + '/' + BASE_ORDER.length + '곳</b> · 오늘 <b>' +
             CONFIG[todayZone].name + '</b>만 끝내면 이어져요.';
     }
@@ -7607,7 +7823,7 @@
      치우던 중간 진행은 저장하지 않는다(물건 위치와
      진행도가 어긋나는 것을 막기 위해 완료만 저장).
      ===================================================== */
-  var SAVE_KEY = 'jiban-jeongri-save-v2-bowan'; /* 보완본 기록은 기존본과 따로 저장 */
+  var SAVE_KEY = 'jiban-jeongri-save-v2-bowan'; /* 저장 키는 그대로 — 기존 기록을 이어받는다 */
   var saveReady = false, saveAvailable = true, saveTimer = null, restoreNotice = '';
   function todayStr(d){
     d = d || new Date();
@@ -7640,7 +7856,7 @@
       });
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         v:1, savedAt:new Date().toISOString(), lastDay:todayStr(),
-        difficulty:difficulty, sound:state.sound, current:state.current,
+        difficulty:difficulty, sound:state.sound, current:state.current, energy:energy,
         hiddenUnlocked:hiddenUnlocked, hiddenStampBonusGiven:hiddenStampBonusGiven,
         chain:{ count:chain.count, best:chain.best },
         dayStreak:{ count:dayStreak.count, best:dayStreak.best, lastDay:dayStreak.lastDay },
@@ -7750,6 +7966,8 @@
       });
       timer.remain = diff().time;
     }
+    if(data.energy === 'low' || data.energy === 'steady' || data.energy === 'good')
+      energy = data.energy;
     if(typeof data.sound === 'boolean'){
       state.sound = data.sound;
       var sb = document.getElementById('soundBtn');
@@ -7768,7 +7986,7 @@
     if(!dailyBonusGiven) dailyBonusDay = null;
     lastCompleted = (data.lastCompleted && CONFIG[data.lastCompleted]) ? data.lastCompleted : null;
     lastCompleteDay = data.lastCompleteDay || null;
-    if(lastCompleteDay && dayDiff(lastCompleteDay, today) > 1) chain.count = 0;
+    /* 놓친 날 용서: 며칠 쉬었다 와도 연속 반짝은 그대로 이어진다 */
     baHistory = Array.isArray(data.baHistory)
       ? data.baHistory.filter(function(e){ return e && CONFIG[e.id]; }).slice(-12) : [];
     realStamps = {};
@@ -7824,7 +8042,11 @@
     }
     prevTotal = totalScore();
     lastRenderSig = '';
-    if(expired.length){
+    var dsRestore = dayStreakState();
+    if(dsRestore.state === 'rested'){
+      restoreNotice = '쉬었다 와도 연속 ' + dsRestore.count +
+        '일은 그대로예요. 밀린 목록 없이 오늘 한 곳만요.';
+    }else if(expired.length){
       restoreNotice = '새날이에요. ' + expired.join('·') + ' 다시 어지러워졌어요.';
     }else if(data.lastDay && data.lastDay !== today && baHistory.length){
       restoreNotice = '저장된 기록을 불러왔어요.';
@@ -7919,6 +8141,20 @@
       stairs:{ title:'Clear the stair pile', text:'Move whatever is parked on the stairs back home. Safer trips.' },
       yard:{ title:'Water one plant by the door', text:'One plant is enough to start the morning lap.' }
     },
+    REAL_SMALL:{
+      sink:{ title:'Wipe one side of the sink', text:'Just one side. The rest can wait — still a tiny win.' },
+      pantry:{ title:'Turn just the front row labels', text:'Front row only, labels facing you. One row and done.' },
+      living:{ title:'Basket sweep: in front of the couch', text:'Just that one spot. The whole room can wait.' },
+      fridge:{ title:'Date-check one fridge-door shelf', text:'One shelf, toss what is past it. The rest is tomorrow.' },
+      closet:{ title:'Line up 3 hangers', text:'Three favorites, evenly spaced. You will see it every open.' },
+      bathroom:{ title:'Wipe the middle of the mirror', text:'Just where your face shows. That is enough.' },
+      desk:{ title:'Gather papers from one side', text:'One side into one pile. No sorting, promise.' },
+      warehouse:{ title:'Label just one box', text:'One label, and finding things gets faster today.' },
+      basement:{ title:'Clear one step at the door', text:'One clear step makes going down way less dreadful.' },
+      rooftop:{ title:'Gather 5 clothespins', text:'Five pins in the basket and windy days lose their power.' },
+      stairs:{ title:'Clear one stair', text:'Move what is parked on one step back home.' },
+      yard:{ title:'Water one plant', text:'One plant by the door starts the whole lap.' }
+    },
     FLOW:{
       sink:['Toss the scraps','Sort the dishes','Put things back','Scrub it clean'],
       pantry:['Toss the stale stuff','Sort by type','Back on the shelf','Wipe the shelf'],
@@ -7987,7 +8223,7 @@
     ],
     members:['Me','Partner','Kiddo 1','Kiddo 2']
   };
-  var EN_TARGETS = { CONFIG:CONFIG, REAL_DO:REAL_DO, FLOW:FLOW, FLOW_NAMES:FLOW_NAMES,
+  var EN_TARGETS = { CONFIG:CONFIG, REAL_DO:REAL_DO, REAL_SMALL:REAL_SMALL, FLOW:FLOW, FLOW_NAMES:FLOW_NAMES,
     FINALE:FINALE, DIFF:DIFF, EVENT_INFO:EVENT_INFO, HOST_INTRO:HOST_INTRO, BIG_PRAISE:BIG_PRAISE };
   function snapshotData(src, dst){
     Object.keys(src).forEach(function(k){
@@ -8026,10 +8262,18 @@
     /* 헤더·홈 */
     '오늘 3분,':'3-Min Tidy,', '한 구역 싹':'one zone reset',
     '싹싹 대장과 함께, 코스 정리':'Zero guilt. Just 3 minutes.',
-    '보완본':'EN', '우리 집 점수':'Household points', '집안 반짝도':'Home glow',
+    '우리 집 점수':'Household points', '집안 반짝도':'Home glow',
     '어제에서 오늘로':'Yesterday to today', '오늘 한 곳':'One tiny win today',
     '오늘의 한 곳':'Today\'s one zone',
     '오늘 한 곳 치우기 →':'Start my 3-min reset →',
+    '작은 승리 시작하기 →':'Start my tiny win →',
+    '오늘 에너지':'Energy today', '에너지 고르기':'Pick your energy',
+    '좋아요':'Good', '1분·한 표면':'1 min · 1 surface',
+    '3분·한 구역':'3 min · 1 zone', '3분·한 곳 더':'3 min + 1 more',
+    '실제 1분':'Real-life 1 min',
+    '실제 1분 타이머 열고 도장 찍기 →':'Open the real-life 1-min timer →',
+    '더 작게':'Make it smaller', '가장 작아요':'Smallest size',
+    '더 작게 — 절반만 해도 도장 그대로':'Make it smaller — half still earns the stamp',
     '오늘 완료 · 카드 열기 →':'Done today · open card →',
     '실제 3분 타이머 열고 도장 찍기 →':'Open the real-life 3-min timer →',
     '어지러움':'Mess level',
@@ -8142,7 +8386,6 @@
     '구역별 최고 등급':'Best grade by zone',
     '같은 구역을 다시 하면 단계가 올라 더 어려워져요. S등급에 도전해 보세요.':
       'Replay a zone and the level rises. Chase that Grade S.',
-    '보완본에서 바꾼 것':'What is new here',
     'KindHour Studio 소식 · 업데이트':'KindHour Studio News & Updates',
     '첫 화면':'Home', '전후':'Before/after', '실제 3분':'Real-life 3 min', '게임 중':'In game',
     '— 흐름은 한 줄로 줄이고, 오늘 카드엔 제목·시작 버튼·실제 3분 한 줄만 남겼어요.':
@@ -8214,6 +8457,57 @@
   var EN_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var EN_DAYS = { '일':'Sun','월':'Mon','화':'Tue','수':'Wed','목':'Thu','금':'Fri','토':'Sat' };
   var EN_PATTERNS = [
+    /* 에너지·더 작게·놓친 날 용서 (긴 문장부터) */
+    [/쉬었다 와도 연속 (\d+)일은 그대로예요\. 밀린 목록 없이, 오늘 한 곳만요\./g,
+      "Rest days don't break it — your $1-day streak is safe. No backlog, just today's one zone."],
+    [/쉬었다 와도 연속 (\d+)일은 그대로예요\. 밀린 목록 없이 오늘 한 곳만요\./g,
+      "Rest days don't break it — your $1-day streak is safe. No backlog, just today's one zone."],
+    [/연속 (\d+)일 · 쉬어도 그대로/g, '$1-day streak · rest-safe'],
+    [/쉬었다 와도/g, "Rest days don't break it —"],
+    [/그대로 · 밀린 목록 없이 오늘 한 곳만 끝내면/g, 'safe · no backlog, just today’s zone makes it'],
+    [/밀린 건 없어요\. 오늘/g, 'No backlog. Just today:'],
+    [/한 곳만 하면 연속이 이어져요\./g, 'one zone keeps the streak going.'],
+    [/· 밀린 건 없어요\. 오늘/g, '· no backlog. Just today:'],
+    [/에너지 Low · 실제 1분, 한 표면만 해요\. 도장은 그대로예요\./g,
+      'Low energy · real life: 1 minute, one surface. Stamp stays the same.'],
+    [/에너지 좋아요 · 실제 3분 하고 한 곳 더 이어가요\./g,
+      'Good energy · real-life 3 minutes, then one more zone.'],
+    [/보통 에너지 · 실제 3분, 한 구역 해요\./g,
+      'Steady energy · real-life 3 minutes, one zone.'],
+    [/끝나면 실제 1분 · 한 표면만/g, 'Then, real life: 1 min · one surface'],
+    [/실제 1분 · 한 표면만/g, 'Real life: 1 min · one surface'],
+    [/작은 승리도 도장 \+30점 그대로예요\./g, 'tiny win, same +30 pts stamp.'],
+    [/에너지 좋으면 다음 구역까지 이어가요\./g, 'Good energy? Keep going to the next zone.'],
+    [/오늘 실제로 1분 · 한 표면만 ·/g, 'Today, real life: 1 min, one surface ·'],
+    [/절반으로 줄였어요 · (.+?)만 해도 도장 \+30점 그대로예요\./g,
+      'Cut in half — $1 still earns the +30 pts stamp.'],
+    [/절반만 ·/g, 'Half of it ·'],
+    [/딱 절반만 해요\. 나머지는 내일이어도 도장은 그대로예요\./g,
+      'Just half. The rest can wait until tomorrow — stamp stays the same.'],
+    [/줄인 만큼만 해요\. 도장 \+30점은 그대로예요\. 끝나면 알려드려요\./g,
+      'Just the smaller version. Stamp is still +30 pts. We will buzz you.'],
+    [/폰 내려놓고 실제로 해요\. 크면 더 작게로 절반만 해도 도장 그대로예요\./g,
+      'Phone down, real life go. Too big? Make it smaller — half still earns the stamp.'],
+    [/멈춰 있어요\. 이어서 하거나, 더 작게로 줄이거나, 다 했으면 도장을 찍어요\./g,
+      'Paused. Keep going, make it smaller, or stamp it if you are done.'],
+    [/지금 실제로 (.+?) ·/g, 'Now, real life: $1 ·'],
+    [/▶ 실제 (.+?) 시작/g, '▶ Start real $1'],
+    [/✓ 실제 (.+?) 완료/g, '✓ Real $1 done'],
+    [/▶ (.+?) 다시 시작/g, '▶ Restart $1'],
+    [/실제 (.+?) 타이머를 켰어요\. 다 하면 다시 눌러 도장을 찍어요\./g,
+      'Real-life $1 timer on. Tap again when done to stamp it.'],
+    [/실제 (.+?) 타이머/g, 'Real-life $1 timer'],
+    [/실제 (.+?) 끝났어요\. 했으면 도장을 찍어요\./g,
+      'Real-life $1 done. Stamp it if you did it.'],
+    [/실제 (.+?) 끝났어요! 도장 찍을 시간이에요!/g,
+      'Real-life $1 done! Stamp time.'],
+    [/(\d+분(?: \d+초)?|\d+초) 끝났어요/g, '$1 done'],
+    [/실제 도장 \+30점 포함/g, 'real-life stamp +30 pts included'],
+    [/실제로 했어요 도장 완료! \+30점 · 제품 딱 1개를 열었어요\./g,
+      'Real-life stamp done! +30 pts · one product pick unlocked.'],
+    [/작은 승리도 도장 그대로!/g, 'Tiny win, same stamp!'],
+    [/에너지 Low에도 작은 승리 해냈어요/g, 'Low energy, tiny win: done'],
+    [/쉬었다 와도 연속 그대로!/g, 'Rested, streak intact!'],
     /* 날짜·시간 */
     [/(\d{1,2})월 (\d{1,2})일 ([일월화수목금토])요일/g, function(m,mo,d,wd){ return EN_DAYS[wd] + ', ' + EN_MONTHS[+mo-1] + ' ' + (+d); }],
     [/([일월화수목금토])요일/g, function(m,wd){ return EN_DAYS[wd]; }],
@@ -8733,7 +9027,7 @@
           ['일','월','화','수','목','금','토'][nowD.getDay()] + '요일';
     }
     /* 동적 화면을 새 언어로 다시 그린다. 기록·진행도는 건드리지 않는다. */
-    try{ updateUI(); renderDynamic(true); }catch(err){}
+    try{ updateUI(); renderDynamic(true); if(realTimer.zone) renderRealDo(); }catch(err){}
     if(lang === 'en'){ applyingLang = true; translateNode(document.body); applyingLang = false; }
   }
   /* 공유·도전 문구는 클립보드로 가므로 복사 직전에 번역한다 */
