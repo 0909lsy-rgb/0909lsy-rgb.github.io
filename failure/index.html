@@ -2425,6 +2425,7 @@ function openGradeTable(){
 
 function openHonorCert(){
   var mh=myHonor(),ml=honorLevel(mh.people);
+  if(ml.score<=0){toast(t("honorEmpty"));return} /* no honor level yet: nothing to certify */
   openSheet('<div class="certSeal">✓<br>'+esc(t("honorCertified"))+'</div>'+
     '<div class="winK">'+esc(t("honorCertTitle"))+'</div>'+
     '<h3>Lv.'+ml.lv+' '+esc(t("lv"+ml.lv))+'</h3>'+
