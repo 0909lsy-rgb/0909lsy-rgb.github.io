@@ -168,13 +168,13 @@ img{display:block;max-width:100%}
 
 /* ---------- game ---------- */
 .game-wrap{max-width:640px;margin:0 auto}
-.game-head{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;margin-bottom:6px}
+.game-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 .icon-btn{flex:0 0 48px;width:48px;height:48px;border-radius:15px;background:var(--card);
   border:2px solid var(--line);display:grid;place-items:center;font-size:21px}
 .icon-btn svg{width:24px;height:24px}
-.q-progress{flex:1;min-width:0}
-.q-progress .bar{margin:0;height:13px}
-.q-label{flex:1 1 100%;min-width:0;font-size:15px;font-weight:900;color:var(--sub)}
+.q-progress{flex:1}
+.q-progress .bar{margin:0 0 5px;height:13px}
+.q-label{font-size:15px;font-weight:900;color:var(--sub)}
 .score-chip{background:var(--deep);color:var(--yellow);font-weight:900;font-size:17px;
   padding:11px 16px;border-radius:15px;white-space:nowrap}
 .scene{position:relative;border-radius:26px;overflow:hidden;box-shadow:var(--shadow);border:2px solid var(--line)}
@@ -1284,7 +1284,7 @@ body{background:linear-gradient(180deg,#f3dfc6 0,var(--bg) 300px)}
   .step-text .now{font-size:21px!important}
   .choice{min-height:72px!important;font-size:20px!important;border-radius:19px}
   .action-row .btn{min-height:56px;font-size:15.5px;padding:10px 6px;line-height:1.25;white-space:nowrap}
-  .game-head{column-gap:9px}
+  .game-head{gap:9px}
   .q-label{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .score-chip{font-size:16px;padding:10px 13px}
   .timer-text{font-size:12.5px}
@@ -1722,7 +1722,7 @@ body{background:linear-gradient(180deg,#f0d7ba 0,var(--bg) 280px)}
     </div>
 
     <h2 class="section-title display">요리 코스 고르기</h2>
-      <p class="section-sub">총 188개 요리 중 자취생 전용요리 30개는 체험판에서도 전부 무료예요. 한식·중식·양식 정식 버전 팩은 각 50개 코스로, 1단계 요리사자격증 표준요리 20개를 먼저 배우고 2단계 대중 대표 메뉴 30개로 이어져요. 체험판에서는 팩마다 하루 한 번, 뒤로 갈수록 함정 카드로 어려워지는 맛보기 3문제씩 열려요(겨울 시즌 팩 포함 하루 최대 12문제). 맞힌 맛보기 요리는 도감에 그대로 수집돼요.</p>
+      <p class="section-sub">총 188개 요리 중 자취생 전용요리 30개는 체험판에서도 전부 무료예요. 한식·중식·양식 정식 버전 팩은 각 50개 코스로, 1단계 요리사자격증 표준요리 20개를 먼저 배우고 2단계 대중 대표 메뉴 30개로 이어져요. 체험판에서는 팩마다 하루 한 번, 뒤로 갈수록 함정 카드로 어려워지는 맛보기 3문제씩 열려요(겨울 시즌 팩 포함 하루 최대 12문제). 맞힌 맛보기 요리는 도감에 그대로 수집돼요. 시작만 하고 나가면 맛보기는 소진되지 않아요.</p>
       <div class="cat-list" id="cat-list"></div>
 
     <!-- 정식 팩 안내: 시작 화면 맨 아래, 플레이 흐름 밖에서 오늘 맛보기를 안내해요. -->
@@ -1826,10 +1826,10 @@ body{background:linear-gradient(180deg,#f0d7ba 0,var(--bg) 280px)}
       </button>
       <div class="q-progress">
         <div class="bar"><i id="q-bar" style="width:0%"></i></div>
+        <div class="q-label" id="q-label">문제 1 / 5 · 자취생 전용요리</div>
       </div>
       <div class="score-chip" id="score-chip">0점</div>
       <button class="icon-btn" id="btn-sound" aria-label="소리 켜기 끄기"></button>
-      <div class="q-label" id="q-label">문제 1 / 5 · 자취생 전용요리</div>
     </div>
 
     <div class="timer-row" aria-live="off">
@@ -2122,15 +2122,17 @@ function mascotSVG(mood){
 
 /* ================= 등급 10단계 ================= */
 /* 등급 곡선: 최고 등급까지 장기 목표로 잡았어요. 반복 요리는 점수가 절반이라
-   새 요리 수집·매일 미션·맛보기로 꾸준히 쌓아야 올라가요. */
+   새 요리 수집·매일 미션·맛보기로 꾸준히 쌓아야 올라가요.
+   등급명은 방송 프로그램이 연상되는 흑·백 수저 표현을 쓰지 않고,
+   집밥 실력이 쌓이는 흐름으로만 지었어요. */
 var RANKS=[
   {name:"자취생급",pts:0},
   {name:"라면 끓이는 사람",pts:150},
   {name:"계란프라이 담당",pts:400},
   {name:"우리집 주말요리사",pts:900},
-  {name:"집밥 흑수저",pts:1600},
+  {name:"집밥 내공 요리사",pts:1600},
   {name:"동네 맛집 사장님",pts:2500},
-  {name:"집밥 백수저",pts:3800},
+  {name:"한 상 차림 장인",pts:3800},
   {name:"가족 모임 주방장",pts:5500},
   {name:"명절 음식 담당",pts:7600},
   {name:"우리집 전설의 요리사",pts:10000}
@@ -2572,14 +2574,14 @@ function collectedIn(id,stage){
 }
 var S={
   total:0, rounds:0, correctTotal:0, bestStreak:0,
-  queue:[], qIndex:0, mode:"round", todayDate:"", todayDone:false, todayAttempted:false, todayBonusEligible:false, stamped:false, stampDates:[], streakFreezes:1, freezeUsedDates:[], freezeNotice:"", resetArm:0,
+  queue:[], qIndex:0, mode:"round", todayDate:"", todayDone:false, todayAttempted:false, todayBonusEligible:false, todayRevealed:false, todayPractice:false, limitedCommitted:false, trialPackId:null, stamped:false, stampDates:[], streakFreezes:1, freezeUsedDates:[], freezeNotice:"", resetArm:0,
   dish:null, step:0, wrongCount:0, hintStage:0, hintPaid:0, streak:0, trapName:null, trapPicked:false,
   roundScore:0, roundCorrect:0, roundBest:0, missed:[], locked:false, sound:true,
   roundFirst:0, roundComeback:0, roundFast:0, roundBestStep:99,
   saved:[], versus:null, collected:[], lastNewDex:false,
   playStyle:"normal", pool:DISHES, catLabel:"자취생 전용요리", currentPack:null, trialUsed:{},
   missionsClaimed:{}, seen:[], qStart:0, timeLeft:15, timerId:null, quitArm:0, detailDish:null,
-  trialLast:{}, lastRound:null, versusLast:null, roundEnded:false,
+  trialLast:{}, trialPending:{}, lastRound:null, versusLast:null, roundEnded:false,
   challenge:null, challengeTarget:null, challengeStyle:"normal", challengeReplay:false, playedChallenges:[],
   daily:{date:"",correct:0,rounds:0,bestCombo:0,firstStep:0,dexNew:0,todayDish:0,trial:0,stamp:0,saved:0,claimed:[],missionIds:null}
 };
@@ -2614,7 +2616,7 @@ function todaysMissions(){
   var pool=DAILY_MISSIONS.filter(function(m){
     /* 이미 끝내서 오늘은 더 못 하는 미션은 빼서, 달성 불가능한 미션이 뜨지 않게 해요. */
     if(m.id==="d-dex1"&&S.collected.length>=ALL_DISHES.length&&!S.daily.dexNew)return false;
-    if(m.id==="d-today"&&S.todayDone&&!S.daily.todayDish)return false;
+    if(m.id==="d-today"&&(S.todayDone||S.todayRevealed)&&!S.daily.todayDish)return false;
     if(m.id==="d-save1"&&S.saved.length>=ALL_DISHES.length&&!S.daily.saved)return false;
     return true;
   });
@@ -2742,7 +2744,12 @@ function refreshDaily(){
   var today=dateKey();
   if(S.todayDate!==today){
     S.todayDate=today;S.todayDone=false;S.todayAttempted=false;S.todayBonusEligible=false;
+    S.todayRevealed=false;S.todayPractice=false;
   }
+  /* 어제 시작만 하고 둔 맛보기 대기 세트는 오늘로 넘기지 않아요. */
+  Object.keys(S.trialPending||{}).forEach(function(id){
+    if(!S.trialPending[id]||S.trialPending[id].date!==today)delete S.trialPending[id];
+  });
   if(!S.daily||S.daily.date!==today){
     S.daily={date:today,correct:0,rounds:0,bestCombo:0,firstStep:0,dexNew:0,
       todayDish:0,trial:0,stamp:0,saved:0,claimed:[],missionIds:null};
@@ -2778,10 +2785,10 @@ function saveProgress(){
   try{
     localStorage.setItem(SAVE_KEY,JSON.stringify({
       v:1,total:S.total,rounds:S.rounds,correctTotal:S.correctTotal,
-      bestStreak:S.bestStreak,streak:S.streak,
-      collected:S.collected,saved:S.saved,trialUsed:S.trialUsed,
+      bestStreak:S.bestStreak,streak:(S.mode==="review"||S.mode==="versus")?0:S.streak,
+      collected:S.collected,saved:S.saved,trialUsed:S.trialUsed,trialPending:S.trialPending,
       missionsClaimed:S.missionsClaimed,seen:S.seen.slice(-20),trialLast:S.trialLast,
-      todayDate:S.todayDate,todayDone:S.todayDone,todayAttempted:S.todayAttempted,
+      todayDate:S.todayDate,todayDone:S.todayDone,todayAttempted:S.todayAttempted,todayRevealed:S.todayRevealed,
       stampDates:S.stampDates.slice(-370),streakFreezes:S.streakFreezes,
       freezeUsedDates:S.freezeUsedDates.slice(-370),
       daily:S.daily,lastRound:S.lastRound,versusLast:S.versusLast,
@@ -2817,7 +2824,7 @@ function loadProgress(){
       /* 도감은 팩 요리까지 전체 188개로 확장됐어요. 기존 수집 기록은 그대로 이어져요. */
       S.collected=names(d.collected);
       S.saved=names(d.saved);
-      S.trialUsed={};S.trialLast={};
+      S.trialUsed={};S.trialLast={};S.trialPending={};
       CATEGORIES.forEach(function(c){
         if(c.free)return;
         /* 맛보기는 하루 한 번: 날짜 문자열만 인정해요.
@@ -2826,6 +2833,12 @@ function loadProgress(){
         if(typeof used==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(used))S.trialUsed[c.id]=used;
         if(d.trialLast&&Array.isArray(d.trialLast[c.id]))
           S.trialLast[c.id]=names(d.trialLast[c.id]).slice(0,3);
+        /* 시작만 하고 둔 맛보기는 같은 3문제로 이어져요. 날짜·팩이 맞는 세트만 인정해요. */
+        var pend=d.trialPending&&d.trialPending[c.id];
+        if(pend&&typeof pend.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(pend.date)&&Array.isArray(pend.names)){
+          var pnames=names(pend.names).filter(function(n){return dishMeta(findDish(n)).catId===c.id;});
+          if(pnames.length===3)S.trialPending[c.id]={date:pend.date,names:pnames};
+        }
       });
       S.missionsClaimed={};
       MISSIONS.forEach(function(m){
@@ -2833,7 +2846,7 @@ function loadProgress(){
       });
       S.seen=names(d.seen).slice(-20);
       S.todayDate=typeof d.todayDate==="string"?d.todayDate:"";
-      S.todayDone=!!d.todayDone;S.todayAttempted=!!d.todayAttempted;
+      S.todayDone=!!d.todayDone;S.todayAttempted=!!d.todayAttempted;S.todayRevealed=!!d.todayRevealed;
       S.stampDates=Array.isArray(d.stampDates)
         ?d.stampDates.filter(function(x,i,arr){return typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&arr.indexOf(x)===i;}).sort()
         :[];
@@ -3048,7 +3061,7 @@ function renderStart(){
   $("home-rank-badge").textContent=curRank.name;
   $("home-rank-name").textContent=curRank.name+" · "+fmt(S.total)+"점";
   $("home-rank-next").innerHTML="다음 목표 · "+nextGoalText();
-  $("tab-rank-sub").textContent=curRank.name+" · "+fmt(S.total)+"점";
+  $("tab-rank-sub").textContent=curRank.name;
   $("tab-dex-sub").textContent=S.collected.length+" / "+ALL_DISHES.length+" 수집";
   if($("hero-stat-rank")){var rankLine=curRank.name+" · "+fmt(S.total)+"점";
     $("hero-stat-rank").innerHTML=curRank.name+" · <em>"+fmt(S.total)+"점</em>";
@@ -3092,12 +3105,13 @@ function renderFreeBoard(){
     row(false,"solo","자취생 요리 30개",
       "무제한 무료 · 도감 "+collectedIn("solo")+" / 30개",
       "한 판 시작 ›",Math.round(collectedIn("solo")/30*100))
-    +row(S.todayDone,"today","오늘의 요리",
+    +row(S.todayDone||S.todayRevealed,"today","오늘의 요리",
       S.todayDone?"오늘 한 접시 완료 · 내일 새 요리"
+        :S.todayRevealed?"정답을 확인했어요 · 복습은 점수·도감 없이 풀어요"
         :S.todayAttempted?"다시 도전 가능 · 보너스는 첫 도전만"
-        :"첫 도전에서 맞히면 +100점",
-      S.todayDone?"완료":S.todayAttempted?"다시 도전 ›":"+100점 도전 ›",
-      S.todayDone?100:S.todayAttempted?50:0)
+        :"첫 도전에서 맞히면 +100점 · 시작만 하고 나가면 보너스 그대로",
+      S.todayDone?"완료":S.todayRevealed?"복습하기 ›":S.todayAttempted?"다시 도전 ›":"+100점 도전 ›",
+      (S.todayDone||S.todayRevealed)?100:S.todayAttempted?50:0)
     +row(trialLeft===0,"packs","정식 팩 맛보기",
       "팩마다 하루 3문제 · 표준요리 도감 "+stdGot+" / 60개",
       trialLeft>0?trialLeft+"팩 맛보기 ›":"오늘 완료",Math.round((packs.length-trialLeft)/packs.length*100))
@@ -3171,7 +3185,7 @@ function renderCategories(){
         +'<span class="lock-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span></span>'
         +'<span class="cat-body"><span class="cat-name">'+c.name+'<span class="pill pill-lock">'
         +(c.id==="season"?"정식 버전 시즌 팩 · "+c.count+"개":"정식 버전 팩 · "+c.count+"개 코스")
-        +(trialUsedToday(c)?" · 오늘 맛보기 완료":" · 오늘 맛보기 가능")+'</span></span>'
+        +(trialUsedToday(c)?" · 오늘 맛보기 완료":trialPendingToday(c)?" · 맛보기 대기 중":" · 오늘 맛보기 가능")+'</span></span>'
         +'<span class="cat-desc">'+c.desc+'</span>'
         +'<span class="cat-progress" aria-hidden="true"><i style="width:'+Math.round(collectedIn(c.id)/c.count*100)+'%"></i></span>'
         +'<span class="cat-count">도감 '+collectedIn(c.id)+' / '+c.count+'개 · 맛보기로 수집</span></span><span class="cat-arrow">›</span></button>';
@@ -3187,6 +3201,10 @@ function renderCategories(){
   });
 }
 function trialUsedToday(c){return S.trialUsed[c.id]===dateKey();}
+function trialPendingToday(c){
+  var pend=S.trialPending&&S.trialPending[c.id];
+  return (pend&&pend.date===dateKey()&&Array.isArray(pend.names)&&pend.names.length===3)?pend:null;
+}
 function openPack(c){
   S.currentPack=c;
   $("pack-title").textContent=c.name;
@@ -3218,12 +3236,14 @@ function openPack(c){
     +(c.id==="season"?" (겨울 시즌 메뉴)":" (1단계 표준요리 "+stdN+"개 → 2단계 대중 메뉴 "+(c.count-stdN)+"개)")+"</li>"
     +"<li>맛보기는 코스 순서대로, 아직 도감에 없는 "+(c.id==="season"?"시즌 메뉴":"표준요리")+"부터 매일 3문제씩 열려요</li>"
     +"<li>맞힌 맛보기 요리는 이 팩 도감에 그대로 수집돼요</li>"
+    +"<li>시작만 하고 나가면 오늘 맛보기는 소진되지 않아요. 과정을 넘기거나 힌트·답을 고르면 그때부터 오늘 분으로 쳐요. 스피드 모드는 15초가 지나 정답이 공개돼도 소진돼요</li>"
     +"<li>요리마다 과정 4단계 · 보기 4개 · 힌트 · 레시피 한 줄 요약</li>"
     +"<li>웹 체험판은 자취생 30개 전체 무료 + 매일 맛보기, 코스 전체는 정식 버전에서 열려요</li>"
     +(c.id==="season"?"":"<li>자격증 시험 범위를 그대로 옮긴 목록이 아니라, 표준요리부터 익히는 흐름으로 구성했어요</li>");
   var trialBtn=$("btn-pack-trial");
   trialBtn.disabled=trialUsedToday(c);
-  trialBtn.textContent=trialUsedToday(c)?"오늘 맛보기 완료 · 내일 코스 다음 3문제로 열려요":"맛보기 3문제 풀기 · 하루 한 번";
+  trialBtn.textContent=trialUsedToday(c)?"오늘 맛보기 완료 · 내일 코스 다음 3문제로 열려요"
+    :trialPendingToday(c)?"맛보기 이어서 풀기 · 아직 소진 안 됐어요":"맛보기 3문제 풀기 · 하루 한 번";
   var closeBtn=$("btn-pack-close");
   closeBtn.dataset.action=trialUsedToday(c)?"free":"close";
   closeBtn.textContent=trialUsedToday(c)?"자취생 무료 한 판 이어가기":"나중에 볼게요";
@@ -3264,11 +3284,12 @@ function nextTrialSet(c){
 function renderPackPreview(c){
   var box=$("pack-preview"),pool=PACK_DISHES[c.id];
   if(!pool||!pool.length){box.innerHTML="";return;}
-  var set=nextTrialSet(c);
+  var pending=trialPendingToday(c);
+  var set=pending?pending.names.map(function(n){return findDish(n);}).filter(Boolean):nextTrialSet(c);
   var dish=set[Math.floor(Math.random()*set.length)];
   var m=dishMeta(dish);
   box.innerHTML='<div class="recipe-box"><span class="r-label">'
-    +(trialUsedToday(c)?"내일 맛보기 예고":"오늘 맛보기 예고")+" · "+m.stageLabel+" · 첫 과정만 살짝 공개</span>"
+    +(trialUsedToday(c)?"내일 맛보기 예고":pending?"오늘 맛보기 대기 중 · 같은 3문제로 이어져요":"오늘 맛보기 예고")+" · "+m.stageLabel+" · 첫 과정만 살짝 공개</span>"
     +"<p>"+dish.s[0]+"</p>"
     +'<p style="font-size:15px;color:var(--sub);margin-top:8px">맛보기 3문제는 뒤로 갈수록 어려워져요. 마지막엔 함정 카드와 의외인 정답이 기다리고, 맞히면 도감에 수집돼요.</p></div>';
 }
@@ -3424,6 +3445,9 @@ function renderToday(){
   if(S.todayDone){
     $("btn-today").textContent="오늘의 요리 완료! 내일 또 만나요";
     $("btn-today").disabled=true;
+  }else if(S.todayRevealed){
+    $("btn-today").textContent="오늘의 요리 복습하기 · 점수·도감 없음";
+    $("btn-today").disabled=false;
   }else if(S.todayAttempted){
     $("btn-today").textContent="오늘의 요리 다시 도전 · 보너스는 첫 도전만";
     $("btn-today").disabled=false;
@@ -3510,7 +3534,15 @@ function startRound(mode,customQueue,opts){
   S.mode=mode;
   S.pool=opts.pool||DISHES;
   S.catLabel=opts.label||"자취생 전용요리";
-  if(mode==="today"){refreshDaily();S.todayBonusEligible=!S.todayAttempted&&!S.todayDone;S.todayAttempted=true;}
+  /* 시작만으로는 맛보기·오늘 보너스를 소진하지 않아요.
+     과정을 넘기거나 힌트·답을 고르는 첫 행동에서 commitLimitedRound가 소진해요. */
+  S.limitedCommitted=false;
+  if(mode!=="trial")S.trialPackId=null;
+  if(mode==="today"){
+    refreshDaily();S.todayRoundDate=dateKey();
+    S.todayPractice=!!S.todayRevealed&&!S.todayDone;
+    S.todayBonusEligible=!S.todayAttempted&&!S.todayDone&&!S.todayRevealed;
+  }else S.todayPractice=false;
   var count=S.playStyle==="marathon"?10:5;
   S.queue=customQueue?customQueue.slice():soloQueue(count);
   S.qIndex=0;S.roundScore=0;S.roundCorrect=0;S.roundBest=0;S.missed=[];S.roundEnded=false;
@@ -3519,6 +3551,28 @@ function startRound(mode,customQueue,opts){
   saveProgress();
   show("screen-game");
   nextQuestion(true);
+}
+/* 하루 한 번짜리 기회(팩 맛보기·오늘의 요리 보너스)는 시작이 아니라
+   과정을 넘기거나 힌트·답을 고르는 첫 행동에서 소진돼요.
+   실수로 눌렀거나 첫 화면만 보고 나가면 기회가 그대로 남아요. */
+function leaveExpiredToday(){
+  if(S.mode!=="today"||S.todayRoundDate===dateKey())return false;
+  stopTimer();S.roundEnded=true;S.streak=0;saveProgress();
+  renderStart();renderToday();renderCategories();show("screen-start");
+  toast("날짜가 바뀌어 새 오늘의 요리가 열렸어요");
+  return true;
+}
+function commitLimitedRound(){
+  if(S.limitedCommitted)return;
+  if(S.mode==="today"){
+    S.limitedCommitted=true;S.todayAttempted=true;saveProgress();
+  }else if(S.mode==="trial"&&S.trialPackId){
+    S.limitedCommitted=true;
+    S.trialUsed[S.trialPackId]=dateKey();
+    S.trialLast[S.trialPackId]=S.queue.map(function(d){return d.n;});
+    delete S.trialPending[S.trialPackId];
+    saveProgress();
+  }
 }
 /* 이미 도감에 모은 요리는 기본 점수가 절반이에요. 새 요리 수집이 등급 지름길이 되게요.
    대결·복습은 등급과 무관해서 감쇠하지 않아요. */
@@ -3748,7 +3802,7 @@ function choicesFor(dish){
 function nextQuestion(first){
   S.dish=S.queue[S.qIndex];S.step=0;S.wrongCount=0;S.hintStage=0;S.hintPaid=0;S.locked=false;S.trapName=null;S.trapPicked=false;
   var total=S.queue.length;
-  $("q-label").textContent=(S.mode==="today"?"오늘의 요리":S.mode==="quick"?"딱 한 문제":S.mode==="review"?"복습 문제":
+  $("q-label").textContent=(S.mode==="today"?(S.todayPractice?"오늘의 요리 복습":"오늘의 요리"):S.mode==="quick"?"딱 한 문제":S.mode==="review"?"복습 문제":
     S.mode==="challenge"?"친구 도전장 · "+fmt(S.challengeTarget?S.challengeTarget.score:0)+"점 넘기":
     S.mode==="versus"?"친구 대결 · "+(S.versus?S.versus.player:1)+"번 선수":"문제")
     +" "+(S.qIndex+1)+" / "+total+" · "+S.catLabel
@@ -3764,6 +3818,7 @@ function nextQuestion(first){
   updateCombo();
   var line=S.mode==="challenge"&&first
     ?"친구가 푼 것과 똑같은 문제예요. "+fmt(S.challengeTarget?S.challengeTarget.score:0)+"점을 넘겨보세요!"
+    :S.mode==="today"&&S.todayPractice&&first?"정답을 본 뒤의 복습이에요. 점수·도감 없이 과정 단서만 다시 익혀요."
     :S.mode==="today"&&first?pick(MC.today)
     :(total>1&&S.qIndex===total-1?"마지막 문제입니다! 함정 카드와 의외인 정답이 숨어 있을 수 있어요."
       :total>=3&&S.qIndex===total-2?"뒤쪽 문제라 조금 어려워요. 쉬운 답처럼 보이는 보기를 조심하세요!"
@@ -3783,7 +3838,8 @@ function renderTimer(){
   var left=Math.max(0,S.timeLeft),bonus=Math.round(left*2);
   $("timer-fill").style.width=(left/15*100)+"%";
   $("timer-bar").classList.toggle("low",left<=5&&left>0);
-  $("timer-text").textContent=left>0
+  $("timer-text").textContent=(S.mode==="today"&&S.todayPractice)?"복습 도전 · 점수·속도 보너스 없음"
+    :left>0
     ?(speedActive()?"남은 시간 "+Math.ceil(left)+"초 · 0초면 이 문제는 종료돼요"
       :"속도 보너스 "+Math.ceil(left)+"초 · 지금 맞히면 +"+bonus+"점")
     :(speedActive()?"시간 종료!":"속도 보너스 종료 · 과정 점수로 승부해요");
@@ -3803,9 +3859,10 @@ function startTimer(){
 function timeoutFail(){
   if(S.locked)return;
   S.locked=true;S.timeLeft=0;renderTimer();stopTimer();S.streak=0;updateCombo();
-  if(S.mode==="today")S.todayAttempted=true;
+  commitLimitedRound();
+  if(S.mode==="today"){S.todayAttempted=true;S.todayRevealed=true;}
   S.missed.push(S.dish);
-  /* 오늘의 요리는 틀려도 다시 도전할 수 있어요. 보너스 +100점은 첫 도전에서만 붙어요. */
+  /* 시간 초과로 정답이 공개되면 오늘 요리는 복습으로만 다시 풀 수 있어요. */
   saveProgress();
   beep([220,185,147],.24);
   showFeedback(false,"시간 초과! 그래도 레시피는 챙겨 가요.",0,0,0,0,0,rankIndex(S.total));
@@ -3822,13 +3879,13 @@ function renderStep(){
     var hash=0;for(var hi=0;hi<dish.n.length;hi++)hash+=dish.n.charCodeAt(hi);
     $("scene-img").style.filter="hue-rotate("+((hash%17)-8)+"deg) saturate("+(0.94+(hash%5)*0.04)+")";
   }
-  $("scene-badge").textContent="과정 "+(S.step+1)+" / 4 · "+STEP_LABELS[S.step]+(repeatFactor()<1?" · 점수 절반":"");
+  $("scene-badge").textContent="과정 "+(S.step+1)+" / 4 · "+STEP_LABELS[S.step]+(S.todayPractice?" · 복습":repeatFactor()<1?" · 점수 절반":"");
   Array.prototype.forEach.call($("step-dots").querySelectorAll("i"),function(dot,i){
     dot.classList.toggle("on",i<=S.step);
   });
   $("step-dots-label").textContent="과정 "+(S.step+1)+" / 4";
   var pts=$("scene-points");
-  pts.textContent="지금 맞히면 "+currentPoints()+"점";
+  pts.textContent=S.todayPractice?"복습 도전 · 점수 없음":"지금 맞히면 "+currentPoints()+"점";
   pts.classList.remove("bump");void pts.offsetWidth;pts.classList.add("bump");
   var now=$("step-now");
   now.textContent=dish.s[S.step];
@@ -3840,10 +3897,10 @@ function renderStep(){
   }else{past.style.display="none";past.innerHTML="";}
   var btn=$("btn-next-step");
   if(S.step>=3){btn.textContent="과정을 다 봤어요";btn.disabled=true;}
-  else{btn.textContent="다음 과정 · "+POINTS[S.step+1]+"점부터";btn.disabled=false;}
+  else{btn.textContent=S.todayPractice?"다음 과정 보기":"다음 과정 · "+POINTS[S.step+1]+"점부터";btn.disabled=false;}
   $("scene-tap").style.display=S.step>=3?"none":"block";
   $("btn-hint").disabled=S.hintStage>=2;
-  $("btn-hint").textContent=S.hintStage>=2?"힌트 다 공개됨":"힌트 "+(S.hintStage+1)+"단계 · -15점";
+  $("btn-hint").textContent=S.hintStage>=2?"힌트 다 공개됨":"힌트 "+(S.hintStage+1)+"단계"+(S.todayPractice?"":" · -15점");
 }
 function renderChoices(){
   var box=$("choices");box.innerHTML="";
@@ -3878,36 +3935,41 @@ function revealHint(charge){
 }
 function answer(btn,name){
   if(S.locked||btn.disabled)return;
+  if(leaveExpiredToday())return;
+  commitLimitedRound();
   /* 타이머 표시(0.2초 간격)보다 정확하게, 누른 순간의 남은 시간으로 계산해요. */
   S.timeLeft=Math.max(0,15-(Date.now()-S.qStart)/1000);
   if(speedActive()&&S.timeLeft<=0){timeoutFail();return;}
   if(name===S.dish.n){
     S.locked=true;
     btn.classList.add("right");
-    var decayed=repeatFactor()<1;
-    var base=currentPoints();
-    var comboBonus=S.streak>=1?S.streak*10:0;
-    var speedBonus=Math.round(Math.max(0,S.timeLeft)*2);
-    var todayBonus=(S.mode==="today"&&S.todayBonusEligible)?100:0;
-    var eyeBonus=S.step===0?20:0;
+    /* 정답을 이미 본 뒤의 오늘 요리 재도전은 복습이에요.
+       기본 점수·보너스·도감·미션이 다시 붙지 않아요. */
+    var practice=S.mode==="today"&&S.todayPractice;
+    var decayed=!practice&&repeatFactor()<1;
+    var base=practice?0:currentPoints();
+    var comboBonus=practice?0:(S.streak>=1?S.streak*10:0);
+    var speedBonus=practice?0:Math.round(Math.max(0,S.timeLeft)*2);
+    var todayBonus=(!practice&&S.mode==="today"&&S.todayBonusEligible)?100:0;
+    var eyeBonus=practice?0:(S.step===0?20:0);
     var gained=base+comboBonus+speedBonus+todayBonus+eyeBonus;
     var prevRank=rankIndex(S.total);
     var personal=S.mode!=="versus";
-    if(S.mode!=="versus"&&S.mode!=="review"&&!S.challengeReplay)S.total+=gained;
+    if(!practice&&S.mode!=="versus"&&S.mode!=="review"&&!S.challengeReplay)S.total+=gained;
     S.roundScore+=gained;S.roundCorrect++;
-    if(S.step<S.roundBestStep)S.roundBestStep=S.step;
-    if(S.step===0)S.roundFirst++;
-    if(S.wrongCount>=2)S.roundComeback++;
-    if(S.timeLeft>=10)S.roundFast++;
-    if(personal&&S.mode!=="review")S.correctTotal++;
+    if(!practice&&S.step<S.roundBestStep)S.roundBestStep=S.step;
+    if(!practice&&S.step===0)S.roundFirst++;
+    if(!practice&&S.wrongCount>=2)S.roundComeback++;
+    if(!practice&&S.timeLeft>=10)S.roundFast++;
+    if(!practice&&personal&&S.mode!=="review")S.correctTotal++;
     /* 정식 팩 요리는 맛보기로만 도감에 수집돼요. 도전장 등 다른 경로로는 수집되지 않아요. */
-    S.lastNewDex=personal&&S.mode!=="review"&&S.collected.indexOf(S.dish.n)<0
+    S.lastNewDex=!practice&&personal&&S.mode!=="review"&&S.collected.indexOf(S.dish.n)<0
       &&(dishMeta(S.dish).catId==="solo"||S.mode==="trial");
     if(S.lastNewDex)S.collected.push(S.dish.n);
-    S.streak++;S.roundBest=Math.max(S.roundBest,S.streak);
-    if(personal&&S.mode!=="review")S.bestStreak=Math.max(S.bestStreak,S.streak);
-    if(S.mode==="today"){S.todayDone=true;S.todayAttempted=true;}
-    if(personal&&S.mode!=="review"){
+    if(!practice){S.streak++;S.roundBest=Math.max(S.roundBest,S.streak);}
+    if(!practice&&personal&&S.mode!=="review")S.bestStreak=Math.max(S.bestStreak,S.streak);
+    if(S.mode==="today"&&!practice){S.todayDone=true;S.todayAttempted=true;}
+    if(!practice&&personal&&S.mode!=="review"){
       refreshDaily();
       S.daily.correct++;
       S.daily.bestCombo=Math.max(S.daily.bestCombo,S.streak);
@@ -3917,16 +3979,17 @@ function answer(btn,name){
     }
     /* 콤보·도감 미션은 달성한 이 순간 바로 정산해서 피드백 화면에 함께 보여줘요.
        대결·복습은 개인 기록과 무관해서 미션 정산을 건드리지 않아요. */
-    var newlyMissions=(S.mode==="versus"||S.mode==="review")?[]:checkMissions({silent:true});
+    var newlyMissions=(practice||S.mode==="versus"||S.mode==="review")?[]:checkMissions({silent:true});
     saveProgress();
     $("score-chip").textContent=fmt(S.total)+"점";
     var floatEl=document.createElement("span");
-    floatEl.className="score-float";floatEl.textContent="+"+fmt(gained)+"점";
+    floatEl.className="score-float";floatEl.textContent=practice?"복습 완료":"+"+fmt(gained)+"점";
     btn.appendChild(floatEl);setTimeout(function(){floatEl.remove();},950);
     if(navigator.vibrate)navigator.vibrate(S.streak>=3?[30,40,30]:25);
     var lift=Math.min(6,S.streak)*40;
     beep(S.streak>=3?[523+lift,659+lift,784+lift,1047+lift]:[523,659,784],.24);
-    var praise=S.trapPicked?"함정에서 빠져나와 정답! 결정 단서를 잡았어요!"
+    var praise=practice?"복습 정답! 이번엔 과정 단서를 제대로 잡았어요!"
+      :S.trapPicked?"함정에서 빠져나와 정답! 결정 단서를 잡았어요!"
       :S.wrongCount>=2?"역전 정답! 마지막 기회에서 건져냈어요!"
       :S.step===0?"첫 과정에서 바로 맞혔어요! 눈썰미 최고예요!"
       :S.streak>=6?S.streak+"연속 정답! 주방이 뒤집혔습니다!"
@@ -3943,6 +4006,7 @@ function answer(btn,name){
     beep([220,185],.2);
     if(S.wrongCount>=3){
       S.locked=true;
+      if(S.mode==="today")S.todayRevealed=true;
       S.missed.push(S.dish);
       saveProgress();
       var prevRank2=rankIndex(S.total);
@@ -3959,10 +4023,10 @@ function answer(btn,name){
 }
 function renderStepPointsOnly(){
   var pts=$("scene-points");
-  pts.textContent="지금 맞히면 "+currentPoints()+"점";
+  pts.textContent=S.todayPractice?"복습 도전 · 점수 없음":"지금 맞히면 "+currentPoints()+"점";
   pts.classList.remove("bump");void pts.offsetWidth;pts.classList.add("bump");
   $("btn-hint").disabled=S.hintStage>=2;
-  $("btn-hint").textContent=S.hintStage>=2?"힌트 다 공개됨":"힌트 "+(S.hintStage+1)+"단계 · -15점";
+  $("btn-hint").textContent=S.hintStage>=2?"힌트 다 공개됨":"힌트 "+(S.hintStage+1)+"단계"+(S.todayPractice?"":" · -15점");
 }
 function confettiBurst(){
   var box=$("confetti");box.innerHTML="";
@@ -3984,12 +4048,15 @@ function showFeedback(correct,praise,gained,base,comboBonus,todayBonus,speedBonu
   $("fb-praise").textContent=praise;
   $("fb-answer").textContent="정답은 「"+S.dish.n+"」"+(dishMeta(S.dish).stage!=="solo"?" · "+dishMeta(S.dish).stageLabel:"");
   if(correct){
-    var grade=(S.step===0&&S.wrongCount===0&&S.hintStage===0)?"S급 눈썰미 판정!"
+    var practiceFb=S.mode==="today"&&S.todayPractice;
+    var grade=practiceFb?"복습 완료 판정"
+      :(S.step===0&&S.wrongCount===0&&S.hintStage===0)?"S급 눈썰미 판정!"
       :(S.step<=1&&S.wrongCount===0&&S.hintStage===0)?"A급 판정 · 과정을 적게 보고 맞혔어요"
       :S.wrongCount>=2?"역전 판정 · 끝까지 포기하지 않았어요"
       :S.step>=3?"끈기 판정 · 마지막 과정까지 보고 맞혔어요"
       :"B급 판정 · 착실하게 맞혔어요";
-    var parts="기본 "+base+"점";
+    var parts=practiceFb?"정답을 이미 본 뒤의 복습이라 점수·도감·미션은 붙지 않아요. 내일 새 요리로 다시 도전해요."
+      :"기본 "+base+"점";
     if(comboBonus)parts+=" + 콤보 보너스 "+comboBonus+"점";
     if(speedBonus)parts+=" + 속도 보너스 "+speedBonus+"점";
     if(eyeBonus)parts+=" + 첫 과정 눈썰미 보너스 "+eyeBonus+"점";
@@ -4000,7 +4067,8 @@ function showFeedback(correct,praise,gained,base,comboBonus,todayBonus,speedBonu
     $("fb-points").innerHTML="<b>+"+fmt(gained)+"점</b> · "+grade+"<br>"+parts;
     confettiBurst();
   }else{
-    $("fb-points").innerHTML="이번엔 점수 없이 레시피만 챙겨 가요";
+    $("fb-points").innerHTML="이번엔 점수 없이 레시피만 챙겨 가요"
+      +(S.mode==="today"&&!S.todayPractice?"<br>정답을 확인했으니 오늘 요리는 복습으로만 다시 풀 수 있어요 · 점수·도감 없음":"");
   }
   var trapBox=$("fb-trap"),trapWhy=trapWhyText(S.dish);
   if(trapWhy){
@@ -4232,7 +4300,8 @@ function endRound(){
   $("end-title").textContent=versusResult?versusResult.title:pick(MC.roundEnd);
   $("end-sub").textContent=versusResult?versusResult.sub
     :S.queue.length+"문제 중 "+S.roundCorrect+"개 정답 · 이번 판 +"+fmt(S.roundScore)+"점"
-    +(S.mode==="trial"?" · 오늘 맛보기 완료, 내일 새 3문제로 다시 열려요":"");
+    +(S.mode==="trial"?" · 오늘 맛보기 완료, 내일 새 3문제로 다시 열려요"
+      :(S.mode==="today"&&S.todayPractice)?" · 복습이라 점수·도감은 붙지 않았어요":"");
   $("end-goal").innerHTML="다음 목표 · "+nextGoalText();
   var compareBox=$("end-compare");
   if(challengeCompare){
@@ -4251,7 +4320,7 @@ function endRound(){
   var ef=nowPick(0);
   $("end-nowpick-line").textContent=ef.line+" 많이 먹는 메뉴는 "+ef.menus.join(", ")+"예요.";
   $("end-tomorrow").innerHTML="내일 예고 · 새 오늘의 요리가 열려요. 첫 힌트는 <b>「"+todayDish(1).s[0]+"」</b>"
-    +(S.todayDone?"":"<br>아직 오늘의 요리 보너스 +100점이 남아 있어요.");
+    +((S.todayDone||S.todayRevealed)?"":"<br>아직 오늘의 요리 보너스 +100점이 남아 있어요.");
   var ri=rankIndex(S.total);
   $("btn-again").dataset.quick=S.mode==="quick"?"1":"";
   $("btn-again").textContent=S.mode==="quick"?"한 문제 더! · 30초"
@@ -4354,6 +4423,8 @@ $("btn-stamp").addEventListener("click",function(){
 });
 function advanceStep(){
   if(S.locked||S.step>=3)return;
+  if(leaveExpiredToday())return;
+  commitLimitedRound();
   S.step++;renderStep();renderStepPointsOnly();
   setMC("mc-face-game","mc-line-game","mc-bubble-game",
     pick(MC.step[S.step]),S.step===3?"wow":"normal");
@@ -4373,6 +4444,8 @@ document.addEventListener("keydown",function(e){
 });
 $("btn-hint").addEventListener("click",function(){
   if(S.locked||S.hintStage>=2)return;
+  if(leaveExpiredToday())return;
+  commitLimitedRound();
   S.hintPaid++;revealHint();
   var eliminated=false,trapKept=false;
   if(S.hintStage===2){
@@ -4406,11 +4479,16 @@ $("btn-quit").addEventListener("click",function(){
     toast("정말 그만할까요? 한 번 더 누르면 처음으로 가요");
     return;
   }
+  var keptChance=((S.mode==="today"&&!S.todayPractice)||S.mode==="trial")&&!S.limitedCommitted;
+  var keptMode=S.mode;
   stopTimer();S.versus=null;S.challengeTarget=null;S.challengeReplay=false;
   S.streak=0;S.roundEnded=true;S.quitArm=0;
   checkMissions();saveProgress();
   renderStart();renderToday();renderCategories();renderDex();renderRecipeBook();show("screen-start");
-  setMC("mc-face-start","mc-line-start","mc-bubble-start","언제든 다시 오세요. 냄비는 늘 따뜻하게 데워 둘게요!","normal");
+  setMC("mc-face-start","mc-line-start","mc-bubble-start",
+    keptChance&&keptMode==="today"?"시작만 하고 나왔어요. 오늘 보너스 +100점은 그대로 남아 있어요."
+    :keptChance?"시작만 하고 나왔어요. 오늘 맛보기는 소진되지 않았고, 같은 3문제로 이어서 풀 수 있어요."
+    :"언제든 다시 오세요. 냄비는 늘 따뜻하게 데워 둘게요!","normal");
 });
 $("btn-sound").addEventListener("click",function(){
   S.sound=!S.sound;
@@ -4566,15 +4644,27 @@ Array.prototype.forEach.call(document.querySelectorAll(".mode-btn"),function(btn
 });
 $("btn-pack-trial").addEventListener("click",function(){
   var c=S.currentPack;if(!c||trialUsedToday(c))return;
-  S.trialUsed[c.id]=dateKey();
   $("overlay-pack").classList.remove("on");
   var pool=PACK_DISHES[c.id];
-  /* 뒤로 갈수록 어려워지는 순서 그대로예요. 섞으면 난이도 흐름이 깨져요. */
-  var queue=nextTrialSet(c);
-  S.trialLast[c.id]=queue.map(function(d){return d.n;});
+  /* 시작만으로는 소진하지 않아요. 대신 오늘 세트를 대기 상태로 고정해,
+     나갔다 들어와도 같은 3문제로 이어지고 문제만 바꿔 뽑을 수는 없어요.
+     소진은 과정을 넘기거나 힌트·답을 고르는 첫 행동에서 돼요. */
+  var pending=trialPendingToday(c),queue;
+  if(pending){
+    queue=pending.names.map(function(n){return findDish(n);}).filter(Boolean);
+    if(queue.length!==3)pending=null;
+  }
+  if(!pending){
+    /* 뒤로 갈수록 어려워지는 순서 그대로예요. 섞으면 난이도 흐름이 깨져요. */
+    queue=nextTrialSet(c);
+    S.trialPending[c.id]={date:dateKey(),names:queue.map(function(d){return d.n;})};
+  }
+  S.trialPackId=c.id;
   saveProgress();
   startRound("trial",queue,{pool:pool,label:c.name+" 맛보기"});
-  setMC("mc-face-game","mc-line-game","mc-bubble-game",c.name+" 맛보기 시작! 뒤로 갈수록 어려워지니 함정 카드 조심하세요.","wow");
+  setMC("mc-face-game","mc-line-game","mc-bubble-game",
+    pending?"같은 맛보기 3문제로 이어서 가요. 과정을 넘기거나 힌트·답을 고르면 오늘 분으로 쳐요."
+    :c.name+" 맛보기 시작! 시작만 하고 나가면 소진되지 않아요. 뒤로 갈수록 어려워지니 함정 카드 조심하세요.","wow");
   beep([523,659,784],.2);
 });
 $("btn-detail-close").addEventListener("click",function(){$("overlay-detail").classList.remove("on");});
@@ -4613,8 +4703,9 @@ $("btn-rank-download").addEventListener("click",function(){
   ctx.fillStyle="#e39a35";ctx.fill();
   ctx.lineWidth=12;ctx.strokeStyle="rgba(255,255,255,.5)";ctx.stroke();
   ctx.fillStyle="#4a2f02";ctx.font="900 52px "+FONT;
-  var badge=r.name.length>7?r.name.slice(0,7):r.name;
-  ctx.fillText(badge,540,450);
+  var bfSize=52;
+  while(ctx.measureText(r.name).width>240&&bfSize>24){bfSize-=2;ctx.font="900 "+bfSize+"px "+FONT;}
+  ctx.fillText(r.name,540,450);
   ctx.fillStyle="#fdf3e3";ctx.font="900 92px "+FONT;
   ctx.fillText(r.name,540,700);
   /* 누적 점수 대신 방금 한 판 자랑을 크게. 기록이 없으면 누적 점수로. */
@@ -4713,7 +4804,7 @@ $("btn-reset").addEventListener("click",function(){
   S.resetArm=0;
   this.textContent="기록 초기화하기";
   S.total=0;S.rounds=0;S.correctTotal=0;S.bestStreak=0;S.streak=0;
-  S.collected=[];S.saved=[];S.trialUsed={};S.trialLast={};S.missionsClaimed={};S.seen=[];
+  S.collected=[];S.saved=[];S.trialUsed={};S.trialLast={};S.trialPending={};S.trialPackId=null;S.limitedCommitted=false;S.missionsClaimed={};S.seen=[];
   S.todayDone=false;S.todayAttempted=false;S.todayBonusEligible=false;
   S.challenge=null;S.challengeTarget=null;S.challengeReplay=false;S.playedChallenges=[];
   S.stampDates=[];S.stamped=false;S.streakFreezes=1;S.freezeUsedDates=[];S.freezeNotice="";
