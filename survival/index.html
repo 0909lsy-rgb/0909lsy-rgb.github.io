@@ -1,0 +1,1395 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>내 통장 36개월 생존 테스트</title>
+<style>
+  :root{
+    --bg:#f5f5f7; --card:#ffffff; --card2:#f5f5f7; --ink:#1d1d1f; --sub:#6e6e73;
+    --line:rgba(0,0,0,.08); --red:#d70015; --red-soft:#fff0ef; --green:#248a3d; --green-soft:#eaf7ee;
+    --navy:#0066cc; --amber:#b25000; --amber-soft:#fdf3e0; --track:#d2d2d7;
+    --ck:#e8700a;
+    --shadow:0 4px 24px rgba(0,0,0,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#000000; --card:#1c1c1e; --card2:#2c2c2e; --ink:#f5f5f7; --sub:#a1a1a6;
+      --line:rgba(255,255,255,.12); --red:#ff6961; --red-soft:#3a1f1e; --green:#30d158; --green-soft:#123527;
+      --navy:#2997ff; --amber:#ffd60a; --amber-soft:#3a2f16; --track:#48484a;
+      --ck:#ffa336;
+      --shadow:0 4px 24px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",Roboto,sans-serif; letter-spacing:-.01em;
+    word-break:keep-all; overflow-wrap:break-word;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+  button{font-family:inherit;cursor:pointer;min-height:44px}
+  button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+
+  /* 머리말 */
+  .hero{padding:12px 4px 28px}
+  .hero h1{font-size:clamp(30px,7.5vw,44px);line-height:1.12;margin:0 0 12px;letter-spacing:-.03em;font-weight:700}
+  .hero h1 .red{color:var(--red)} .hero h1 .green{color:var(--green)}
+  .hero p{margin:0;color:var(--sub);font-size:16px;line-height:1.6}
+  .versus{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .versus span{font-size:13.5px;font-weight:700;padding:8px 12px;border-radius:999px}
+  .versus .vs-red{background:var(--red-soft);color:var(--red)}
+  .versus .vs-green{background:var(--green-soft);color:var(--green)}
+  .versus .vs-mid{background:var(--card);color:var(--sub);border:1px solid var(--line)}
+  /* 좁은 화면에서는 'VS' 배지가 홀로 남지 않도록 숨기고 두 줄로 쌓는다 */
+  @media (max-width:480px){ .versus .vs-mid{display:none} }
+
+  /* 단계 카드 */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:26px 22px;margin-bottom:20px}
+  @media (max-width:480px){ .card{padding:22px 18px} }
+  .step-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .step-num{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+  .step-num.red{background:var(--red);color:#fff}
+  .step-num.green{background:var(--green);color:#fff}
+  .step-head h2{font-size:20px;margin:0;letter-spacing:-.01em}
+  .step-sub{color:var(--sub);font-size:14px;line-height:1.55;margin:0 0 16px 46px}
+  @media (max-width:480px){ .step-sub{margin-left:0} }
+
+  .example-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .btn-example{border:0;color:var(--navy);background:var(--card2);border-radius:999px;
+    padding:10px 18px;font-size:15px;font-weight:600}
+  .btn-example:active{transform:scale(.98)}
+  .example-note{color:var(--sub);font-size:13px;align-self:center}
+  .example-caution{background:var(--amber-soft);color:var(--amber);font-size:13.5px;font-weight:600;
+    line-height:1.6;border-radius:12px;padding:11px 14px;margin:10px 0 4px}
+
+  .group-title{font-size:13px;font-weight:800;color:var(--sub);letter-spacing:.04em;margin:20px 0 4px}
+  .fields{display:grid;grid-template-columns:1fr;gap:0}
+  @media (min-width:640px){ .fields{grid-template-columns:1fr 1fr;column-gap:28px} }
+  .field{padding:14px 0 12px;border-bottom:1px solid var(--line)}
+  .field-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .field label{font-size:16px;font-weight:700;line-height:1.35}
+  .field .hint{display:block;font-size:12.5px;color:var(--sub);font-weight:500;margin-top:2px}
+  .numbox{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+  .numbox input{width:96px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card2);
+    color:var(--ink);font-size:17px;font-weight:800;text-align:right;padding:6px 9px;font-family:inherit}
+  .numbox .unit{font-size:13.5px;color:var(--sub);font-weight:700;min-width:26px}
+  .field input[type=range]{width:100%;height:36px;margin:2px 0 0;accent-color:var(--navy);background:transparent}
+  .field .converted{font-size:12.5px;color:var(--navy);font-weight:700;min-height:16px}
+
+  .flow-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+  .flow{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center}
+  .flow .when{font-size:12px;color:var(--sub);font-weight:700;line-height:1.4;min-height:32px}
+  .flow .amt{font-size:17px;font-weight:800;margin-top:4px}
+  .flow .amt.plus{color:var(--green)} .flow .amt.minus{color:var(--red)}
+  .flow-note{font-size:12.5px;color:var(--sub);margin-top:10px;line-height:1.55}
+
+  /* 실행 버튼 */
+  .run-card{text-align:center;padding:26px 18px}
+  .btn-run{width:100%;border:0;border-radius:18px;padding:20px 16px;font-size:21px;font-weight:800;color:#fff;
+    background:#e3002b;box-shadow:0 8px 20px rgba(227,0,43,.25);letter-spacing:-.01em}
+  .btn-run:active{transform:scale(.985)}
+  .btn-run.stale{animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 8px 20px rgba(227,0,43,.25)}50%{box-shadow:0 8px 28px rgba(227,0,43,.5)}}
+  .run-note{color:var(--sub);font-size:13.5px;margin:12px 0 0;line-height:1.6}
+  .stale-note{display:none;background:var(--amber-soft);color:var(--amber);font-weight:700;font-size:14px;
+    border-radius:12px;padding:11px 14px;margin-bottom:14px;line-height:1.5}
+  .stale-note.show{display:block}
+
+  /* 성적표 */
+  .score-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .score-main{flex:1 1 220px}
+  .score-label{font-size:14px;font-weight:800;color:var(--red);letter-spacing:.03em}
+  .score-big{font-size:clamp(58px,15vw,88px);font-weight:800;line-height:1.05;letter-spacing:-.03em}
+  .score-big small{font-size:.42em;font-weight:800}
+  .score-count{color:var(--sub);font-size:15px;line-height:1.55}
+  .score-count b{color:var(--ink)}
+  .score-note{color:var(--sub);font-size:13px;line-height:1.55;margin:8px 0 0}
+  .score-range{color:var(--navy);background:var(--card2);border:1px solid var(--line);border-radius:10px;
+    font-size:13.5px;font-weight:700;line-height:1.55;padding:8px 11px;margin:10px 0 0}
+  .grade{flex:0 0 auto;text-align:center}
+  @media (max-width:560px){ .grade{margin:0 auto} }
+  .grade-badge{width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:40px;font-weight:800;color:#fff;background:var(--navy)}
+  .grade-badge.g-S{background:#0c9464}.grade-badge.g-A{background:#2f9e44}.grade-badge.g-B{background:#e8a13a}
+  .grade-badge.g-C{background:#e8590c}.grade-badge.g-D{background:#d92d20;font-size:24px}
+  .grade-cap{font-size:12.5px;color:var(--sub);font-weight:700;margin-top:6px}
+  .verdict{font-size:16.5px;line-height:1.65;margin:16px 0 0;background:var(--card2);
+    border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .delta-banner{display:none;margin-top:14px;background:var(--green-soft);color:var(--green);
+    font-weight:800;font-size:16px;border-radius:14px;padding:14px 16px;line-height:1.5;text-align:center}
+  .delta-banner.show{display:block}
+  .delta-banner.down{background:var(--red-soft);color:var(--red)}
+
+  .sub-title{font-size:16px;font-weight:800;margin:26px 0 10px}
+  .crash-text{font-size:15.5px;line-height:1.65;margin:0}
+  .crash-text b{color:var(--red)}
+  .histo{display:flex;align-items:flex-end;gap:4px;height:92px;margin-top:14px}
+  .histo .bar-wrap{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .histo .bar{width:100%;max-width:34px;background:var(--track);border-radius:5px 5px 0 0;min-height:2px}
+  .histo .bar.hot{background:var(--red)}
+  .histo .bar-lab{font-size:10.5px;color:var(--sub);margin-top:5px;white-space:nowrap}
+  .histo-note{font-size:12.5px;color:var(--sub);margin-top:6px}
+
+  .cause{margin-bottom:12px}
+  .cause-row{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+  .cause-row .rank{font-weight:800;color:var(--red);margin-right:6px}
+  .cause-row .pct{font-weight:800}
+  .cause-bar{height:10px;background:var(--card2);border-radius:99px;margin-top:6px;overflow:hidden}
+  .cause-bar i{display:block;height:100%;background:var(--red);border-radius:99px}
+  .cause-desc{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.5}
+  .no-crash{background:var(--green-soft);color:var(--green);font-weight:700;border-radius:14px;padding:14px 16px;line-height:1.6}
+
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:6px}
+  .legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  .chart-box{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px 6px 2px}
+  .chart-box svg{width:100%;height:auto;display:block}
+  .median-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .median-cell{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:11px 8px;text-align:center}
+  .median-cell .m-when{font-size:12px;color:var(--sub);font-weight:700}
+  .median-cell .m-amt{font-size:15px;font-weight:800;margin-top:3px;line-height:1.35;word-break:keep-all}
+  .median-cell .m-amt.neg{color:var(--red)}
+
+  /* 스위치 */
+  .switch-caution{background:var(--amber-soft);color:var(--amber);font-size:13.5px;font-weight:600;
+    line-height:1.65;border-radius:12px;padding:12px 14px;margin:0 0 14px}
+  .toggle-list{display:flex;flex-direction:column;gap:10px}
+  .toggle{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card2);
+    border:1px solid var(--line);border-radius:20px;padding:18px;color:var(--ink)}
+  .toggle[aria-checked="true"]{border-color:var(--green);background:var(--green-soft)}
+  .toggle-text{flex:1}
+  .toggle-title{font-size:16.5px;font-weight:800;line-height:1.4}
+  .toggle-desc{font-size:13.5px;color:var(--sub);line-height:1.55;margin-top:3px}
+  .switch{flex:0 0 auto;width:58px;height:34px;border-radius:99px;background:var(--track);position:relative;transition:background .18s}
+  .switch::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;
+    background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .18s}
+  .toggle[aria-checked="true"] .switch{background:#34c759}
+  .toggle[aria-checked="true"] .switch::after{left:28px}
+  .toggle-state{font-size:12px;font-weight:800;color:var(--sub);flex:0 0 auto;width:26px;text-align:center}
+  .toggle[aria-checked="true"] .toggle-state{color:var(--green)}
+
+  .btn-copy{width:100%;border:0;border-radius:16px;padding:18px 16px;font-size:17px;font-weight:700;color:#fff;
+    background:#0071e3;margin-top:20px}
+  .btn-copy:active{transform:scale(.985)}
+  .disclaimer{color:var(--sub);font-size:12.5px;line-height:1.65;margin:16px 2px 0;text-align:center}
+  .privacy-note{color:var(--sub);font-size:12.5px;line-height:1.65;margin:8px 2px 0;text-align:center}
+  .privacy-note b{color:var(--ink);font-weight:800}
+
+  /* 5단계 · 내 실제 통장 체크인 */
+  .ck-lead{font-size:15px;line-height:1.7;color:var(--sub);margin:0 0 14px}
+  .ck-lead b{color:var(--ink);font-weight:800}
+  .btn-start{display:block;width:100%;border:0;border-radius:16px;padding:18px 16px;font-size:17.5px;font-weight:800;color:#fff;background:#0071e3}
+  .btn-start:active{transform:scale(.985)}
+  .ck-startnote{font-size:12.5px;color:var(--sub);text-align:center;margin:10px 0 0;line-height:1.6}
+  .ck-status{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:16px}
+  .ck-date{font-size:13.5px;font-weight:700;color:var(--sub);line-height:1.5}
+  .ck-date b{color:var(--ink);font-weight:800}
+  .ck-badge{display:inline-block;font-size:13px;font-weight:800;line-height:1.45;border-radius:999px;padding:8px 13px;max-width:100%}
+  .ck-badge.good{background:var(--green-soft);color:var(--green)}
+  .ck-badge.warn{background:var(--amber-soft);color:var(--amber)}
+  .ck-badge.bad{background:var(--red-soft);color:var(--red)}
+  .ck-badge.none{background:var(--card);color:var(--sub);border:1px solid var(--line)}
+  .ck-grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media (min-width:560px){ .ck-grid{grid-template-columns:1fr 1fr} }
+  .ck-field label{display:block;font-size:14px;font-weight:800;margin-bottom:6px}
+  .ck-field label .opt{font-weight:600;color:var(--sub);font-size:12.5px}
+  .ck-field select,.ck-field input[type=text],.ck-field input[type=number]{
+    width:100%;min-height:48px;border:1px solid var(--line);border-radius:13px;background:var(--card2);
+    color:var(--ink);font-family:inherit;font-size:16px;font-weight:700;padding:10px 13px}
+  .ck-numbox{display:flex;align-items:center;gap:6px}
+  .ck-numbox .unit{font-size:13.5px;color:var(--sub);font-weight:700;white-space:nowrap}
+  .ck-field-full{margin-top:12px}
+  .btn-ck-add{width:100%;border:0;border-radius:15px;padding:16px;margin-top:14px;font-size:16.5px;font-weight:800;color:#fff;background:#0071e3}
+  .btn-ck-add:active{transform:scale(.985)}
+  .ck-count{font-size:13px;font-weight:800;color:var(--sub);margin-left:4px}
+  #ckList{display:flex;flex-direction:column;gap:8px}
+  .ck-item{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .ck-item-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .ck-m{font-size:13.5px;font-weight:800;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+  .ck-bal{font-size:17px;font-weight:800}
+  .ck-del{margin-left:auto;border:0;background:transparent;color:var(--sub);font-size:13px;font-weight:700;padding:6px 2px;min-height:36px;text-decoration:underline}
+  .ck-item-sub{font-size:13px;color:var(--sub);line-height:1.6;margin-top:5px}
+  .ck-diff{font-weight:800}
+  .ck-diff.up{color:var(--green)} .ck-diff.down{color:var(--red)}
+  .ck-none{font-size:13.5px;color:var(--sub);background:var(--card2);border:1px dashed var(--line);border-radius:14px;padding:14px;text-align:center;line-height:1.6;margin:0}
+  .ck-backup{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .btn-small{flex:1 1 150px;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:12px 10px;font-size:13px;font-weight:700;line-height:1.35}
+  .btn-small.danger{color:var(--red);border-color:var(--red-soft)}
+  .ck-privacy{font-size:12px;color:var(--sub);line-height:1.6;margin:14px 0 0;text-align:center}
+  .chart-ck-note{font-size:12.5px;font-weight:700;line-height:1.55;border-radius:12px;padding:9px 12px;margin:10px 0 0;display:none}
+  .chart-ck-note.show{display:block;background:var(--card2);color:var(--sub)}
+  .chart-ck-note.good{background:var(--green-soft);color:var(--green)}
+  .chart-ck-note.warn{background:var(--amber-soft);color:var(--amber)}
+  .chart-ck-note.bad{background:var(--red-soft);color:var(--red)}
+  .legend i.dot{width:11px;height:11px;border-radius:50%;vertical-align:-1px}
+
+  details.assume{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:6px 22px;margin-bottom:20px;box-shadow:var(--shadow)}
+  details.assume summary{font-weight:800;font-size:15px;padding:14px 0;cursor:pointer;min-height:44px}
+  details.assume ul{margin:0 0 16px;padding-left:19px;color:var(--sub);font-size:13.5px;line-height:1.75}
+
+  .toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,80px);background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;
+    padding:14px 22px;border-radius:99px;box-shadow:0 14px 34px rgba(0,0,0,.3);opacity:0;pointer-events:none;
+    transition:transform .25s,opacity .25s;z-index:50;max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{transform:translate(-50%,0);opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>이직 공백·퇴직·독립 후 36개월,<br>내 통장은 <span class="red">악재</span>를 버티고<br><span class="green">살아남을까?</span></h1>
+    <p>구직 지연, 병원비, 금리 상승, 연봉 삭감까지 — 나쁜 일만 골라서 10,000번 던져봅니다. 그다음, 살리는 스위치 네 개로 생존율이 얼마나 오르는지 바로 확인하세요.</p>
+    <div class="versus" aria-hidden="true">
+      <span class="vs-red">망하게 하는 쪽 · 악재 10,000번</span>
+      <span class="vs-mid">VS</span>
+      <span class="vs-green">살리는 쪽 · 스위치 4개</span>
+    </div>
+  </header>
+
+  <!-- 1단계 -->
+  <section class="card" aria-labelledby="s1">
+    <div class="step-head"><span class="step-num">1</span><h2 id="s1">내 통장 스펙 입력</h2></div>
+    <p class="step-sub">슬라이더를 밀거나 숫자를 직접 입력하세요. 대략의 값이면 충분합니다.</p>
+    <div class="example-row">
+      <button type="button" class="btn-example" id="btnExample">예시 불러오기 (40대 가장 가정)</button>
+      <span class="example-note">현금 3,000만원 · 생활비 월 350만원 등 예시 가정치</span>
+    </div>
+    <p class="example-caution">대출 원금 상환·세금·건강보험료는 제외된 가정입니다. 원금까지 갚고 있다면 그 금액을 월 생활비에 더하세요.</p>
+    <div id="fields"></div>
+    <div class="flow-strip" aria-label="시기별 월 현금흐름 요약">
+      <div class="flow"><div class="when">실업급여 받는 동안<br>월 현금흐름</div><div class="amt" id="flowUnemp">–</div></div>
+      <div class="flow"><div class="when">실업급여 끝난 뒤<br>구직 중 월 현금흐름</div><div class="amt" id="flowGap">–</div></div>
+      <div class="flow"><div class="when">재취업한 뒤<br>월 현금흐름</div><div class="amt" id="flowJob">–</div></div>
+    </div>
+    <p class="flow-note" id="flowNote"></p>
+  </section>
+
+  <!-- 2단계 -->
+  <section class="card run-card" aria-labelledby="s2">
+    <div class="step-head" style="justify-content:center"><span class="step-num red">2</span><h2 id="s2">악재 던져보기</h2></div>
+    <p class="step-sub" style="margin-left:0;text-align:center">매번 다른 악재 조합으로 36개월을 10,000번 살아봅니다.</p>
+    <div class="stale-note" id="staleNote">입력값이 바뀌었어요. 아래 버튼을 다시 눌러야 새 성적표가 나옵니다.</div>
+    <button type="button" class="btn-run" id="btnRun">악재 10,000번 던져보기</button>
+    <p class="run-note">구직 지연 0~12개월 · 돌발 지출 100~800만원 · 물가·이자 +5~15% · 재취업 연봉 목표의 70~100%<br>36개월 안에 잔고가 0원 이하로 떨어지면 그 회차는 생존 실패입니다.</p>
+  </section>
+
+  <!-- 3단계 -->
+  <section class="card" id="resultCard" aria-labelledby="s3">
+    <div class="step-head"><span class="step-num red">3</span><h2 id="s3">레드팀 성적표</h2></div>
+    <p class="step-sub">망하게 하는 쪽이 10,000번 공격한 결과입니다.</p>
+    <div class="score-top" aria-live="polite">
+      <div class="score-main">
+        <div class="score-label">3년 생존율</div>
+        <div class="score-big"><span id="scoreNum">–</span><small>%</small></div>
+        <div class="score-count" id="scoreCount">아직 실행 전입니다.</div>
+        <p class="score-note">다시 누르면 ±1%p 안팎으로 달라질 수 있는 한 번의 실행 결과입니다.</p>
+        <p class="score-range" id="scoreRange">같은 조건으로 3회 실행한 생존율 범위(최저~최고)를 계산 중입니다.</p>
+      </div>
+      <div class="grade">
+        <div class="grade-badge" id="gradeBadge">?</div>
+        <div class="grade-cap" id="gradeCap">등급</div>
+      </div>
+    </div>
+    <p class="verdict" id="verdict"></p>
+    <div class="delta-banner" id="deltaBanner"></div>
+
+    <h3 class="sub-title">가장 많이 무너지는 시점</h3>
+    <p class="crash-text" id="crashText"></p>
+    <div class="histo" id="histo" aria-hidden="true"></div>
+    <p class="histo-note">막대 = 3개월 구간마다 잔고가 바닥난 회차 비율 (전체 10,000번 기준) · 아래 숫자는 개월</p>
+
+    <h3 class="sub-title">파산 원인 TOP 3</h3>
+    <div id="causes"></div>
+    <p class="histo-note">바닥난 회차에 어떤 악재가 겹쳐 있었는지 센 값이라, 한 회차에 원인이 여러 개면 합계가 100%를 넘을 수 있어요.</p>
+
+    <h3 class="sub-title">36개월 잔고 추이</h3>
+    <div class="legend" id="chartLegend">
+      <span><i style="background:var(--green)"></i>상위 10% 낙관선</span>
+      <span><i style="background:var(--navy)"></i>중앙값</span>
+      <span><i style="background:var(--red)"></i>하위 10% 악재선</span>
+      <span id="legendCk" hidden><i class="dot" style="background:var(--ck)"></i>내 실제 잔고</span>
+    </div>
+    <div class="chart-box" id="chartBox"></div>
+    <p class="chart-ck-note" id="chartCkNote"></p>
+    <div class="median-strip">
+      <div class="median-cell"><div class="m-when">12개월 뒤 중앙값 잔고</div><div class="m-amt" id="med12">–</div></div>
+      <div class="median-cell"><div class="m-when">24개월 뒤 중앙값 잔고</div><div class="m-amt" id="med24">–</div></div>
+      <div class="median-cell"><div class="m-when">36개월 뒤 중앙값 잔고</div><div class="m-amt" id="med36">–</div></div>
+    </div>
+  </section>
+
+  <!-- 4단계 -->
+  <section class="card" aria-labelledby="s4">
+    <div class="step-head"><span class="step-num green">4</span><h2 id="s4">살리는 쪽 스위치</h2></div>
+    <p class="step-sub">켜는 즉시 같은 악재 10,000번으로 다시 계산합니다. 어떤 선택이 내 통장을 가장 많이 살리는지 비교해 보세요.</p>
+    <p class="switch-caution">스위치가 항상 생존율을 올리는 건 아닙니다. 연봉 눈높이 낮추기는 첫 1년 수입 감소가 구직 단축 이득보다 크면 생존율이 떨어질 수 있고, 현금으로 대출 50%를 선상환하는 선택도 남은 현금이 얇아지면 오히려 위험해질 수 있어요. 켜기 전후 숫자를 꼭 비교하세요.</p>
+    <div class="delta-banner" id="deltaBanner2" style="margin:0 0 14px"></div>
+    <div class="toggle-list" id="toggleList"></div>
+    <button type="button" class="btn-copy" id="btnCopy">내 생존 성적표 문구 복사하기</button>
+    <p class="disclaimer">본 시뮬레이션은 가정치 기반 참고용입니다. 실제 실업급여·세금·연금·건강보험료와 개인 사정에 따라 결과는 달라질 수 있으며, 재무 의사결정의 근거로 삼기 전 전문가 상담을 권합니다.</p>
+    <p class="privacy-note">입력한 모든 숫자와 기록은 <b>내 기기 브라우저에만 저장</b>되며 외부 서버로 전송되지 않습니다.</p>
+  </section>
+
+  <!-- 5단계 -->
+  <section class="card" id="checkinCard" aria-labelledby="s5">
+    <div class="step-head"><span class="step-num">5</span><h2 id="s5">내 실제 통장 체크인</h2></div>
+    <p class="step-sub">36개월을 가정으로만 두지 말고, 매달 실제 남은 현금을 한 줄씩 남겨 보세요. 내 점이 위 그래프에 그려지고, 중앙값 대비 어디쯤인지 바로 보입니다.</p>
+
+    <div id="ckStartBox">
+      <p class="ck-lead">오늘을 기준일로 삼으면 <b>0개월 차 기록</b>이 지금 입력한 가용 현금(<b id="ckStartCash">3,000만원</b>)으로 자동 만들어진다. 다음 달부터는 이 화면에 실제 잔고만 적으면 됩니다.</p>
+      <button type="button" class="btn-start" id="btnStartVoyage">이 조건으로 퇴직 항해 시작하기</button>
+      <p class="ck-startnote">시작일과 체크인 기록은 이 브라우저에만 저장됩니다.</p>
+    </div>
+
+    <div id="ckFormBox" hidden>
+      <div class="ck-status">
+        <span class="ck-date">시작일 <b id="ckStartDate">–</b> · <span id="ckElapsed">시작한 달</span></span>
+        <span class="ck-badge none" id="ckBadge">기록을 남기면 중앙값과 비교해 드려요</span>
+      </div>
+
+      <div class="ck-grid">
+        <div class="ck-field">
+          <label for="ckMonth">경과 개월</label>
+          <select id="ckMonth" aria-label="경과 개월"></select>
+        </div>
+        <div class="ck-field">
+          <label for="ckBal">이번 달 실제 남은 현금</label>
+          <div class="ck-numbox">
+            <input id="ckBal" type="number" inputmode="numeric" step="10" placeholder="예: 2,640" aria-label="이번 달 실제 남은 현금">
+            <span class="unit">만원</span>
+          </div>
+        </div>
+      </div>
+      <div class="ck-field ck-field-full">
+        <label for="ckMemo">한 줄 메모 <span class="opt">(선택)</span></label>
+        <input id="ckMemo" type="text" maxlength="40" placeholder="예: 첫 실업급여 입금" aria-label="한 줄 메모">
+      </div>
+      <button type="button" class="btn-ck-add" id="btnAddCheckin">이번 달 기록하기</button>
+
+      <h3 class="sub-title" style="margin-top:26px">체크인 기록 <span class="ck-count" id="ckCount">0개</span></h3>
+      <div id="ckList"></div>
+    </div>
+
+    <div class="ck-backup">
+      <button type="button" class="btn-small" id="btnExport">기록 백업 내보내기 (JSON)</button>
+      <button type="button" class="btn-small" id="btnImport">백업 불러오기</button>
+      <button type="button" class="btn-small danger" id="btnWipe" hidden>기록 초기화</button>
+    </div>
+    <input type="file" id="ckFile" accept="application/json,.json" hidden>
+    <p class="ck-privacy">입력한 모든 숫자와 기록은 내 기기 브라우저에만 저장되며 외부 서버로 전송되지 않습니다. 기기를 바꿀 때는 백업 파일로 옮길 수 있어요.</p>
+  </section>
+
+  <details class="assume">
+    <summary>계산 가정 자세히 보기</summary>
+    <ul>
+      <li>매 회차마다 악재를 무작위로 뽑습니다: 구직 기간이 예상보다 0~12개월 더 길어질 수 있고(30%는 지연 없음), 병원비·경조사·차량 수리 같은 돌발 지출이 36개월 중 0~3회, 회당 100~800만원 발생하며, 생활비와 대출 이자는 3년에 걸쳐 5~15% 오르고, 재취업 월수입은 목표의 70~100% 수준에서 정해집니다.</li>
+      <li>대출은 매달 이자만 나가는 것으로 계산합니다(원금 상환 제외). 원금까지 갚고 있다면 그 금액만큼 월 고정 생활비에 더해 입력하세요.</li>
+      <li>실업급여는 재취업하면 중단되는 것으로 계산합니다. 배우자·고정 수입은 36개월 내내 유지되는 것으로 봅니다.</li>
+      <li>연봉 눈높이 스위치는 첫 1년만 목표의 80%를 받고, 이후 원래 목표 수준으로 회복한다는 가정입니다.</li>
+      <li>잔고가 0원 이하가 된 회차도 그래프에서는 계속 이어서 그립니다. 음수 구간은 그만큼 빚이 필요한 상태라는 뜻입니다.</li>
+      <li>파산 원인은 바닥난 회차에 겹쳐 있던 악재를 중복으로 셉니다. 구직 지연 6개월 이상, 돌발 지출 합계 400만원 이상, 낸 이자 합계 900만원 이상, 목표의 85% 이하 월수입, 물가·이자 상승 12% 이상이 각 항목의 기준입니다.</li>
+    </ul>
+  </details>
+
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var RUNS = 10000, MONTHS = 36;
+
+  var EXAMPLE = { cash:3000, cost:350, loan:15000, rate:4.5, spouse:150,
+                  unemp:190, unempMonths:7, salary:350, search:8 };
+
+  var GROUPS = [
+    { title:"가진 돈", fields:[
+      { key:"cash", label:"현재 가용 현금", hint:"퇴직금 + 예금 합계 (최대 5억원)", min:0, max:50000, step:100, unit:"만원", money:true }
+    ]},
+    { title:"매달 나가는 돈", fields:[
+      { key:"cost", label:"월 고정 생활비", hint:"식비 · 공과금 · 교육비 등", min:50, max:800, step:10, unit:"만원" },
+      { key:"loan", label:"대출 원금", hint:"주택 · 신용대출 합계 (없으면 0, 최대 10억원)", min:0, max:100000, step:500, unit:"만원", money:true },
+      { key:"rate", label:"대출 연 이자율", hint:"가장 큰 대출 기준", min:0, max:10, step:0.1, unit:"%" }
+    ]},
+    { title:"매달 들어오는 돈", fields:[
+      { key:"spouse", label:"배우자 · 고정 월수입", hint:"없으면 0", min:0, max:600, step:10, unit:"만원" },
+      { key:"unemp", label:"실업급여 월 수령액", hint:"예: 월 190만원", min:0, max:250, step:10, unit:"만원" },
+      { key:"unempMonths", label:"실업급여 수령 개월 수", hint:"예: 7개월", min:0, max:12, step:1, unit:"개월" }
+    ]},
+    { title:"재취업 계획", fields:[
+      { key:"salary", label:"목표 재취업 월수입", hint:"세후 기준", min:0, max:800, step:10, unit:"만원" },
+      { key:"search", label:"예상 구직 기간", hint:"퇴직 후 재취업까지", min:0, max:24, step:1, unit:"개월" }
+    ]}
+  ];
+
+  var TOGGLES = [
+    { key:"diet", title:"월 고정비 50만원 다이어트",
+      desc:"외식·구독·보험료부터 줄여 매달 50만원을 아낍니다." },
+    { key:"rateCut", title:"대출 이자 1.5%p 낮추기",
+      desc:"대환대출이나 금리인하 요구로 연 이자율을 1.5%p 내립니다." },
+    { key:"eye", title:"연봉 눈높이 20% 낮추기",
+      desc:"구직 기간이 3개월 짧아집니다. 첫 1년만 낮게 받고 이후 목표 수준으로 회복한다고 가정합니다. 경우에 따라 생존율이 떨어질 수 있어요." },
+    { key:"side", title:"월 50만원 부수입 확보",
+      desc:"퇴직 직후부터 알바·블로그 등으로 매달 50만원을 법니다." }
+  ];
+
+  var state = {};
+  Object.keys(EXAMPLE).forEach(function(k){ state[k] = EXAMPLE[k]; });
+  var toggleState = { diet:false, rateCut:false, eye:false, side:false };
+  var scenarios = null;      // 현재 악재 10,000세트
+  var lastResult = null;     // 현재 스위치 기준 결과
+  var baseline = null;       // 스위치 전부 끈 결과 (같은 악재)
+  var lastRange = null;      // 같은 조건 3회 실행 생존율 범위 {min, max}
+  var stale = false;
+
+  /* ---------- 포맷 ---------- */
+  function fmt(n){ return Math.round(n).toLocaleString("ko-KR"); }
+  function fmtMoney(man){ // 만원 -> 억/만원
+    var sign = man < 0 ? "-" : "";
+    var a = Math.abs(Math.round(man));
+    if (a >= 10000){
+      var eok = Math.floor(a/10000), rest = a % 10000;
+      return sign + eok + "억" + (rest ? " " + fmt(rest) + "만원" : "원");
+    }
+    return sign + fmt(a) + "만원";
+  }
+  function fmtSigned(man){
+    if (Math.round(man) === 0) return "±0만원";
+    return (man > 0 ? "+" : "-") + fmt(Math.abs(man)) + "만원";
+  }
+  function fmtAxis(man){
+    if (Math.abs(man) >= 10000){
+      var v = man/10000;
+      return (Math.round(v*10)/10).toString().replace(/\.0$/,"") + "억";
+    }
+    return fmt(man) + "만";
+  }
+
+  /* ---------- 입력 UI ---------- */
+  var fieldsEl = document.getElementById("fields");
+  var fieldEls = {};
+  GROUPS.forEach(function(g){
+    var gt = document.createElement("div");
+    gt.className = "group-title"; gt.textContent = g.title;
+    fieldsEl.appendChild(gt);
+    var grid = document.createElement("div");
+    grid.className = "fields";
+    g.fields.forEach(function(f){
+      var wrap = document.createElement("div");
+      wrap.className = "field";
+      wrap.innerHTML =
+        '<div class="field-top">' +
+          '<label for="num-' + f.key + '">' + f.label +
+            '<span class="hint">' + f.hint + '</span></label>' +
+          '<div class="numbox"><input id="num-' + f.key + '" type="number" inputmode="decimal" ' +
+            'min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + f.label + '">' +
+            '<span class="unit">' + f.unit + '</span></div>' +
+        '</div>' +
+        '<input id="rng-' + f.key + '" type="range" min="' + f.min + '" max="' + f.max +
+          '" step="' + f.step + '" aria-label="' + f.label + ' 슬라이더">' +
+        '<div class="converted" id="conv-' + f.key + '"></div>';
+      grid.appendChild(wrap);
+      fieldEls[f.key] = { def:f, num:null, rng:null, conv:null };
+    });
+    fieldsEl.appendChild(grid);
+  });
+  Object.keys(fieldEls).forEach(function(key){
+    var fe = fieldEls[key];
+    fe.num = document.getElementById("num-" + key);
+    fe.rng = document.getElementById("rng-" + key);
+    fe.conv = document.getElementById("conv-" + key);
+    fe.rng.addEventListener("input", function(){
+      setValue(key, parseFloat(fe.rng.value), "rng");
+    });
+    fe.num.addEventListener("input", function(){
+      var v = parseFloat(fe.num.value);
+      if (!isNaN(v)) setValue(key, v, "num");
+    });
+    fe.num.addEventListener("blur", function(){ syncField(key); });
+  });
+
+  /* ---------- 입력값 자동 저장/복원 (localStorage) ---------- */
+  var STORE_KEY = "ten_k_retire_v1";
+  function saveState(){
+    try{
+      var payload = { v:1, state:{}, toggles:{}, startDate:startDate, checkins:checkins };
+      Object.keys(state).forEach(function(k){ payload.state[k] = state[k]; });
+      TOGGLES.forEach(function(t){ payload.toggles[t.key] = !!toggleState[t.key]; });
+      localStorage.setItem(STORE_KEY, JSON.stringify(payload));
+    }catch(e){
+      /* 사생활 보호 모드·용량 초과 등으로 저장이 막혀도 시뮬레이션은 그대로 동작 */
+    }
+  }
+  function loadState(){
+    var raw = null;
+    try{ raw = localStorage.getItem(STORE_KEY); }catch(e){ return false; }
+    if (!raw) return false;
+    var data = null;
+    try{ data = JSON.parse(raw); }catch(e){ return false; }
+    if (!data || typeof data !== "object") return false;
+    var restored = false;
+    if (data.state && typeof data.state === "object"){
+      Object.keys(fieldEls).forEach(function(key){
+        var v = data.state[key];
+        if (typeof v === "number" && isFinite(v)){
+          state[key] = clampVal(fieldEls[key].def, v);
+          restored = true;
+        }
+      });
+    }
+    if (data.toggles && typeof data.toggles === "object"){
+      TOGGLES.forEach(function(t){
+        if (typeof data.toggles[t.key] === "boolean") toggleState[t.key] = data.toggles[t.key];
+      });
+    }
+    if (typeof data.startDate === "string" && parseISO(data.startDate)) startDate = data.startDate;
+    if (Object.prototype.toString.call(data.checkins) === "[object Array]"){
+      checkins = dedupeCheckins(data.checkins.map(sanitizeCheckin).filter(Boolean));
+      if (checkins.length) restored = true;
+    }
+    return restored;
+  }
+
+  function clampVal(f, v){
+    if (isNaN(v)) v = f.min;
+    return Math.min(f.max, Math.max(f.min, v));
+  }
+  function syncField(key){
+    var fe = fieldEls[key], f = fe.def, v = state[key];
+    fe.num.value = (f.step < 1) ? (Math.round(v*10)/10) : Math.round(v);
+    fe.rng.value = v;
+    fe.conv.textContent = f.money && v >= 10000 ? "= " + fmtMoney(v) : "";
+  }
+  function setValue(key, v, from){
+    var fe = fieldEls[key];
+    state[key] = clampVal(fe.def, v);
+    if (from !== "num") fe.num.value = (fe.def.step < 1) ? (Math.round(state[key]*10)/10) : Math.round(state[key]);
+    if (from !== "rng") fe.rng.value = state[key];
+    fe.conv.textContent = fe.def.money && state[key] >= 10000 ? "= " + fmtMoney(state[key]) : "";
+    updateFlow();
+    markStale();
+    saveState();
+  }
+  function syncAllFields(){ Object.keys(fieldEls).forEach(syncField); updateFlow(); }
+
+  /* ---------- 월 현금흐름 요약 ---------- */
+  function interestMonthly(s){ return s.loan * s.rate / 100 / 12; }
+  function setFlow(id, v){
+    var el = document.getElementById(id);
+    el.textContent = fmtSigned(v);
+    el.className = "amt " + (v >= 0 ? "plus" : "minus");
+  }
+  function updateFlow(){
+    var out = state.cost + interestMonthly(state);
+    setFlow("flowUnemp", state.spouse + state.unemp - out);
+    setFlow("flowGap", state.spouse - out);
+    setFlow("flowJob", state.spouse + state.salary - out);
+    document.getElementById("flowNote").textContent =
+      "대출 이자는 월 약 " + fmt(interestMonthly(state)) + "만원으로 계산했어요 (원금 상환 제외). " +
+      "위 숫자는 악재가 하나도 없을 때의 기준선이고, 실제 36개월은 아래 시뮬레이션에서 악재까지 포함해 봅니다.";
+    var startCashEl = document.getElementById("ckStartCash");
+    if (startCashEl) startCashEl.textContent = fmtMoney(state.cash);
+  }
+
+  /* ---------- 악재 시나리오 생성 (시드 고정 난수) ---------- */
+  function mulberry32(seed){
+    var a = seed >>> 0;
+    return function(){
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function genScenarios(seed){
+    var rnd = mulberry32(seed);
+    var list = new Array(RUNS);
+    for (var i = 0; i < RUNS; i++){
+      var delay = rnd() < 0.30 ? 0 : Math.min(12, Math.floor(Math.pow(rnd(), 1.6) * 13));
+      var factor = 0.70 + 0.30 * Math.pow(rnd(), 0.7);       // 연봉 70~100%
+      var infl = 0.05 + 0.10 * rnd();                          // 물가 5~15%
+      var rateShock = rnd() * 1.0;                             // 금리 +0~1.0%p
+      var r = rnd();
+      var nEv = r < 0.25 ? 0 : (r < 0.65 ? 1 : (r < 0.90 ? 2 : 3));
+      var events = new Float32Array(MONTHS + 1);
+      for (var e = 0; e < nEv; e++){
+        var m = 1 + Math.floor(rnd() * MONTHS);
+        events[m] += 100 + 700 * Math.pow(rnd(), 1.8);         // 100~800만원
+      }
+      list[i] = { delay:delay, factor:factor, infl:infl, rateShock:rateShock, events:events };
+    }
+    return list;
+  }
+
+  /* ---------- 시뮬레이션 ---------- */
+  var CAUSES = {
+    delay:    { label:"구직 지연",        desc:"재취업이 예상보다 6개월 이상 늦어진 경우" },
+    shock:    { label:"돌발 지출",        desc:"병원비·경조사·차량 수리 등 돌발 지출 합계가 400만원 이상인 경우" },
+    interest: { label:"대출 이자 부담",   desc:"바닥날 때까지 낸 이자 합계가 900만원 이상인 경우" },
+    salary:   { label:"재취업 연봉 삭감", desc:"목표의 85% 이하 월수입으로 다시 시작한 경우" },
+    inflation:{ label:"물가·금리 상승",   desc:"생활비·이자 상승폭이 12% 이상으로 크게 오른 경우" }
+  };
+
+  function simulate(s, tog, scen){
+    var cost = Math.max(0, s.cost - (tog.diet ? 50 : 0));
+    var rate = Math.max(0, s.rate - (tog.rateCut ? 1.5 : 0));
+    var search = Math.max(0, s.search - (tog.eye ? 3 : 0));
+    var side = tog.side ? 50 : 0;
+
+    var survived = 0;
+    var crashByMonth = new Array(MONTHS + 1).fill(0);
+    var crashMonths = [];
+    var causeCounts = { delay:0, shock:0, interest:0, salary:0, inflation:0 };
+    var balances = []; // balances[month] = Float64Array(RUNS)
+    for (var m0 = 0; m0 <= MONTHS; m0++) balances.push(new Float64Array(RUNS));
+
+    for (var i = 0; i < RUNS; i++){
+      var sc = scen[i];
+      var jobMonth = search + sc.delay;         // 이 달까지 구직 중, 다음 달부터 월급
+      var bal = s.cash;
+      var crash = 0;
+      var shockSum = 0, interestSum = 0, inflSum = 0, salaryCutSum = 0;
+      balances[0][i] = bal;
+      if (bal <= 0) crash = 1;
+      for (var m = 1; m <= MONTHS; m++){
+        var income = s.spouse + side;
+        if (m <= s.unempMonths && m <= jobMonth) income += s.unemp;
+        if (m > jobMonth){
+          var pay = s.salary * sc.factor;
+          if (tog.eye && (m - jobMonth) <= 12){
+            salaryCutSum += pay * 0.2;
+            pay *= 0.8;
+          }
+          salaryCutSum += s.salary * (1 - sc.factor);
+          income += pay;
+        }
+        var inflMul = 1 + sc.infl * m / MONTHS;
+        var interest = s.loan * (rate + sc.rateShock) / 100 / 12;
+        var baseInterest = s.loan * rate / 100 / 12;
+        interestSum += baseInterest;
+        inflSum += cost * (inflMul - 1) + (interest - baseInterest);
+        shockSum += sc.events[m];
+        bal += income - cost * inflMul - interest - sc.events[m];
+        balances[m][i] = bal;
+        if (!crash && bal <= 0){
+          crash = m;
+          // 원인 집계: 바닥난 회차에 어떤 악재가 겹쳐 있었는지 (중복 집계)
+          if (sc.delay >= 6) causeCounts.delay++;
+          if (shockSum >= 400) causeCounts.shock++;
+          if (interestSum >= 900) causeCounts.interest++;
+          if (m > jobMonth && sc.factor <= 0.85) causeCounts.salary++;
+          if (sc.infl >= 0.12) causeCounts.inflation++;
+        }
+      }
+      if (crash){ crashByMonth[crash]++; crashMonths.push(crash); }
+      else survived++;
+    }
+
+    function pct(month, q){
+      var arr = Array.prototype.slice.call(balances[month]).sort(function(a,b){ return a-b; });
+      return arr[Math.min(RUNS-1, Math.floor(q * RUNS))];
+    }
+    var p10 = [], p50 = [], p90 = [];
+    for (var mm = 0; mm <= MONTHS; mm++){
+      p10.push(pct(mm, 0.10)); p50.push(pct(mm, 0.50)); p90.push(pct(mm, 0.90));
+    }
+    crashMonths.sort(function(a,b){ return a-b; });
+    var modeMonth = 0, modeCount = 0;
+    for (var k = 1; k <= MONTHS; k++){
+      if (crashByMonth[k] > modeCount){ modeCount = crashByMonth[k]; modeMonth = k; }
+    }
+    return {
+      survival: survived / RUNS * 100,
+      survived: survived,
+      crashed: RUNS - survived,
+      crashByMonth: crashByMonth,
+      modeMonth: modeMonth, modeCount: modeCount,
+      medianCrash: crashMonths.length ? crashMonths[Math.floor(crashMonths.length/2)] : 0,
+      causeCounts: causeCounts,
+      p10:p10, p50:p50, p90:p90
+    };
+  }
+
+  /* 생존율만 빠르게 계산 (3회 실행 범위용, simulate와 같은 현금흐름 규칙) */
+  function survivalOnly(s, tog, scen){
+    if (s.cash <= 0) return 0;
+    var cost = Math.max(0, s.cost - (tog.diet ? 50 : 0));
+    var rate = Math.max(0, s.rate - (tog.rateCut ? 1.5 : 0));
+    var search = Math.max(0, s.search - (tog.eye ? 3 : 0));
+    var side = tog.side ? 50 : 0;
+    var survived = 0;
+    for (var i = 0; i < RUNS; i++){
+      var sc = scen[i];
+      var jobMonth = search + sc.delay;
+      var bal = s.cash, alive = true;
+      for (var m = 1; m <= MONTHS; m++){
+        var income = s.spouse + side;
+        if (m <= s.unempMonths && m <= jobMonth) income += s.unemp;
+        if (m > jobMonth){
+          var pay = s.salary * sc.factor;
+          if (tog.eye && (m - jobMonth) <= 12) pay *= 0.8;
+          income += pay;
+        }
+        var inflMul = 1 + sc.infl * m / MONTHS;
+        var interest = s.loan * (rate + sc.rateShock) / 100 / 12;
+        bal += income - cost * inflMul - interest - sc.events[m];
+        if (bal <= 0){ alive = false; break; }
+      }
+      if (alive) survived++;
+    }
+    return survived / RUNS * 100;
+  }
+
+  /* 현재 결과를 포함해 같은 조건으로 총 3회 실행한 생존율 범위 */
+  function renderRange(res){
+    var vals = [res.survival];
+    for (var i = 0; i < 2; i++){
+      var scen = genScenarios(Math.floor(Math.random() * 2147483647));
+      vals.push(survivalOnly(state, toggleState, scen));
+    }
+    lastRange = { min: Math.min.apply(null, vals), max: Math.max.apply(null, vals) };
+    document.getElementById("scoreRange").textContent =
+      "같은 조건으로 3회 실행한 생존율 범위(최저~최고): " +
+      lastRange.min.toFixed(1) + "% ~ " + lastRange.max.toFixed(1) + "%";
+  }
+
+  function gradeOf(surv){
+    if (surv >= 90) return { g:"S", cap:"S등급 · 튼튼", text:"악재가 몰려와도 통장이 버텁니다. 이 정도면 퇴직 공백을 겁낼 필요가 적어요. 다만 방심은 금물, 비상금 통장은 따로 떼어 두세요." };
+    if (surv >= 75) return { g:"A", cap:"A등급 · 양호", text:"대체로 버티지만, 구직이 길어지고 목돈까지 터지는 조합에서는 흔들립니다. 아래 스위치 하나로 안전마진을 더 키워 보세요." };
+    if (surv >= 55) return { g:"B", cap:"B등급 · 주의", text:"동전 던지기에 가깝습니다. 악재 두 개만 겹쳐도 바닥이 보일 수 있어요. 살리는 스위치 중 효과가 큰 것부터 켜 보세요." };
+    if (surv >= 35) return { g:"C", cap:"C등급 · 불안", text:"절반 넘게 무너집니다. 고정비와 구직 기간 중 하나는 반드시 손봐야 하는 구간이에요. 스위치를 조합해 생존율을 끌어올려 보세요." };
+    return { g:"D", cap:"위험 등급", text:"지금 스펙으로는 3년을 버티기 어렵다는 신호입니다. 퇴직 시점을 늦추거나, 고정비·대출 구조를 먼저 바꾸는 쪽이 안전해요." };
+  }
+
+  /* ---------- 결과 렌더링 ---------- */
+  var scoreNum = document.getElementById("scoreNum");
+  var animId = null;
+  function animateScore(target){
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (animId) cancelAnimationFrame(animId);
+    if (reduce){ scoreNum.textContent = target.toFixed(1); return; }
+    var start = null, from = parseFloat(scoreNum.textContent) || 0;
+    function frame(ts){
+      if (!start) start = ts;
+      var t = Math.min(1, (ts - start) / 650);
+      var eased = 1 - Math.pow(1 - t, 3);
+      scoreNum.textContent = (from + (target - from) * eased).toFixed(1);
+      if (t < 1) animId = requestAnimationFrame(frame);
+    }
+    animId = requestAnimationFrame(frame);
+  }
+
+  function crashContext(mode){
+    if (mode <= state.unempMonths) return "실업급여를 받는 동안에도 바닥나는 회차가 가장 많습니다. 고정비 자체가 수입을 크게 웃도는 구조예요.";
+    if (mode - state.unempMonths <= 3) return "실업급여가 끝난 직후 구간입니다. 급여가 끊기는 달부터 현금 소진 속도가 확 빨라져요.";
+    if (mode <= state.search + 3) return "재취업을 예상한 시점 전후입니다. 구직이 조금만 길어져도 버티기 어려워지는 구간이에요.";
+    if (mode <= state.search + 12) return "예상 재취업 시점을 넘긴 구간입니다. 구직이 길어진 회차들이 여기서 한꺼번에 바닥나요.";
+    return "재취업한 뒤에도 잔고가 회복되지 못하고 서서히 바닥나는 구간입니다. 낮아진 월수입과 고정비의 간격이 문제예요.";
+  }
+
+  function renderResult(res){
+    lastResult = res;
+    var gr = gradeOf(res.survival);
+    animateScore(res.survival);
+    document.getElementById("scoreCount").innerHTML =
+      "악재 10,000번 중 <b>" + fmt(res.survived) + "번 생존</b> · " + fmt(res.crashed) + "번 잔고 바닥";
+    renderRange(res);
+    var badge = document.getElementById("gradeBadge");
+    badge.textContent = gr.g === "D" ? "위험" : gr.g;
+    badge.className = "grade-badge g-" + gr.g;
+    document.getElementById("gradeCap").textContent = gr.cap;
+    document.getElementById("verdict").textContent = gr.text;
+
+    // 델타 배너 (성적표와 스위치 위, 두 곳에 표시)
+    var banners = [document.getElementById("deltaBanner"), document.getElementById("deltaBanner2")];
+    var anyOn = TOGGLES.some(function(t){ return toggleState[t.key]; });
+    banners.forEach(function(banner){
+      if (anyOn && baseline){
+        var d = res.survival - baseline.survival;
+        var flat = Math.abs(d) < 0.05;   // 100%처럼 이미 포화된 경우 '+0.0%p 상승' 대신 변화 없음으로 표기
+        banner.className = "delta-banner show" + (d < -0.05 ? " down" : "");
+        banner.textContent = "살리는 스위치 효과: 생존율 " + baseline.survival.toFixed(1) + "% → " +
+          res.survival.toFixed(1) + "% (" + (flat ? "변화 없음" :
+          (d > 0 ? "+" : "") + d.toFixed(1) + "%p" + (d > 0 ? " 상승!" : " 하락")) + ")";
+      } else {
+        banner.className = "delta-banner";
+        banner.textContent = "";
+      }
+    });
+
+    // 무너지는 시점
+    var crashText = document.getElementById("crashText");
+    if (res.crashed === 0){
+      crashText.innerHTML = "10,000번 모두 36개월을 버텼습니다. 바닥난 회차가 없어요.";
+    } else {
+      crashText.innerHTML =
+        "가장 많이 바닥나는 시점은 <b>" + res.modeMonth + "개월 차</b> (" + fmt(res.modeCount) + "번), " +
+        "바닥난 회차의 중간값은 <b>" + res.medianCrash + "개월 차</b>입니다. " + crashContext(res.modeMonth);
+    }
+    // 히스토그램 (3개월 구간)
+    var histo = document.getElementById("histo");
+    histo.innerHTML = "";
+    var bins = [];
+    for (var b = 0; b < 12; b++){
+      var sum = 0;
+      for (var m = b*3+1; m <= b*3+3; m++) sum += res.crashByMonth[m];
+      bins.push(sum);
+    }
+    var maxBin = Math.max.apply(null, bins.concat([1]));
+    bins.forEach(function(v, idx){
+      var wrap = document.createElement("div");
+      wrap.className = "bar-wrap";
+      var pctAll = v / RUNS * 100;
+      wrap.innerHTML =
+        '<div class="bar' + (v === maxBin && v > 0 ? " hot" : "") + '" style="height:' +
+          Math.max(2, v / maxBin * 68) + 'px" title="' + (idx*3+1) + "~" + (idx*3+3) + "개월: " + pctAll.toFixed(1) + '%"></div>' +
+        '<div class="bar-lab">' + (idx*3+3) + "</div>";
+      histo.appendChild(wrap);
+    });
+
+    // 원인 TOP3
+    var causesEl = document.getElementById("causes");
+    if (res.crashed === 0){
+      causesEl.innerHTML = '<div class="no-crash">파산 사례가 없어 원인 분석이 필요 없습니다. 악재 쪽이 완패했어요.</div>';
+    } else {
+      var sorted = Object.keys(res.causeCounts)
+        .map(function(k){ return { key:k, n:res.causeCounts[k] }; })
+        .filter(function(x){ return x.n > 0; })
+        .sort(function(a,b){ return b.n - a.n; })
+        .slice(0, 3);
+      causesEl.innerHTML = sorted.map(function(x, i){
+        var pct = x.n / res.crashed * 100;
+        return '<div class="cause">' +
+          '<div class="cause-row"><span><span class="rank">' + (i+1) + '위</span>' + CAUSES[x.key].label + '</span>' +
+          '<span class="pct">' + pct.toFixed(1) + '%</span></div>' +
+          '<div class="cause-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+          '<div class="cause-desc">' + CAUSES[x.key].desc + ' (바닥난 ' + fmt(res.crashed) + '번 중 ' + fmt(x.n) + '번)</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    renderChart(res);
+    [12, 24, 36].forEach(function(m){
+      var el = document.getElementById("med" + m);
+      el.textContent = fmtMoney(res.p50[m]);
+      el.className = "m-amt" + (res.p50[m] < 0 ? " neg" : "");
+    });
+    renderCheckin();
+  }
+
+  function renderChart(res){
+    /* 좁은 화면: viewBox를 줄이고 글자를 키워 축 라벨이 6px대로 줄어드는 것을 막는다 */
+    var narrow = window.innerWidth < 520;
+    var W = narrow ? 380 : 640, H = narrow ? 300 : 330;
+    var padL = narrow ? 54 : 58, padR = narrow ? 12 : 14, padT = 14, padB = narrow ? 32 : 34;
+    var fs = narrow ? 13 : 12;
+    var iw = W - padL - padR, ih = H - padT - padB;
+    var cks = checkins ? checkins.slice().sort(byMonth) : [];
+    var extra = [0];
+    cks.forEach(function(c){ extra.push(c.bal); });
+    var minV = Math.min.apply(null, res.p10.concat(extra));
+    var maxV = Math.max.apply(null, res.p90.concat(extra));
+    var span = (maxV - minV) || 1;
+    minV -= span * 0.06; maxV += span * 0.06;
+    function X(m){ return padL + iw * m / MONTHS; }
+    function Y(v){ return padT + ih * (1 - (v - minV) / (maxV - minV)); }
+    function line(arr){
+      return arr.map(function(v, m){ return (m === 0 ? "M" : "L") + X(m).toFixed(1) + "," + Y(v).toFixed(1); }).join(" ");
+    }
+    var area = line(res.p90) + " " + res.p10.slice().reverse().map(function(v, idx){
+      return "L" + X(MONTHS - idx).toFixed(1) + "," + Y(v).toFixed(1);
+    }).join(" ") + " Z";
+
+    var grid = "";
+    for (var i = 0; i <= 4; i++){
+      var v = minV + (maxV - minV) * i / 4, y = Y(v);
+      grid += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W-padR) + '" y2="' + y +
+        '" stroke="var(--line)" stroke-width="1"/>' +
+        '<text x="' + (padL-8) + '" y="' + (y+4) + '" text-anchor="end" font-size="' + fs + '" fill="var(--sub)">' +
+        fmtAxis(v) + "</text>";
+    }
+    var xticks = "";
+    (narrow ? [0, 12, 24, 36] : [0, 6, 12, 18, 24, 30, 36]).forEach(function(m){
+      /* 마지막 라벨은 오른쪽 끝에서 잘리지 않도록 end 정렬 */
+      var anchor = m === MONTHS ? "end" : "middle";
+      xticks += '<text x="' + X(m) + '" y="' + (H-9) + '" text-anchor="' + anchor + '" font-size="' + fs + '" fill="var(--sub)">' +
+        m + "개월</text>";
+    });
+    var zeroY = Y(0);
+    var ckSvg = "";
+    if (cks.length){
+      var ckPts = cks.map(function(c){ return { x:X(c.m), y:Y(c.bal), c:c }; });
+      if (ckPts.length > 1){
+        ckSvg += '<path d="' + ckPts.map(function(p, idx){
+          return (idx === 0 ? "M" : "L") + p.x.toFixed(1) + "," + p.y.toFixed(1);
+        }).join(" ") + '" fill="none" stroke="var(--ck)" stroke-width="2.5" stroke-linejoin="round" ' +
+          'stroke-linecap="round" stroke-dasharray="7 5"/>';
+      }
+      ckSvg += ckPts.map(function(p){
+        return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (narrow ? 5 : 4.5) +
+          '" fill="var(--ck)" stroke="var(--card2)" stroke-width="1.5"><title>' +
+          (p.c.m === 0 ? "0개월 차" : p.c.m + "개월 차") + " · " + fmtMoney(p.c.bal) +
+          (p.c.memo ? " · " + escHtml(p.c.memo) : "") + '</title></circle>';
+      }).join("");
+    }
+    var legendCkEl = document.getElementById("legendCk");
+    if (legendCkEl) legendCkEl.hidden = cks.length === 0;
+    document.getElementById("chartBox").innerHTML =
+      '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="36개월 잔고 추이 그래프. 중앙값 잔고는 36개월 뒤 ' +
+        fmtMoney(res.p50[36]) + '입니다.">' +
+      grid +
+      '<path d="' + area + '" fill="var(--navy)" opacity="0.10"/>' +
+      '<line x1="' + padL + '" y1="' + zeroY + '" x2="' + (W-padR) + '" y2="' + zeroY +
+        '" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="6 5"/>' +
+      '<text x="' + (W-padR-2) + '" y="' + (zeroY-7) + '" text-anchor="end" font-size="' + fs + '" font-weight="700" fill="var(--red)">잔고 0원</text>' +
+      '<path d="' + line(res.p90) + '" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="' + line(res.p50) + '" fill="none" stroke="var(--navy)" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="' + line(res.p10) + '" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round"/>' +
+      ckSvg +
+      xticks + "</svg>";
+  }
+
+  /* 창 폭이 바뀌면(회전 포함) 마지막 결과의 그래프를 다시 그린다 */
+  var chartResizeTimer = null;
+  window.addEventListener("resize", function(){
+    if (!lastResult) return;
+    clearTimeout(chartResizeTimer);
+    chartResizeTimer = setTimeout(function(){ renderChart(lastResult); }, 200);
+  });
+
+  /* ---------- 실행 ---------- */
+  var btnRun = document.getElementById("btnRun");
+  function markStale(){
+    if (!lastResult) return;
+    stale = true;
+    btnRun.classList.add("stale");
+    document.getElementById("staleNote").classList.add("show");
+  }
+  function clearStale(){
+    stale = false;
+    btnRun.classList.remove("stale");
+    document.getElementById("staleNote").classList.remove("show");
+  }
+  function runAll(newScenarios){
+    if (newScenarios || !scenarios){
+      scenarios = genScenarios(Math.floor(Math.random() * 2147483647));
+    }
+    baseline = simulate(state, { diet:false, rateCut:false, eye:false, side:false }, scenarios);
+    var res = simulate(state, toggleState, scenarios);
+    clearStale();
+    renderResult(res);
+  }
+  btnRun.addEventListener("click", function(){
+    btnRun.textContent = "악재 던지는 중…";
+    btnRun.disabled = true;
+    setTimeout(function(){
+      runAll(true);
+      btnRun.textContent = "악재 10,000번 다시 던져보기";
+      btnRun.disabled = false;
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById("resultCard").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block:"start" });
+    }, 60);
+  });
+
+  document.getElementById("btnExample").addEventListener("click", function(){
+    Object.keys(EXAMPLE).forEach(function(k){ state[k] = EXAMPLE[k]; });
+    TOGGLES.forEach(function(t){ toggleState[t.key] = false; });
+    syncToggleUI();
+    syncAllFields();
+    saveState();
+    runAll(true);
+    toast("예시 값을 불러와 바로 계산했어요");
+  });
+
+  /* ---------- 스위치 ---------- */
+  var toggleList = document.getElementById("toggleList");
+  var toggleBtns = {};
+  TOGGLES.forEach(function(t){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "toggle";
+    btn.setAttribute("role", "switch");
+    btn.setAttribute("aria-checked", "false");
+    btn.setAttribute("aria-label", t.title);
+    btn.innerHTML =
+      '<span class="toggle-text"><span class="toggle-title">' + t.title + '</span>' +
+      '<span class="toggle-desc" style="display:block">' + t.desc + '</span></span>' +
+      '<span class="toggle-state">꺼짐</span><span class="switch" aria-hidden="true"></span>';
+    btn.addEventListener("click", function(){
+      toggleState[t.key] = !toggleState[t.key];
+      syncToggleUI();
+      saveState();
+      if (stale || !scenarios){ runAll(false); }
+      else { renderResult(simulate(state, toggleState, scenarios)); }
+    });
+    toggleList.appendChild(btn);
+    toggleBtns[t.key] = btn;
+  });
+  function syncToggleUI(){
+    TOGGLES.forEach(function(t){
+      var on = toggleState[t.key];
+      toggleBtns[t.key].setAttribute("aria-checked", on ? "true" : "false");
+      toggleBtns[t.key].querySelector(".toggle-state").textContent = on ? "켜짐" : "꺼짐";
+    });
+  }
+
+  /* ---------- 복사 ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+  }
+  function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function(resolve, reject){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); resolve(); }
+      catch (e) { reject(e); }
+      document.body.removeChild(ta);
+    });
+  }
+  document.getElementById("btnCopy").addEventListener("click", function(){
+    if (stale || !lastResult) runAll(false);
+    var res = lastResult, gr = gradeOf(res.survival);
+    var lines = [];
+    lines.push("[내 통장 36개월 생존 성적표]");
+    lines.push("3년 생존율 " + res.survival.toFixed(1) + "% (" + gr.cap + ") — 악재 10,000번 중 " + fmt(res.survived) + "번 생존");
+    if (lastRange){
+      lines.push("같은 조건 3회 실행 범위: " + lastRange.min.toFixed(1) + "% ~ " + lastRange.max.toFixed(1) +
+        "% (한 번의 실행 결과라 다시 누르면 ±1%p 안팎으로 달라질 수 있음)");
+    }
+    if (res.crashed > 0){
+      lines.push("가장 많이 무너진 시점: " + res.modeMonth + "개월 차");
+      var top = Object.keys(res.causeCounts)
+        .map(function(k){ return { k:k, n:res.causeCounts[k] }; })
+        .sort(function(a,b){ return b.n - a.n; })[0];
+      if (top && top.n > 0) lines.push("파산 원인 1위: " + CAUSES[top.k].label + " (" + (top.n/res.crashed*100).toFixed(1) + "%)");
+    }
+    var onList = TOGGLES.filter(function(t){ return toggleState[t.key]; })
+      .map(function(t){ return t.title; });
+    if (onList.length && baseline){
+      var d = res.survival - baseline.survival;
+      lines.push("살리는 스위치: " + onList.join(" + ") + " → 생존율 " + (d >= 0 ? "+" : "") + d.toFixed(1) + "%p");
+    }
+    lines.push("조건: 현금 " + fmtMoney(state.cash) + " · 월 생활비 " + fmt(state.cost) + "만원 · 대출 " +
+      fmtMoney(state.loan) + "(연 " + state.rate + "%) · 배우자 수입 월 " + fmt(state.spouse) +
+      "만원 · 실업급여 월 " + fmt(state.unemp) + "만원×" + state.unempMonths + "개월 · 목표 월수입 " +
+      fmt(state.salary) + "만원 · 구직 " + state.search + "개월 예상");
+    lines.push("※ 가정치 기반 참고용 시뮬레이션입니다.");
+    copyText(lines.join("\n")).then(function(){
+      toast("성적표 문구가 복사됐어요. 스레드·카톡에 붙여넣어 보세요");
+    }).catch(function(){
+      toast("복사에 실패했어요. 브라우저 권한을 확인해 주세요");
+    });
+  });
+
+  /* ---------- 5단계 · 내 실제 통장 체크인 ---------- */
+  var CK_MAX = 36;
+  var checkins = [];        // [{ m:0~36, date:"YYYY-MM-DD", bal:만원, memo:"" }]
+  var startDate = null;     // 퇴직 항해 기준일 "YYYY-MM-DD"
+
+  function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+  function todayISO(){
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+  function parseISO(s){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function monthsSince(iso){
+    var s = parseISO(iso);
+    if (!s) return 0;
+    var now = new Date();
+    var m = (now.getFullYear() - s.getFullYear()) * 12 + (now.getMonth() - s.getMonth());
+    if (now.getDate() < s.getDate()) m -= 1;
+    return Math.max(0, Math.min(CK_MAX, m));
+  }
+  function escHtml(s){
+    return String(s).replace(/[&<>"']/g, function(ch){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '\"':"&quot;", "'":"&#39;" }[ch];
+    });
+  }
+  function byMonth(a, b){ return a.m - b.m; }
+  function sanitizeCheckin(x){
+    if (!x || typeof x !== "object") return null;
+    var m = Math.round(Number(x.m));
+    if (!isFinite(m) || m < 0 || m > CK_MAX) return null;
+    var bal = Number(x.bal);
+    if (!isFinite(bal)) return null;
+    bal = Math.max(-1000000, Math.min(1000000, Math.round(bal)));
+    var date = (typeof x.date === "string" && parseISO(x.date)) ? x.date : todayISO();
+    var memo = typeof x.memo === "string" ? x.memo.slice(0, 60) : "";
+    return { m:m, date:date, bal:bal, memo:memo };
+  }
+  /* 같은 개월의 기록이 여러 개면 마지막 것이 이긴다 (한 달에 한 줄) */
+  function dedupeCheckins(list){
+    var map = {};
+    list.forEach(function(c){ if (c) map[c.m] = c; });
+    return Object.keys(map).map(function(k){ return map[k]; }).sort(byMonth);
+  }
+  function latestCheckin(){
+    if (!checkins.length) return null;
+    return checkins.slice().sort(byMonth)[checkins.length - 1];
+  }
+  function checkinStatus(){
+    var last = latestCheckin();
+    if (!last || !lastResult) return null;
+    var med = lastResult.p50[last.m], low = lastResult.p10[last.m];
+    var diff = last.bal - med;
+    var room = med - low;
+    /* 0개월 차는 모두 같은 자리에서 출발하므로 궤도 판정을 하지 않는다 */
+    if (last.m === 0){
+      return { tone:"none", text:"시작점에 섰습니다 — 다음 달 기록부터 궤도가 보입니다", last:last };
+    }
+    if (last.bal <= low || (room > 0 && last.bal - low <= room * 0.25)){
+      return { tone:"bad", text:"하위 10% 악재선에 근접 — 스위치 점검 필요", last:last };
+    }
+    if (diff >= 0){
+      return { tone:"good", text:"예상 중앙값보다 " + fmtSigned(diff) + " 앞서가는 중 (상위권 궤도)", last:last };
+    }
+    return { tone:"warn", text:"예상 중앙값보다 " + fmtSigned(diff) + " 뒤 — 악재선 위에서 버티는 중", last:last };
+  }
+
+  function renderCheckin(){
+    var startBox = document.getElementById("ckStartBox");
+    var formBox = document.getElementById("ckFormBox");
+    if (!startBox || !formBox) return;
+    var started = !!startDate;
+    startBox.hidden = started;
+    formBox.hidden = !started;
+    var startCashEl = document.getElementById("ckStartCash");
+    if (startCashEl) startCashEl.textContent = fmtMoney(state.cash);
+    document.getElementById("btnWipe").hidden = checkins.length === 0;
+    var legendCkEl = document.getElementById("legendCk");
+    if (legendCkEl) legendCkEl.hidden = checkins.length === 0;
+    if (!started) return;
+
+    document.getElementById("ckStartDate").textContent = startDate;
+    var elapsed = monthsSince(startDate);
+    document.getElementById("ckElapsed").textContent = elapsed === 0 ? "시작한 달" : elapsed + "개월째";
+
+    var sel = document.getElementById("ckMonth");
+    if (!sel.options.length){
+      for (var m = 0; m <= CK_MAX; m++){
+        var o = document.createElement("option");
+        o.value = String(m);
+        o.textContent = m === 0 ? "0개월 차 (시작)" : m + "개월 차";
+        sel.appendChild(o);
+      }
+    }
+    if (sel.getAttribute("data-touched") !== "1") sel.value = String(elapsed);
+
+    var balInput = document.getElementById("ckBal");
+    var last = latestCheckin();
+    if (last) balInput.placeholder = "최근 기록 " + fmt(last.bal);
+
+    var listEl = document.getElementById("ckList");
+    document.getElementById("ckCount").textContent = checkins.length + "개";
+    if (!checkins.length){
+      listEl.innerHTML = '<p class="ck-none">아직 기록이 없습니다. 이번 달 남은 현금부터 한 줄씩 남겨 보세요.</p>';
+    } else {
+      listEl.innerHTML = checkins.slice().sort(byMonth).map(function(c){
+        var med = lastResult ? lastResult.p50[c.m] : null;
+        var diffHtml = "";
+        if (med != null){
+          var d = c.bal - med;
+          diffHtml = ' · <span class="ck-diff' + (d === 0 ? "" : (d > 0 ? " up" : " down")) + '">중앙값 대비 ' + fmtSigned(d) + '</span>';
+        }
+        return '<div class="ck-item">' +
+          '<div class="ck-item-top">' +
+            '<span class="ck-m">' + (c.m === 0 ? "0개월 차" : c.m + "개월 차") + '</span>' +
+            '<span class="ck-bal">' + fmtMoney(c.bal) + '</span>' +
+            '<button type="button" class="ck-del" data-m="' + c.m + '" aria-label="' + c.m + '개월 차 기록 삭제">삭제</button>' +
+          '</div>' +
+          '<div class="ck-item-sub">' + c.date + diffHtml + (c.memo ? " · " + escHtml(c.memo) : "") + '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    var st = checkinStatus();
+    var badge = document.getElementById("ckBadge");
+    var note = document.getElementById("chartCkNote");
+    if (st){
+      badge.className = "ck-badge " + st.tone;
+      badge.textContent = st.text;
+      note.className = "chart-ck-note show" + (st.tone === "none" ? "" : " " + st.tone);
+      note.textContent = "● " + (st.last.m === 0 ? "0개월 차" : st.last.m + "개월 차") + " 실제 잔고 " +
+        fmtMoney(st.last.bal) + " · " + st.text;
+    } else {
+      badge.className = "ck-badge none";
+      badge.textContent = "기록을 남기면 중앙값과 비교해 드려요";
+      note.className = "chart-ck-note";
+      note.textContent = "";
+    }
+  }
+
+  function refreshChartForCheckin(){ if (lastResult) renderChart(lastResult); }
+
+  document.getElementById("btnStartVoyage").addEventListener("click", function(){
+    startDate = todayISO();
+    var entry = { m:0, date:startDate, bal:Math.round(state.cash), memo:"퇴직 항해 시작" };
+    checkins = dedupeCheckins(checkins.concat([entry]));
+    saveState();
+    renderCheckin();
+    refreshChartForCheckin();
+    toast("퇴직 항해를 시작했어요. 0개월 차 잔고 " + fmtMoney(state.cash) + "를 기록했습니다");
+  });
+
+  document.getElementById("ckMonth").addEventListener("change", function(){
+    this.setAttribute("data-touched", "1");
+  });
+
+  document.getElementById("btnAddCheckin").addEventListener("click", function(){
+    if (!startDate){ toast("먼저 퇴직 항해를 시작해 주세요"); return; }
+    var m = parseInt(document.getElementById("ckMonth").value, 10);
+    var raw = document.getElementById("ckBal").value.replace(/[,\s]/g, "");
+    var bal = parseFloat(raw);
+    if (raw === "" || !isFinite(bal)){ toast("이번 달 실제 남은 현금을 입력해 주세요"); return; }
+    bal = Math.max(-1000000, Math.min(1000000, Math.round(bal)));
+    var memo = document.getElementById("ckMemo").value.trim().slice(0, 60);
+    var entry = { m:m, date:todayISO(), bal:bal, memo:memo };
+    var existed = checkins.some(function(c){ return c.m === m; });
+    checkins = dedupeCheckins(checkins.filter(function(c){ return c.m !== m; }).concat([entry]));
+    document.getElementById("ckMemo").value = "";
+    document.getElementById("ckBal").value = "";
+    document.getElementById("ckMonth").setAttribute("data-touched", "1");
+    saveState();
+    renderCheckin();
+    refreshChartForCheckin();
+    toast(existed ? (m + "개월 차 기록을 새 값으로 바꿨어요") : (m + "개월 차 기록을 저장했어요"));
+  });
+
+  document.getElementById("ckList").addEventListener("click", function(e){
+    var btn = e.target && e.target.closest ? e.target.closest(".ck-del") : null;
+    if (!btn) return;
+    var m = parseInt(btn.getAttribute("data-m"), 10);
+    checkins = checkins.filter(function(c){ return c.m !== m; });
+    saveState();
+    renderCheckin();
+    refreshChartForCheckin();
+    toast(m + "개월 차 기록을 지웠어요");
+  });
+
+  document.getElementById("btnWipe").addEventListener("click", function(){
+    if (!checkins.length){ toast("지울 체크인 기록이 없어요"); return; }
+    var ok = window.confirm("체크인 기록 " + checkins.length + "개를 모두 지울까요?\n입력한 스펙과 스위치는 그대로 남습니다.");
+    if (!ok) return;
+    checkins = [];
+    saveState();
+    renderCheckin();
+    refreshChartForCheckin();
+    toast("체크인 기록을 비웠어요");
+  });
+
+  /* 백업 내보내기 / 불러오기 */
+  document.getElementById("btnExport").addEventListener("click", function(){
+    if (!checkins.length && !startDate){ toast("아직 내보낼 체크인 기록이 없어요"); return; }
+    var payload = {
+      app: "내 통장 36개월 생존 테스트",
+      type: "checkin_backup",
+      v: 1,
+      exportedAt: new Date().toISOString(),
+      startDate: startDate,
+      checkins: checkins.slice().sort(byMonth),
+      state: state,
+      toggles: toggleState
+    };
+    try{
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "내통장36개월-체크인-" + todayISO() + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+      toast("체크인 " + checkins.length + "개를 JSON 파일로 내보냈어요");
+    }catch(err){
+      toast("내보내기에 실패했어요. 브라우저 다운로드 설정을 확인해 주세요");
+    }
+  });
+
+  function importBackup(file){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var data = null;
+      try{ data = JSON.parse(String(reader.result)); }catch(e){ toast("JSON 파일을 읽지 못했어요"); return; }
+      if (!data || typeof data !== "object"){ toast("백업 파일 형식이 아니에요"); return; }
+      if (Object.prototype.toString.call(data.checkins) !== "[object Array]"){
+        toast("체크인 기록이 들어 있지 않은 파일이에요");
+        return;
+      }
+      var list = dedupeCheckins(data.checkins.map(sanitizeCheckin).filter(Boolean));
+      var stateRestored = false;
+      if (data.state && typeof data.state === "object"){
+        Object.keys(fieldEls).forEach(function(key){
+          var v = data.state[key];
+          if (typeof v === "number" && isFinite(v)){
+            state[key] = clampVal(fieldEls[key].def, v);
+            stateRestored = true;
+          }
+        });
+      }
+      if (data.toggles && typeof data.toggles === "object"){
+        TOGGLES.forEach(function(t){
+          if (typeof data.toggles[t.key] === "boolean") toggleState[t.key] = data.toggles[t.key];
+        });
+      }
+      if (typeof data.startDate === "string" && parseISO(data.startDate)) startDate = data.startDate;
+      else if (list.length) startDate = list[0].date;
+      checkins = list;
+      saveState();
+      if (stateRestored){
+        syncAllFields();
+        syncToggleUI();
+        runAll(true);
+      } else {
+        renderCheckin();
+        refreshChartForCheckin();
+      }
+      toast("체크인 " + checkins.length + "개를 불러왔어요" + (stateRestored ? " (입력값·스위치도 함께 복원)" : ""));
+    };
+    reader.onerror = function(){ toast("파일을 읽지 못했어요"); };
+    reader.readAsText(file);
+  }
+
+  var ckFileInput = document.getElementById("ckFile");
+  document.getElementById("btnImport").addEventListener("click", function(){ ckFileInput.click(); });
+  ckFileInput.addEventListener("change", function(){
+    var f = ckFileInput.files && ckFileInput.files[0];
+    if (f) importBackup(f);
+    ckFileInput.value = "";
+  });
+
+  /* ---------- 시작 ---------- */
+  var restoredFromStore = loadState();
+  syncAllFields();
+  syncToggleUI();
+  renderCheckin();
+  runAll(true);
+  if (restoredFromStore) toast("마지막에 입력한 값과 스위치를 그대로 불러왔어요");
+})();
+</script>
+</body>
+</html>

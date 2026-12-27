@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>조립공정 현장 노트</title>
+<style>
+/* VOICE pocket field manual for an assembly-line QC engineer (sibling of press, plating, molding, incoming notes)
+   IDEA the press-fit force-displacement curve with its windows; teal accent for assembly */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--ink:light-dark(#15171a,#eef0f2);--mute:light-dark(#5b636b,#a3abb3);--line:light-dark(#dfe3e7,#2c3136);--panel:light-dark(#f4f6f8,#1d2024);--cu:#3aa39a;--cut:light-dark(#1d6b63,#7fd6cc);--resin:light-dark(#2b2d31,#4a4e55);--steel:#7d8a96;--brass:#c9a24a;--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1b7a3a,#7fd49a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:16px/1.6 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Pretendard",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 48px max(16px,env(safe-area-inset-right,0px))}
+header{border-bottom:4px solid var(--cu);background:var(--panel)}
+header .wrap{padding-top:22px;padding-bottom:16px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:800}
+.sub{color:var(--mute);margin:6px 0 0;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-top:8px;padding-bottom:8px}
+nav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;color:var(--mute);font-weight:700;font-size:14px;text-align:center;line-height:1.2;padding:4px}
+nav a.on{background:var(--ink);color:var(--bg)}
+nav a:focus-visible,button:focus-visible,summary:focus-visible,label:focus-within{outline:3px solid var(--cu);outline-offset:2px}
+section{display:none;padding-top:20px}
+section.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:4px 0 6px;letter-spacing:-.01em}
+h3{font-size:17px;margin:18px 0 8px}
+p{margin:6px 0}
+.note{font-size:13px;color:var(--mute)}
+.strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:14px 0 6px;counter-reset:st}
+.st{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:700;line-height:1.25;padding:26px 6px 10px;min-height:76px;cursor:pointer;text-align:center}
+.st::before{counter-increment:st;content:counter(st);position:absolute;top:6px;left:0;right:0;font-size:12px;color:var(--mute);font-weight:600}
+.st i{display:block;height:5px;border-radius:3px;margin:6px auto 0;width:70%}
+.st.on{border-color:var(--cu);box-shadow:inset 0 0 0 2px var(--cu)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.kv{width:100%;border-collapse:collapse;font-size:14px}
+.kv th{text-align:left;color:var(--mute);font-weight:600;width:7.5em;padding:6px 8px 6px 0;vertical-align:top}
+.kv td{padding:6px 0;border-bottom:1px solid var(--line)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:3px 0}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:2px 4px 2px 0;color:var(--mute)}
+.prods,.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.prods button,.seg button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.prods button.on,.seg button.on{background:var(--cu);border-color:var(--cu);color:#1a0d04;font-weight:700}
+.fig{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:13px;margin-top:10px}
+.spec b{display:block;font-size:15px}
+.edge{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}
+.zn{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:0 10px;font-size:13px;font-weight:700;color:#15171a;transition:height .3s}
+.zn span:last-child{white-space:nowrap}
+.burrbar{height:12px;border-radius:6px;background:var(--panel);overflow:hidden;margin:6px 0 2px;position:relative}
+.burrbar i{display:block;height:100%;transition:width .3s}
+.burrbar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+details{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg)}
+details[open]{border-color:var(--cu)}
+summary{cursor:pointer;list-style:none;padding:12px 14px;min-height:44px;font-weight:700;display:flex;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;color:var(--mute);font-weight:400}
+details[open] summary::after{content:"−"}
+.dbody{padding:0 14px 14px}
+.flow{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 10px;font-size:14px;margin:0}
+.flow dt{color:var(--mute);font-weight:600}
+.flow dd{margin:0}
+.flow dd.hot{color:var(--bad);font-weight:700}
+.lesson{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--panel);font-weight:700;font-size:14px}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th{text-align:left;color:var(--mute);font-weight:600;border-bottom:2px solid var(--line);padding:8px 8px 8px 0}
+table.t td{border-bottom:1px solid var(--line);padding:8px 8px 8px 0;vertical-align:top}
+.bar{height:10px;border-radius:5px;background:var(--panel);overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--cu);width:0;transition:width .3s}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.ck input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--cu);flex:none}
+.ck.done span{color:var(--mute);text-decoration:line-through}
+.rowh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.btn{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.qa .k{display:inline-block;min-width:4.6em;font-size:12px;font-weight:700;color:var(--cut)}
+.qa p{margin:8px 0}
+.q{color:var(--cut);flex:none}
+footer{margin-top:28px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+footer a{color:inherit}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.stk thead{display:none}.stk tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stk td{border:0;padding:2px 0}.stk td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:600}}
+@media(prefers-reduced-motion:reduce){.bar i,.burrbar i,.zn{transition:none}}
+.flowbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin:8px 0}
+.flowbox span{border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--panel)}
+.flowbox span.me{border-color:var(--cu);box-shadow:inset 0 0 0 2px var(--cu);font-weight:700}
+.flowbox a{color:inherit}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:13px}
+.links a{color:var(--cut);font-weight:700}
+.fc{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden;margin-top:6px}
+.fc svg{display:block;width:100%;height:auto}
+.verdict{margin-top:8px;padding:10px 12px;border-radius:10px;font-weight:700;font-size:14px}
+.verdict.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.verdict.ng{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.cpin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
+.cpin input{font:inherit;font-size:15px;min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>조립공정 현장 노트</h1>
+<p class="sub">히로세 커넥터 단자 압입·메탈 결합·캐리어 커팅·엠보 테이핑 · 사출 다음 공정 · 한국HRS 품질 직무 준비용 · 설비 조건 수치는 업계 일반값</p>
+<p class="note" style="margin-top:8px">수입검사·프레스·도금·사출 노트, 작업자 챕터, 공정 3D, QMS Lite와의 링크는 qms-lite 배포판에서 동작합니다.</p>
+</div></header>
+<nav aria-label="탭"><div class="wrap">
+<a href="#line" data-t="line">라인·하중 맵</a>
+<a href="#defect" data-t="defect">불량·OCAP</a>
+<a href="#routine" data-t="routine">점검 루틴</a>
+<a href="#qa" data-t="qa">면접 Q1~Q10</a>
+</div></nav>
+<main class="wrap">
+
+<section id="t-line">
+<h2>단자는 하중 곡선이 말해주고, 출하는 코플라나리티가 결정한다</h2>
+<p class="note">공정을 누르면 조건과 관리포인트가 나옵니다. 오른쪽은 제품별 조립 구성, 압입 하중 곡선 모니터, 코플라나리티 간이 계산기입니다.</p>
+<div class="card" style="margin-top:12px">
+<b>공정 흐름에서 조립의 자리</b>
+<div class="flowbox"><span>프레스 단자 릴</span>→<span>도금 릴</span>→<span class="me">단자 압입</span>←<span>하우징 사출</span></div>
+<div class="flowbox"><span class="me">메탈 결합·캐리어 커팅</span>→<span class="me">비전·전기 검사</span>→<span class="me">엠보 테이핑</span>→<span>출하검사·포장</span></div>
+<p class="note">조립은 앞 공정 셋(프레스·도금·사출)의 산포가 처음 한자리에서 만나는 곳입니다. 단자 피치·버(프레스), 접점 도금(도금), 하우징 홀 치수·휨(사출)이 모두 압입 하중과 코플라나리티로 드러납니다. 그래서 조립 품질 담당은 "앞 공정의 결과를 읽는 사람"이기도 합니다. 히로세 제품이 인서트 성형으로 끝나는지 별도 압입 조립을 하는지는 품번마다 다르고 공개 자료로 확인되지 않아, 이 노트는 압입 조립 경로를 기준으로 쓰고 인서트품은 커팅·테이핑부터 같다고 봅니다.</p>
+</div>
+<div class="strip" id="strip"></div>
+<div class="grid2">
+<div class="card" id="stDetail" aria-live="polite"></div>
+<div class="card">
+<h3 style="margin-top:0">제품별 조립 구성</h3>
+<div class="prods" id="prods"></div>
+<div class="spec" id="spec"></div>
+<p class="note" id="specNote"></p>
+<h3>압입 하중 곡선 모니터 (예시)</h3>
+<div class="seg" id="fcase"></div>
+<div class="fc" id="fcurve"></div>
+<div class="verdict" id="fverdict" aria-live="polite"></div>
+<h3>코플라나리티 간이 계산</h3>
+<p class="note">테일 높이(mm)를 띄어쓰기로 입력. 간이식 = 최고−최저. 실제 판정은 가장 낮은 3점이 만드는 안착면 기준 거리(측정기 알고리즘)입니다.</p>
+<div class="cpin"><input id="cpv" inputmode="decimal" aria-label="테일 높이 목록 (mm)" value="0.000 0.012 0.018 0.035 0.041 0.022 0.009 0.064"><button class="btn" id="cpb" type="button">계산</button></div>
+<div class="seg" id="cplim"></div>
+<div class="burrbar" id="cpbar"></div>
+<p class="note" id="cpnote"></p>
+</div>
+</div>
+</section>
+
+<section id="t-defect">
+<h2>증상을 누르면 원인과 즉시 조치가 나옵니다</h2>
+<p class="note">사건 6건은 업계에서 흔한 사례를 재구성한 것이며 한국HRS 실제 사례가 아닙니다.</p>
+<h3>불량 사건 일지 6건</h3>
+<div id="cases"></div>
+<h3>소리·화면·손끝으로 읽는 이상 신호</h3>
+<div id="sense"></div>
+<h3>계절·설비별로 오는 문제</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>언제·어디서</th><th>무슨 일이</th><th>미리 할 일</th></tr></thead><tbody id="season"></tbody></table></div>
+<h3>불량 모드 빠른 표</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>불량</th><th>주 원인</th><th>대책</th></tr></thead><tbody id="dtab"></tbody></table></div>
+<h3>포카요케 목록과 매일 검증법</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>막는 실수</th><th>장치</th><th>교대 시작 검증 (챌린지 파트)</th></tr></thead><tbody id="poka"></tbody></table></div>
+<h3>이상 발생 시 조치 (OCAP)</h3>
+<div id="ocap"></div>
+</section>
+
+<section id="t-routine">
+<h2>베테랑 점검 루틴</h2>
+<p class="note">체크는 이 기기에만 저장됩니다. 매일 항목은 날짜가 바뀌면, 매주는 월요일, 매월은 1일에 새로 시작합니다.</p>
+<div id="routines"></div>
+<button class="btn" id="resetAll" type="button">전체 체크 지우기</button>
+</section>
+
+<section id="t-qa">
+<h2>면접 예상 질문 10개</h2>
+<p class="note">답은 결론 → 근거 숫자 → 히로세 연결 순서. 공부한 사례는 "공부했다, 현장에서 확인하겠다"로 말하기.</p>
+<div id="qas" class="qa"></div>
+</section>
+
+<footer>
+출처: 히로세 카탈로그 <a href="https://www.mouser.lt/pdfDocs/BM28_Catalog_en_BM28_CAT.pdf">BM28</a>(엠보 테이프 IEC 60286-3, 릴 20,000개, 테이프 폭 12/16/24mm, 가이드 리브 셀프 얼라인 0.3mm, 기판 휨 0.02mm 이하, 2점 접촉, 감합 10회) · <a href="https://www.mouser.lt/pdfDocs/ER8_Catalog_D164128_en-2.pdf">ER8</a>(감합 100회, 감합 각도 5° 이하, 기판 스페이서 필요, R/A 리텐션 페그) · <a href="https://www.mouser.com/pdfDocs/GT50_Catalog_en_GT50_CAT.pdf">GT50</a>(락 25N 이상, 기판 박리 25N, 케이블 유지 12N, 28AWG 압착 단자 28,000개/릴, 압착기 CM-105C·AP105-GT50-28S) · <a href="https://www.mouser.com/datasheet/3/731/1/GT8E_Catalog_D49379_en.pdf">GT8E</a>(SMT 리텐션 탭, 기밀 딤플, 비틀림·오삽입 방지, 케이블별 크림프 높이) · <a href="https://www.mouser.com/datasheet/2/185/hirose%20electric_en_df13_20130411-1168176.pdf">DF13</a>(SMT 메탈 피팅 납 박리 방지, 엠보 1,000개/릴, 흡착 평면·흡착 캡, 기판 휨 0.03mm, 삽발력 0.3~3N 핀 게이지, 감합 Sn 30회/Au 50회, 30° 이상 비스듬히 삽입 금지). 커버 테이프 박리력 0.1~1.3N·박리 각도 165~180°는 EIA-481 일반값, 코플라나리티 0.08~0.10mm, 압입 하중 윈도우, 비전·전기 검사 조건은 업계 일반값(설명용)이며 실제 값은 품번별 관리계획서를 따른다. 포카요케 검증 요구는 IATF 16949 10.2.4. 압입/인서트 조립 방식은 공개 자료로 확인되지 않은 추정. 2026-12-07 작성.
+</footer>
+</main>
+<script>
+{
+const ST=[
+{n:"부품 투입",c:"var(--steel)",cond:[["단자","도금 끝난 단자 릴, 캐리어째 피딩"],["하우징","볼 피더·트레이·릴(인서트품)"],["확인","품번·극수·릴 번호·하우징 로트 바코드 대조"]],pt:["단자 릴 번호 + 하우징 로트 + 설비·지그 번호 = 조립 로트 이력. 이게 끊기면 클레임 격리 범위가 하루치가 아니라 한 달치가 된다","볼 피더는 하우징을 긁는다. 피더 진동 세기 변경도 기록","품번 교체 시 이전 품번 부품을 라인에서 다 빼는 것(라인 클리어런스)이 혼입 대책의 전부"],df:["혼입","극수 오투입","하우징 긁힘"]},
+{n:"단자 압입",c:"var(--cu)",cond:[["하중 모니터","하중-변위 곡선 전수 (로드셀 + 리니어 스케일)"],["판정 창","피크 하중 창 + 최종 위치 창 (업계: 위치 ±0.05mm급)"],["속도","서보 프레스 저속 접근 → 압입 (업계)"]],pt:["압입은 '끝까지 들어갔나'와 '제대로 박혔나' 두 질문. 앞은 위치, 뒤는 피크 하중으로 본다","피크가 낮으면 하우징 홀 과대·크랙(유지력 부족), 높으면 단자 버·피치 어긋남·좌굴","곡선 모양 자체가 지문이다. 창만 보지 말고 곡선을 겹쳐 본다"],df:["반삽입","단자 좌굴","유지력 부족","하우징 크랙"]},
+{n:"메탈 결합",c:"#8e6bbf",cond:[["역할","SMT 고정 금구(메탈 피팅·리텐션 탭): 기판 박리 강도"],["재질 예","DF13 인청동 주석 도금 (카탈로그)"],["확인","유무·높이를 비전 또는 변위 센서로 전수"]],pt:["메탈이 빠지거나 덜 들어가면 단자 납땜부가 기계 하중을 다 받는다 → 고객 낙하·진동에서 납 크랙","메탈 높이는 코플라나리티 계산에 들어간다. 메탈이 높으면 단자 테일이 떠 버린다","GT50 기판 박리 25N은 메탈·탭이 받쳐줘야 나오는 숫자"],df:["메탈 누락","메탈 들뜸","납 박리"]},
+{n:"캐리어 커팅·성형",c:"var(--steel)",cond:[["커팅","단자 캐리어를 브리지에서 절단, 테일 길이 확정"],["벤딩","R/A 품은 테일 90° 굽힘"],["관리","커팅 펀치 타수·연마 주기, 절단면 버 높이"]],pt:["커팅 펀치가 무뎌지면 테일 끝에 버와 들림이 생긴다 → 코플라나리티 악화","절단 칩이 하우징 안에 떨어지면 감합 불량·단락 → 칩 흡입 상태 확인","캐리어 피치 이송이 틀리면 엉뚱한 자리를 자른다 → 파일럿 핀 점검"],df:["테일 버","테일 길이","칩 혼입"]},
+{n:"코플라나리티·외관 비전",c:"#b3261e",cond:[["코플라나리티","업계 0.08~0.10mm 이하 (품번별 도면)"],["측정","레이저·3D 비전, 안착면(가장 낮은 3점) 기준"],["외관","단자 위치·피치, 메탈 유무, 하우징 크랙·버"]],pt:["코플라나리티는 단자 높이 + 메탈 높이 + 하우징 휨(사출)의 합이다. 혼자 조립 탓이 아니다","BM28 고객 기판 휨 권장 0.02mm, DF13 0.03mm. 커넥터 쪽도 같은 급으로 봐야 실장 오픈이 안 난다","비전 판정 기준 변경은 4M(Method) 변경점. 마스터 샘플로 매 교대 확인"],df:["코플라나리티","단자 위치","미검출"]},
+{n:"전기 검사",c:"var(--cu)",cond:[["도통","단자별 연속성, 인접 단락"],["절연","인접 단자 간 절연저항·내전압 (품번 규격)"],["접점","접점 오염(윤활유·지문) 샘플 접촉저항"]],pt:["0.35mm 피치는 칩 하나·버 하나로 인접 단락. 전기 검사는 프레스 버의 마지막 그물","검사 핀 마모·오염이면 양품을 불량으로(가성 불량), 더 나쁘면 불량을 양품으로","가성 불량률이 오르면 재검으로 넘기지 말고 핀 상태부터"],df:["단락","오픈","접촉저항 상승"]},
+{n:"감합 샘플 검사",c:"#8e6bbf",cond:[["삽발력","DF13 0.3~3N (0.35mm 핀 게이지, 카탈로그)"],["락","GT50 락 25N 이상 (카탈로그)"],["주기","초·중·종물, 금형·로트 변경 시"]],pt:["감합 촉감(클릭)도 품질이다. BM28은 가이드 리브와 분명한 클릭감을 특징으로 내세운다","삽발력이 하한이면 접점 접압 부족, 상한이면 고객 조립 불량·단자 손상","자동차 락 강도는 파괴 시험이라 샘플. 그래서 4M 변경 때마다 다시 잰다"],df:["삽발력 이탈","락 강도 부족","클릭감 불량"]},
+{n:"엠보 테이핑",c:"var(--cu)",cond:[["규격","BM28 IEC 60286-3·JIS C 0806, 테이프 폭 12/16/24mm"],["커버 테이프","박리력 0.1~1.3N, 각도 165~180° (EIA-481 일반)"],["흡착","평면 흡착면 또는 흡착 캡(DF13)"]],pt:["테이핑은 고객 마운터의 입구다. 포켓 안 방향·유무·흡착면이 고객 생산성을 좌우","커버 테이프 박리력이 세면 고객 피더에서 부품이 튀고, 약하면 운송 중 빠진다","릴 앞뒤 빈 포켓(리더·트레일러) 길이도 규격. 모자라면 고객 피더에 못 건다"],df:["포켓 누락","부품 뒤집힘","박리력 이탈"]},
+{n:"릴 라벨·방습 포장",c:"var(--steel)",cond:[["수량","BM28 20,000/릴(φ380), DF13 1,000/릴, GT8E 300~500/릴"],["라벨","품번·수량·로트·날짜코드, 고객 라벨 규격"],["방습","흡습성 하우징은 방습백+건조제+습도지시카드"]],pt:["라벨과 실물 불일치는 고객 입장에서 가장 화나는 불량. 스캔 대조를 마지막 포카요케로","수량은 무게가 아니라 포켓 카운터. 빈 포켓 수를 별도 기록","릴 하나 = 이력 하나. 혼합 로트 릴은 규칙으로 금지하거나 라벨에 둘 다"],df:["라벨 불일치","수량 부족","로트 혼합"]}
+];
+const PR=[
+{k:"BM28",t:"BM28 · 핸드셋 B2B 0.35mm",asm:"플러그·리셉터클 각각 단자 2열, LCP 하우징",pk:"엠보 테이프, 20,000개/φ380 릴, 폭 12/16/24mm",mate:"감합 10회, 2점 접촉, 셀프 얼라인 0.3mm",ctq:"코플라나리티, 단자 피치 0.35, 인접 단락",way:"인서트 성형 후 커팅·테이핑 가능성 (추정)",n:"결합 높이 0.6mm, 고객 기판 휨 0.02mm 권장. 단자 한 개 들뜸이 곧 스마트폰 실장 오픈. 무극성이라 방향 포카요케는 테이핑 포켓 방향이 대신한다."},
+{k:"ER8",t:"ER8 · 0.8mm 메자닌",asm:"긴 하우징에 다극 단자, R/A형은 리텐션 페그",pk:"릴 375개(수직)·200개(R/A) 예",mate:"감합 100회, 감합 각도 5° 이하",ctq:"길이 방향 코플라나리티, 페그 위치",way:"단자 압입 또는 인서트 (추정)",n:"극수가 많고 하우징이 길어 사출 휨 + 단자 높이가 겹친다. 카탈로그가 기판 스페이서를 요구할 만큼 감합 하중이 크다. 리플로 피크 260℃."},
+{k:"GT50",t:"GT50 · 자동차 W2B 1.0mm",asm:"헤더(기판) + 소켓 하우징 + 28AWG 압착 단자",pk:"압착 단자 28,000개/릴",mate:"락 25N 이상, 기판 박리 25N, 케이블 유지 12N",ctq:"락 강도, 헤더 코플라나리티, 고객 압착 높이",way:"헤더 단자 압입, 소켓은 고객이 압착 단자 삽입",n:"고객 쪽 조립(압착 CM-105C·AP105-GT50-28S, 단자 삽입)까지 품질이 이어진다. 압착 기준서 지원과 반삽입 방지 구조 확인이 기술지원 포인트."},
+{k:"GT8E",t:"GT8E · 자동차·산업 2.0mm",asm:"SMT·DIP 헤더(리텐션 탭) + 암 하우징 + 압착 단자",pk:"릴 300~500개, DIP 트레이 192개",mate:"비틀림·오삽입 방지, 기밀 딤플 접점",ctq:"리텐션 탭 높이, 오삽입 방지 치수, 크림프 높이",way:"헤더 단자 압입 (추정)",n:"SMT 헤더는 리플로 리텐션 탭으로 박리 강도를 낸다. 탭 높이가 코플라나리티에 들어간다. 케이블마다 크림프 높이를 따로 잡아야 한다(카탈로그)."},
+{k:"DF13",t:"DF13 · 1.25mm 범용",asm:"SMT 헤더 + 메탈 피팅(인청동 Sn) + 크림프 하우징",pk:"엠보 테이프 1,000개/릴, 흡착 평면·흡착 캡",mate:"삽발력 0.3~3N(핀 게이지), 감합 Sn 30회/Au 50회",ctq:"메탈 피팅 유무·높이, 흡착면, 오삽입 방지 박스",way:"하우징 단독 사출 + 단자 압입",n:"메탈 피팅 하나가 납 박리를 막는다(카탈로그 문구). 30° 이상 비스듬히 끼우면 단자가 상한다는 주의가 있어 고객 조립 교육 자료에도 들어갈 항목."}
+];
+const FC=[
+{k:"정상",pts:[[0,0],[.15,2],[.3,16],[.45,19],[.6,13],[.85,12],[.98,14],[1.0,30]],end:1.0,v:"OK · 피크 19N(창 14~24N), 최종 위치 1.00mm(창 0.95~1.05mm)."},
+{k:"반삽입",pts:[[0,0],[.15,2],[.3,16],[.45,19],[.6,13],[.8,12]],end:.8,v:"NG · 피크는 정상인데 최종 위치 0.80mm. 피크만 보는 모니터는 이걸 통과시킨다. 위치 창이 같이 있어야 잡는다."},
+{k:"단자 좌굴",pts:[[0,0],[.15,2],[.3,36],[.36,9],[.6,8],[.98,10],[1.0,26]],end:1.0,v:"NG · 0.3mm에서 36N 피크 후 급락. 단자 버·피치 어긋남으로 걸리다 휘어진 것. 위치는 정상이라 위치 창만으로는 놓친다. 프레스 릴 번호 확인."},
+{k:"홀 과대",pts:[[0,0],[.15,1],[.3,7],[.45,9],[.6,6],[.85,6],[.98,8],[1.0,22]],end:1.0,v:"NG · 피크 9N로 창 하한 미달. 하우징 홀 과대·크랙 의심 → 유지력 부족, 고객 감합 때 단자가 밀려 들어간다. 사출 캐비티 번호 확인."}
+];
+const CPL=[{k:"0.08mm",v:.08},{k:"0.10mm",v:.10}];
+let cur=1,prod=0,fc=0,lim=0;
+const $=s=>document.querySelector(s);
+function drawStrip(){$('#strip').innerHTML=ST.map((s,i)=>`<button type="button" class="st${i===cur?' on':''}" data-i="${i}" aria-pressed="${i===cur}">${s.n}<i style="background:${s.c}"></i></button>`).join('');
+const s=ST[cur];
+$('#stDetail').innerHTML=`<h3 style="margin-top:0">${cur+1}. ${s.n}</h3><table class="kv">${s.cond.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table><h3>관리포인트</h3><ul>${s.pt.map(p=>`<li>${p}</li>`).join('')}</ul><div>${s.df.map(d=>`<span class="tag">${d}</span>`).join('')}</div>`;}
+function drawProd(){$('#prods').innerHTML=PR.map((p,i)=>`<button type="button" class="${i===prod?'on':''}" data-p="${i}" aria-pressed="${i===prod}">${p.k}</button>`).join('');
+const p=PR[prod];
+$('#spec').innerHTML=[["조립 구성",p.asm],["포장 (카탈로그)",p.pk],["감합·강도 (카탈로그)",p.mate],["조립 CTQ",p.ctq],["조립 방식",p.way]].map(r=>`<div><span class="note">${r[0]}</span><b>${r[1]}</b></div>`).join('');
+$('#specNote').textContent=p.t+' · '+p.n;}
+function drawFc(){$('#fcase').innerHTML=FC.map((f,i)=>`<button type="button" class="${i===fc?'on':''}" data-f="${i}" aria-pressed="${i===fc}">${f.k}</button>`).join('');
+const f=FC[fc],W=600,H=230,L=46,R=14,T=14,B=36,X=x=>L+x/1.1*(W-L-R),Y=y=>H-B-y/40*(H-T-B);
+let g='';
+for(let y=0;y<=40;y+=10)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(y)+4}" font-size="11" text-anchor="end" fill="var(--mute)">${y}</text>`;
+for(let x=0;x<=1.1;x+=.2)g+=`<text x="${X(x)}" y="${H-B+16}" font-size="11" text-anchor="middle" fill="var(--mute)">${x.toFixed(1)}</text>`;
+g+=`<text x="${L}" y="${H-4}" font-size="11" fill="var(--mute)">변위 (mm) · 세로: 하중 (N)</text>`;
+g+=`<rect x="${X(.35)}" y="${Y(24)}" width="${X(.55)-X(.35)}" height="${Y(14)-Y(24)}" fill="var(--ok)" opacity=".18" stroke="var(--ok)"/><text x="${X(.45)}" y="${Y(24)-4}" font-size="11" text-anchor="middle" fill="var(--ok)">피크 창</text>`;
+g+=`<rect x="${X(.95)}" y="${Y(40)}" width="${X(1.05)-X(.95)}" height="${Y(0)-Y(40)}" fill="var(--ok)" opacity=".12" stroke="var(--ok)" stroke-dasharray="3 3"/><text x="${X(1.0)}" y="${Y(38)}" font-size="11" text-anchor="middle" fill="var(--ok)">위치 창</text>`;
+const ref=FC[0].pts.map(p=>`${X(p[0])},${Y(p[1])}`).join(' ');
+if(fc)g+=`<polyline points="${ref}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 4"/>`;
+const ng=fc!==0;g+=`<polyline points="${f.pts.map(p=>`${X(p[0])},${Y(p[1])}`).join(' ')}" fill="none" stroke="${ng?'var(--bad)':'var(--cu)'}" stroke-width="3"/>`;
+const e=f.pts[f.pts.length-1];g+=`<circle cx="${X(e[0])}" cy="${Y(e[1])}" r="5" fill="${ng?'var(--bad)':'var(--cu)'}"/>`;
+$('#fcurve').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="압입 하중-변위 곡선, ${f.k}">${g}</svg>`;
+const v=$('#fverdict');v.className='verdict '+(ng?'ng':'ok');v.textContent=f.v+(fc?' 점선 = 정상 곡선.':'')+' 수치는 설명용 예시.';}
+function drawCp(){$('#cplim').innerHTML=CPL.map((c,i)=>`<button type="button" class="${i===lim?'on':''}" data-l="${i}" aria-pressed="${i===lim}">한계 ${c.k}</button>`).join('');
+const vals=$('#cpv').value.trim()?$('#cpv').value.replace(/,/g,' ').trim().split(/\s+/).map(Number).filter(x=>!isNaN(x)):[];
+if(vals.length<3){$('#cpbar').innerHTML='';$('#cpnote').textContent='숫자를 3개 이상 넣어 주세요.';return}
+const mx=Math.max(...vals),mn=Math.min(...vals),c=+(mx-mn).toFixed(3),L=CPL[lim].v,hi=vals.indexOf(mx)+1;
+$('#cpbar').innerHTML=`<i style="width:${Math.min(100,c/L*50)}%;background:${c>L?'var(--bad)':'var(--ok)'}"></i><s style="left:50%"></s>`;
+$('#cpnote').textContent=`${vals.length}핀 · 간이 코플라나리티 ${c}mm / 한계 ${L}mm (세로선=한계) → ${c>L?'NG':'OK'}. 가장 높은 핀은 ${hi}번 (${mx}mm). ${c>L*0.75&&c<=L?'한계의 75% 넘음: 커팅 펀치·메탈 높이·하우징 휨 추이 확인.':''}`;}
+$('#strip').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;drawStrip()}});
+$('#prods').addEventListener('click',e=>{const b=e.target.closest('button');if(b){prod=+b.dataset.p;drawProd()}});
+$('#fcase').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fc=+b.dataset.f;drawFc()}});
+$('#cplim').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lim=+b.dataset.l;drawCp()}});
+$('#cpb').addEventListener('click',drawCp);
+$('#cpv').addEventListener('keydown',e=>{if(e.key==='Enter')drawCp()});
+
+const CASES=[
+["하중 모니터는 전부 OK, 고객 실장에서 단자 들뜸: 창이 너무 넓었다","핸드셋 B2B 고객 리플로 후 특정 단자 오픈. 공정 하중 모니터 기록은 전수 OK.","리플로 프로파일, 고객 기판 휨","양산 초기 가성 불량이 많다는 이유로 피크 창을 ±30%로 넓혀 두었고, 위치 창은 아예 꺼져 있었음. 반삽입 단자가 피크만 정상이라 통과.","위치 창 복구, 창 폭은 양산 30로트 곡선 분포(평균±4σ급)로 재설정, 창 변경 = 4M 변경 승인, 곡선 원본 보관","모니터가 있다는 것과 모니터가 일한다는 것은 다르다. 창을 누가 언제 바꿨는지 기록이 남아야 한다."],
+["월요일 오전만 코플라나리티 산포 증가: 커팅 펀치와 칩","R/A 헤더 코플라나리티 Cpk가 1.6에서 1.1로. 월요일 오전 로트에 몰림.","사출 휨","커팅 펀치 연마 주기를 타수가 아닌 '주 1회'로 운영, 금요일 마모 상태로 주말 정지 후 칩 흡입 노즐에 끈 칩이 떨어져 첫 수백 개 테일을 밀어 올림.","연마 주기를 타수 기준으로, 월요일 첫 가동 전 칩 흡입부 청소·초물 코플라나리티 전수 확인, 펀치 타수 카운터를 관리계획서에","코플라나리티는 조립 공정에서 칼날 상태로 바뀐다. 달력이 아니라 타수로 관리한다."],
+["고객 마운터에서 흡착 에러가 줄줄: 커버 테이프 박리력","고객 SMT 라인 흡착 미스·부품 튐 클레임. 부품 자체는 합격.","부품 치수","커버 테이프 실링 온도가 계절 변경으로 올라가 박리력이 상한 근처. 고객 피더에서 테이프가 덜컥 벗겨지며 포켓 안 부품이 튐.","실링 온도·압력·시간 조건표, 릴마다 박리력 시험(165~180°), 테이핑 후 포켓 비전 재확인, 고객 피더 기종 정보 수집","부품이 좋아도 포장이 나쁘면 고객 생산성이 망가진다. 테이핑도 공정이다."],
+["메탈 누락이 나갔다: 센서를 테이프로 막아 둔 포카요케","DF13급 SMT 헤더 고객 낙하 시험에서 납 박리. 메탈 피팅 누락품 발견.","리플로 조건","메탈 유무 센서가 가성 정지를 자주 일으켜 야간에 반사판을 테이프로 막아 둔 상태(바이패스). 그날 메탈 피더 막힘이 겹침.","교대 시작 챌린지 파트(메탈 없는 마스터)로 센서 정지 확인·기록, 바이패스 키는 관리자 보관·기록, 가성 정지 원인(센서 위치·반사) 개선, 해당 기간 전량 선별","포카요케는 매일 '고장 내 봐야' 믿을 수 있다. IATF 10.2.4가 검증을 요구하는 이유."],
+["10극 릴에 12극 하나: 품번 교체 때 남은 하우징","고객이 같은 릴에서 극수 다른 커넥터 1개 발견.","비전 판정 기준","품번 교체 때 볼 피더 안 트랙 끝에 이전 품번 하우징 2개가 남음. 라인 클리어런스 점검표에 피더 내부 항목 없음. 비전은 극수가 아닌 단자 위치만 판정.","라인 클리어런스에 피더·슈트·바닥까지 구체 항목, 교체 첫 50개 극수 확인, 비전에 하우징 길이(극수) 판정 추가","혼입은 '없을 것 같은 곳'에 남는다. 점검표가 구체적이어야 사람이 바뀌어도 같은 결과가 난다."],
+["접촉저항이 오르는 신품: 설비 윤활유","ER8급 고객 수입검사에서 일부 단자 접촉저항 상한. 도금 두께 정상.","도금 공정","조립기 단자 가이드에 정비 후 윤활유를 과다 도포, 가이드를 지나며 접점부에 얇게 묻음. 금 0.76µm 접점에 유막.","정비 후 윤활 부위·양 표준, 접점 통과 부위 무윤활 재질, 정비 후 초물에 접촉저항 샘플 추가, 정비 = 4M(Machine) 변경점","도금이 완벽해도 조립에서 더럽히면 끝. 정비 다음 첫 제품을 가장 의심한다."]
+];
+$('#cases').innerHTML=CASES.map((c,i)=>`<details><summary><span class="q">${i+1}</span>${c[0]}</summary><div class="dbody"><dl class="flow"><dt>증상</dt><dd>${c[1]}</dd><dt>처음 의심</dt><dd>${c[2]}</dd><dt>실제 원인</dt><dd class="hot">${c[3]}</dd><dt>즉시·재발 대책</dt><dd>${c[4]}</dd></dl><div class="lesson">${c[5]}</div></div></details>`).join('');
+const SENSE=[
+["압입 소리가 '탁'에서 '끽'으로","단자 버·윤활 부족·하우징 홀 축소","하중 곡선 겹쳐 보기, 단자 릴 번호·사출 캐비티 확인"],
+["하중 곡선 끝이 조금씩 왼쪽으로(위치 짧아짐)","지그 마모·이물, 서보 원점 틀어짐","마스터 게이지로 원점 확인, 지그 청소, 직전 로트 위치 추이"],
+["가성 정지가 갑자기 늘어남","센서 오염·위치 틀어짐, 조명 열화(비전)","센서 청소·위치 기록과 비교, 비전 마스터 샘플 재판정. 절대 바이패스 금지"],
+["커팅 소리가 둔해지고 칩이 길어짐","커팅 펀치 마모, 클리어런스 증가","테일 버 높이·코플라나리티 측정, 펀치 타수 확인"],
+["테이핑기 앞 부품이 포켓 위에서 튐","포켓 치수·이송 피치, 흡착·이송 공기압","포켓 비전 이력, 테이프 로트, 공기압 게이지"],
+["전기 검사 재검 통과율이 높음","검사 핀 마모·오염(가성 불량)","핀 교체·청소 후 재검, 핀 타수 관리"],
+["손끝으로 감합할 때 클릭이 흐림","락·리브 치수(사출), 단자 접압","삽발력 측정, 사출 캐비티 층별"],
+["작업자가 같은 지그를 자꾸 두드림","지그 걸림·마모를 몸이 먼저 안다","작업자에게 물어보기. 현장의 습관은 설비 이상 신호"]
+];
+$('#sense').innerHTML=SENSE.map(s=>`<details><summary>${s[0]}</summary><div class="dbody"><dl class="flow"><dt>의심</dt><dd>${s[1]}</dd><dt>즉시 조치</dt><dd>${s[2]}</dd></dl></div></details>`).join('');
+const SEASON=[["겨울 (건조)","정전기로 소형 하우징이 피더·포켓에 달라붙음, 커버 테이프 정전기 박리","이오나이저 점검, 습도 40% 이상 유지, 정전기 측정"],["여름·장마","흡습성 하우징(PA·PBT) 치수 변화로 압입 하중 이동, 커버 테이프 접착 변동","압입 창 추이 관찰, 하우징 대기 시간 상한, 실링 조건 계절 확인"],["월요일·장기 정지 후","칩·먼지 낙하, 서보 원점, 커팅 펀치 상태","첫 가동 전 청소, 마스터 게이지 원점, 초물 코플라나리티 전수"],["품번 교체","이전 품번 부품 잔류(혼입), 지그·창 설정 실수","라인 클리어런스 점검표, 품번 바코드로 레시피 자동 호출"],["정비 직후","윤활유·이물, 센서 위치 변화","정비 후 초물 확대 검사, 포카요케 챌린지"],["압입 지그·로드셀","마모·교정 만료로 하중 표시 틀어짐","로드셀 정기 교정(MSA), 지그 수명 타수"],["비전·전기 검사기","조명 열화, 핀 마모","마스터 샘플 매 교대, 핀 타수 교체"]];
+$('#season').innerHTML=SEASON.map(r=>`<tr><td data-l="언제·어디서"><b>${r[0]}</b></td><td data-l="무슨 일이">${r[1]}</td><td data-l="미리 할 일">${r[2]}</td></tr>`).join('');
+const DT=[["단자 반삽입","위치 창 없음·지그 이물·하중 부족","위치 창, 지그 청소, 곡선 감시"],["단자 좌굴·변형","단자 버·피치(프레스), 압입 축 어긋남","프레스 릴 확인, 지그 정렬"],["유지력 부족","하우징 홀 과대·크랙(사출), 단자 바브 마모","피크 하한, 캐비티 층별, 유지력 샘플"],["하우징 크랙","과대 압입 하중, 나일론 과건조, 웰드라인","하중 상한, 조습, 사출과 공유"],["코플라나리티","커팅 펀치 마모, 메탈 높이, 하우징 휨","타수 연마, 메탈 높이 전수, 사출 금형 온도"],["메탈 누락·들뜸","피더 막힘, 센서 바이패스","유무 비전, 챌린지 파트"],["인접 단락","절단 칩, 프레스 버, 단자 휨","칩 흡입, 전기 검사, 프레스 연계"],["접촉저항 상승","윤활유·지문·이물","무윤활 가이드, 장갑, 샘플 측정"],["혼입(품번·극수)","라인 클리어런스 누락","점검표, 극수 비전"],["포켓 누락·뒤집힘","테이핑 이송·흡착, 포켓 치수","포켓 비전, 빈 포켓 카운트"],["커버 테이프 박리력 이탈","실링 온도·압력·시간","조건표, 릴별 박리 시험"],["라벨·수량 불일치","수작업 라벨, 수량 수기","스캔 대조, 카운터 연동"]];
+$('#dtab').innerHTML=DT.map(r=>`<tr><td data-l="불량"><b>${r[0]}</b></td><td data-l="주 원인">${r[1]}</td><td data-l="대책">${r[2]}</td></tr>`).join('');
+const PK=[["단자 반삽입·좌굴","압입 하중-변위 모니터 (피크 창 + 위치 창)","반삽입 마스터·좌굴 마스터 투입 → 정지 확인"],["단자 누락","단자 유무 센서·비전","단자 1개 뺀 마스터 → 정지"],["메탈 누락·들뜸","메탈 유무·높이 비전/변위 센서","메탈 없는 마스터, 들뜬 마스터 → 정지"],["극수·품번 혼입","품번 바코드 레시피 호출, 하우징 길이 비전","다른 극수 하우징 투입 → 정지"],["코플라나리티 초과","3D 비전 전수","한계 초과 마스터 → NG 판정"],["포켓 누락·뒤집힘","테이핑 포켓 비전","빈 포켓·뒤집힌 부품 → 정지"],["라벨 불일치","라벨-작업지시 스캔 대조","틀린 라벨 스캔 → 경보"]];
+$('#poka').innerHTML=PK.map(r=>`<tr><td data-l="막는 실수"><b>${r[0]}</b></td><td data-l="장치">${r[1]}</td><td data-l="교대 시작 검증">${r[2]}</td></tr>`).join('');
+const OC=[["압입 하중·위치 창 이탈","해당 품 자동 배출 → 연속 3개 이탈이면 정지 → 곡선 비교(좌굴·홀 과대·반삽입 구분) → 프레스 릴·사출 캐비티 확인 → 초물 승인 후 재가동"],["포카요케 챌린지 실패(마스터를 못 잡음)","즉시 정지 → 마지막 챌린지 성공 시점 이후 전량 격리·선별 → 장치 수리·재검증 기록 (IATF 10.2.4)"],["코플라나리티 경향 이탈(한계의 75% 넘는 추이)","정지 전 경고: 커팅 펀치·메탈 높이·하우징 휨 층별 → 원인 조치 후 측정 빈도 상향"],["혼입 발견","라인 정지 → 해당 릴·직전·직후 릴 격리 → 라인 클리어런스 재실시 → 전수 선별"],["커버 테이프 박리력 이탈","해당 릴 재테이핑 → 실링 조건 확인 → 같은 조건 릴 박리 재시험"],["지그·커팅 펀치 교체, 정비, 창·비전 기준 변경","4M 변경점: 초물 확대 검사·포카요케 챌린지, 자동차는 고객 통보·PPAP 검토"]];
+$('#ocap').innerHTML=OC.map(o=>`<details><summary>${o[0]}</summary><div class="dbody">${o[1]}</div></details>`).join('');
+
+const RT=[
+{id:"d",t:"매일 (교대 시작 15분)",items:["포카요케 챌린지: 반삽입·단자 누락·메탈 누락·극수 마스터 투입, 정지 확인 기록","압입 하중 곡선 오버레이 확인, 피크·위치 추이","로드셀·원점 마스터 게이지 확인","초물: 코플라나리티(최악 핀 위치 기록), 단자 위치, 외관","비전·전기 검사 마스터 샘플 판정, 가성 불량률","테이핑: 포켓 비전, 커버 테이프 박리력 1릴","라인 클리어런스 점검표 (품번 교체 시 피더·슈트·바닥까지)","바이패스 키 사용 기록 확인"]},
+{id:"w",t:"매주",items:["코플라나리티 Cpk 추이, 사출 캐비티·단자 릴별 층별","커팅 펀치 타수·연마 계획, 칩 흡입부 청소","가성 정지 원인 상위 3개와 개선","프레스·도금·사출에 조립에서 본 이슈 공유 (버·피치·홀 치수·휨)"]},
+{id:"m",t:"매월",items:["로드셀·비전·전기 검사기 교정·MSA 일정","압입 창 설정 이력 검토 (변경 승인 확인)","고객 실장 피드백(흡착 에러·오픈) 정리","4M 변경 이력과 PFMEA·관리계획서 반영 확인"]}
+];
+function pad(n){return String(n).padStart(2,'0')}
+function period(id){const d=new Date();if(id==='d')return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;if(id==='m')return `${d.getFullYear()}-${pad(d.getMonth()+1)}`;const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));return `w${m.getFullYear()}-${pad(m.getMonth()+1)}-${pad(m.getDate())}`}
+let store={};
+try{store=JSON.parse(localStorage.getItem('assembly-routine')||'{}')||{}}catch(e){store={}}
+function save(){try{localStorage.setItem('assembly-routine',JSON.stringify(store))}catch(e){}}
+function drawRoutine(){$('#routines').innerHTML=RT.map(r=>{const key=r.id+':'+period(r.id);const got=store[key]||[];const n=got.length;return `<div class="card" style="margin-bottom:14px"><div class="rowh"><h3 style="margin:0">${r.t}</h3><span class="note">${n} / ${r.items.length}</span></div><div class="bar"><i style="width:${Math.round(n/r.items.length*100)}%"></i></div>${r.items.map((it,i)=>{const on=got.includes(i);return `<label class="ck${on?' done':''}"><input type="checkbox" id="ck-${r.id}-${i}" data-r="${r.id}" data-i="${i}"${on?' checked':''}><span>${it}</span></label>`}).join('')}</div>`}).join('')}
+$('#routines').addEventListener('change',e=>{const c=e.target;if(!c.dataset.r)return;const key=c.dataset.r+':'+period(c.dataset.r);let a=store[key]||[];const i=+c.dataset.i;a=c.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);store[key]=a;save();drawRoutine()});
+$('#resetAll').addEventListener('click',()=>{store={};save();drawRoutine()});
+
+const QA=[
+["조립 공정에서 품질 담당이 가장 중요하게 보는 것은?","압입 하중 곡선과 코플라나리티입니다.","압입은 피크 하중 창과 최종 위치 창을 같이 봐야 반삽입과 좌굴을 둘 다 잡습니다. 코플라나리티는 업계 0.08~0.10mm 수준을 전수로 봅니다.","BM28은 결합 높이 0.6mm에 고객 기판 휨 0.02mm 권장입니다. 단자 하나 들뜸이 곧 스마트폰 실장 오픈이라 이 두 가지가 고객 품질입니다."],
+["코플라나리티가 나빠지면 어디부터 보나?","세 갈래로 층별합니다: 커팅 펀치, 메탈 높이, 하우징 휨.","가장 높은 핀이 늘 같은 위치면 하우징 휨(사출 금형 온도), 끝 핀이면 메탈, 무작위면 커팅 펀치·칩입니다. 펀치는 달력이 아니라 타수로 연마합니다.","사출 노트의 금형 온도 지도, 프레스 노트의 판두께와 이어서 봐야 합니다. 조립은 앞 공정 결과가 만나는 곳이라고 생각합니다."],
+["압입 하중 모니터 창은 어떻게 정하나?","양산 데이터 분포로 정하고, 바꿀 때는 변경 승인을 받습니다.","예를 들어 30로트 곡선의 피크 평균±4σ급, 위치 ±0.05mm급입니다(업계 예). 가성 정지가 많다고 창을 넓히면 모니터가 일을 안 합니다.","창 설정 변경도 4M의 Method 변경으로 관리계획서에 묶겠습니다. QMS Lite 4M 변경 화면에 그대로 넣을 수 있습니다."],
+["포카요케는 어떻게 관리하나?","매 교대 '일부러 불량을 넣어서' 멈추는지 확인합니다.","IATF 16949 10.2.4는 오류 방지 장치의 고장·모의 고장 시험을 요구합니다. 챌린지 실패 시 마지막 성공 시점 이후 전량 격리입니다.","센서 바이패스가 가장 흔한 유출 경로라고 공부했습니다. 바이패스 키 관리와 가성 정지 원인 개선을 같이 하겠습니다."],
+["엠보 테이핑에서 품질 포인트는?","포켓 안 상태와 커버 테이프 박리력입니다.","박리력은 EIA-481 기준 0.1~1.3N, 각도 165~180°로 잽니다. 세면 고객 피더에서 부품이 튀고 약하면 운송 중 빠집니다.","BM28은 IEC 60286-3 엠보 테이프, 20,000개/φ380 릴입니다. 고객 마운터 흡착 에러는 부품이 좋아도 포장 때문에 납니다."],
+["메탈 피팅(고정 금구)은 왜 중요한가?","납땜부가 기계 하중을 받지 않게 하기 때문입니다.","DF13 카탈로그는 메탈 피팅을 '납 박리 방지'로, GT8E는 리플로 리텐션 탭으로 박리 강도를 낸다고 씁니다. GT50 기판 박리는 25N입니다.","메탈 유무·높이를 전수로 보고, 높이는 코플라나리티 계산에 같이 넣겠습니다."],
+["혼입 클레임은 어떻게 막나?","라인 클리어런스를 구체적으로 쓰고, 극수를 자동으로 판정합니다.","피더 트랙·슈트·바닥까지 점검표에 있어야 하고, 교체 첫 50개 극수 확인, 하우징 길이 비전 판정을 둡니다.","작업자 챕터의 조립 TWI 카드(품번 교체)와 같은 내용입니다. 사람이 바뀌어도 같은 결과가 나게 하겠습니다."],
+["자동차 커넥터 조립에서 다른 점은?","파괴 시험 항목과 고객 쪽 조립까지 품질이 이어진다는 점입니다.","GT50은 락 25N 이상, 케이블 유지 12N을 보증하고, 고객이 CM-105C·AP105-GT50-28S로 28AWG 단자를 압착합니다. 크림프 높이는 케이블마다 따로 잡습니다(GT8E 카탈로그).","락 강도는 4M 변경 때마다 재측정하고, 고객 압착 불량 문의에는 압착 기준서로 기술 지원하겠습니다. 이게 IATF의 고객 지향입니다."],
+["조립에서 비용절감 아이디어를 낸다면?","외부 유출 비용부터 줄이겠습니다.","정리해 둔 COPQ 절감은 연 9.4~37.4억(기준 18.7억)입니다. 조립은 마지막 그물이라 여기서 못 잡으면 고객 라인에서 수십 배 비용이 됩니다.","가성 정지를 줄여 OEE를 올리고, 커팅 펀치를 타수 기준으로 바꿔 재작업을 줄이고, 하중 곡선 데이터로 앞 공정 불량 원인을 찾아 전체 불량률을 낮추겠습니다."],
+["공정 변동을 줄이는 데 가장 중요한 것은?","사람이 오래 남는 것, 그리고 사소한 루틴입니다.","4M 중 Man 변경도 변동입니다. 사건 4번(센서 바이패스)과 5번(피더 속 잔류 하우징)은 설비보다 습관의 문제였습니다. 지그를 두드리는 작업자의 손이 설비 이상을 먼저 압니다.","저는 데이터·툴을 들고 와서 현장 숙련을 배우겠습니다. 숙련자의 판단을 기록으로 남기고, 신입이 오래 다니도록 사소한 것까지 정리하겠습니다."]
+];
+$('#qas').innerHTML=QA.map((q,i)=>`<details><summary><span class="q">Q${i+1}</span>${q[0]}</summary><div class="dbody"><p><span class="k">결론</span>${q[1]}</p><p><span class="k">근거 숫자</span>${q[2]}</p><p><span class="k">히로세 연결</span>${q[3]}</p></div></details>`).join('');
+
+const TABS=['line','defect','routine','qa'];
+function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'line';TABS.forEach(x=>{document.getElementById('t-'+x).classList.toggle('on',x===t)});document.querySelectorAll('nav a').forEach(a=>{const on=a.dataset.t===t;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+window.addEventListener('hashchange',route);
+drawStrip();drawProd();drawFc();drawCp();drawRoutine();route();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>원재료 수입검사 현장 노트</title>
+<style>
+/* VOICE pocket field manual for a receiving-inspection QC engineer (sibling of press, plating, molding notes)
+   COLOUR white/graphite; inspection-tag teal accent, steel for tooling, alarm red for rejects */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--ink:light-dark(#15171a,#eef0f2);--mute:light-dark(#5b636b,#a3abb3);--line:light-dark(#dfe3e7,#2c3136);--panel:light-dark(#f4f6f8,#1d2024);--cu:#3fa58c;--cut:light-dark(#1f6b5a,#8fd8c3);--resin:light-dark(#2b2d31,#4a4e55);--steel:#7d8a96;--brass:#c9a24a;--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1b7a3a,#7fd49a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:16px/1.6 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Pretendard",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 48px max(16px,env(safe-area-inset-right,0px))}
+header{border-bottom:4px solid var(--cu);background:var(--panel)}
+header .wrap{padding-top:22px;padding-bottom:16px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:800}
+.sub{color:var(--mute);margin:6px 0 0;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-top:8px;padding-bottom:8px}
+nav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;color:var(--mute);font-weight:700;font-size:14px;text-align:center;line-height:1.2;padding:4px}
+nav a.on{background:var(--ink);color:var(--bg)}
+nav a:focus-visible,button:focus-visible,summary:focus-visible,label:focus-within{outline:3px solid var(--cu);outline-offset:2px}
+section{display:none;padding-top:20px}
+section.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:4px 0 6px;letter-spacing:-.01em}
+h3{font-size:17px;margin:18px 0 8px}
+p{margin:6px 0}
+.note{font-size:13px;color:var(--mute)}
+.strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:14px 0 6px;counter-reset:st}
+.st{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:700;line-height:1.25;padding:26px 6px 10px;min-height:76px;cursor:pointer;text-align:center}
+.st::before{counter-increment:st;content:counter(st);position:absolute;top:6px;left:0;right:0;font-size:12px;color:var(--mute);font-weight:600}
+.st i{display:block;height:5px;border-radius:3px;margin:6px auto 0;width:70%}
+.st.on{border-color:var(--cu);box-shadow:inset 0 0 0 2px var(--cu)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.kv{width:100%;border-collapse:collapse;font-size:14px}
+.kv th{text-align:left;color:var(--mute);font-weight:600;width:7.5em;padding:6px 8px 6px 0;vertical-align:top}
+.kv td{padding:6px 0;border-bottom:1px solid var(--line)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:3px 0}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:2px 4px 2px 0;color:var(--mute)}
+.prods,.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.prods button,.seg button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.prods button.on,.seg button.on{background:var(--cu);border-color:var(--cu);color:#04140f;font-weight:700}
+.fig{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:13px;margin-top:10px}
+.spec b{display:block;font-size:15px}
+.edge{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}
+.zn{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:0 10px;font-size:13px;font-weight:700;color:#15171a;transition:height .3s}
+.zn span:last-child{white-space:nowrap}
+.burrbar{height:12px;border-radius:6px;background:var(--panel);overflow:hidden;margin:6px 0 2px;position:relative}
+.burrbar i{display:block;height:100%;transition:width .3s}
+.burrbar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+details{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg)}
+details[open]{border-color:var(--cu)}
+summary{cursor:pointer;list-style:none;padding:12px 14px;min-height:44px;font-weight:700;display:flex;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;color:var(--mute);font-weight:400}
+details[open] summary::after{content:"−"}
+.dbody{padding:0 14px 14px}
+.flow{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 10px;font-size:14px;margin:0}
+.flow dt{color:var(--mute);font-weight:600}
+.flow dd{margin:0}
+.flow dd.hot{color:var(--bad);font-weight:700}
+.lesson{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--panel);font-weight:700;font-size:14px}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th{text-align:left;color:var(--mute);font-weight:600;border-bottom:2px solid var(--line);padding:8px 8px 8px 0}
+table.t td{border-bottom:1px solid var(--line);padding:8px 8px 8px 0;vertical-align:top}
+.bar{height:10px;border-radius:5px;background:var(--panel);overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--cu);width:0;transition:width .3s}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.ck input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--cu);flex:none}
+.ck.done span{color:var(--mute);text-decoration:line-through}
+.rowh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.btn{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.qa .k{display:inline-block;min-width:4.6em;font-size:12px;font-weight:700;color:var(--cut)}
+.qa p{margin:8px 0}
+.q{color:var(--cut);flex:none}
+footer{margin-top:28px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+footer a{color:inherit}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.stk thead{display:none}.stk tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stk td{border:0;padding:2px 0}.stk td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:600}}
+@media(prefers-reduced-motion:reduce){.bar i,.burrbar i,.zn{transition:none}}
+.flowbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin:8px 0}
+.flowbox span{border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--panel)}
+.flowbox span.me{border-color:var(--cu);box-shadow:inset 0 0 0 2px var(--cu);font-weight:700}
+.flowbox a{color:inherit}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:13px}
+.links a{color:var(--cut);font-weight:700}
+.inrow{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}
+.inrow label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);font-weight:600;flex:1 1 8em}
+.inrow input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.rng{position:relative;height:14px;border-radius:7px;background:var(--panel);border:1px solid var(--line);margin:4px 0}
+.rng span{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ok) 30%,transparent)}
+.rng i{position:absolute;top:-4px;width:4px;height:20px;border-radius:2px;margin-left:-2px}
+.fig + #mat .kv th{width:6.5em}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>원재료 수입검사 현장 노트</h1>
+<p class="sub">동합금 코일 · 하우징 수지 · 도금 약품(금염·니켈·주석) · AQL · IATF 8.4 공급자 관리 · 공급사 4M/PPAP · 한국HRS 품질 직무 준비용</p>
+<div class="links"><a href="https://claude.ai/artifact/MQcmkfTDeDaxVt4hT3v2Pc">프레스 타발 노트 →</a><a href="https://claude.ai/artifact/HqFcnkUFQ4WBwPAUSgGua5">도금 노트</a><a href="https://claude.ai/artifact/K4Cmhn1oxUb6rkXLVPWNj1">사출 노트</a></div>
+</div></header>
+<nav aria-label="탭"><div class="wrap">
+<a href="#line" data-t="line">흐름·재료 맵</a>
+<a href="#defect" data-t="defect">불량·OCAP</a>
+<a href="#routine" data-t="routine">점검 루틴</a>
+<a href="#qa" data-t="qa">면접 Q1~Q9</a>
+</div></nav>
+<main class="wrap">
+
+<section id="t-line">
+<h2>밀시트는 믿되, 내 공정이 아픈 특성은 내가 잰다</h2>
+<p class="note">흐름 단계를 누르면 할 일과 관리포인트가 나옵니다. 오른쪽은 원재료별 서류·검사 항목, 아래는 밀시트 판정기와 AQL 계산기입니다.</p>
+<div class="card" style="margin-top:12px">
+<b>공정 흐름에서 수입검사의 자리</b>
+<div class="flowbox"><span class="me">동합금 코일 입고</span>→<span><a href="https://claude.ai/artifact/MQcmkfTDeDaxVt4hT3v2Pc">프레스 타발</a></span>→<span><a href="https://claude.ai/artifact/HqFcnkUFQ4WBwPAUSgGua5">도금</a></span>→<span><a href="https://claude.ai/artifact/K4Cmhn1oxUb6rkXLVPWNj1">사출·조립</a></span>→<span>출하검사</span></div>
+<div class="flowbox"><span class="me">도금 약품 입고</span>→<span><a href="https://claude.ai/artifact/HqFcnkUFQ4WBwPAUSgGua5">도금욕 보충</a></span><span class="me">수지 입고</span>→<span><a href="https://claude.ai/artifact/K4Cmhn1oxUb6rkXLVPWNj1">제습 건조·사출</a></span></div>
+<p class="note">원재료 문제는 수입검사에서 거의 안 보이고 다음 공정에서 터집니다. 판두께 하한은 사출 접점 수지막으로, 질별 경계값은 프레스 크랙·스프링백으로, 약품 불순물은 도금 밀착 불량으로 나타납니다. 그래서 수입검사의 진짜 일은 "다음 공정이 아픈 특성"을 입고 단계에서 숫자로 남겨 두는 것입니다.</p>
+<div class="spec" style="margin-top:8px">
+<div><span class="note">원재료·상품 매입 FY25 (감사보고서, 별도)</span><b>1,764억 원 (매출 6,236억의 28%)</b></div>
+<div><span class="note">원재료 재고 FY23 → FY25</span><b>126억 → 265억 원 (2.1배)</b></div>
+<div><span class="note">금 1g 값 (2026-12 초, $3,647/oz × 1,322.7원/$)</span><b>약 15.5만 원</b></div>
+<div><span class="note">원재료 종류별 금액</span><b>공시에 없음 (본사는 금값을 원가 1순위로 언급)</b></div>
+</div>
+</div>
+<div class="strip" id="strip"></div>
+<div class="grid2">
+<div class="card" id="stDetail" aria-live="polite"></div>
+<div class="card">
+<h3 style="margin-top:0">원재료별 서류·검사 항목</h3>
+<div class="prods" id="prods"></div>
+<div class="fig" id="fig"></div>
+<div id="mat"></div>
+</div>
+</div>
+<div class="grid2" style="margin-top:20px">
+<div class="card">
+<h3 style="margin-top:0">밀시트 판정기 (동합금)</h3>
+<p class="note">밀시트 값이나 자체 측정값을 넣으면 규격 범위 안인지, 경계에 붙었는지 보여 줍니다. 범위는 풍산 기술자료(JIS 계열) 기준.</p>
+<div class="seg" id="alloy"></div>
+<div class="seg" id="temper"></div>
+<div class="inrow"><label>인장강도 MPa<input id="ts" type="number" inputmode="decimal" value="680"></label><label>경도 HV<input id="hv" type="number" inputmode="decimal" value="221"></label></div>
+<div id="mill" aria-live="polite"></div>
+</div>
+<div class="card">
+<h3 style="margin-top:0">AQL 샘플링 계산기</h3>
+<p class="note">KS Q ISO 2859-1, 보통검사 1회 샘플링, 일반검사수준 II. 화살표 규칙을 적용한 결과입니다.</p>
+<div class="inrow"><label>로트 크기<input id="lot" type="number" inputmode="numeric" value="5000" min="2"></label><label>발견 불량 수<input id="dfx" type="number" inputmode="numeric" value="2" min="0"></label></div>
+<div class="seg" id="aqlSel"></div>
+<div id="aqlOut" aria-live="polite"></div>
+<p class="note">코일·포대처럼 로트가 몇 개뿐인 재료는 AQL보다 "단위마다 양끝 측정 + 서류 전수 확인"이 맞습니다. AQL은 단자 릴 외주품·부자재처럼 개수로 세는 품목에 씁니다. QMS Lite의 AQL 화면·IATF 수입검사 심사 체크와 같은 기준입니다.</p>
+</div>
+</div>
+</section>
+
+<section id="t-defect">
+<h2>서류가 맞는데 공정이 아프면, 서류가 틀린 게 아니라 항목이 빠진 것이다</h2>
+<p class="note">사건 6건은 업계에서 흔한 사례를 재구성한 것이며 한국HRS 실제 사례가 아닙니다.</p>
+<h3>사건 일지 6건</h3>
+<div id="cases"></div>
+<h3>입고장에서 읽는 이상 신호</h3>
+<div id="sense"></div>
+<h3>계절·물류·시장별로 오는 문제</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>언제·어디서</th><th>무슨 일이</th><th>미리 할 일</th></tr></thead><tbody id="season"></tbody></table></div>
+<h3>원재료 불량 빠른 표</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>불량·이상</th><th>어디서 터지나</th><th>수입 단계 대책</th></tr></thead><tbody id="dtab"></tbody></table></div>
+<h3>이상 발생 시 조치 (OCAP)</h3>
+<div id="ocap"></div>
+</section>
+
+<section id="t-routine">
+<h2>베테랑 수입검사 점검 루틴</h2>
+<p class="note">체크는 이 기기에만 저장됩니다. 매일 항목은 날짜가 바뀌면, 매주는 월요일, 매월은 1일, 분기는 분기 첫날에 새로 시작합니다.</p>
+<div id="routines"></div>
+<button class="btn" id="resetAll" type="button">전체 체크 지우기</button>
+</section>
+
+<section id="t-qa">
+<h2>면접 예상 질문 9개</h2>
+<p class="note">답은 결론 → 근거 숫자 → 히로세 연결 순서. 공부한 사례는 "공부했다"로 말하기.</p>
+<div id="qas" class="qa"></div>
+</section>
+
+<footer>
+출처: 한국HRS(에이치알에스코리아) FY25 감사보고서(원재료 매입·재고), <a href="https://www.poongsan.co.kr/include/images/cs/제품기술자료_Copper Alloy Products_2024.pdf">풍산 동합금 기술자료 2024</a>(C5191·C2680·C7025 질별 인장·경도·도전율), <a href="https://supplychain.molex.com/content/dam/molex/supplier-site/global/material-alloy/MOLEX%20MATERIAL%20SPECIFICATION%20-%20C51000%20ALLOY%20METAL%20STRIPS.pdf">Molex C51000 스트립 재료 규격</a>(인증 항목·굽힘·응력완화), <a href="https://mds.umicore.com/en/electroplating/products/product-finder/potassium-gold-cyanide-68-2">Umicore 시안화금칼륨 68.2%</a>, 히로세 BM28 카탈로그(할로겐 프리 표기), IEC 61249-2-21(할로겐 프리 900/900/1,500ppm), KS Q ISO 2859-1(AQL), IATF 16949:2016 8.4·8.6.4·7.1.5.3.2, AIAG PPAP 4판. 금값·환율은 2026-12 초 시세. 약품 농도·검사 주기·공급사 등급 기준은 업계 일반값(설명용)이며 한국HRS 실제 기준은 비공개. 2026-12-07 작성.
+</footer>
+</main>
+
+<script>
+{
+const ST=[
+{n:"승인 공급사·구매사양",c:"var(--steel)",cond:[["무엇","승인 공급사 목록(ASL), 재료 사양서(합금·질별·판두께 공차·표면·포장), 품질보증협정서"],["IATF","8.4.1.2 공급사 선정 프로세스, 8.4.2.3 공급사 QMS(최소 ISO 9001, IATF 지향), 8.4.3.1 공급사에 주는 정보"],["특별특성","자동차 고객이 지정한 특성은 공급사 도면·관리계획까지 전개"]],pt:["사양서에 없는 특성은 검사도 안 하고 공급사도 지키지 않는다","4M 변경 사전 통보 의무를 계약서에 넣어야 무통보 변경을 막는다","금염·귀금속은 함량 보증과 중량 확인 방법까지 사양에 쓴다"],df:["무통보 변경","사양 누락"]},
+{n:"입고·식별",c:"var(--cu)",cond:[["확인","품명·합금·질별·판두께·폭, 공급사 로트, 코일 번호·중량"],["라벨","바코드 스캔으로 발주·사양과 자동 대조 (눈 확인 금지)"],["상태","수입검사 대기 구역, 대기 라벨"]],pt:["코일 번호가 프레스 → 도금 → 성형 릴 이력의 시작점","라벨 로트와 서류 로트가 다르면 그 자리에서 보류","수지 포대는 그레이드 표기가 한 글자 차이인 경우가 많다"],df:["혼입","식별 누락"]},
+{n:"서류 확인",c:"#8e6bbf",cond:[["동합금","밀시트: 성분, 인장·항복·연신, 경도, 판두께·폭, 도전율, 결정립"],["수지","COA: MFR(MVR)·수분·회분(유리섬유)·색, UL 노란카드 파일번호·V-0 두께"],["약품","COA: 금속 함량, 불순물(Fe·Cu·Zn·Pb), 비중·pH, 제조일·유효기간"],["환경","RoHS 10물질, REACH SVHC, 할로겐 프리 성적서 주기 갱신"]],pt:["숫자를 받아쓰지 말고 로트별 추이로 본다 (값이 매번 같으면 의심)","측정일이 출하일보다 늦은 밀시트는 가짜다","UL 파일의 공장·그레이드가 실제 입고품과 같은지"],df:["가짜 COA","서류 불일치"]},
+{n:"외관·포장",c:"var(--steel)",cond:[["코일","엣지 찌그러짐, 텔레스코프(층 밀림), 녹·변색·얼룩, 간지·방청지 젖음"],["수지","포대 찢김·결로, 밀봉, 색 편차"],["약품","용기 누액·부풂, 결정 석출, 색"]],pt:["코일 엣지 손상은 프레스 피딩에서 버와 피치 불량으로 돌아온다","해상 운송 코일은 내부 결로부터 본다","사진을 남겨야 공급사 클레임이 된다"],df:["변색","결로","엣지 손상"]},
+{n:"치수·물성 측정",c:"var(--cu)",cond:[["판두께","코일 양끝, 폭 방향 3점, 마이크로미터 0.001mm"],["폭·캠버","캘리퍼·캠버 게이지"],["경도","미소 비커스 HV, 질별 경계 확인"],["수지","수분계(칼피셔), 필요 시 MFR 비교"],["약품","금속 함량 적정, Hull cell (도금 노트 참조)"]],pt:["판두께 하한 쏠림은 공차 안이어도 사출 쉬트오프 틈을 만든다","밀시트 인장강도가 범위 상한에 붙으면 스프링백·크랙 경계","측정기는 MSA(GR&R)로 믿을 수 있어야 한다"],df:["판두께 쏠림","질별 경계"]},
+{n:"샘플링·판정",c:"#b3261e",cond:[["계수형","KS Q ISO 2859-1, 수준 II, 보통검사"],["예","로트 5,000 → 문자 L, n=200, AQL 0.65 Ac3·Re4"],["무결점","자동차 특별특성은 c=0 샘플링을 쓰는 곳이 많다"]],pt:["샘플링은 '로트가 좋을 확률'을 사는 것이지 불량 0 보증이 아니다","공급사 실적에 따라 강화·보통·완화 전환 규칙을 기록한다","측정값은 합불만이 아니라 숫자로 남겨야 추이가 보인다"],df:["판정 오류","전환 규칙 미준수"]},
+{n:"합격·보류·격리",c:"#8e6bbf",cond:[["합격","합격 라벨, 시스템 입고"],["보류","서류 미비·경계값: 조건부 사용은 MRB 승인"],["불합격","격리 구역, 반품·특채 기록, SCAR 발행"]],pt:["특채(조건부 사용)는 다음 공정에 알리고 로트를 추적한다","자동차 제품 특채는 고객 승인 필요 여부부터 확인","급하다고 합격 라벨 먼저 붙이는 순간 시스템이 무너진다"],df:["무단 사용","격리 이탈"]},
+{n:"보관·선입선출",c:"var(--steel)",cond:[["코일","온습도 관리, 바닥 직접 적재 금지, 방청지 유지"],["수지","밀봉 보관, 개봉 포대 재밀봉"],["약품","유효기간, 동결·고온 금지, 시안계는 독극물 관리대장"],["금염","금고 보관, 입출고 중량 대장, 2인 확인"]],pt:["원재료 재고가 2.1배로 늘면 오래된 로트가 생긴다 → 장기 재고 재검사 기준","선입선출은 라벨 날짜가 아니라 시스템으로","금염 재고 차이 1g = 약 15.5만 원"],df:["장기 재고 열화","유효기간 경과"]},
+{n:"공급사 평가·개선",c:"var(--cu)",cond:[["IATF 8.4.2.4","납품 품질, 고객 라인 영향(정지·야드 홀드), 납기, 특별 운송비"],["2자 감사","8.4.2.4.1 위험 기반 공정 감사"],["개선","8.4.2.5 공급사 개발, SCAR·8D 효과 확인"]],pt:["등급(A~D)에 따라 검사 강도를 바꾼다: 우수 공급사는 완화, 반복 불합격은 강화·전수","외부 시험소는 ISO/IEC 17025 인정 범위 확인 (7.1.5.3.2)","공급사 성적이 곧 수입검사 비용이다"],df:["반복 불합격","SCAR 미종결"]}
+];
+const MAT=[
+{k:"동합금 코일",fig:"coil",rows:[["대표 재료","인청동 C5191(Sn 6%), 황동 C2680, 코르손계 C7025 (카탈로그: BM28 동합금, GT8E 암 인청동·수 황동, DF13 크림프 인청동)"],["서류","밀시트: 성분, 인장·항복·연신, 경도, 판두께·폭, 도전율, 결정립, 굽힘 (Molex 규격의 인증 항목 기준)"],["입고 측정","판두께 양끝 3점, 폭, 캠버, 경도, 외관(녹·엣지)"],["주기","코일마다 판두께·외관, 로트마다 경도, 연 1회 성분·응력완화 능력 평가"],["어디서 터지나","프레스 크랙·스프링백·피치, 사출 쉬트오프 틈, 자동차 단자 접촉력 저하(응력완화)"]],note:"판두께는 공차 안이라도 하한 쏠림을 본다. 히로세 단자 판두께는 비공개."},
+{k:"하우징 수지",fig:"bag",rows:[["대표 재료","LCP 흑 V-0 (BM28·ER8), PBT (GT50 소켓·GT8E 암), PPS, 폴리아미드 (DF13)"],["서류","COA: MFR·수분·회분·색, UL 노란카드(파일번호, V-0 최소 두께, RTI), RoHS·할로겐 프리"],["할로겐 프리","Br 900ppm·Cl 900ppm 이하, 합 1,500ppm 이하 (IEC 61249-2-21, BM28 표기와 같음)"],["입고 측정","그레이드 바코드 대조, 포대 상태, 수분(칼피셔) 샘플, 색"],["어디서 터지나","휨(그레이드 혼입), 블리스터(흡습), 락 강도(가수분해), 난연 인증 불일치"]],note:"UL 파일에 등록된 그레이드·공장과 다르면 난연 등급 보증이 깨진다."},
+{k:"금염 (시안화금칼륨)",fig:"bottle",rows:[["대표 재료","KAu(CN)₂, 금 함량 68.2% (Umicore 제품 표기)"],["서류","COA: 금 함량, 불순물, 로트, 중량"],["입고 확인","밀봉·봉인, 총중량·순중량, 2인 확인, 금고 입고, 독극물 대장"],["돈으로 보면","1kg = 금 682g ≈ 1.06억 원. 함량 0.1%p 차이 = 1kg당 금 1g ≈ 15.5만 원"],["어디서 터지나","금 두께 부족·과다(XRF), 재고 실사 차이, 금 소모량 이상"]],note:"금값은 2026-12 초 $3,647/oz, 1,322.7원/$ 환산. 함량은 공급사별로 다르다."},
+{k:"니켈·주석 약품",fig:"drum",rows:[["대표 재료","설파민산니켈 농축액(하지 Ni), 주석 MSA 농축액·첨가제(주석 도금), 산세·활성 약품"],["서류","COA: 금속 함량(g/L), 불순물 Fe·Cu·Zn·Pb, 비중·pH, 제조일·유효기간"],["입고 확인","용기 상태, 결정 석출, 색, 유효기간, 필요 시 Hull cell 시험"],["보관","니켈 농축액은 저온에서 결정 석출, 첨가제는 유효기간 (업계 일반)"],["어디서 터지나","니켈 밀착·흑색·피트(금속 불순물), 주석 휘스커·광택 편차(첨가제)"]],note:"약품 로트 교체 시 첫 보충 후 Hull cell 한 장이 가장 싼 보험. 자세한 욕 관리는 도금 노트."}
+];
+function fig(t){let g='';
+if(t==='coil'){g=`<circle cx="160" cy="100" r="78" fill="#c0703f"/>`;for(let r=72;r>24;r-=8)g+=`<circle cx="160" cy="100" r="${r}" fill="none" stroke="#8a4a22" stroke-width="1.2"/>`;g+=`<circle cx="160" cy="100" r="24" fill="var(--panel)"/><path d="M160 178 H520" stroke="#c0703f" stroke-width="10"/><path d="M470 160 v14 M470 186 v14" stroke="var(--ink)" stroke-width="2"/><text x="478" y="160" font-size="13" fill="var(--ink)" font-weight="700">판두께 t</text><text x="300" y="80" font-size="13" fill="var(--mute)">양끝·폭 3점 측정</text><text x="300" y="100" font-size="13" fill="var(--mute)">엣지·녹·텔레스코프</text><text x="300" y="120" font-size="13" fill="var(--mute)">경도 HV · 밀시트 대조</text>`;}
+else if(t==='bag'){g=`<path d="M120 40 h180 l20 140 h-220 z" fill="#3a3d42"/><rect x="150" y="70" width="120" height="44" rx="4" fill="#eee"/><text x="210" y="90" font-size="12" text-anchor="middle" fill="#222">LCP E··· BK</text><text x="210" y="106" font-size="11" text-anchor="middle" fill="#222">LOT 26··· / UL E···</text>`;for(let i=0;i<14;i++)g+=`<ellipse cx="${380+(i%7)*24}" cy="${120+Math.floor(i/7)*22}" rx="8" ry="5" fill="#2b2d31"/>`;g+=`<text x="380" y="80" font-size="13" fill="var(--mute)">그레이드 바코드 대조</text><text x="380" y="180" font-size="13" fill="var(--mute)">수분 · 색 · 포대 상태</text>`;}
+else if(t==='bottle'){g=`<rect x="150" y="60" width="100" height="120" rx="10" fill="#e8e2c8"/><rect x="175" y="40" width="50" height="22" rx="4" fill="#8a7a3a"/><text x="200" y="115" font-size="13" text-anchor="middle" fill="#3a3020" font-weight="700">KAu(CN)₂</text><text x="200" y="135" font-size="12" text-anchor="middle" fill="#3a3020">Au 68.2%</text><rect x="320" y="120" width="180" height="16" fill="var(--steel)"/><rect x="390" y="96" width="40" height="24" fill="var(--steel)"/><text x="410" y="160" font-size="13" text-anchor="middle" fill="var(--ink)" font-weight="700">순중량 · 봉인 · 2인 확인</text><text x="410" y="80" font-size="13" text-anchor="middle" fill="var(--cut)" font-weight="700">1g ≈ 15.5만 원</text>`;}
+else{g=`<rect x="140" y="40" width="120" height="140" rx="8" fill="#3d7fb8"/><rect x="140" y="70" width="120" height="6" fill="#2a5a85"/><rect x="140" y="140" width="120" height="6" fill="#2a5a85"/><text x="200" y="112" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">Ni 설파민산</text><rect x="330" y="70" width="160" height="100" rx="6" fill="var(--bg)" stroke="var(--line)"/><path d="M340 160 L480 80" stroke="var(--cu)" stroke-width="10" opacity=".35"/><text x="410" y="190" font-size="13" text-anchor="middle" fill="var(--ink)" font-weight="700">Hull cell: 전류밀도별 외관</text>`;}
+return `<svg viewBox="0 0 600 200" role="img" aria-label="원재료 개략도">${g}</svg>`;}
+let cur=4,prod=0;
+const $=s=>document.querySelector(s);
+function drawStrip(){$('#strip').innerHTML=ST.map((s,i)=>`<button type="button" class="st${i===cur?' on':''}" data-i="${i}" aria-pressed="${i===cur}">${s.n}<i style="background:${s.c}"></i></button>`).join('');
+const s=ST[cur];
+$('#stDetail').innerHTML=`<h3 style="margin-top:0">${cur+1}. ${s.n}</h3><table class="kv">${s.cond.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table><h3>관리포인트</h3><ul>${s.pt.map(p=>`<li>${p}</li>`).join('')}</ul><div>${s.df.map(d=>`<span class="tag">${d}</span>`).join('')}</div>`;}
+function drawProd(){$('#prods').innerHTML=MAT.map((p,i)=>`<button type="button" class="${i===prod?'on':''}" data-p="${i}" aria-pressed="${i===prod}">${p.k}</button>`).join('');
+const p=MAT[prod];$('#fig').innerHTML=fig(p.fig);
+$('#mat').innerHTML=`<table class="kv" style="margin-top:10px">${p.rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table><p class="note">${p.note}</p>`;}
+$('#strip').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;drawStrip()}});
+$('#prods').addEventListener('click',e=>{const b=e.target.closest('button');if(b){prod=+b.dataset.p;drawProd()}});
+
+/* 밀시트 판정기: 풍산 기술자료 2024 */
+const AL={"C5191 인청동":{c:"13% IACS",t:{"1/2H":[490,610,150,205],"H":[590,685,180,230],"EH":[635,720,200,240]}},"C2680 황동":{c:"27% IACS",t:{"1/2H":[355,450,85,125],"H":[420,500,125,155],"EH":[500,null,155,null]}},"C7025 코르손":{c:"45% IACS",t:{"1/2H":[607,726,180,220],"H":[710,810,210,null]}}};
+let al="C5191 인청동",tp="H";
+function band(v,lo,hi,u){if(v===''||isNaN(v))return '';v=+v;const top=hi??lo*1.25,span=top-lo,min=lo-span*.3,max=top+span*.3,x=Math.max(0,Math.min(100,(v-min)/(max-min)*100)),a=(lo-min)/(max-min)*100,b=(top-min)/(max-min)*100;
+const out=v<lo||(hi!=null&&v>hi),edge=!out&&(v-lo<span*.1||(hi!=null&&hi-v<span*.1));
+const msg=out?`<b style="color:var(--bad)">규격 이탈</b>`:edge?`<b style="color:var(--cut)">합격, 단 경계 10% 이내</b>`:`<b style="color:var(--ok)">합격</b>`;
+return `<div class="rng"><span style="left:${a}%;width:${b-a}%"></span><i style="left:${x}%;background:${out?'var(--bad)':edge?'var(--cu)':'var(--ok)'}"></i></div><p class="note" style="margin:2px 0 10px">${v} ${u} / 규격 ${lo}${hi!=null?'~'+hi:' 이상'} ${u} → ${msg}</p>`;}
+function drawMill(){$('#alloy').innerHTML=Object.keys(AL).map(k=>`<button type="button" class="${k===al?'on':''}" data-a="${k}" aria-pressed="${k===al}">${k}</button>`).join('');
+const ts=Object.keys(AL[al].t);if(!ts.includes(tp))tp=ts[ts.length-1];
+$('#temper').innerHTML=ts.map(k=>`<button type="button" class="${k===tp?'on':''}" data-t="${k}" aria-pressed="${k===tp}">${k}</button>`).join('');
+const r=AL[al].t[tp];
+$('#mill').innerHTML=`<p class="note" style="margin-top:10px">인장강도</p>`+band($('#ts').value,r[0],r[1],'MPa')+`<p class="note">경도</p>`+band($('#hv').value,r[2],r[3],'HV')+`<p class="note">도전율 기준 ${AL[al].c}. 경계에 붙은 코일은 합격이어도 프레스에 "스프링백·크랙 주의" 메모를 붙여 보낸다.</p>`;}
+$('#alloy').addEventListener('click',e=>{const b=e.target.closest('button');if(b){al=b.dataset.a;drawMill()}});
+$('#temper').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tp=b.dataset.t;drawMill()}});
+$('#ts').addEventListener('input',drawMill);$('#hv').addEventListener('input',drawMill);
+
+/* AQL: KS Q ISO 2859-1 보통 1회, 수준 II, 화살표 적용 후 [n,Ac] */
+const LOTS=[[8,'A'],[15,'B'],[25,'C'],[50,'D'],[90,'E'],[150,'F'],[280,'G'],[500,'H'],[1200,'J'],[3200,'K'],[10000,'L'],[35000,'M'],[150000,'N'],[500000,'P'],[Infinity,'Q']];
+const NN={A:2,B:3,C:5,D:8,E:13,F:20,G:32,H:50,J:80,K:125,L:200,M:315,N:500,P:800,Q:1250};
+const PLAN={"0.65":{A:[20,0],B:[20,0],C:[20,0],D:[20,0],E:[20,0],F:[20,0],G:[20,0],H:[80,1],J:[80,1],K:[125,2],L:[200,3],M:[315,5],N:[500,7],P:[800,10],Q:[1250,14]},
+"1.0":{A:[13,0],B:[13,0],C:[13,0],D:[13,0],E:[13,0],F:[13,0],G:[50,1],H:[50,1],J:[80,2],K:[125,3],L:[200,5],M:[315,7],N:[500,10],P:[800,14],Q:[1250,21]},
+"2.5":{A:[5,0],B:[5,0],C:[5,0],D:[5,0],E:[20,1],F:[20,1],G:[32,2],H:[50,3],J:[80,5],K:[125,7],L:[200,10],M:[315,14],N:[500,21],P:[500,21],Q:[500,21]}};
+let aq="0.65";
+function drawAql(){$('#aqlSel').innerHTML=Object.keys(PLAN).map(k=>`<button type="button" class="${k===aq?'on':''}" data-q="${k}" aria-pressed="${k===aq}">AQL ${k}</button>`).join('');
+const N=Math.floor(+$('#lot').value),d=Math.floor(+$('#dfx').value);
+if(!(N>=2)){$('#aqlOut').innerHTML='<p class="note">로트 크기를 2 이상으로 넣어 주세요.</p>';return}
+const L=LOTS.find(x=>N<=x[0])[1];let [n,ac]=PLAN[aq][L];const all=n>=N;if(all)n=N;
+const ok=isNaN(d)?null:d<=ac;
+$('#aqlOut').innerHTML=`<div class="spec"><div><span class="note">시료 문자</span><b>${L} (기본 n=${NN[L]})</b></div><div><span class="note">샘플 수</span><b>${n}${all?' (전수)':''}</b></div><div><span class="note">합격 판정 Ac / Re</span><b>${ac} / ${ac+1}</b></div><div><span class="note">판정</span><b style="color:${ok===null?'var(--ink)':ok?'var(--ok)':'var(--bad)'}">${ok===null?'-':ok?'로트 합격':'로트 불합격 → 격리·SCAR'}</b></div></div><p class="note">${n!==NN[L]&&!all?`표의 화살표 때문에 문자 ${L}의 기본 시료 ${NN[L]}개가 아니라 ${n}개를 씁니다. `:''}AQL ${aq}는 "공정 평균 불량률 ${aq}%까지는 대체로 합격시킨다"는 뜻이지 불량 ${aq}% 이하 보증이 아닙니다.</p>`;}
+$('#aqlSel').addEventListener('click',e=>{const b=e.target.closest('button');if(b){aq=b.dataset.q;drawAql()}});
+$('#lot').addEventListener('input',drawAql);$('#dfx').addEventListener('input',drawAql);
+
+const CASES=[
+["밀시트 합격인데 프레스 굽힘부 크랙: 항목이 빠져 있었다","새 코일 로트부터 단자 굽힘부(배드웨이 방향) 미세 크랙. 밀시트 인장·경도 모두 합격.","프레스 금형 R 마모","밀시트에 굽힘성과 결정립 항목이 없었다. 같은 H 질별이라도 결정립이 굵어 압연 직각 방향 굽힘에서 갈라졌다. 인장강도는 규격 상한 근처.","공급사 사양에 굽힘 R/t(양방향 180°)과 결정립 상한 추가 (Molex 규격처럼), 입고 시 굽힘 샘플 시험, 인장 상한 쏠림 코일은 프레스에 사전 통보","밀시트는 공급사가 재는 항목만 말해 준다. 내 공정이 아픈 특성은 사양에 넣거나 내가 잰다."],
+["판두께는 공차 안, 그런데 사출 접점에 수지막","인서트 성형품 접점부 투명 수지막, 고객 접촉저항 상승 (사출 노트 사건 3과 같은 사건을 입고 쪽에서 본 것).","사출압 과다","코일 판두께가 공차 하한에 몰린 로트. 합불만 기록해서 쏠림을 아무도 몰랐다.","판두께 측정값을 숫자로 기록하고 로트별 평균 추이 관리, 하한 쏠림 코일은 성형 쪽 쉬트오프 점검 연계, 공급사에 공차 중심 관리 요청","합격·불합격 체크만 하면 '공차 안의 위험'을 못 본다. 수입검사 데이터는 숫자로 남긴다."],
+["LCP 하우징 휨 급증: 포대 라벨 한 글자","BM28급 하우징 코플라나리티 불량 급증, 특정 일자 성형분만.","금형 온도","유리섬유 함량이 다른 같은 계열 그레이드가 섞여 입고. 색·포대 모양이 같고 그레이드명 끝 숫자만 달랐다. 눈으로 대조했다.","바코드 스캔으로 발주·사양 자동 대조, 그레이드별 보관 구역 분리, 회분(유리섬유 함량) 샘플 확인","눈 대조는 바쁠 때 반드시 틀린다. 식별은 시스템이 하게 만든다."],
+["니켈 약품 새 로트 투입 후 밀착 불량","니켈 보충 다음 날부터 금도금 박리·밀착 불량 산발.","전처리 탈지","새 니켈 농축액 로트의 구리·아연 불순물이 높았다. COA는 규격 안이었지만 상한 근처, 기존 욕에 누적 불순물이 있어 합쳐서 넘음.","약품 로트 교체 시 첫 보충 후 Hull cell, COA 불순물 추이 관리, 욕 더미 전해 주기 확인 (도금 노트 참조)","약품 COA 합격은 '내 욕에서 괜찮다'는 뜻이 아니다. 욕은 불순물을 쌓아 둔다."],
+["공급사가 공장을 옮겼다, 우리만 몰랐다","자동차 커넥터 하우징 색조 미세 차이, 고객이 외관 차이로 문의.","성형 조건","수지 공급사가 생산 공장을 이전하고 안료 처방을 바꿨지만 통보하지 않았다. 그레이드명은 같음.","품질보증협정서에 4M 변경 사전 통보 의무, UL 파일 공장 정보 주기 확인, 자동차 제품은 공급사 변경 = 고객 통보·PPAP 재제출 검토, 연 1회 공급사 변경점 확인서","그레이드명이 같아도 공장이 바뀌면 다른 재료다. 공급사 4M은 우리 4M이다."],
+["COA 값이 열두 로트째 똑같다","재고 정리 중 수지 COA 12로트의 MFR·수분 값이 소수점까지 동일한 것을 발견.","우연","공급사 영업 담당이 대표값을 복사해 발행. 실제 로트 측정 데이터가 아니었다.","COA 추이 자동 비교(동일값 경보), 연 1~2회 자체·외부 시험소(ISO/IEC 17025) 교차 검증, 2자 감사에서 원데이터 확인","서류를 믿는 시스템은 서류를 검증하는 장치가 있어야 성립한다."]
+];
+$('#cases').innerHTML=CASES.map((c,i)=>`<details><summary><span class="q">${i+1}</span>${c[0]}</summary><div class="dbody"><dl class="flow"><dt>증상</dt><dd>${c[1]}</dd><dt>처음 의심</dt><dd>${c[2]}</dd><dt>실제 원인</dt><dd class="hot">${c[3]}</dd><dt>즉시·재발 대책</dt><dd>${c[4]}</dd></dl><div class="lesson">${c[5]}</div></div></details>`).join('');
+const SENSE=[
+["코일 측면에 무지개색·검은 얼룩","운송 중 결로, 방청지 손상","엣지 외관 사진, 내부 몇 바퀴 풀어 확인, 프레스·도금 전처리에 통보"],
+["코일 층이 원뿔처럼 밀림(텔레스코프)","권취 장력 불량, 운송 충격","피딩 문제 예상, 엣지 손상 확인, 공급사 사진 클레임"],
+["간지·포장 안쪽이 축축함","해상 운송·컨테이너 결로","해당 코일 우선 개봉 점검, 녹 확인 전 사용 보류"],
+["수지 포대 표면이 차갑고 물방울","겨울 차량에서 바로 하역","상온 안정화 후 개봉 (사출 노트 겨울 항목)"],
+["약품 용기 바닥에 결정","저온 보관 중 석출","가온 재용해 가능 여부를 공급사 지침으로 확인, 농도 분석"],
+["COA 값이 매번 같다","대표값 복사","원데이터 요청, 교차 검증"],
+["밀시트 측정일이 출하일보다 늦다","사후 작성 서류","보류, 공급사 해명 요청"],
+["라벨 로트와 서류 로트가 다르다","서류 혼용, 혼입","보류, 실물 대조, 재발행 요청"]
+];
+$('#sense').innerHTML=SENSE.map(s=>`<details><summary>${s[0]}</summary><div class="dbody"><dl class="flow"><dt>의심</dt><dd>${s[1]}</dd><dt>즉시 조치</dt><dd>${s[2]}</dd></dl></div></details>`).join('');
+const SEASON=[["장마·여름","코일 변색·녹, 수지 흡습, 컨테이너 결로","입고 즉시 개봉 점검, 보관 습도, 수지 수분 측정 강화"],["겨울","약품 결정 석출, 찬 포대 결로, 물류 지연","약품 보관 온도, 포대 상온 안정화, 안전재고"],["해상 수입 (일본 등, 추정)","장기 운송 결로, 서류 도착 지연","방청 포장 사양, 서류 선도착 요청"],["금값 급등기","공급사·함량 변경 압력, 대체 사양 제안","4M 변경 절차, 함량·중량 확인 강화, 금 두께 XRF 추이"],["구리값 급등·급락","가격 협상 중 공급사 변경, 재고 급증","공급사 변경 PPAP, 재고 선입선출·장기 재고 재검사"],["공급사 하계·연말 휴무","휴무 전 몰아치기 생산 로트","휴무 전후 로트 표시, 초물 강화"],["연말 재고 실사","금염·귀금속 수량 차이","중량 대장 2인 확인, 차이 원인 분석"]];
+$('#season').innerHTML=SEASON.map(r=>`<tr><td data-l="언제·어디서"><b>${r[0]}</b></td><td data-l="무슨 일이">${r[1]}</td><td data-l="미리 할 일">${r[2]}</td></tr>`).join('');
+const DT=[["판두께 하한 쏠림","사출 수지막, 접촉력 저하","측정값 기록·추이, 공급사 중심 관리"],["질별 경계(인장 상한)","프레스 크랙·스프링백","경도 측정, 프레스 사전 통보"],["굽힘성 불량(결정립)","굽힘부 크랙","굽힘 R/t 사양화·샘플 시험"],["캠버·엣지 손상","프레스 피딩·피치 불량","캠버 측정, 외관 사진"],["코일 녹·변색","도금 밀착 불량·얼룩","외관, 포장 사양, 보관 습도"],["응력완화 부족","자동차 고온 접촉력 저하","연 1회 응력완화 능력 데이터 (Molex 규격: 125℃ 1,000h)"],["수지 그레이드 혼입","휨·수축 변화","바코드 대조, 회분 확인"],["수지 흡습","블리스터·은줄","수분 측정, 포대 상태"],["난연·UL 불일치","인증 무효, 고객 감사 지적","UL 노란카드 파일·공장 확인"],["할로겐·RoHS 초과","고객 반품, 법규 위반","성적서 주기 갱신, 의심 시 XRF 스크리닝"],["약품 불순물","도금 박리·흑색·피트","COA 추이, Hull cell"],["금염 함량·중량 차이","금 두께 이상, 재고 손실","순중량·봉인, 2인 확인, 금 소모량 추이"]];
+$('#dtab').innerHTML=DT.map(r=>`<tr><td data-l="불량·이상"><b>${r[0]}</b></td><td data-l="어디서 터지나">${r[1]}</td><td data-l="수입 단계 대책">${r[2]}</td></tr>`).join('');
+const OC=[["서류 누락·불일치 (밀시트·COA·UL)","보류 라벨 → 공급사 재발행 요청 → 서류 확인 전 사용 금지. 긴급 사용은 MRB 특채 승인 + 로트 추적"],["치수·물성 규격 이탈","불합격 격리 → 동일 로트 재고·공정 투입분 확인 → SCAR 발행(8D) → 다음 3로트 강화 검사"],["규격 안이지만 경계값 쏠림","합격 처리하되 측정값과 함께 다음 공정(프레스·사출)에 통보 → 공급사에 공차 중심 관리 요청"],["공정에서 원재료 기인 불량 발견","해당 코일·로트 사용 중지 → 이력으로 같은 로트 재고·완제품 격리 → 수입검사 기록 재확인(놓친 항목인지) → 검사 항목 추가 검토"],["공급사 4M 변경 통보 접수","변경품 입고 보류 → 변경 내용·영향 평가 → 초물·신뢰성 확인 → 자동차는 고객 통보·PPAP 재제출 여부 판단 → 승인 후 첫 로트 강화 검사"],["무통보 변경 발견","즉시 보류·격리 → 공급사 경고·SCAR → 영향 제품 고객 통보 판단 → 공급사 등급 하향·2자 감사"]];
+$('#ocap').innerHTML=OC.map(o=>`<details><summary>${o[0]}</summary><div class="dbody">${o[1]}</div></details>`).join('');
+
+const RT=[
+{id:"d",t:"매일",items:["입고 대기 구역 확인: 24시간 넘은 미검사 로트 없음","당일 입고 서류(밀시트·COA) 로트 대조, 동일값·날짜 이상 확인","코일 판두께·경도 측정값 기록 (합불이 아니라 숫자)","보류·격리 구역 표시와 수량이 시스템과 같은지","금염 입출고 중량 대장 2인 서명"]},
+{id:"w",t:"매주",items:["공급사별 판두께·인장 추이 확인, 경계 쏠림 공급사 표시","프레스·도금·사출과 원재료 기인 이슈 공유","SCAR 진행 상황, 기한 넘긴 건 독촉","측정기 일상 점검 (마이크로미터 기준편, 경도계 표준편)"]},
+{id:"m",t:"매월",items:["공급사 성적표: 납품 불량 ppm, 고객 영향, 납기, 특별 운송비 (IATF 8.4.2.4)","검사 강도 전환 규칙 적용 (강화·보통·완화)","장기 재고·유효기간 임박 로트 재검사","RoHS·할로겐·REACH 성적서 유효기간 확인","COA 교차 검증 계획 진행 확인"]},
+{id:"q",t:"분기",items:["2자 감사 일정 (위험 높은 공급사 우선, 8.4.2.4.1)","UL 노란카드 파일 정보와 입고 그레이드 대조","측정기 GR&R·교정 상태, 외부 시험소 17025 인정 범위","공급사 4M 변경 이력과 PPAP·관리계획서 반영 확인"]}
+];
+function pad(n){return String(n).padStart(2,'0')}
+function period(id){const d=new Date();if(id==='d')return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;if(id==='m')return `${d.getFullYear()}-${pad(d.getMonth()+1)}`;if(id==='q')return `${d.getFullYear()}-Q${Math.floor(d.getMonth()/3)+1}`;const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));return `w${m.getFullYear()}-${pad(m.getMonth()+1)}-${pad(m.getDate())}`}
+let store={};
+try{store=JSON.parse(localStorage.getItem('incoming-routine')||'{}')||{}}catch(e){store={}}
+function save(){try{localStorage.setItem('incoming-routine',JSON.stringify(store))}catch(e){}}
+function drawRoutine(){$('#routines').innerHTML=RT.map(r=>{const key=r.id+':'+period(r.id);const got=store[key]||[];const n=got.length;return `<div class="card" style="margin-bottom:14px"><div class="rowh"><h3 style="margin:0">${r.t}</h3><span class="note">${n} / ${r.items.length}</span></div><div class="bar"><i style="width:${Math.round(n/r.items.length*100)}%"></i></div>${r.items.map((it,i)=>{const on=got.includes(i);return `<label class="ck${on?' done':''}"><input type="checkbox" id="ck-${r.id}-${i}" data-r="${r.id}" data-i="${i}"${on?' checked':''}><span>${it}</span></label>`}).join('')}</div>`}).join('')}
+$('#routines').addEventListener('change',e=>{const c=e.target;if(!c.dataset.r)return;const key=c.dataset.r+':'+period(c.dataset.r);let a=store[key]||[];const i=+c.dataset.i;a=c.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);store[key]=a;save();drawRoutine()});
+$('#resetAll').addEventListener('click',()=>{store={};save();drawRoutine()});
+
+const QA=[
+["수입검사에서 가장 중요하게 보는 것은?","서류를 믿되, 다음 공정이 아픈 특성은 숫자로 검증하는 것입니다.","밀시트 합격이어도 판두께가 하한에 쏠리면 사출 접점에 수지막이 생기고, 인장강도가 상한에 붙으면 프레스 굽힘부가 갈라집니다. 그래서 합불이 아니라 측정값을 추이로 남깁니다.","한국HRS는 프레스 → 도금 → 사출이 한 공장에 이어져 있어서, 코일 번호 하나로 성형 릴까지 거슬러 갈 수 있게 입고 데이터를 남기겠습니다."],
+["동합금 코일이 들어오면 무엇을 보나?","판두께, 질별(인장·경도), 폭·캠버, 표면, 서류 다섯 가지입니다.","C5191 H 질별은 인장 590~685MPa, 경도 HV 180~230, 도전율 13% IACS입니다(풍산 기술자료). 판두께는 코일 양끝 폭 방향 3점을 0.001mm 단위로 잽니다.","카탈로그상 GT8E 암 단자는 인청동, DF13 크림프도 인청동입니다. 자동차 단자는 응력완화 데이터까지 연 1회 받겠습니다."],
+["AQL 샘플링은 어떻게 정하나?","KS Q ISO 2859-1 수준 II 보통검사에서 시작하고, 공급사 실적으로 강화·완화합니다.","로트 5,000이면 문자 L, 200개를 보고 AQL 0.65에서 3개까지 합격, 4개면 불합격입니다. AQL은 공정 평균 수준이지 불량 0 보증이 아니어서, 자동차 특별특성은 c=0 샘플링을 쓰기도 합니다.","코일·포대처럼 개수가 적은 재료는 단위마다 측정하고, AQL은 개수로 세는 부품에 쓰겠습니다. QMS Lite의 AQL 화면으로 바로 보여 드릴 수 있습니다."],
+["IATF 16949에서 공급자 관리의 핵심은?","위험에 따라 통제 강도를 정하고, 성적으로 관리하는 것입니다.","8.4.2.4는 납품 품질, 고객 라인 영향, 납기, 특별 운송비를 지표로 요구합니다. 8.4.2.3은 공급사에 최소 ISO 9001, IATF 지향을 요구하고, 8.4.2.4.1은 위험 기반 2자 감사입니다. 8.6.4는 수입검사 방법(SPC 데이터, 검사, 감사, 시험소 평가)을 정합니다.","자동차 비중을 키우는 한국HRS에 원재료 공급사 성적표와 등급별 검사 강도 전환표부터 만들겠습니다."],
+["공급사가 재료나 공장을 바꾸겠다고 하면?","4M 변경으로 받아서, 승인 전에는 변경품을 쓰지 않습니다.","영향 평가 → 초물·신뢰성 확인 → 자동차는 고객 통보와 PPAP 재제출 여부 판단 → 첫 로트 강화 검사 순서입니다. 그레이드명이 같아도 공장이 바뀌면 다른 재료입니다.","무통보 변경을 막으려면 품질보증협정서에 사전 통보 의무를 넣고, 연 1회 변경점 확인서를 받겠습니다."],
+["하우징 수지는 입고 때 무엇을 보나?","그레이드 식별, COA, UL, 환경 성적서, 수분입니다.","BM28은 LCP 흑 V-0이고 할로겐 프리(Br·Cl 각 900ppm, 합 1,500ppm 이하) 표기가 있습니다. UL 노란카드의 파일번호·그레이드·V-0 최소 두께가 입고품과 같아야 난연 보증이 유지됩니다.","그레이드 혼입은 눈으로 못 막습니다. 바코드 대조와 회분 확인으로 막겠습니다."],
+["도금 약품, 특히 금염은 어떻게 관리하나?","함량과 중량을 돈처럼 관리합니다.","시안화금칼륨은 금 함량 68.2%(Umicore 표기)라 1kg에 금 682g, 지금 시세로 약 1.06억 원입니다. 함량 0.1%p 차이가 1kg당 15.5만 원입니다. 니켈·주석 약품은 COA 불순물 추이와 로트 교체 때 Hull cell을 봅니다.","본사도 금값을 원가 상승 1순위로 봅니다. 입고 중량·봉인 2인 확인과 금 소모량 추이를 묶어 관리하겠습니다."],
+["수입검사를 줄여서 원가를 낮출 수 있나?","공급사 등급에 따라 줄일 수 있지만, 데이터가 먼저입니다.","정리해 둔 AQL·검사 최적화 아이디어는 연 1.7~6.6억(기준 3.3억)입니다. 대신 완화 조건(연속 합격 로트, 공급사 SPC 데이터 제출)을 규칙으로 정해야 합니다.","IATF 8.6.4가 허용하는 '공급사 SPC 데이터 + 감사' 방식으로 우수 공급사는 서류 검증 중심, 반복 불합격 공급사는 강화로 나누겠습니다."],
+["원재료 재고가 늘어난 걸 품질에서는 어떻게 보나?","오래된 로트가 생긴다는 신호로 봅니다.","원재료 재고가 FY23 126억에서 FY25 265억으로 2.1배입니다. 코일은 녹·변색, 수지는 흡습, 약품은 유효기간 위험이 커집니다.","선입선출을 시스템으로 강제하고, 장기 재고 재검사 기준(기간·항목)을 만들어 재고 리스크를 품질 쪽에서 막겠습니다."]
+];
+$('#qas').innerHTML=QA.map((q,i)=>`<details><summary><span class="q">Q${i+1}</span>${q[0]}</summary><div class="dbody"><p><span class="k">결론</span>${q[1]}</p><p><span class="k">근거 숫자</span>${q[2]}</p><p><span class="k">히로세 연결</span>${q[3]}</p></div></details>`).join('');
+
+const TABS=['line','defect','routine','qa'];
+function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'line';TABS.forEach(x=>{document.getElementById('t-'+x).classList.toggle('on',x===t)});document.querySelectorAll('nav a').forEach(a=>{const on=a.dataset.t===t;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+window.addEventListener('hashchange',route);
+drawStrip();drawProd();drawMill();drawAql();drawRoutine();route();
+}
+
+</script>
+</body>
+</html>

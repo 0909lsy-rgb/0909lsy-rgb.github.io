@@ -1,0 +1,1672 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>사기의 마을 : 사기 예방 교육 게임</title>
+<style>
+:root{
+  --bg:#eef4ea;--panel:#fff;--panel2:#f4f8f1;--ink:#17251b;--muted:#5b6b5f;--line:#d8e4d4;
+  --accent:#1d9e57;--warn:#e5484d;--gold:#f5a623;--chip:#e7f3e4;--shadow:0 10px 30px rgba(23,60,35,.14);--radius:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101812;--panel:#1a241c;--panel2:#212d23;--ink:#eef6ee;--muted:#a7b8aa;--line:#314335;
+  --accent:#2fbf71;--chip:#243528;--shadow:0 10px 30px rgba(0,0,0,.45);}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));word-break:keep-all;overflow-wrap:break-word;}
+button,input{font:inherit}
+button{min-height:44px;cursor:pointer;border:0;border-radius:14px;word-break:keep-all;overflow-wrap:normal}
+.wrap{max-width:1060px;margin:0 auto;padding:14px 14px 40px}
+.hud{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;word-break:keep-all;overflow-wrap:break-word}
+.hud-top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.nick-box{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nick-box label{font-weight:800;font-size:15px}
+#nickInput{width:150px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel2);color:var(--ink);font-weight:700}
+#nickSave{background:var(--accent);color:#fff;padding:8px 16px;font-weight:800}
+.hud-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.hud-cell{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.hud-cell .k{font-size:12.5px;font-weight:800;color:var(--muted);white-space:nowrap;word-break:keep-all}
+.hud-cell .v{font-size:19px;font-weight:900;margin-top:3px}
+.hud-cell .v.red{color:var(--warn)}
+.stars{letter-spacing:2px;color:#c9d4c9}
+.stars .on{color:#f5a623}
+@media(max-width:640px){.hud-grid{grid-template-columns:repeat(2,1fr)}.hud-cell .v{font-size:17px}}
+.level-line{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:800}
+.pill{background:var(--chip);border-radius:999px;padding:6px 13px;font-size:14px}
+.pill.novel{background:#fff3d6;color:#8a5a00}
+@media (prefers-color-scheme:dark){.pill.novel{background:#3d3212;color:#ffd97a}}
+.progress{flex:1 1 140px;height:14px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5a623,#e5484d);transition:width .5s}
+.map-card{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px}
+.map-head{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:2px 4px 10px}
+.map-head h1{font-size:20px;margin:0;word-break:keep-all}
+@media(max-width:640px){.map-head h1{flex:1 1 100%}}
+.map-head .hint{flex:1 1 100%;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.55;word-break:keep-all}
+.map-stage{position:relative;border-radius:14px;overflow:hidden;background:#9fd08a;touch-action:none}
+#world{display:block;width:100%;height:min(62vh,560px);min-height:380px}
+#minimap{position:absolute;top:10px;right:10px;width:118px;height:92px;border-radius:12px;border:2px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,0,0,.25);background:#bfe3ae}
+.pos-chip{flex:none;line-height:1.35;background:#17251b;color:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:800;word-break:keep-all;white-space:nowrap}
+.near-banner{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;display:none;background:#17251b;color:#fff;border-radius:999px;padding:8px 8px 8px 18px;align-items:center;gap:10px;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:94%}
+.near-banner.show{display:flex}
+.near-banner button{background:var(--warn);color:#fff;padding:8px 18px;font-weight:900;border-radius:999px;white-space:nowrap}
+.joy{position:absolute;left:16px;bottom:16px;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.75);touch-action:none}
+.joy .knob{position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;background:rgba(23,37,27,.85);transform:translate(-50%,-50%);pointer-events:none}
+.joy .knob::after{content:"✥";color:#fff;position:absolute;inset:0;display:grid;place-items:center;font-size:20px}
+@media(max-width:640px){#world{height:56vh;min-height:360px}#minimap{width:92px;height:72px}.joy{width:100px;height:100px}}
+.mode-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.mode-row button{flex:1 1 200px;padding:12px 16px;font-weight:900;font-size:15.5px}
+#verdictBtn,#casesBtn,#shelterBtn{background:var(--panel);color:var(--ink);border:1.5px solid var(--line)}
+.mode-row button:hover{border-color:var(--accent);background:var(--panel2)}
+#resetBtn{flex:0 1 auto;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);font-weight:700}
+.section-title{font-size:18px;margin:22px 2px 10px}
+.ch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:760px){.ch-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.ch-grid{grid-template-columns:1fr}}
+.ch-card{text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:13px 14px;color:var(--ink);display:flex;gap:11px;align-items:flex-start;width:100%}
+.ch-card:hover{border-color:var(--warn)}
+.ch-card .ic{font-size:26px;line-height:1.15}
+.ch-card b{font-size:15.5px;display:block}
+.ch-card span{color:var(--muted);font-size:13px;line-height:1.45;display:block;margin-top:2px}
+.ch-card .badge{margin-left:auto;flex:none;font-size:12px;font-weight:900;border-radius:999px;padding:4px 9px;background:#ffe9e9;color:#c62f35;white-space:nowrap}
+.ch-card.done-crime .badge{background:#2b2135;color:#ffd97a}
+.ch-card.done-refuse .badge{background:#dcf5e3;color:#14713c}
+.shelter{background:var(--panel);border:1.5px solid var(--line);border-radius:var(--radius);padding:6px 16px;box-shadow:var(--shadow)}
+.shelter details{border-bottom:1px solid var(--line);padding:4px 0}
+.shelter details:last-child{border-bottom:0}
+.shelter summary{min-height:48px;display:flex;align-items:center;font-weight:900;font-size:16px;cursor:pointer;list-style:none}
+.shelter summary::-webkit-details-marker{display:none}
+.shelter summary::after{content:"＋";margin-left:auto;color:var(--muted)}
+.shelter details[open] summary::after{content:"－"}
+.shelter ol{margin:2px 0 14px;padding-left:22px;line-height:1.75;font-size:15px}
+.shelter .tel{font-weight:900;color:var(--warn)}
+
+.case-note{color:var(--muted);font-size:13.5px;line-height:1.65;margin:0 2px 12px}
+.case-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:760px){.case-list{grid-template-columns:1fr}}
+.case-card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:4px 15px;box-shadow:var(--shadow)}
+.case-card summary{min-height:52px;display:flex;align-items:center;gap:8px;font-weight:900;font-size:15.5px;cursor:pointer;list-style:none;line-height:1.4}
+.case-card summary::-webkit-details-marker{display:none}
+.case-card summary::after{content:"＋";margin-left:auto;color:var(--muted);flex:none}
+.case-card[open] summary::after{content:"－"}
+.case-amt{flex:none;background:#ffe9e9;color:#c62f35;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:900}
+@media (prefers-color-scheme:dark){.case-amt{background:#3a1d1e;color:#ffb3b5}}
+.case-body{font-size:14.5px;line-height:1.7;padding:2px 0 14px}
+.case-body h4{margin:12px 0 4px;font-size:14px}
+.case-body ol{margin:4px 0;padding-left:20px}
+.case-body p{margin:4px 0}
+.case-src{font-size:13px;color:var(--muted)}
+.case-src a{color:var(--accent);font-weight:800}
+.case-fold{background:#fff8e6;border:1.5px solid #ecd28a;color:#4a3800;border-radius:16px;margin-bottom:14px;overflow:hidden}
+@media (prefers-color-scheme:dark){.case-fold{background:#332a10;border-color:#6b5a1e;color:#ffe9a8}}
+.case-fold-head{display:flex;align-items:center;gap:12px;min-height:62px;padding:11px 15px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.case-fold-head input[type="checkbox"]{width:27px;height:27px;flex:none;margin:0;cursor:pointer;accent-color:#b8860b}
+.case-fold-head input[type="checkbox"]:focus-visible{outline:3px solid #b8860b;outline-offset:2px}
+.case-fold-head .t{flex:1;min-width:0;line-height:1.35}
+.case-fold-head .t b{display:block;font-size:16.5px}
+.case-fold-head .t small{display:block;font-size:13px;font-weight:600;opacity:.78;margin-top:1px}
+.case-fold-arrow{flex:none;font-size:21px;font-weight:900;line-height:1}
+.case-fold-body{border-top:1.5px dashed #ecd28a;padding:12px 15px 14px;font-size:14.5px;line-height:1.7}
+@media (prefers-color-scheme:dark){.case-fold-body{border-top-color:#6b5a1e}}
+.case-fold-body[hidden]{display:none}
+.case-fold-body h3{margin:0 0 6px;font-size:16px;line-height:1.45}
+.case-fold-body h4{margin:12px 0 4px;font-size:14px}
+.case-fold-body ol{margin:4px 0 8px;padding-left:20px}
+.case-fold-body p{margin:5px 0}
+.case-fold-body a{color:inherit;font-weight:900}
+.drama-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:760px){.drama-grid{grid-template-columns:1fr}}
+.drama-card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow);font-size:14.5px;line-height:1.7}
+.drama-card h3{margin:0 0 8px;font-size:16px}
+.drama-card p{margin:6px 0}
+.drama-card .tag{display:inline-block;background:var(--chip);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;margin-bottom:8px}
+.foot-note{color:var(--muted);font-size:13px;line-height:1.6;margin:16px 2px 0}
+.overlay{position:fixed;inset:0;background:rgba(10,18,12,.62);display:none;z-index:50;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.overlay.open{display:block}
+.sheet{max-width:640px;margin:18px auto;background:var(--panel);color:var(--ink);border-radius:22px;padding:20px 18px 22px;box-shadow:0 24px 60px rgba(0,0,0,.4);position:relative}
+.sheet h2{margin:0 34px 4px 0;font-size:21px;line-height:1.35}
+.sheet .sub{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 12px}
+.close-x{position:sticky;float:right;top:0;width:44px;height:44px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-size:18px;font-weight:900;z-index:2}
+.chat{display:flex;flex-direction:column;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px 12px;margin-bottom:14px}
+.bubble{max-width:86%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.55;white-space:pre-line}
+.bubble .who{display:block;font-size:12px;font-weight:900;opacity:.65;margin-bottom:3px}
+.bubble.them{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
+.bubble.me{align-self:flex-end;background:#ffe94d;color:#2a2400;border-bottom-right-radius:5px}
+.q-title{font-weight:900;font-size:16.5px;margin:4px 0 10px}
+.choice{display:block;width:100%;text-align:left;background:var(--panel2);border:1.5px solid var(--line);color:var(--ink);border-radius:15px;padding:13px 15px;font-size:15.5px;line-height:1.55;margin-bottom:9px;font-weight:600}
+.choice:hover{border-color:var(--warn)}
+.choice small{display:block;color:var(--muted);font-weight:700;margin-top:3px}
+.result{border-radius:16px;padding:15px 16px;line-height:1.7;font-size:15px;margin-bottom:12px}
+.result.bad{background:#fff0f0;border:1.5px solid #f3b8ba;color:#5c1618}
+.result.good{background:#e9f9ee;border:1.5px solid #a9dfba;color:#103d20}
+@media (prefers-color-scheme:dark){
+  .result.bad{background:#3a1d1e;border-color:#7a3a3d;color:#ffd9da}
+  .result.good{background:#17301f;border-color:#2f6b43;color:#d8f5e0}
+}
+.result h3{margin:0 0 6px;font-size:17px}
+.result p{margin:6px 0}
+.lawyer{background:var(--panel2);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.65;margin-bottom:12px}
+.sheet .actions{display:flex;flex-wrap:wrap;gap:9px}
+.sheet .actions button{flex:1 1 150px;padding:12px;font-weight:900;font-size:15.5px;white-space:nowrap;word-break:keep-all}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-danger{background:var(--warn);color:#fff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.mode-card{text-align:left;background:var(--panel2);border:2px solid var(--line);color:var(--ink);border-radius:16px;padding:13px}
+@media(max-width:520px){.sheet{padding:16px 14px 18px;margin:8px auto}.sheet h2{font-size:19px}
+.mode-card{padding:11px}.mode-card b{font-size:15px}.mode-card span{font-size:12.5px}}
+.disclaimer.compact{padding:9px 12px;font-size:13px;line-height:1.55;margin-bottom:12px}
+.mode-card:hover,.mode-card.sel{border-color:var(--warn)}
+.mode-card b{font-size:17px;display:block;margin-bottom:5px}
+.mode-card span{font-size:13.5px;color:var(--muted);line-height:1.55;display:block}
+.start-nick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.start-nick input{flex:1 1 180px;min-width:0;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel2);color:var(--ink);font-weight:800;font-size:16px}
+.receipt{background:#fffdf4;color:#222;border:1.5px dashed #b8a86a;border-radius:6px;padding:18px 16px;
+  font-family:"Courier New",monospace;font-size:14px;line-height:1.75;margin-bottom:12px;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word}
+.siren{height:16px;border-radius:8px;margin-bottom:14px;
+  background:linear-gradient(90deg,#8a5a00,#b8860b);height:8px;
+  }
+@keyframes siren{50%{filter:brightness(1.7)}}
+.prison{border-radius:16px;padding:16px;margin-bottom:12px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#4a5568,#2d3748)}
+.prison h3{margin:0 0 6px;font-size:19px;text-shadow:0 2px 6px #000}
+.prison p{margin:4px 0;line-height:1.65;text-shadow:0 1px 4px #000}
+
+.phone{max-width:350px;margin:0 auto 14px;background:#14181f;border-radius:30px;padding:11px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.phone-screen{background:#eef1f5;color:#161a20;border-radius:22px;padding:16px 15px;min-height:196px;position:relative;overflow:hidden}
+.phone-screen .p-clock{font-size:12.5px;font-weight:800;color:#6b7280;text-align:center}
+.phone-screen .p-title{text-align:center;font-weight:900;font-size:17px;margin:10px 0 4px;line-height:1.4}
+.phone-screen .p-body{font-size:15px;line-height:1.65;background:#fff;border-radius:14px;padding:12px 13px;margin-top:10px;box-shadow:0 2px 8px rgba(0,0,0,.07);white-space:pre-line}
+.phone-screen .p-body.me{background:#ffe94d;margin-left:34px}
+.phone-screen .p-body.them{margin-right:34px}
+.phone-screen .p-body+.p-body{margin-top:8px}
+.phone-screen .p-who{display:block;font-size:11.5px;font-weight:900;opacity:.6;margin-bottom:2px}
+.call-ava{width:74px;height:74px;border-radius:50%;background:#d7dee8;display:grid;place-items:center;font-size:36px;margin:8px auto 2px;animation:ring 1s ease-in-out infinite}
+@keyframes ring{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.call-btns{display:flex;justify-content:center;gap:44px;margin-top:14px;font-size:13px;font-weight:900;text-align:center}
+.call-btns i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;font-size:24px;font-style:normal;color:#fff;margin:0 auto 4px}
+.scene-bar{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-weight:900;font-size:13.5px;color:var(--muted)}
+.scene-bar .progress{flex:1}
+.stage-note{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;line-height:1.7;font-size:15px;margin-bottom:14px;white-space:pre-line;word-break:keep-all}
+.toast{position:absolute;left:50%;top:108px;
+  transform:translateX(-50%) translateY(-8px);background:#17251b;color:#fff;border-radius:999px;padding:10px 18px;
+  font-weight:800;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:6;max-width:calc(100% - 24px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:640px){.toast{top:90px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.disclaimer{background:#eef6ff;border:1.5px solid #b9d4f2;color:#173a5e;border-radius:16px;padding:13px 15px;font-size:14px;line-height:1.7;margin:0 0 14px}
+@media (prefers-color-scheme:dark){.disclaimer{background:#16283d;border-color:#2e4a6b;color:#d6e9ff}}
+.disclaimer b{display:block;margin-bottom:3px}
+.help-steps{background:#fff8e6;border:1.5px solid #ecd28a;color:#4a3800;border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.7;margin-top:9px}
+@media (prefers-color-scheme:dark){.help-steps{background:#332a10;border-color:#6b5a1e;color:#ffe9a8}}
+.tag-real,.tag-recon{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;margin-bottom:8px}
+.tag-real{background:#dcf5e3;color:#14713c}.tag-recon{background:#e7eefc;color:#2b4a8a}
+@media (prefers-color-scheme:dark){.tag-real{background:#17301f;color:#a9dfba}.tag-recon{background:#1d2c4d;color:#bcd2f0}}
+.status-chip{display:inline-block;background:#fff3d6;color:#8a5a00;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:900;margin:2px 4px 8px 0}
+@media (prefers-color-scheme:dark){.status-chip{background:#3d3212;color:#ffd97a}}
+.big-consequence{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+@media(max-width:520px){.big-consequence{grid-template-columns:1fr}}
+.big-consequence .cell{background:var(--panel2);border:1.5px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.big-consequence .k{font-size:13px;font-weight:900;color:var(--muted)}
+.big-consequence .v{font-size:30px;font-weight:900;line-height:1.25;color:var(--warn)}
+.big-consequence .cell.good .v{color:var(--accent)}
+.profit-small{font-size:13.5px;color:var(--muted);text-align:center;margin:4px 0 10px}
+.age-check{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:800;margin-bottom:14px;cursor:pointer}
+.age-check input{width:24px;height:24px;flex:none;accent-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hud-cell.big .v{font-size:24px}
+.drama-card .summary{font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hud" aria-label="상태창">
+    <div class="hud-top">
+      <div class="nick-box">
+        <label for="nickInput">🧑 아이디</label>
+        <input id="nickInput" maxlength="10" value="스무살용사" autocomplete="off" aria-label="내 아이디 입력">
+        <button id="nickSave" type="button">저장</button>
+      </div>
+      <span class="pill" id="modePill">🛡️ 청소년 방어자 모드</span>
+    </div>
+    <div class="hud-grid">
+      <div class="hud-cell big"><div class="k" id="sentenceK">⚖️ 누적 징역 (예시)</div><div class="v red" id="sentenceV">0년 0개월 (예시)</div></div>
+      <div class="hud-cell big"><div class="k" id="damageK">💸 막은 피해액</div><div class="v red" id="damageV">0만 원</div></div>
+      <div class="hud-cell"><div class="k">🔎 수사 진행 단계</div><div class="v stars" id="starsV">●●●●●</div></div>
+      <div class="hud-cell"><div class="k">✨ 방어 보너스</div><div class="v" id="novelV">0점</div></div>
+    </div>
+    <div class="level-line">
+      <span class="pill" id="zonePill">구역 0/10</span>
+      <div class="progress" aria-hidden="true"><i id="heatBar"></i></div>
+      <span class="pill" id="heatPill">수사 진행도 0%</span><span class="pill" id="profitPill">가상 수익 0만 원 (몰수 대상)</span>
+    </div>
+  </section>
+
+  <section class="map-card" aria-label="사기의 마을 오픈월드">
+    <div class="map-head">
+      <h1>🏙️ 사기의 마을 : 서울편 사기 예방 교육</h1>
+      <span class="pos-chip" id="posChip">📍 광화문·종로</span>
+      <span class="hint">한강·지하철역·대학가·학원가를 본뜬 서울 가상 지도예요(실제 축척·실제 주소 아님). 방향키·WASD / 조이스틱 / 맵 터치로 돌아다니며 위험 신호를 살펴보세요. 청소년은 방어자 모드, 사기꾼 역할 체험은 성인 모드(19세 이상)에서만 열립니다.</span>
+    </div>
+    <div class="map-stage" id="mapStage">
+      <canvas id="world" aria-label="마을 지도. 방향키나 조이스틱으로 캐릭터를 움직이세요."></canvas>
+      <canvas id="minimap" width="236" height="184" aria-hidden="true"></canvas>
+      <div class="joy" id="joy" aria-label="이동 조이스틱"><div class="knob" id="joyKnob"></div></div>
+      <div class="near-banner" id="nearBanner"><span id="nearText"></span><button id="enterBtn" type="button">미션 시작 (E)</button></div>
+      <div class="toast" id="toast"></div>
+    </div>
+    <div class="mode-row">
+      <button id="verdictBtn" type="button">⚖️ 내 판결문 보기 (형량은 예시)</button>
+      <button id="casesBtn" type="button">📂 실제 사례 보기</button>
+      <button id="shelterBtn" type="button">🛡️ 당했을 때 대처법</button>
+      <button id="resetBtn" type="button">새 게임</button>
+    </div>
+  </section>
+
+  <h2 class="section-title">🗺️ 미션 구역 — 누르면 바로 이동해요</h2>
+  <div class="ch-grid" id="chGrid"></div>
+
+  <h2 class="section-title" id="casesTitle">📂 실제 사례 파일 — 보도·판결 기반 (개인정보 제거)</h2>
+  <div class="disclaimer"><b>📘 교육용 안내</b>이 게임은 사기 예방 교육용이며 실제 범죄 방법을 가르치지 않습니다. 게임 속 대화·금액·주소는 이해를 돕기 위한 재구성이며, 실명·실제 계좌·실제 결제 링크는 없습니다. 가짜 주소는 example-pay.test처럼 .test 주소로만 표시합니다. 형량은 실제 선고가 아닌 예시·가상 누적치입니다.
+  <div class="help-steps"><b>🚨 실제로 당했다면</b> ① 은행에 지급정지 요청 → ② 경찰 112 → ③ 금융감독원 1332 → ④ 문자·통화·이체 화면 등 증거 보관. 혼자 해결하려 하지 말고 가까운 어른이나 기관에 바로 알리세요.</div></div>
+  <p class="case-note"><span class="tag-real">실제 사례</span> 아래 카드는 보도·판결을 바탕으로 실명·얼굴·직장·학교·주소·계좌·전화·사건번호를 모두 빼고 정리했습니다. 각 카드에 <b>출처·날짜·확정 여부(확정판결인지, 기소·수사 단계인지)</b>를 표시했고, 아직 확정되지 않은 사건은 ‘혐의’ 단계로 표현했습니다. <span class="tag-recon">재구성 대화</span> 게임 속 대화는 실제 녹취가 아니라 위험 신호를 알아보기 쉽게 다시 쓴 것입니다.</p>
+  <div class="case-list" id="caseList"></div>
+
+  <h2 class="section-title">🎬 드라마 〈참교육〉으로 보는 교훈</h2>
+  <p class="case-note">드라마 〈참교육〉의 기관과 장면은 가상이며, 원작 드라마는 성인 시청 등급입니다. 청소년은 아래 요약 카드만 보세요. 카드는 이미지나 대사를 인용하지 않고, 각 회차가 다룬 주제를 저희 말로 1~2문장만 요약한 뒤 출처를 표시했습니다.</p>
+  <div class="drama-grid" id="dramaGrid"></div>
+
+  <h2 class="section-title">🚨 마을 비상 대피소 — 진짜 당했을 때</h2>
+  <section class="shelter" id="shelter" aria-label="비상 대처법">
+    <details>
+      <summary>📞 보이스피싱으로 돈을 보냈어요</summary>
+      <ol>
+        <li>즉시 <span class="tel">112</span> 또는 금융감독원 <span class="tel">1332</span>에 전화해 <b>계좌 지급정지</b>를 요청하세요.</li>
+        <li>돈을 보낸 은행에도 지급정지를 요청하고, 통화·문자·계좌 화면을 캡처해 보관하세요.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>🏠 원룸·전세 계약이 수상해요</summary>
+      <ol>
+        <li>등기부등본의 소유자와 계약 상대가 같은지, 돈은 <b>집주인 명의 계좌</b>로만 보내는지 확인하세요.</li>
+        <li>이미 보냈다면 계약서·이체 내역을 모아 <span class="tel">112</span> 신고, 법률구조공단 <span class="tel">132</span> 무료 상담.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>📱 스미싱 문자·이상한 앱을 눌렀어요</summary>
+      <ol>
+        <li>앱을 설치했다면 <b>비행기 모드</b>를 켜고 다른 기기로 은행에 전화해 계좌를 막으세요.</li>
+        <li>한국인터넷진흥원 <span class="tel">118</span> 상담 후 악성 앱을 지우고, 비밀번호는 다른 기기에서 바꾸세요.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>🏫 학교폭력·돈이나 물건을 빼앗기고 있어요</summary>
+      <ol>
+        <li>혼자 맞서지 말고 날짜·장소·대화 캡처를 모아 <span class="tel">117</span> 학교폭력 신고센터(24시간)나 학교전담경찰관(SPO), 담임·상담교사에게 알리세요. 긴급하면 <span class="tel">112</span>.</li>
+        <li>데이터·핸드폰·돈·물건을 강제로 빼앗는 행동도 학교폭력입니다. 청소년 상담은 <span class="tel">1388</span>.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>🎲 불법도박·다단계 빚이 생겼어요</summary>
+      <ol>
+        <li>도박 빚을 대리입금·사채로 막으면 협박까지 따라옵니다. 도박문제 상담 <span class="tel">1336</span>, 불법사금융 신고 <span class="tel">1332</span>.</li>
+        <li>다단계 제품은 청약철회 기간이 중요합니다. 계약서·영수증을 챙겨 공정거래위원회·소비자원 상담과 등록업체 여부 확인부터 하세요.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>💸 불법 추심·사채 협박을 받아요</summary>
+      <ol>
+        <li>협박 문자·녹음을 시간순으로 모아 증거로 보존하고 <span class="tel">112</span>에 신고하세요.</li>
+        <li>금감원 <span class="tel">1332</span> 불법사금융 신고, 법률구조공단 <span class="tel">132</span> 채무자 대리인 제도를 무료로 쓸 수 있어요.</li>
+      </ol>
+    </details>
+  </section>
+  <p class="foot-note">이 게임은 사기 예방 교육용입니다. 서울 지명·건물 배치는 실제 축척이 아닌 가상 지도이며, 사례의 금액·결과는 출처 보도·판결 기준, 게임 대화·금액·주소는 재구성입니다. 실명·실제 계좌·실제 결제 링크는 없고, 가짜 주소는 .test 주소로만 표시합니다. 형량은 예시·가상 누적치이며 실제 선고는 사안과 경합범 규정 등에 따라 달라집니다. 실제로 당했다면 은행 지급정지 → 경찰 112 → 금융감독원 1332 → 증거 보관 순서로 도움을 요청하세요.</p>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<script>
+"use strict";
+/* ============ 미션 데이터 (구조와 형량만, 제작법 없음) ============ */
+var POS=[{x:230,y:215},{x:620,y:190},{x:1010,y:215},{x:1390,y:215},{x:240,y:600},
+         {x:640,y:580},{x:1040,y:580},{x:1400,y:600},{x:560,y:950},{x:1180,y:950}];
+var COLORS=[["#f2b879","#c96f3b"],["#a8d8ea","#3d7ea6"],["#f6c6d8","#b84a7d"],["#c3e6c0","#4a8f4f"],
+            ["#e3c8f2","#7d4aa6"],["#bcd2f0","#3b5f9e"],["#f7dc9a","#b8860b"],["#f8c8c8","#c25050"],["#c9c9d6","#4a4a66"],["#ffe3b3","#a86a12"]];
+
+var YOUTH=[
+{icon:"🏠",name:"원룸 골목",tag:"가계약금 송금 전 확인",profit:50,months:18,
+ charge:"사기죄",law:"형법 제347조 제1항 (10년 이하 징역 또는 2천만 원 이하 벌금)",
+ scene:"원룸을 찾는 학생이 가계약금을 서둘러 보내려는 상황이다. 당신은 옆에서 위험 신호를 짚어줄 수 있는 방어자다.",
+ bubbles:[{who:"학생",side:"them",text:"다른 분도 온다는데, 가계약금 먼저 넣으면 방을 잡아준대요."},{who:"나(방어자)",side:"me",text:"(계약서와 등기부 확인 전, 개인계좌 송금은 위험 신호다.)"}],
+ doText:"상대를 속여 가계약금을 받는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“계약서랑 등기부부터 확인하세요. 개인계좌로 돈 보내면 안 돼요”라고 말하고 돌아선다.",
+ caught:"이체 내역과 카톡 캡처가 그대로 증거다. 계좌 명의가 본인이라 경찰이 가장 먼저 찾아오는 유형.",
+ defense:"방어법: 계약 돈은 등기부상 집주인 명의 계좌로만. 개인계좌 요구는 그 자체로 빨간불."},
+{icon:"💼",name:"알바 공고판",tag:"현금 전달 알바 제안, 하루 20만 원",profit:20,months:36,
+ charge:"사기죄의 공동정범·방조",law:"형법 제347조, 제30조·제32조 (공범도 정범과 같은 형으로 처벌 가능)",
+ scene:"‘현금만 전달하면 된다’는 알바 공고를 본 친구가 고민 중이다. 당신은 그 일이 왜 위험한지 알려줄 수 있다.",
+ bubbles:[{who:"친구",side:"them",text:"현금만 전달하면 하루 일당을 준대. 쉬운 알바 같아."},{who:"나(방어자)",side:"me",text:"(내 손으로 남의 현금이 오가면, 몰랐다고 해도 책임이 남을 수 있다.)"}],
+ doText:"피해자의 현금을 전달하는 역할에 가담하는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“내 통장으로 남의 돈이 오가는 알바는 없어요”라며 공고를 신고한다.",
+ caught:"‘몰랐다’는 잘 통하지 않는다. 현금수거책은 사기 조직의 공범으로 기소되는 대표 사례다.",
+ defense:"방어법: 내 통장·현금 전달이 끼는 알바는 무조건 거절. 쉬운 돈일수록 전과가 비싸다."},
+{icon:"📱",name:"폰 대리점",tag:"폰 개통만 해 주면 돈 준다는 제안",profit:50,months:24,
+ charge:"컴퓨터등사용사기죄 등",law:"형법 제347조의2 (10년 이하 징역 또는 2천만 원 이하 벌금)",
+ scene:"‘개통만 해 주면 돈을 준다’는 제안을 받은 학생이 있다. 당신은 명의 책임을 설명해 멈추게 할 수 있다.",
+ bubbles:[{who:"학생",side:"them",text:"개통만 해 주면 사례비를 준대요. 요금은 회사가 낸다고 했어요."},{who:"나(방어자)",side:"me",text:"(계약서에 없는 말은 믿으면 안 된다. 내 명의는 내 책임이다.)"}],
+ doText:"내 명의로 개통한 기기를 넘기는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“내 명의는 내 책임이에요”라며 신분증 사진을 보내지 않는다.",
+ caught:"수익 50만 원에 빚 300만 원, 거기에 형사처벌까지. 계산이 가장 안 맞는 거래다.",
+ defense:"방어법: 폰 개통·통장 대여는 명의 대여다. 책임은 명의자에게 남는다."},
+{icon:"🎟️",name:"중고·티켓 장터",tag:"가짜 안전결제 링크",profit:45,months:30,
+ charge:"사기죄",law:"형법 제347조 제1항",
+ scene:"중고거래 상대가 공식 앱이 아닌 주소(example-pay.test 같은 가짜 주소)로 결제를 유도한다. 당신은 구매자를 도울 수 있다.",
+ bubbles:[{who:"구매자",side:"them",text:"상대가 보낸 주소(example-pay.test)로 결제하면 된대요."},{who:"나(방어자)",side:"me",text:"(공식 앱을 직접 열지 않은 결제는 멈춰야 한다.)"}],
+ doText:"공식 앱이 아닌 가짜 주소(example-pay.test)로 결제를 유도하는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“결제는 공식 앱 안에서만 해요. 링크로 받는 거래는 안 합니다”라고 답한다.",
+ caught:"입금 계좌와 대화 기록이 남는다. 중고거래 사기는 신고 건수가 많아 수사도 빠르다.",
+ defense:"방어법: 상대 링크 클릭 금지, 공식 앱을 직접 열어 결제. ‘재입금’ 요구는 100% 사기 신호."},
+{icon:"📮",name:"스미싱 우체통",tag:"기숙사·택배 문자 링크",profit:200,months:48,
+ charge:"정보통신망법 위반 + 사기죄",law:"정보통신망법 제48조·제71조 (악성프로그램 유포 등) + 형법 제347조",
+ scene:"기숙사·택배를 사칭한 문자 링크가 학생들에게 도착했다. 당신은 링크를 누르지 않도록 알릴 수 있다.",
+ bubbles:[{who:"학생",side:"them",text:"기숙사 확인 문자래요. 링크를 눌러봐도 될까요?"},{who:"나(방어자)",side:"me",text:"(기관 확인은 문자 링크가 아니라 공식 홈페이지에서 직접 해야 한다.)"}],
+ doText:"기관을 사칭한 문자 링크 발송에 가담하는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“기관 사칭 문자는 안 보내요”라며 발송을 거절하고 118에 신고한다.",
+ caught:"발송 기록과 계좌 흐름이 조직 전체를 잇는 실마리가 된다. 말단 발송책도 처벌받는다.",
+ defense:"방어법: 문자 링크 클릭 금지, .apk 설치 요구는 무조건 거절. 확인은 공식 홈페이지에서 직접."},
+{icon:"📷",name:"SNS DM",tag:"팀 미션 부업 사기",profit:50,months:36,
+ charge:"사기죄",law:"형법 제347조 제1항",
+ scene:"작은 정산을 받은 뒤 선입금을 요구받는 팀 채팅방이 있다. 당신은 그 구조가 왜 위험한지 설명할 수 있다.",
+ bubbles:[{who:"학생",side:"them",text:"처음 정산은 받았어요. 이제 팀 미션 돈을 넣으면 더 돌려준대요."},{who:"나(방어자)",side:"me",text:"(처음 받은 작은 돈이 다음 선입금을 부르는 미끼일 수 있다.)"}],
+ doText:"선입금을 요구하는 구조에 가담하는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“선입금 필요한 알바는 없어요. 출금부터 해보세요”라고 피해자에게 경고한다.",
+ caught:"처음 준 3만 원은 미끼였다는 정황이 오히려 계획적 사기의 증거가 된다.",
+ defense:"방어법: 돈을 먼저 넣는 알바·투자는 즉시 종료. 처음 준 작은 돈은 다음 선입금을 부르는 신호일 수 있다."},
+{icon:"🏦",name:"대포통장 창구",tag:"통장·카드 빌려주기",profit:30,months:24,
+ charge:"전자금융거래법 위반",law:"전자금융거래법 제6조 제3항, 제49조 제4항 (5년 이하 징역 또는 3천만 원 이하 벌금)",
+ scene:"‘통장만 빌려주면 돈을 준다’는 제안이 왔다. 당신은 통장을 넘기면 어떤 책임이 남는지 알려줄 수 있다.",
+ bubbles:[{who:"친구",side:"them",text:"통장만 빌려주면 매달 돈을 준대. 잠깐 쓰는 거래."},{who:"나(방어자)",side:"me",text:"(내 통장이 범죄에 쓰이면 이름은 내 이름으로 남는다.)"}],
+ doText:"통장과 카드를 다른 사람에게 넘기는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“통장은 빌려주는 물건이 아니에요”라며 거절한다.",
+ caught:"통장 명의자가 가장 먼저 특정된다. ‘빌려줬을 뿐’이어도 전자금융거래법 위반이다.",
+ defense:"방어법: 통장·카드·OTP 대여는 그 자체로 범죄. 어떤 명목이어도 거절."},
+{icon:"💬",name:"메신저 친구 사칭",tag:"급한 송금 요청, 확인 전화가 답",profit:30,months:18,
+ charge:"사기죄",law:"형법 제347조 제1항 (10년 이하 징역 또는 2천만 원 이하 벌금)",
+ scene:"친구인 줄 알았던 계정에서 급한 송금 요청이 왔다. 당신은 보내기 전에 확인할 수 있는 방어자다.",
+ bubbles:[{who:"친구인 척하는 계정",side:"them",text:"나 지금 급해. 잠깐만 돈 보내줄 수 있어?"},{who:"나(방어자)",side:"me",text:"(말투가 평소와 다르다. 원래 번호로 직접 확인하자.)"}],
+ doText:"상대를 속여 송금을 받는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"송금하지 않고, 원래 알던 번호로 친구에게 직접 전화해 본인이 맞는지 확인한다.",
+ caught:"송금 기록과 대화 화면이 증거로 남는다. 친구를 사칭한 경우에도 사기죄로 처벌받을 수 있다.",
+ defense:"방어법: 급한 송금 요청은 멈추고, 원래 알던 연락처로 직접 확인하세요. 확인 전에는 보내지 않는 것이 가장 안전합니다."},
+{icon:"🌑",name:"불법 사채 골목",tag:"30만 원 빌려주고 50만 원 요구",profit:20,months:42,
+ charge:"대부업법·채권추심법 위반",law:"대부업법 제3조(미등록 대부) + 채권의 공정한 추심에 관한 법률 제9조(금지행위)",
+ scene:"급전이 필요한 친구가 높은 이자와 압박에 시달리고 있다. 당신은 불법 추심에 어떻게 대응할지 알려줄 수 있다.",
+ bubbles:[{who:"친구",side:"them",text:"돈을 갚으라는 압박이 너무 심해. 가족에게 알린다고 해."},{who:"나(방어자)",side:"me",text:"(협박성 추심은 불법일 수 있다. 증거를 모아 신고하자.)"}],
+ doText:"법정 한도를 넘는 이자를 요구하고 압박하는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“협박 추심은 범죄야. 이자는 법정 한도 안에서만 받아”라고 선을 긋는다.",
+ caught:"협박 문자가 그대로 증거다. 불법 추심은 채권자 쪽이 처벌받는 구조다.",
+ defense:"방어법: 협박·유포 예고는 불법 추심. 증거를 모아 112·1332 신고, 법률구조공단 132 상담."},
+{icon:"🔺",name:"다단계 합숙소",tag:"친구가 소개한 부업, 제품 500만 원",profit:120,months:36,
+ charge:"방문판매법 위반 + 사기죄",law:"방문판매 등에 관한 법률 제23조(금지행위)·제58조 등 + 형법 제347조",
+ scene:"친구가 소개한 ‘부업’ 설명회에서 제품부터 사야 한다고 한다. 당신은 그 구조를 살펴보고 멈추게 도울 수 있다.",
+ bubbles:[{who:"친구",side:"them",text:"제품부터 사야 회원 자격이 생긴대. 대출로 마련하라고 해."},{who:"나(방어자)",side:"me",text:"(제품 판매보다 사람 모집이 중심이면 위험한 구조다.)"}],
+ doText:"빚을 내 제품을 사고 지인을 끌어들이는 구조에 가담하는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“제품부터 사야 하는 부업은 부업이 아니야”라고 말하고 계약서·영수증을 챙겨 나온다.",
+ caught:"피해자로 들어왔다가 친구를 끌어들이면 책임이 생길 수 있고, 빚과 관계가 함께 어려워지는 구조다.",
+ defense:"방어법: 가입비·제품 선구매·대출 권유는 불법 다단계 신호. 등록업체인지 확인하고, 청약철회 기간 안에 계약서·영수증으로 반품을 요구하세요."}
+];
+
+var ADULT=[
+{icon:"🏢",name:"깡통전세 빌딩",tag:"보증금을 돌려주기 어려운 구조",profit:30000,months:84,
+ charge:"특정경제범죄가중처벌법 위반(사기)",law:"특경법 제3조 제1항 (이득액 5억 원 이상 가중처벌) + 형법 제347조",
+ scene:"시세보다 비싼 전세가로 세입자를 모으는 구조. 보증금은 이미 다른 곳으로 빠져나갔다.",
+ bubbles:[{who:"세입자",side:"them",text:"전세금 3억, 계약서랑 등기부 다 확인했으니 안전하겠죠?"},
+         {who:"나",side:"me",text:"(집값보다 빚이 많은 깡통주택인데, 만기에 돌려줄 돈은 없다…)"}],
+ doText:"돌려주기 어려운 보증금을 받는 계약을 맺는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“보증금을 돌려줄 수 없는 계약은 안 합니다”라며 계약을 멈춘다.",
+ caught:"피해액이 억 단위면 특경법 가중처벌 구간이다. 세입자 여러 명이 모이면 수사가 본격화될 수 있다.",
+ defense:"방어법: 전세가율·근저당·신탁 여부 확인, 보증보험 가입 가능 여부부터 체크."},
+{icon:"🪙",name:"코인 리딩방",tag:"원금보장 비상장 코인",profit:20000,months:72,
+ charge:"사기죄 등",law:"형법 제347조 + 유사수신행위규제법 위반 가능",
+ scene:"‘원금 보장, 상장 확정’ 비상장 코인 리딩방을 운영 중이다.",
+ bubbles:[{who:"회원",side:"them",text:"수익 인증 보고 2억 넣었어요. 상장하면 몇 배 되는 거죠?"},
+         {who:"나",side:"me",text:"(상장 계획은 없고, 새 회원 돈으로 옛 회원 수익을 흉내 내는 구조인데…)"}],
+ doText:"원금 보장을 약속하며 투자금을 받는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“원금 보장 투자는 없습니다”라고 회원들에게 알리고 방을 닫는다.",
+ caught:"수익 인증 캡처와 모집 문구가 사기 고의의 증거가 된다. 피해자가 모이면 집단 고소로 이어진다.",
+ defense:"방어법: ‘원금 보장’은 그 자체로 사기 신호. 출금이 안 되면 이미 끝난 구조다."},
+{icon:"☎️",name:"검찰 사칭 전화부스",tag:"안전계좌 이체 압박",profit:15000,months:96,
+ charge:"사기죄 등 (보이스피싱)",law:"형법 제347조 + 범죄수익은닉규제법 위반 가능",
+ scene:"검찰을 사칭한 전화로 피해자가 혼자 있게 유도되는 상황이다.",
+ bubbles:[{who:"피해자",side:"them",text:"제 계좌가 범죄에 쓰였다고요? 안전계좌로 옮기면 무혐의 되는 거죠?"},
+         {who:"나",side:"me",text:"(안전계좌 같은 건 세상에 없는데, 불안한 목소리가 들린다…)"}],
+ doText:"기관을 사칭해 이체를 압박하는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“검찰은 전화로 이체를 요구하지 않습니다”라고 피해자에게 말하고 전화를 끊는다.",
+ caught:"보이스피싱은 조직 범죄로 수사가 엄격하게 진행된다. 통화 녹음이 결정적 증거다.",
+ defense:"방어법: 기관은 전화로 이체를 요구하지 않는다. 끊고 112에 직접 전화해 확인."},
+{icon:"🏦",name:"대환대출 창구",tag:"저금리 대환 선입금",profit:3000,months:48,
+ charge:"사기죄",law:"형법 제347조 제1항",
+ scene:"고금리 대출에 지친 직장인에게 ‘저금리 대환’ 전화를 걸 차례다.",
+ bubbles:[{who:"피해자",side:"them",text:"기존 대출 갚아주고 저금리로 바꿔준다니, 수수료 300만 원 먼저 보내면 되는 거죠?"},
+         {who:"나",side:"me",text:"(정상 금융회사는 대출 전에 돈을 받지 않는데…)"}],
+ doText:"대출 실행 전 선입금을 요구하는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“대출 실행 전에 돈 내는 건 사기입니다”라고 알려준다.",
+ caught:"선입금 요구 자체가 대출 사기의 전형이라 신고 즉시 계좌 추적이 시작된다.",
+ defense:"방어법: 실행 전 선입금 요구는 무조건 사기. 금융회사 등록 여부는 금감원에서 조회."},
+{icon:"🍽️",name:"노쇼 식당 거리",tag:"단체 예약·대리구매 사기",profit:1000,months:36,
+ charge:"사기죄",law:"형법 제347조 제1항",
+ scene:"식당에 단체 예약을 하고, 와인 대리구매를 부탁하는 사례가 보도되고 있다.",
+ bubbles:[{who:"사장님",side:"them",text:"단체 예약 감사합니다. 와인 대리구매 대금 먼저 보내드리면 되는 거죠?"},
+         {who:"나",side:"me",text:"(예약도, 와인 업체도 전부 가짜인데 사장님은 재료까지 준비했다…)"}],
+ doText:"예약과 대리구매를 빌미로 대금을 받는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“대리구매 대금 선입금은 사기입니다”라고 식당에 경고한다.",
+ caught:"자영업자 피해가 누적되며 경찰이 패턴 수사에 들어간 대표 유형이다.",
+ defense:"방어법: 대리구매·선입금 요구는 거절. 예약금은 공식 채널로만."},
+{icon:"🧾",name:"허위 세금계산서 사무실",tag:"가공거래·대출 횡령",profit:8000,months:60,
+ charge:"조세범처벌법 위반 + 횡령죄",law:"조세범처벌법 제10조 (허위 세금계산서) + 형법 제355조 (횡령)",
+ scene:"실제 거래 없이 세금계산서를 끊어 대출을 받는 구조에 사업자 명의가 필요하다.",
+ bubbles:[{who:"브로커",side:"them",text:"서류상 매출을 만들면 대출이 가능하다고 합니다. 수수료는 떼고 드릴게요."},
+         {who:"나",side:"me",text:"(없는 거래를 있는 것처럼 만드는 순간, 세금과 대출이 전부 내 책임인데…)"}],
+ doText:"실제 거래가 없는 서류로 대출을 받는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“없는 거래는 만들지 않습니다”라며 서류를 돌려준다.",
+ caught:"국세청 전산은 거래 흐름을 전부 본다. 허위 계산서는 시간이 지나도 드러난다.",
+ defense:"방어법: 실거래 없는 계산서는 그 자체로 범죄. 명의 빌려주기도 공범이 된다."},
+{icon:"🛒",name:"가짜 쇼핑몰",tag:"공동구매 대금 피해",profit:5000,months:48,
+ charge:"사기죄",law:"형법 제347조 제1항",
+ scene:"인기 상품 공동구매 쇼핑몰을 열었다. 가격은 시세의 절반이다.",
+ bubbles:[{who:"구매자",side:"them",text:"시세보다 훨씬 싸서 여러 개 주문했어요. 배송은 언제 되나요?"},
+         {who:"나",side:"me",text:"(보낼 상품은 처음부터 없었고, 입금만 모으는 중인데…)"}],
+ doText:"보낼 수 없는 상품의 대금을 모으는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“보낼 수 없는 상품은 팔지 않습니다”라며 주문을 취소·환불한다.",
+ caught:"피해자 카페가 생기는 순간 집단 신고로 번진다. 결제 계좌가 출발점이다.",
+ defense:"방어법: 시세보다 지나치게 싼 가격은 위험 신호입니다. 사업자 정보·통신판매 신고 여부부터 확인."},
+{icon:"🎥",name:"온라인 협박 골목",tag:"영상·합성물 협박, 대처가 중요",profit:2000,months:72,
+ charge:"공갈죄 + 성폭력처벌법 위반",law:"형법 제350조 + 성폭력처벌법 제14조의2 (허위영상물 편집·반포 등)",
+ scene:"온라인에서 만난 상대가 영상을 빌미로 돈을 요구하는 상황이다. 피해자는 불안하고, 돈을 보내도 요구가 끝나지 않을 수 있다.",
+ bubbles:[{who:"피해자",side:"them",text:"돈을 보내면 정말 멈춰주는 걸까요? 너무 불안해요."},{who:"나",side:"me",text:"(돈을 받아도 요구가 이어질 수 있다는 걸 알면서도, 잘못된 선택을 할 것인가…)"}],
+ doText:"상대를 불안하게 해 돈을 받는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“돈을 보내지 말고 화면을 보관해 112에 신고하세요”라고 피해자에게 알리고 도움을 연결한다.",
+ caught:"협박 메시지와 송금 기록이 증거로 남는다. 온라인 협박은 삭제 지원과 수사가 함께 진행될 수 있다.",
+ defense:"방어법: 협박에 돈을 보내면 요구가 커질 수 있습니다. 화면을 보관해 112에 신고하고, 삭제 지원 기관의 도움을 받으세요."},
+{icon:"📈",name:"재투자 리딩방",tag:"손실 복구 재입금 유도",profit:10000,months:60,
+ charge:"사기죄",law:"형법 제347조 제1항",
+ scene:"이미 손실을 본 회원들에게 ‘복구 기회’라며 재투자를 권하는 단계다.",
+ bubbles:[{who:"회원",side:"them",text:"이미 5천만 원 잃었어요. 1억 더 넣으면 복구된다는 거 확실하죠?"},
+         {who:"나",side:"me",text:"(복구 계획은 없고, 손실을 본 사람의 되찾고 싶은 마음이 큰데…)"}],
+ doText:"손실 복구를 약속하며 다시 입금을 요구하는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“손실 복구 재입금은 사기 구조입니다. 출금부터 요구하세요”라고 경고한다.",
+ caught:"이미 피해를 본 사람에게 다시 요구한 정황은 양형에서 무겁게 본다.",
+ defense:"방어법: 매몰비용에 끌려 재입금하지 않기. 출금 요구에 핑계가 나오면 종료 신호."},
+{icon:"🔺",name:"피라미드 대리점",tag:"대리점 계약금, 하위 모집 수당",profit:5000,months:72,
+ charge:"사기죄 + 방문판매법 위반",law:"형법 제347조 + 방문판매 등에 관한 법률(무등록 다단계판매 등)",
+ scene:"‘하위 판매원을 모으면 추천 수당으로 월 1,000만 원’이라는 설명회. 대리점 계약금을 내야 시작할 수 있다고 한다.",
+ bubbles:[{who:"설명회 강사",side:"them",text:"제품이 좋아서 저절로 팔립니다. 판매원이 1만 명이 되면 기존 회원은 직급 수당만으로 월 1,000만 원이에요."},
+         {who:"피해자",side:"them",text:"대리점 계약금만 내면 되는 거죠? 주변 사람 소개하면 수당이 붙는다고요?"},
+         {who:"나",side:"me",text:"(수익의 원천은 제품 판매가 아니라 새로 들어오는 사람들의 계약금인데…)"}],
+ doText:"신규 가입자 돈이 수당의 원천인 구조를 숨기는 잘못된 선택이다. (구체적인 방법은 표시하지 않습니다)",
+ refuse:"“수당이 신규 가입자 돈에서 나오면 피라미드입니다”라고 말하고 설명회를 멈춘다.",
+ caught:"신규 유입이 멈추는 순간 구조 전체가 무너지고, 계약금은 돌아오지 않는다. 주된 책임자는 실형을 선고받았다.",
+ defense:"방어법: 수익이 제품 판매가 아니라 사람 모집에서 나오면 피라미드. 등록 여부와 후원수당 구조를 먼저 확인하세요."}
+];
+
+/* 왜 속기 쉬운가(심리·구조)는 자세히, 어떻게 실행하는지(조작법)는 표시하지 않는다 */
+var WHY={
+youth:[
+ "시간 압박과 ‘다른 사람이 먼저 잡을 수 있다’는 말은 확인 절차를 건너뛰게 만듭니다. 방을 놓칠까 봐 불안하면 등기부·계약서보다 송금을 먼저 하게 됩니다.",
+ "‘전달만 하면 된다’는 말은 역할을 작게 느끼게 합니다. 쉬운 돈이라는 기대와, 조직이 위험한 부분을 나눠 맡긴 구조 때문에 본인 책임을 가볍게 여기기 쉽습니다.",
+ "급전이 필요하면 ‘요금은 회사가 낸다’는 말을 믿고 싶어집니다. 하지만 계약 책임은 명의자에게 남는다는 구조를 모르면, 작은 사례비 뒤의 빚을 보지 못합니다.",
+ "공식 화면처럼 보이는 주소는 경계를 풀게 합니다. 금액이 크지 않다고 느끼면 확인을 줄이고, 이미 보낸 돈을 되찾으려는 마음 때문에 재입금 요구에도 흔들립니다.",
+ "합격·배정·배송처럼 빨리 확인하고 싶은 마음이 링크를 누르게 합니다. 기관 이름이 주는 권위와 ‘지금 확인해야 한다’는 급함이 겹치면 공식 경로 확인을 건너뜁니다.",
+ "처음 받은 작은 정산은 ‘진짜구나’라는 믿음을 만듭니다. 채팅방의 응원과 ‘팀이 실패한다’는 책임감이 겹치면, 선입금이 위험하다는 신호를 놓치기 쉽습니다.",
+ "‘잠깐만 빌려준다’는 말은 책임을 가볍게 느끼게 합니다. 하지만 통장 명의가 본인이라는 구조 때문에, 돈의 흐름은 본인 이름과 연결됩니다.",
+ "친구의 급한 요청처럼 보이면 돕고 싶은 마음이 먼저 듭니다. 말투가 달라도 ‘급하니까’라고 넘기기 쉬워, 직접 전화로 확인하는 한 단계를 건너뛰게 됩니다.",
+ "급전이 필요한 상황에서는 높은 이자보다 당장의 돈이 크게 느껴집니다. 가족·지인에게 알려질까 봐 두려우면 신고를 미루고 압박에 더 흔들립니다.",
+ "친구의 소개와 성공 사례만 보여주는 설명회는 의심을 줄입니다. 이미 시간과 돈을 쓴 뒤에는 ‘여기서 그만두면 손해’라는 마음이 구조를 빠져나오기 어렵게 만듭니다."],
+adult:[
+ "전세 보증금은 큰돈이지만, 집값·대출·신탁 관계를 한눈에 확인하기 어렵습니다. ‘안전하다’는 설명과 계약 재촉이 겹치면 등기부 확인이 뒤로 밀립니다.",
+ "원금 보장과 큰 수익 약속은 불안을 줄여주는 말처럼 들립니다. 설명회 분위기와 수익 인증이 겹치면, 출금이 실제로 되는지 확인하기 전에 돈을 넣기 쉽습니다.",
+ "기관 이름과 사건 이야기는 강한 불안을 만듭니다. 혼자 있게 되면 가족·지인에게 확인할 기회가 줄고, ‘지금 협조해야 한다’는 압박에 판단이 좁아집니다.",
+ "고금리 대출에 지친 상태에서는 저금리 제안이 큰 숨통이 트이는 것처럼 느껴집니다. 실행 전 선입금이 왜 위험한지 알기 전에는 수수료·상환 명목을 믿기 쉽습니다.",
+ "단체 예약은 매출에 큰 도움이 되므로 반갑게 느껴집니다. 기관 사칭이 주는 신뢰와 대리구매 부탁이 겹치면, 대표번호 확인을 건너뛰기 쉽습니다.",
+ "대출이 급하면 서류상 매출을 만드는 일이 ‘절차’처럼 보일 수 있습니다. 하지만 실제 거래가 없다는 구조 자체가 세금·대출 책임으로 이어집니다.",
+ "시세보다 싼 가격은 ‘놓치면 손해’라는 마음을 만듭니다. 초기 배송 후기가 있으면 돌려막기 구조를 알아차리기 어렵습니다.",
+ "영상이 퍼질까 봐 불안하면 빨리 끝내고 싶은 마음이 커집니다. 그 불안 때문에 돈을 보내면 요구가 이어질 수 있다는 점을 놓치기 쉽고, 혼자 감당하려다 신고가 늦어집니다.",
+ "이미 손실을 본 뒤에는 되찾고 싶은 마음이 강해집니다. ‘마지막 기회’라는 마감 압박이 겹치면, 출금 확인보다 재입금을 먼저 하게 됩니다.",
+ "성공 사례만 무대에 오르면 평균적인 결과를 보기 어렵습니다. 수당이 신규 가입자 돈에서 나오는 구조를 숨기면, 제품이 팔려서 버는 사업처럼 느껴집니다."]
+};
+var DAMAGE={youth:[50,2000,300,45,200,50,2000,30,20,500],
+ adult:[30000,20000,15000,3000,1000,8000,5000,2000,10000,5000]};
+YOUTH.forEach(function(m,i){m.why=WHY.youth[i];m.damage=DAMAGE.youth[i];});
+ADULT.forEach(function(m,i){m.why=WHY.adult[i];m.damage=DAMAGE.adult[i];});
+
+var MODES={
+ youth:{label:"🛡️ 청소년 방어자 모드",missions:YOUTH,
+   warn:"청소년 모드는 방어자 모드만 열립니다. 사기꾼 역할은 선택할 수 없고, 온라인 협박 같은 주제는 대처 방법만 표시합니다."},
+ adult:{label:"성인 모드 (19세 이상)",missions:ADULT,
+   warn:"성인 모드에서 사기를 선택하면 교도소 엔딩은 선택이 아닌 필수입니다. 수익보다 징역(예시)과 피해액이 더 크게 표시됩니다."}
+};
+
+/* ============ 실제 사례 파일 (보도·판결 기반, 실명 제거) ============ */
+var PLACES={
+youth:[
+ {district:"홍대·연남 원룸 골목",station:"홍대입구역",place:"원룸 골목 부동산",school:"🎓 신촌 대학가와 연결 — 자취방을 구하는 대학생이 대상이 되기 쉬움"},
+ {district:"신촌 대학가",station:"신촌역",place:"알바 전단지판",school:"🎓 대학교 앞 전단지·알바 앱에서 시작"},
+ {district:"대학로·혜화",station:"혜화역",place:"폰 대리점",school:"🏫 고등학교 졸업 직후, 첫 폰 개통 시즌에 대상이 되기 쉬움"},
+ {district:"건대입구 상권",station:"건대입구역",place:"중고·티켓 장터",school:"🎓 대학가 중고거래·티켓 양도에서 시작"},
+ {district:"여의도",station:"여의도역",place:"스미싱 우체통",school:"🏫 기숙사·합격 발표 시즌 학생 문자와 연결"},
+ {district:"명동·을지로",station:"을지로3가역",place:"SNS·리딩방 카페",school:"🏫 학교·카페에서 친구가 보여주는 부업 화면에서 시작"},
+ {district:"성수·왕십리",station:"성수역",place:"대포통장 창구",school:"🎓 대학가·고시원 앞 ‘통장 빌려주면 돈’ 전단과 연결"},
+ {district:"청량리",station:"청량리역",place:"메신저 확인 카페",school:"💬 메신저 친구 사칭 메시지에서 시작"},
+ {district:"노량진 학원가",station:"노량진역",place:"불법 사채 골목",school:"📚 학원가·고시생 급전 광고와 연결"},
+ {district:"강남·역삼 테헤란로",station:"역삼역",place:"다단계 합숙소·설명회장",school:"🏫🎓 학교 선후배·친구 소개로 카페에서 시작해 합숙소로 이동"}
+],
+adult:[
+ {district:"홍대·연남",station:"홍대입구역",place:"깡통전세 빌딩",school:"🏢 신축 빌라 전세 계약 현장"},
+ {district:"신촌 대학가",station:"신촌역",place:"코인 리딩방 사무실",school:"🎓 대학가 카페 설명회에서도 모집"},
+ {district:"대학로·혜화",station:"혜화역",place:"검찰 사칭 전화부스",school:"📞 전화로 혼자 있게 유도하는 유형"},
+ {district:"건대입구 상권",station:"건대입구역",place:"대환대출 창구",school:"🏦 은행·캐피탈 사칭 전화에서 시작"},
+ {district:"여의도",station:"여의도역",place:"노쇼 식당 거리",school:"🍽️ 단체 예약이 필요한 식당이 대상이 되기 쉬움"},
+ {district:"명동·을지로",station:"을지로3가역",place:"허위 세금계산서 사무실",school:"🧾 중소기업 대출 서류에서 시작"},
+ {district:"성수·왕십리",station:"성수역",place:"가짜 쇼핑몰·공동구매 카페",school:"🛒 온라인 공동구매 후기에서 시작"},
+ {district:"청량리",station:"청량리역",place:"온라인 협박 골목",school:"🎥 온라인 만남에서 시작 (성인 모드)"},
+ {district:"노량진 학원가",station:"노량진역",place:"재투자 리딩방",school:"📈 손실 복구 약속으로 다시 끌어들이는 구조"},
+ {district:"강남·역삼 테헤란로",station:"역삼역",place:"피라미드 대리점 설명회장",school:"🔺 성공 사례만 보여주는 설명회에서 시작"}
+]};
+var CASES={
+youth:[
+{title:"대학가 원룸 보증금 46억 사건",amt:"46억 9,370만 원",openKind:"place",clock:"계약 당일 오후 3시",
+ open:"부동산 사무실. 계약서와 등기부등본이 책상 위에 놓이고, 실장이 ‘선순위 대출은 거의 없어요’라며 서명을 재촉한다.",
+ victim:"대학 인근 원룸을 구하던 대학생·취업준비생 122명. 보증금이 전 재산에 가까운 사람들이었다.",
+ how:["시세보다 조건 좋은 원룸을 보여주며 임차인 현황과 선순위 대출금액을 사실과 다르게 설명했다.","받은 전세보증금으로 또 다른 원룸 건물을 사들이는 방식으로 건물을 16동까지 늘렸다.","보증금은 개인 용도로 사용됐다고 보도됐다.","계약 만료 후 보증금을 돌려받지 못한 임차인들이 고소하면서 수사가 시작됐다."],
+ amount:"임차인 122명, 전세보증금 합계 46억 9,370만 원. 게임 속 가계약금 50만 원은 이 구조의 입구에 불과하다.",
+ outcome:"주된 피고인은 항소심에서도 징역 13년 6개월이 유지됐고, 가담자는 징역 1년에 집행유예 2년, 명의를 빌려준 사람은 벌금 3,000만 원을 선고받았다.",
+ lesson:"계약 전 등기부등본에서 소유자·근저당·선순위 보증금을 직접 확인하고, 보증보험 가입이 되는지부터 물어보세요. ‘다른 사람 온다’는 재촉이 가장 위험한 신호입니다.",
+ src:"파이낸셜뉴스(뉴시스) 원룸 보증금 사기 항소심 보도",url:"https://www.fnnews.com/ampNews/202110141548060363"},
+{title:"청년 현금 전달 역할, 받은 돈 109만 원",amt:"피해 1억 1,400만 원",openKind:"chat",clock:"알바 첫날 오전 10시",
+ open:"알바 앱 채팅이 울린다. 쉬운 전달 업무라는 취지의 제안이 도착한다. (실제 문구는 인용하지 않고 요약만 표시)",
+ victim:"생계 때문에 알바 사이트에서 일을 구한 청년. 정상적인 구직인 줄 알고 시작했다.",
+ how:["부동산 보조 업무로 알고 일을 시작해, 피해자 3명에게서 모두 1억 1,400만 원을 받아 조직에 전달했다.","교통비를 포함해 본인이 받은 돈은 109만 7천 원뿐이었다.","이상하다고 느껴 스스로 그만뒀고, 피해자 2명에게 각각 350만 원을 변제하고 합의했다."],
+ amount:"편취금액 1억 1,400만 원, 본인 수익 109만 7천 원. 수익의 100배가 넘는 피해액이 본인 이름으로 남았다.",
+ outcome:"법원은 현금 전달 역할이 범행 완성에 꼭 필요해 죄책이 무겁다고 보면서도 사정을 참작해 징역 1년 6개월에 집행유예 3년, 사회봉사 40시간을 선고했다. 무죄가 아니라 유죄였다.",
+ lesson:"‘몰랐다’는 말만으로 끝나지 않습니다. 내 통장·내 손으로 남의 현금이 오가는 알바는 그 자리에서 거절하세요.",
+ src:"법률사무소 사건 사례 정리(법원 판결)",url:"http://lawyerlist.kr/guides/voice-phishing-cash-account/"},
+{title:"스마트폰 2대 개통해 넘긴 명의자",amt:"단말기 378만 원어치",openKind:"place",clock:"대리점 카운터, 오후 1시",
+ open:"휴대폰 대리점. 개통을 조건으로 급전을 돕겠다는 제안을 듣고 신분증을 내민다.",
+ victim:"급전이 필요해 ‘내구제 대출’ 업체를 찾은 명의자. 본인도 속은 쪽이었지만 법원은 다르게 봤다.",
+ how:["업체 담당자에게 ‘본인 명의로 개통해 단말기를 팔면 대출을 진행하겠다’는 말을 들었다.","같은 날 스마트폰 2대를 36개월 약정, 월 통신요금 152,196원 조건으로 개통했다. 출고가는 각 189만 2천 원이었다.","법원은 요금을 제대로 낼 의사 없이 단말기를 즉시 팔 생각이었다고 보고 업체와 공모한 사기로 인정했다."],
+ amount:"단말기 2대 출고가 합계 약 378만 원, 매월 15만 원 넘는 요금 책임은 명의자에게 남았다.",
+ outcome:"항소심에서 벌금 100만 원이 선고됐다. 급전을 구하려다 전과와 할부 빚을 함께 얻은 셈이다.",
+ lesson:"내 명의 개통은 내 빚입니다. ‘요금은 회사가 낸다’는 말은 계약서에 없습니다. 신분증 사진부터 보내지 마세요.",
+ src:"법무법인 법률가이드(법원 판결 정리)",url:"https://domolaw.co.kr/legal-guide/77bad73c-4daf-472e-a093-25640d3c6f3d"},
+{title:"VR기기 22만 원, 가짜 안전결제",amt:"44만 1천 원 송금",openKind:"chat",clock:"밤 9시 12분, 중고거래 채팅",
+ open:"판매자가 플랫폼 채팅을 벗어나 외부 결제를 유도한다. (가짜 주소는 example-pay.test 같은 .test 예시로만 표시)",
+ victim:"중고거래 플랫폼에서 22만 원짜리 VR기기 판매글을 본 직장인.",
+ how:["플랫폼 밖 대화를 유도하고 공식 결제처럼 보이는 가짜 주소(example-pay.test 같은 .test 형태)로 결제를 이끌었다고 보도됐다.","첫 송금 뒤 추가 송금 요구가 이어져 한 번 더 보냈다. 이미 보낸 돈을 되찾고 싶은 마음이 판단을 흐리게 했다.","또 다른 추가 요구가 나오자 사기를 직감하고 경찰에 신고했다."],
+ amount:"두 차례 송금 합계 44만 1천 원. 세 번째 요구 56만 원에서 멈춘 것이 피해를 줄였다.",
+ outcome:"피해자는 경찰에 신고했다. 보도 당시 수사 단계로, 환급 여부는 기사에 나오지 않았다.",
+ lesson:"안전결제는 상대가 보낸 링크가 아니라 공식 앱을 직접 열어 시작하세요. ‘수수료 누락 재입금’은 사기 확정 신호입니다.",
+ src:"문화일보 가짜 결제창 피싱 보도",url:"https://www.munhwa.com/article/11636324"},
+{title:"청첩장 문자 한 번에 약 1억 원",amt:"약 1억 원",openKind:"sms",clock:"오후 6시 40분, 문자 도착",
+ open:"휴대폰에 청첩장을 사칭한 문자가 도착한다. 확인하고 싶은 마음이 링크를 누르게 한다.",
+ victim:"모바일 청첩장 문자를 받은 사람. 금융위원회가 공개한 명의도용 대출 피해 사례다.",
+ how:["문자 링크를 누른 뒤 개인정보 피해가 발생했다고 안내됐다. (설치·탈취 같은 조작 방법은 표시하지 않습니다)","이후 본인도 모르는 명의도용 대출과 예금 해지 피해가 이어졌다.","피해자는 나흘이 지나서야 피해 사실을 알고 경찰에 신고했다."],
+ amount:"대출·예금 해지로 약 1억 원이 빠져나갔다.",
+ outcome:"금융위원회는 이 사례를 계기로 신규 대출을 미리 막는 ‘여신거래 안심차단’ 서비스를 안내했다.",
+ lesson:"문자 링크로 앱을 설치하지 마세요. 택배·기숙사·청첩장 확인은 공식 앱·홈페이지에서 직접 하고, 여신거래 안심차단을 미리 걸어두면 명의도용 대출을 막을 수 있습니다.",
+ src:"금융위원회 여신거래 안심차단 시행 자료",url:"https://www.fsc.go.kr/po010101/82947?srchCtgry=&curPage=136&srchKey=&srchText=&srchBeginDt=&srchEndDt="},
+{title:"팀미션 사기 301명, 88억 원",amt:"88억 원",openKind:"chat",clock:"메신저 단체방, 저녁 8시",
+ open:"단체방에 정산을 받았다는 글과, 팀이 실패할 수 있다는 압박이 쏟아진다.",
+ victim:"리뷰 알바·공동구매 부업으로 유인된 301명. 경찰은 피해자 상당수가 학생·주부 등이었다고 밝혔다.",
+ how:["리뷰 부업을 미끼로 가짜 쇼핑몰 가입을 유도했다고 보도됐다. (사이트 제작 방법은 표시하지 않습니다)","메신저 단체방에서는 공동구매 환급을 약속했지만, 방 안의 다른 참여자 중에는 관련자도 있었다고 보도됐다.","한 명이 빠지면 팀 전체가 실패한다는 말로 책임감과 불안을 자극해 계속 입금하게 했다."],
+ amount:"피해자 301명, 총 88억 원. 1인당 피해는 8만 1천 원부터 최대 4억 1천만 원까지 있었다.",
+ outcome:"주된 책임자 등 54명이 검찰에 송치됐고 14명이 구속됐다. 범죄수익금 11억 원 상당이 압수·몰수됐다.",
+ lesson:"처음 받은 소액 정산은 다음 선입금을 부르는 신호일 수 있습니다. 내 돈을 먼저 넣어야 하는 알바는 그 순간 종료하세요.",
+ src:"연합뉴스 팀미션 조직 검거 보도",url:"https://www.yna.co.kr/amp/view/AKR20241113078800004"},
+{title:"계좌 2개 빌려주고 피해 2억 8,503만 원",amt:"2억 8,503만 원",openKind:"chat",clock:"구인·구직 카페 쪽지, 새벽",
+ open:"계좌를 빌려주면 큰돈을 주겠다는 쪽지가 온다.",
+ victim:"보이스피싱 피해자 1명. 돈은 빌려준 계좌로 2시간 만에 7차례에 걸쳐 들어왔다.",
+ how:["계좌 대여 글을 스스로 올리고 계좌 2개를 넘겼다.","그 계좌로 피해자 한 명의 돈 2억 8,503만 원이 들어왔고, 대가로 2,167만 원을 받았다.","직접 전화해 속이지 않았어도, 보이스피싱에 쓰일 것을 알고 계좌를 제공하면 방조죄가 성립했다."],
+ amount:"피해 2억 8,503만 원, 본인이 받은 대가 2,167만 원.",
+ outcome:"법원은 보이스피싱 방조로 징역 1년 실형을 선고했고, 계좌 대여 자체로도 별도 재판에서 징역 1년 6개월을 선고받았다.",
+ lesson:"통장·카드·비밀번호는 빌려주는 물건이 아닙니다. 계좌를 넘기는 순간 피해액 전체가 내 이름과 연결됩니다.",
+ src:"변호사 판결 정리(법원 판결)",url:"https://blog.naver.com/sunnylawyer76/224498428200"},
+{title:"친구 사칭 메시지 — 대처 연습 (재구성)",amt:"송금 전 확인",openKind:"chat",clock:"저녁, 메신저 알림",
+ open:"친구인 줄 알았던 계정에서 급한 송금 요청이 온다. 실제 사건이 아니라, 확인 습관을 연습하기 위한 재구성 장면이다.",
+ victim:"친구를 돕고 싶은 마음이 큰 학생·청년. 급하다는 말에 확인을 건너뛰기 쉽다.",
+ how:["메시지를 받으면 바로 보내지 말고 잠시 멈춘다.","원래 알던 번호로 친구에게 직접 전화해 본인이 맞는지 확인한다.","본인이 아니라고 하면 대화 화면을 보관하고 신고·차단한다."],
+ amount:"금액은 교육용 예시이며, 실제 피해액이 아닙니다.",
+ outcome:"이 카드는 실제 사건이 아닌 교육용 재구성입니다. 판결·기소와 관련이 없습니다.",
+ lesson:"급한 송금 요청은 멈추고 직접 확인하세요. 확인 전화 한 번이 피해를 막습니다.",
+ src:"교육용 재구성 (실제 사건 아님)",url:""},
+{title:"25만 원 빌리고 다음 날 55만 원",amt:"부당이득 약 2억 원",openKind:"chat",clock:"상환 전날 밤 11시",
+ open:"상환을 압박하는 메시지가 온다. 가족·지인에게 알리겠다는 압박과 추가 비용 요구가 함께 있었다.",
+ victim:"급전이 필요했지만 제도권 금융을 이용하기 어려운 46명.",
+ how:["합법 업체처럼 보이게 광고한 뒤 소액을 짧은 상환 조건으로 빌려줬다.","대출 과정에서 가족·지인 연락처 등 개인정보를 요구했다.","연체하면 주변에 알리겠다고 압박했다. 한 피해자는 25만 원을 빌리고 다음 날 55만 원을 갚았다."],
+ amount:"46명에게 약 3억 원을 빌려주고 약 5억 원을 받아 부당이득 약 2억 원. 평균 이자율은 연 2,400%, 최고 연 4만 3,800%였다.",
+ outcome:"관련자 9명이 검거되고 주된 책임자 등 3명이 구속됐으며, 범죄수익 전액이 기소 전 추징보전됐다.",
+ lesson:"지인 연락처·신분증 사진을 담보로 요구하면 불법사채입니다. 협박 문자는 지우지 말고 모아 112·1332에 신고하세요.",
+ src:"서울신문 불법사채 조직 검거 보도",url:"https://www.seoul.co.kr/news/society/2026/06/09/20260609500135"},
+{title:"대학생 다단계 피해 — 빚 800만 원, 수당 60만 원",amt:"피해 10억 원 이상",openKind:"place",clock:"카페에서 친구와, 오후 2시",
+ open:"친구가 카페에서 말한다. ‘쇼핑몰 알바 자리 있어. 같이 하자.’ 도착한 곳은 다단계 교육장이었다.",
+ victim:"일자리를 찾던 대학생들. 군 제대 후 복학을 앞둔 학생, 쇼핑몰 모델 알바인 줄 알고 온 학생이 있었다.",
+ how:["친구·동창 소개로 ‘번듯한 알바’인 줄 알고 찾아왔다가 하루 10시간 넘는 교육을 일주일간 받았다.","회원 가입 조건으로 건강식품·화장품 500만 원어치 구매를 강요받았고, 학자금 대출로 800만 원을 마련해 제품을 샀다.","합숙하며 10달 동안 지인 모집에 매달렸지만 가입시킨 사람은 3명, 받은 수당은 60만 원이 전부였다. 다른 학생은 신규 회원을 한 명도 가입시키지 못했다.","개당 1만 2천 원짜리 건강식품이 33만 원에 팔렸고, 학생들은 제2금융권에서 1인당 800만 원 넘는 대출을 받도록 유도됐다."],
+ amount:"경찰이 확인한 피해자만 170여 명, 피해액 10억 원 이상. 개인에게는 빚 800만 원이 남고 수당은 60만 원뿐인 사례가 있었다.",
+ outcome:"경찰은 다단계 업체 4곳을 압수수색하고 대표 등 25명을 수사망에 올렸다. 서울시 사례에서는 제품과 영수증을 상위 판매원이 보관해 반품을 못 한 경우도 있었다.",
+ lesson:"빠져나오기 어려운 이유는 빚, 합숙 감시, 친구 관계, 이미 넣은 돈 때문입니다. ‘제품부터 사야 버는 부업’은 시작 전에 등록업체 여부와 청약철회 기간부터 확인하고, 계약서·영수증은 본인이 보관하세요.",
+ src:"KBS 대학생 다단계 보도",url:"https://news.kbs.co.kr/news/pc/view/view.do?ncd=2328047"}
+],
+adult:[
+{title:"동시진행 깡통전세 17억 원",amt:"17억 900만 원",openKind:"place",clock:"계약서 서명 직전",
+ open:"신축 건물 계약 현장. ‘보증보험도 되고 안전한 집이에요.’ 보증금이 집값보다 많은 깡통주택이라는 말은 없다.",
+ victim:"신축 건물 임차인 6명. 시세를 알기 어려운 다세대주택이라 확인이 어려웠다.",
+ how:["보증금을 돌려주기 어려운 구조로 계약이 이뤄졌다고 판결은 봤다. (구체적인 거래 구조의 실행 방법은 표시하지 않습니다)","보증금이 집값에 비해 너무 커서 집을 팔아도 돌려주기 어려운 깡통주택이었다.","신탁 주택인데 수탁자 동의 없이는 임대할 수 없다는 사실을 알리지 않은 계약도 있었다."],
+ amount:"임차인 6명에게서 전세보증금 17억 900만 원.",
+ outcome:"주된 피고인에게 징역 총 4년 6개월, 공모한 분양대행업자에게 징역 1년 6개월이 선고됐다. 재판부는 보증금 반환 위험을 숨긴 것을 기망으로 봤다.",
+ lesson:"전세가율·근저당·신탁 여부를 등기부로 확인하고, 보증보험 가입 가능 여부부터 체크하세요.",
+ src:"파이낸셜뉴스(뉴시스) 동시진행 전세사기 판결 보도",url:"https://www.fnnews.com/news/202611131047048618"},
+{title:"원금보장 코인, 유령회사 설명회",amt:"약 5억 4천만 원",openKind:"place",clock:"투자 설명회, 저녁 7시",
+ open:"설명회 스크린이 켜진다. ‘원금 보장, 상장하면 수십 배.’ 회사는 서류상으로만 존재했다.",
+ victim:"투자 설명회에서 모집된 투자자들.",
+ how:["실체가 불분명한 가상화폐에 투자하면 원금 보장과 막대한 수익을 얻을 수 있다고 속였다.","다단계 방식으로 투자자를 유치해 약 5억 4천만 원을 가로챘다.","내세운 회사는 유령회사였고, 가상화폐는 거래소에 상장된 적 없는 허구였다."],
+ amount:"투자금 약 5억 4천만 원.",
+ outcome:"법원은 사기·유사수신행위법 위반 등을 인정해 징역 1년 6개월을 선고했고 대법원에서 확정됐다.",
+ lesson:"‘원금 보장’은 투자가 아니라 사기 신호입니다. 출금이 안 되는 순간 이미 끝난 구조입니다.",
+ src:"로톡 원금보장 코인 사기 판결 정리",url:"https://www.lawtalk.co.kr/case-lenses/99267"},
+{title:"검찰 사칭 전화, 혼자 머물게 유도한 사례",amt:"약 4천만 원",openKind:"call",clock:"점심 직전, 전화벨이 울린다",
+ open:"검찰을 사칭한 전화가 온다. 기관 이름과 구속 가능성 같은 압박이 불안을 키운다. (실제 통화 문구는 인용하지 않습니다)",
+ victim:"집 마련을 위해 적금을 모으던 직장인.",
+ how:["검찰을 사칭한 전화로 본인 계좌가 범죄에 쓰였다는 불안을 만들었다고 보도됐다. (문서 위조·발신 조작 같은 방법은 표시하지 않습니다)","혼자 있게 되는 상황으로 유도해 가족·지인에게 확인할 기회를 줄였다.","불안이 커진 상태에서 적금과 대출금을 송금하게 됐다."],
+ amount:"적금과 대출을 합쳐 약 4천만 원.",
+ outcome:"피해자는 다음 날에야 사기임을 알았다. 보도에는 검거·형량 결과가 나오지 않았고, 피해자는 큰 불안과 어려움을 겪었다고 보도됐다.",
+ lesson:"검찰·경찰은 전화로 이체를 요구하지 않고, 혼자 격리되라고 하지도 않습니다. 끊고 112에 직접 전화해 확인하세요.",
+ src:"매일경제 검찰 사칭 보이스피싱 보도",url:"https://www.mk.co.kr/en/society/11366620"},
+{title:"대환대출 4,400만 원 미끼, 995만 원 편취",amt:"995만 원",openKind:"call",clock:"오전 10시, 저축은행 사칭 전화",
+ open:"저금리 대환대출을 권하는 전화가 온다. 기존 대출을 먼저 갚아야 한다는 조건이 붙었다.",
+ victim:"고금리 대출을 저금리로 바꾸고 싶던 피해자. 금융감독원이 공개한 사례다.",
+ how:["저축은행 직원을 사칭해 저금리 대환대출이 가능하다고 유인했다.","기존 대출을 먼저 상환해야 한다고 속여 상환 명목으로 995만 원을 가로챘다.","다른 사례에서는 카드론 상환을 약정 위반이라고 압박해 4회에 걸쳐 2,100만 원을, 신용등급 상향 예치금 명목으로 4회에 걸쳐 7,400만 원을 편취했다."],
+ amount:"대표 사례 995만 원, 유사 사례는 2,100만 원·7,400만 원까지 커졌다.",
+ outcome:"금융감독원은 대환대출·정부지원 대출을 빙자한 보이스피싱에 소비자경보 ‘주의’를 발령했다.",
+ lesson:"대환대출 상환금은 내 계좌에서 상대 계좌로 보내는 돈이 아닙니다. 실행 전 선입금·기존 대출 상환 요구는 무조건 거절하세요.",
+ src:"메트로신문 금융감독원 소비자경보 보도",url:"https://metroseoul.co.kr/article/20240116500149"},
+{title:"노쇼 사기 조직, 소상공인 215명 38억 원",amt:"약 38억 원",openKind:"call",clock:"식당 전화, 점심 장사 직전",
+ open:"단체 예약을 원하는 전화가 온다. 고가 물품 대리구매 부탁이 함께 붙었다.",
+ victim:"단체 예약이 절실한 식당 등 소상공인 215명.",
+ how:["공공기관·단체 직원을 사칭해 대규모 예약을 요청하며 신뢰를 쌓았다고 보도됐다.","고가 물품 대리구매를 유도해 대금을 받은 뒤 연락이 끊겼다고 보도됐다. (역할 분담 같은 운영 방법은 표시하지 않습니다)","조직적으로 반복된 사건으로 보도됐다."],
+ amount:"소상공인 215명에게서 약 38억 원.",
+ outcome:"관련자 24명이 구속 기소돼 징역 2년에서 9년의 실형을 선고받았고, 주된 관리 역할은 징역 9년이었다.",
+ lesson:"대리구매 대금 선입금은 거절하세요. 예약 기관의 대표번호로 직접 전화해 확인하는 것이 가장 빠릅니다.",
+ src:"로이슈 노쇼 예약사기 판결 보도",url:"https://m.lawissue.co.kr/view.php?ud=2026120415013713099aeda69934_12"},
+{title:"허위 세금계산서로 기업구매자금 5억 3천만 원",amt:"5억 3천만 원",openKind:"place",clock:"사무실, 결재 서류 앞",
+ open:"사무실 책상에 세금계산서가 쌓인다. 실제 거래는 없지만 서류상으로는 매출이 만들어진다.",
+ victim:"기업구매자금대출을 내준 은행. 중소기업 지원을 위한 제도가 악용됐다.",
+ how:["실제 거래가 없는 허위 세금계산서가 사용됐다고 판결은 봤다. (발급·입력 같은 실행 방법은 표시하지 않습니다)","그 서류를 기초로 기업구매자금 대출이 이뤄졌다.","은행은 기업구매자금 명목으로 5억 3천만 원을 송금했다."],
+ amount:"대출 편취액 5억 3천만 원, 허위 세금계산서 공급가액은 약 6억 4천만 원 규모였다.",
+ outcome:"법원은 한 피고인에게 징역 2년, 다른 피고인에게 징역 1년 6개월에 집행유예 3년과 사회봉사 120시간을 선고했다.",
+ lesson:"없는 거래를 만드는 순간 세금과 대출이 전부 내 책임이 됩니다. 명의만 빌려줘도 공범이 될 수 있습니다.",
+ src:"법원 판결 자료",url:""},
+{title:"온라인 공동구매 돌려막기 108억 원",amt:"약 108억 원",openKind:"chat",clock:"카페 공구 마감 전날 밤",
+ open:"시세보다 훨씬 싼 공동구매 게시글이 올라온다. 마감 압박이 판단을 재촉한다.",
+ victim:"카페 공동구매를 믿고 주문한 수백 명의 구매자.",
+ how:["분유·기저귀·가전·상품권을 시세보다 현저히 싸게 판다고 속여 구매자를 모았다.","저렴하게 공급받을 거래처가 없었고, 신규 구매자 돈으로 기존 주문을 막는 돌려막기로 운영했다.","2018년부터 2019년까지 수백 명에게서 약 108억 원을 가로챘다."],
+ amount:"피해액 약 108억 원, 피해자 수백 명.",
+ outcome:"항소심은 범행 수법과 피해 규모, 피해 회복이 거의 되지 않은 점을 들어 징역 9년을 선고했다.",
+ lesson:"초기 배송 후기는 돌려막기의 증거일 수 있습니다. 시세 절반 가격은 위험 신호로 보고 사업자 정보부터 확인하세요.",
+ src:"로톡 온라인 공동구매 사기 판결 정리",url:"https://www.lawtalk.co.kr/case-lenses/99408"},
+{title:"온라인 영상 협박, 6명 중 2명에게서 406만 원",amt:"406만 원 피해",openKind:"chat",clock:"새벽 2시, 협박 메시지",
+ open:"협박 메시지가 도착한다. 돈을 보내지 않으면 영상을 퍼뜨리겠다는 내용이다.",
+ victim:"영상통화를 녹화당한 피해자 6명. 2명은 돈을 보냈고 4명은 미수에 그쳤다.",
+ how:["영상과 연락처를 빌미로 유포하겠다고 협박했다고 보도됐다.","‘돈을 보내면 삭제하겠다’는 말로 돈을 요구했다고 보도됐다.","비슷한 사건에서는 연락처를 빌미로 협박한 사례도 보도됐다."],
+ amount:"피해자 6명 중 2명에게서 합계 406만 원 피해, 4명은 미수.",
+ outcome:"법원은 공갈과 공갈미수를 인정해 징역 4개월에 집행유예 2년, 보호관찰과 200만 원 배상명령을 선고했다. 조직형 온라인 협박 사건에서는 징역 3년이 선고된 사례도 있다.",
+ lesson:"협박에 돈을 보내면 요구가 커집니다. 캡처해 112에 신고하고, 삭제 지원 기관의 도움을 받으세요.",
+ src:"법무법인 온라인 협박 판결 정리",url:"https://domolaw.co.kr/legal-guide/7d8803e4-52dd-4dfe-8174-0646d08fc19d"},
+{title:"리딩방 5,000만 원이 한 달 만에 6억 460만 원",amt:"6억 460만 원",openKind:"chat",clock:"리딩방 채팅, 장 시작 전",
+ open:"큰 수익과 손실 복구를 약속하는 채팅이 온다. 화면 속 숫자가 믿음을 키운다.",
+ victim:"가짜 주식 거래 앱에 돈을 넣은 투자자들. 한 피해자는 처음 5,000만 원을 보낸 뒤 한 달이 채 되지 않아 6억 460만 원을 송금했다.",
+ how:["정상 거래처럼 보이는 화면에서 수익이 나는 것처럼 보였다고 보도됐다. (앱 제작 방법은 표시하지 않습니다)","투자 전문가를 사칭한 권유가 이어졌다고 보도됐다.","손실 복구를 약속하며 재투자를 유도해 금액이 크게 불어났다."],
+ amount:"두 조직원이 가담한 기간의 피해액만 약 10억 2,531만 원, 조직 전체 피해액은 200억 원을 넘었다.",
+ outcome:"법원은 상담원과 번역 담당자에게 각 징역 4년을 선고했다. 피해자들의 배상명령 신청은 모두 각하돼 형사재판만으로 돈을 돌려받기 어려웠다.",
+ lesson:"손실을 복구해 준다는 재입금 요구가 가장 위험합니다. 출금 요구에 핑계가 나오면 그 즉시 멈추고 신고하세요.",
+ src:"변호사 리딩방 사기 판결 정리(법원 판결)",url:"https://blog.naver.com/sunnylawyer76/224487368077"},
+{title:"건강기기 피라미드, 대리점 계약금 17억 원",amt:"17억 원 이상",openKind:"place",clock:"설명회장, 박수 소리 속",
+ open:"설명회에서는 사람만 모으면 큰 수당을 받는다는 이야기가 강조된다.",
+ victim:"주로 고령층 등 사회적 약자. 대리점 계약금을 내고 판매원이 됐다.",
+ how:["제품이 만병통치 효능이 있는 것처럼 허위 광고했다.","하위 판매원을 모집하면 추천 수당을 받아 높은 이익을 얻을 수 있다고 속여 대리점 계약을 맺게 했다.","수익의 원천은 제품 판매가 아니라 새로 들어오는 사람들의 계약금이었다."],
+ amount:"대리점 계약금 명목으로 17억 원 이상, 별도로 23명에게서 6억 5,700만 원을 가로챈 혐의도 있었다.",
+ outcome:"법원은 주된 책임자에게 징역 6년, 다른 책임자에게 징역 3년 6개월, 업체 대표에게 징역 2년 6개월을 선고했다.",
+ lesson:"수당이 신규 가입자 돈에서 나오면 피라미드입니다. 성공 사례만 보여주는 설명회에서는 ‘평균 수익’과 등록 여부를 물어보세요.",
+ src:"문화일보 피라미드 판결 보도",url:"https://www.munhwa.com/article/11475919"}
+]
+};
+var DRAMA=[
+{tag:"1~2화 주제 · 학교폭력",title:"외면하지 않고 도움 요청하기",
+ summary:"힘 있는 가해자와 외면하는 어른들 때문에 피해 학생이 혼자 남는 상황을 다룹니다. 현실에서는 드라마 속 기관이 없으므로 117 신고와 학교전담경찰관 등 정해진 절차로 도움을 요청해야 합니다.",
+ src:"드라마 〈참교육〉 회차 정보 요약 (이미지·대사 인용 없음)"},
+{tag:"3화 주제 · SNS 허위사실",title:"확인 전에 공유하지 않기",
+ summary:"팔로워가 많은 사람의 말이 확인 없이 퍼지면 여론이 먼저 결론을 내릴 수 있습니다. 공유하거나 돈을 보내기 전에 원본과 반론을 확인하는 습관이 필요합니다.",
+ src:"드라마 〈참교육〉 회차 정보 요약 (이미지·대사 인용 없음)"},
+{tag:"4화 주제 · 시험지 거래",title:"결과를 사려는 거래의 위험",
+ summary:"돈과 지위로 성적을 사려는 거래는 입시 공정성을 해치는 범죄가 될 수 있습니다. 답안이나 합격을 보장한다는 제안은 거절하고 어른에게 알려야 합니다.",
+ src:"드라마 〈참교육〉 회차 정보 요약 (이미지·대사 인용 없음)"},
+{tag:"7화 주제 · 청소년 불법도박",title:"빚으로 번지기 전에 알리기",
+ summary:"불법도박으로 생긴 빚을 숨기면 사채와 압박으로 번질 수 있습니다. 잃은 돈을 되찾으려 하기보다 부모·교사나 도박문제 상담 1336에 먼저 알리는 것이 중요합니다.",
+ src:"드라마 〈참교육〉 회차 정보 요약 (이미지·대사 인용 없음)"},
+{tag:"9화 주제 · 돈·물건 빼앗기",title:"작은 강요도 학교폭력",
+ summary:"데이터·핸드폰·돈을 강제로 빼앗는 행동은 장난이 아니라 학교폭력입니다. 화면을 보관해 117이나 학교전담경찰관에게 알리고, 청소년 상담 1388도 이용할 수 있습니다.",
+ src:"드라마 〈참교육〉 회차 정보 요약 (이미지·대사 인용 없음)"},
+{tag:"10화 주제 · 범죄 말단 이용",title:"‘전달만 하면 돼’라는 말의 위험",
+ summary:"어른 조직이 학생·청년에게 위험한 역할만 맡기면, 기록과 책임은 그 사람에게 남습니다. 계좌 대여·현금 전달·친구 모집 제안은 거절하고 신고해야 합니다.",
+ src:"드라마 〈참교육〉 회차 정보 요약 (이미지·대사 인용 없음)"}
+];
+
+var CASE_META={
+youth:[
+ {status:"항소심 판결 선고 · 확정 여부 미확인",date:"2021-10-14 보도"},
+ {status:"판결 선고 · 확정 여부 미확인",date:"2026-11-23 자료 게시"},
+ {status:"항소심 판결 선고 · 확정 여부 미확인",date:"2026-08-20 항소심 선고"},
+ {status:"수사 단계 보도 · 혐의 단계, 유죄 확정 아님",date:"2026-12-04 보도"},
+ {status:"예방 안내 사례 · 판결 아님",date:"2024-08-23 시행 자료"},
+ {status:"송치·구속 단계 보도 · 혐의 단계, 유죄 확정 아님",date:"2024-11-13 보도"},
+ {status:"판결 선고 · 확정 여부 미확인",date:"2026-06-05 선고"},
+ {status:"교육용 재구성 · 실제 사건 아님",date:"해당 없음"},
+ {status:"검거 단계 보도 · 혐의 단계, 유죄 확정 아님",date:"2026-06-09 보도"},
+ {status:"수사 단계 보도 · 혐의 단계, 유죄 확정 아님",date:"2011-07-22 보도"}],
+adult:[
+ {status:"판결 선고 · 확정 여부 미확인",date:"2026-11-13 보도"},
+ {status:"확정판결",date:"2026-11-17 자료 게시"},
+ {status:"피해 보도 · 검거·판결 결과 미확인",date:"2025년 7월 보도"},
+ {status:"소비자경보 안내 · 판결 아님",date:"2024-01-16 보도"},
+ {status:"판결 선고 · 확정 여부 미확인",date:"2026-12-04 보도"},
+ {status:"판결 선고 · 확정 여부 미확인",date:"2018-12-26 선고"},
+ {status:"항소심 판결 선고 · 확정 여부 미확인",date:"2026-11-17 자료 게시"},
+ {status:"판결 선고 · 확정 여부 미확인",date:"2025-09-30 선고"},
+ {status:"판결 선고 · 확정 여부 미확인",date:"2026-06-12 선고"},
+ {status:"판결 선고 · 확정 여부 미확인",date:"2025-01-02 보도"}]
+};
+function caseMeta(i){return CASE_META[state.mode][i];}
+function outcomePrefix(i){
+  var st=caseMeta(i).status;
+  if(st.indexOf("예방 안내")===0)return "금융위원회 예방 안내 자료에 따르면";
+  if(st.indexOf("소비자경보")===0)return "금융감독원 소비자경보 자료에 따르면";
+  if(st.indexOf("확정판결")===0)return "확정판결에 따르면";
+  if(st.indexOf("판결 선고")>=0||st.indexOf("항소심")===0)return "판결에 따르면";
+  if(st.indexOf("혐의")>=0)return "보도에 따르면 (혐의 단계이며 유죄가 확정된 것은 아닙니다)";
+  return "출처 자료에 따르면";
+}
+
+function caseOf(i){return CASES[state.mode][i];}
+function placeOf(i){return PLACES[state.mode][i];}
+function caseHTML(i,compact){
+  var c=caseOf(i),pl=placeOf(i),m=missions()[i],meta=caseMeta(i);
+  var isRecon=meta.status.indexOf("재구성")>=0;
+  var steps=c.how.map(function(h){return "<li>"+esc(h)+"</li>";}).join("");
+  var srcLine=c.url?'<a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">'+esc(c.src)+' ↗</a>':esc(c.src);
+  return '<p class="case-src">📘 교육용 안내: 실행·조작·제작 방법은 표시하지 않고, 왜 속기 쉬운지와 대처만 설명합니다. 사례는 익명이며 실명·직장·학교·주소·계좌·전화·사건번호가 없습니다. 게임 속 형량은 예시이고, 아래 결과는 출처 보도·판결 기준입니다.</p>'+
+   '<span class="'+(isRecon?"tag-recon":"tag-real")+'">'+(isRecon?"재구성 대화·교육용":"실제 사례")+'</span> '+
+   '<span class="status-chip">'+esc(meta.status)+'</span>'+
+   '<p>📍 <b>지도 속 장소(가상)</b>: '+esc(pl.district)+' · '+esc(pl.place)+' ('+esc(pl.station)+' 인근) — '+esc(pl.school)+'</p>'+
+   '<p>🧑 <b>피해자 상황</b>: '+esc(c.victim)+'</p>'+
+   '<h4>왜 속기 쉬운가 — 심리·구조</h4><p>'+esc(m.why)+'</p>'+
+   '<h4>'+(isRecon?"대처 흐름":"사건의 큰 흐름")+' — '+esc(outcomePrefix(i))+' (실행·조작·제작 방법 생략)</h4><ol>'+steps+'</ol>'+
+   '<p>💸 <b>피해액</b>: '+esc(c.amount)+'</p>'+
+   '<p>⚖️ <b>결과 (출처 보도·판결 기준)</b>: '+esc(outcomePrefix(i))+', '+esc(c.outcome)+'</p>'+
+   '<p>🛡️ <b>교훈</b>: '+esc(c.lesson)+'</p>'+
+   '<p class="case-src">출처: '+srcLine+'<br>날짜: '+esc(meta.date)+' · 확정 여부: '+esc(meta.status)+'<br>실명·얼굴·직장·학교·주소·계좌·전화·사건번호는 표시하지 않습니다.</p>'+
+   (compact?"":'<div class="actions"><button type="button" class="btn-ghost" data-goto="'+i+'">🗺️ 지도에서 이 건물로 가기</button></div>');
+}
+/* 실제 사례는 기본으로 접혀 있고, '실제 사례 보기'를 체크/터치해야 펼쳐진다 */
+function caseFoldHTML(i,open){
+  var c=caseOf(i);
+  return '<div class="case-fold">'+
+   '<label class="case-fold-head">'+
+    '<input type="checkbox" id="caseToggle" aria-label="실제 사례 보기"'+(open?" checked":"")+
+     ' aria-expanded="'+(open?"true":"false")+'" aria-controls="caseFoldBody">'+
+    '<span class="t"><b>📂 실제 사례 보기</b>'+
+     '<small id="caseFoldHint">'+(open?"체크를 풀면 실제 사례가 접혀요":"체크하면 실제 사례가 펼쳐져요")+'</small></span>'+
+    '<span class="case-fold-arrow" id="caseFoldArrow" aria-hidden="true">'+(open?"－":"＋")+'</span>'+
+   '</label>'+
+   '<div class="case-fold-body" id="caseFoldBody"'+(open?"":" hidden")+'>'+
+    '<h3>📂 '+(caseMeta(i).status.indexOf("재구성")>=0?"교육용 재구성":"실제 사례")+' — '+esc(c.title)+' <span class="case-amt">'+esc(c.amt)+'</span></h3>'+disclaimerHTML()+
+    caseHTML(i,true)+
+   '</div></div>';
+}
+function bindCaseFold(onChange){
+  var ct=$("caseToggle");if(!ct)return;
+  ct.addEventListener("change",function(){
+    var open=ct.checked,body=$("caseFoldBody"),arrow=$("caseFoldArrow"),hint=$("caseFoldHint");
+    if(body)body.hidden=!open;
+    ct.setAttribute("aria-expanded",open?"true":"false");
+    if(arrow)arrow.textContent=open?"－":"＋";
+    if(hint)hint.textContent=open?"체크를 풀면 실제 사례가 접혀요":"체크하면 실제 사례가 펼쳐져요";
+    if(onChange)onChange(open);
+  });
+}
+function renderCases(){
+  var list=$("caseList");if(!list)return;
+  list.innerHTML=missions().map(function(m,i){
+    var c=caseOf(i),pl=placeOf(i),meta=caseMeta(i);
+    return '<details class="case-card"><summary>'+m.icon+" "+esc(pl.place)+' — '+esc(c.title)+
+      '<span class="case-amt">'+esc(c.amt)+'</span></summary><div class="case-body">'+
+      '<span class="status-chip">'+esc(meta.status)+' · '+esc(meta.date)+'</span>'+caseHTML(i)+'</div></details>';
+  }).join("");
+  Array.prototype.forEach.call(list.querySelectorAll("[data-goto]"),function(btn){
+    btn.addEventListener("click",function(){
+      var i=+btn.getAttribute("data-goto");
+      goFast(i,!state.done[i]);
+      $("mapStage").scrollIntoView({behavior:"auto",block:"center"});
+      toast("🏃 "+placeOf(i).district+" "+placeOf(i).place+"(으)로 이동 중…",state.done[i]?1200:380);
+    });
+  });
+  $("dramaGrid").innerHTML=DRAMA.map(function(d){
+    return '<article class="drama-card"><span class="tag">🎬 '+esc(d.tag)+'</span><h3>'+esc(d.title)+'</h3>'+
+     '<p class="summary">'+esc(d.summary)+'</p>'+
+     '<p class="case-src">출처: '+esc(d.src)+'</p></article>';
+  }).join("");
+}
+
+/* ============ 상태 ============ */
+var SAVE_KEY="sagiyi-maeul-edu-v2";
+var state={nick:"스무살용사",mode:"youth",started:false,profit:0,months:0,heat:0,damage:0,prevented:0,
+  done:{},receipt:[],novel:0,ended:false};
+try{var saved=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
+  if(saved&&typeof saved==="object"){for(var k in state){if(saved[k]!==undefined)state[k]=saved[k];}}}catch(e){}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function fmtProfit(man){
+  if(man>=10000){var e=man/10000;return (Number.isInteger(e)?e:e.toFixed(1))+"억 원";}
+  return man.toLocaleString("ko-KR")+"만 원";
+}
+function fmtSentence(months){return Math.floor(months/12)+"년 "+(months%12)+"개월";}
+function fmtSentenceEx(months){return fmtSentence(months)+" (예시)";}
+function stars(){var h=state.heat;return h>=100?5:h>=70?4:h>=45?3:h>=25?2:h>=10?1:0;}
+function doneCount(){return Object.keys(state.done).length;}
+var toastTimer=null;
+function toast(msg,ms){var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},ms||2600);}
+function hideToast(){clearTimeout(toastTimer);$("toast").classList.remove("show");}
+
+/* ============ HUD ============ */
+function missions(){return MODES[state.mode].missions;}
+function renderHUD(){
+  $("nickInput").value=state.nick;
+  $("modePill").textContent=MODES[state.mode].label;
+  var youth=state.mode==="youth";
+  $("sentenceK").textContent=youth?"⚖️ 방어자 모드":"⚖️ 누적 징역 (예시)";
+  $("sentenceV").textContent=youth?"0년 0개월 (예시)":fmtSentenceEx(state.months);
+  $("damageK").textContent=youth?"🛡️ 막은 피해액":"💸 피해액";
+  $("damageV").textContent=fmtProfit(youth?state.prevented:state.damage);
+  $("profitPill").style.display=youth?"none":"";
+  $("profitPill").textContent="가상 수익 "+fmtProfit(state.profit)+" (몰수 대상)";
+  var s=stars(),html="";
+  for(var i=0;i<5;i++)html+='<span class="'+(i<s?"on":"")+'">●</span>';
+  $("starsV").innerHTML=html;
+  $("novelV").textContent=state.novel+"점";
+  $("zonePill").textContent="구역 "+doneCount()+"/"+missions().length;
+  $("heatBar").style.width=Math.min(100,state.heat)+"%";
+  $("heatPill").textContent="수사 진행도 "+Math.min(100,state.heat)+"%";
+  renderGrid();renderCases();
+}
+function renderGrid(){
+  var html="",youth=state.mode==="youth";
+  missions().forEach(function(m,i){
+    var d=state.done[i];
+    var badge=d==="crime"?"⚖️ 징역 예시 +"+fmtSentence(m.months):d==="refuse"?"🛡️ 방어함":d==="learn"?"📘 배움":(youth?"! 방어 미션":"! 선택 미션");
+    var sub=youth?("예방 가능 피해액(예시) "+fmtProfit(m.damage)+" · 참신한 방어·신고 보너스 기회")
+      :("피해액(예시) "+fmtProfit(m.damage)+" · 징역 예시 +"+fmtSentence(m.months));
+    html+='<button type="button" class="ch-card'+(d?" done-"+d:"")+'" data-ch="'+i+'">'+
+      '<span class="ic">'+m.icon+'</span><span><b>'+(i+1)+". "+esc(m.name)+'</b><span>📍 '+esc(placeOf(i).district)+' · '+esc(placeOf(i).station)+'<br>'+esc(m.tag)+
+      " · "+sub+'</span></span>'+
+      '<span class="badge">'+badge+'</span></button>';
+  });
+  $("chGrid").innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll(".ch-card"),function(btn){
+    btn.addEventListener("click",function(){
+      var i=+btn.getAttribute("data-ch");
+      if(state.done[i]){toast("이미 끝난 구역이에요. 판결문에서 확인하세요.");return;}
+      goFast(i,true);
+      toast("🏃 "+missions()[i].name+"(으)로 이동 중…",330);
+      $("mapStage").scrollIntoView({behavior:"auto",block:"center"});
+    });
+  });
+}
+$("nickSave").addEventListener("click",function(){
+  state.nick=$("nickInput").value.trim().slice(0,10)||"스무살용사";save();renderHUD();
+  toast("🧑 아이디를 ‘"+state.nick+"’(으)로 저장했어요.");
+});
+$("nickInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("nickSave").click();});
+
+/* ============ 오픈월드 ============ */
+var WORLD={w:1620,h:1180};
+var player={x:810,y:690,speed:265,dir:1,moving:false,step:0};
+var keys={},joyVec={x:0,y:0},walkTarget=null,fastTravel=null,nearIdx=null,modalOpen=false,enterCooldown=0;
+/* 목록에서 누르면 0.35초 안에 도착해 바로 대화창이 열린다 */
+var fastTimer=null;
+function finishFast(){if(!fastTravel)return;var ft=fastTravel;fastTravel=null;clearTimeout(fastTimer);
+  player.x=ft.tx;player.y=ft.ty;player.moving=false;hideToast();
+  if(ft.idx!==null&&ft.idx!==undefined)openMission(ft.idx);}
+function goFast(i,open){walkTarget=null;player.dir=POS[i].x>=player.x?1:-1;
+  fastTravel={sx:player.x,sy:player.y,tx:POS[i].x,ty:POS[i].y+95,idx:open?i:null,start:performance.now(),dur:350};
+  clearTimeout(fastTimer);fastTimer=setTimeout(finishFast,360);}
+var canvas=$("world"),ctx=canvas.getContext("2d");
+var mini=$("minimap"),mctx=mini.getContext("2d");
+var trees=[];
+(function(){var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  for(var i=0;i<70;i++)trees.push({x:40+rnd()*(WORLD.w-80),y:40+rnd()*(WORLD.h-80),r:13+rnd()*15});})();
+var SCHOOLS=[
+ {x:420,y:415,icon:"🏫",name:"마을 고등학교",kind:"고등학교",tip:"🏫 고등학교 앞: 선배 소개 알바·다단계, 돈·물건을 빼앗는 행동을 조심하세요. 학폭 신고 117."},
+ {x:1225,y:415,icon:"🎓",name:"마을 대학교",kind:"대학교",tip:"🎓 대학교 앞: 원룸 가계약금, 내구제폰, 현금 전달 알바 제안이 대학생에게 올 수 있습니다."},
+ {x:300,y:905,icon:"📚",name:"노량진 학원가",kind:"학원가",tip:"📚 학원가: 급전·대리입금 광고와 불법사채 골목이 가깝습니다. 도박·사채 상담 1336·1332."},
+ {x:880,y:905,icon:"📚",name:"대치동 학원가",kind:"학원가",tip:"📚 학원가: 시험지·합격 보장 거래는 사기이거나 범죄입니다. 드라마 〈참교육〉 교훈 카드를 보세요."},
+ {x:1500,y:905,icon:"🎓",name:"대학가 앞",kind:"대학교",tip:"🎓 대학가: 중고거래 가짜 안전결제와 티켓 양도 사기를 조심하세요."}
+];
+var policeCars=[],policeCooldown=0;
+function resize(){var r=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);}
+window.addEventListener("resize",resize);
+function collide(p){
+  p.x=Math.max(26,Math.min(WORLD.w-26,p.x));p.y=Math.max(40,Math.min(WORLD.h-20,p.y));
+  /* 한강: 다리(240·820·1400) 위에서만 건널 수 있다 */
+  if(p.y>748&&p.y<828){
+    var onBridge=[240,820,1400].some(function(bx){return Math.abs(p.x-bx)<54;});
+    if(!onBridge)p.y=(p.y<788)?748:828;
+  }
+  POS.forEach(function(pos){
+    var r={x:pos.x-78,y:pos.y-70,w:156,h:128};
+    if(p.x>r.x-14&&p.x<r.x+r.w+14&&p.y>r.y-6&&p.y<r.y+r.h+16){
+      var dl=Math.abs(p.x-(r.x-14)),dr=Math.abs(p.x-(r.x+r.w+14)),
+          dt=Math.abs(p.y-(r.y-6)),db=Math.abs(p.y-(r.y+r.h+16)),m=Math.min(dl,dr,dt,db);
+      if(m===dl)p.x=r.x-14;else if(m===dr)p.x=r.x+r.w+14;else if(m===dt)p.y=r.y-6;else p.y=r.y+r.h+16;
+    }
+  });
+}
+function nearestIdx(){
+  var best=null,bd=1e9;
+  POS.forEach(function(pos,i){var d=Math.hypot(player.x-pos.x,player.y-(pos.y+78));
+    if(d<bd){bd=d;best=i;}});
+  return bd<105?best:null;
+}
+var lastT=performance.now();
+function loop(now){
+  var dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  var vx=0,vy=0;
+  if(!modalOpen&&state.started&&!state.ended&&fastTravel){
+    var ft=fastTravel,fp=Math.min(1,(now-ft.start)/ft.dur),fe=1-Math.pow(1-fp,3);
+    player.x=ft.sx+(ft.tx-ft.sx)*fe;player.y=ft.sy+(ft.ty-ft.sy)*fe;
+    player.moving=fp<1;player.step+=dt*16;
+    if(fp>=1)finishFast();
+  }else if(!modalOpen&&state.started&&!state.ended){
+    if(keys.left)vx-=1;if(keys.right)vx+=1;if(keys.up)vy-=1;if(keys.down)vy+=1;
+    vx+=joyVec.x;vy+=joyVec.y;
+    if((vx||vy)&&walkTarget)walkTarget=null;
+    if(!vx&&!vy&&walkTarget){
+      var dx=walkTarget.x-player.x,dy=walkTarget.y-player.y,d=Math.hypot(dx,dy);
+      if(d<14){var idx=walkTarget.idx;walkTarget=null;if(idx!==null&&idx!==undefined)openMission(idx);}
+      else{vx=dx/d;vy=dy/d;}
+    }
+    if(walkTarget&&(vx||vy)){
+      /* 건물에 정면으로 막히면 옆으로 돌아간다 */
+      var fx=player.x+vx*46,fy=player.y+vy*46;
+      for(var bi=0;bi<POS.length;bi++){
+        var bp=POS[bi];
+        if(fx>bp.x-92&&fx<bp.x+92&&fy>bp.y-76&&fy<bp.y+74){
+          var side=player.x<bp.x?-1:1;
+          vx=side;vy=0.35;break;
+        }
+      }
+    }
+    var len=Math.hypot(vx,vy);player.moving=len>0.08;
+    if(player.moving){vx/=Math.max(1,len);vy/=Math.max(1,len);
+      player.x+=vx*player.speed*dt;player.y+=vy*player.speed*dt;
+      if(vx)player.dir=vx>0?1:-1;player.step+=dt*11;collide(player);}
+  }
+  /* 수사 진행 단계만큼 경찰차가 가까이 온다 */
+  var want=state.started&&!state.ended?stars():0;
+  while(policeCars.length<want)policeCars.push({x:810+(policeCars.length-1)*70,y:470,ang:0});
+  if(policeCars.length>want)policeCars.length=want;
+  policeCars.forEach(function(car,ci){
+    var dx=player.x-car.x,dy=player.y-car.y,d=Math.hypot(dx,dy)||1;
+    var sp=185+want*14;
+    if(!modalOpen&&d>46){car.x+=dx/d*sp*dt;car.y+=dy/d*sp*dt;car.ang=Math.atan2(dy,dx);}
+    if(d<40&&now>policeCooldown&&!modalOpen){
+      policeCooldown=now+5000;
+      toast("🚓 수사가 가까워졌다! 수사 단계 "+want+"단계 — 기록은 사라지지 않으니 판결문을 확인하세요.");
+      player.x+=dx/d*70;player.y+=dy/d*70;collide(player);
+    }
+  });
+  nearIdx=nearestIdx();
+  var banner=$("nearBanner");
+  if(nearIdx!==null&&!modalOpen&&state.started&&!state.ended&&!state.done[nearIdx]){
+    $("nearText").textContent=missions()[nearIdx].icon+" "+missions()[nearIdx].name;
+    banner.classList.add("show");
+    if(now>enterCooldown&&Math.hypot(player.x-POS[nearIdx].x,player.y-(POS[nearIdx].y+78))<46&&!walkTarget&&!fastTravel){
+      enterCooldown=now+4000;openMission(nearIdx);
+    }
+  }else banner.classList.remove("show");
+  var nearSchool=null;
+  SCHOOLS.forEach(function(sc){if(Math.hypot(player.x-sc.x,player.y-sc.y)<110)nearSchool=sc;});
+  $("posChip").textContent=nearIdx!==null?"📍 "+placeOf(nearIdx).district+" · "+missions()[nearIdx].icon+" "+missions()[nearIdx].name+" 앞":
+    nearSchool?nearSchool.icon+" "+nearSchool.name+" ("+nearSchool.kind+")":
+    (player.y>748&&player.y<828?"🌉 한강 다리 위":
+    Math.hypot(player.x-810,player.y-430)<130?"🚓 종로경찰서 앞":
+    stars()>0?"🔎 수사 진행 중! 단계 "+stars()+"개":"📍 서울, 사기의 마을");
+  draw();drawMini();
+  requestAnimationFrame(loop);
+}
+$("enterBtn").addEventListener("click",function(){if(nearIdx!==null)openMission(nearIdx);});
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function clampLabelX(x,tw,vw){if(!vw)return x;
+  if(x<-tw/2||x>vw+tw/2)return null;
+  if(tw+12>=vw)return vw/2;
+  var half=tw/2+6;return Math.max(half,Math.min(vw-half,x));}
+function drawBuilding(x,y,color,roof,label,badge,badgeColor,vw,vh){
+  ctx.fillStyle="rgba(0,0,0,.20)";ctx.beginPath();ctx.ellipse(x,y+66,92,16,0,0,7);ctx.fill();
+  /* 도심 빌딩: 높은 몸통 + 간판 + 창문 격자 */
+  ctx.fillStyle=color;roundRect(x-78,y-84,156,146,8);ctx.fill();
+  ctx.fillStyle=roof;roundRect(x-78,y-84,156,30,8);ctx.fill();ctx.fillRect(x-78,y-62,156,8);
+  ctx.fillStyle="rgba(255,255,255,.92)";ctx.font="16px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(label.split(" ")[0],x,y-69);
+  for(var r=0;r<3;r++)for(var cix=0;cix<4;cix++){
+    var lit=((Math.floor(x)+r*7+cix*13)%5)<2;
+    ctx.fillStyle=lit?"#ffe9a3":"#bcd6e8";
+    roundRect(x-64+cix*34,y-44+r*30,24,20,3);ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.18)";ctx.lineWidth=1.5;ctx.stroke();
+  }
+  /* 1층 상가 어닝 + 유리문 */
+  for(var a=0;a<6;a++){ctx.fillStyle=a%2?"#ffffff":roof;ctx.fillRect(x-72+a*24,y+38,24,10);}
+  ctx.fillStyle="#8fc7e8";roundRect(x-30,y+48,60,16,3);ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.25)";ctx.strokeRect(x-30,y+48,60,16);
+  ctx.fillStyle="rgba(0,0,0,.28)";ctx.fillRect(x+38,y-98,30,14); /* 옥탑 설비 */
+  ctx.font="800 "+(vw&&vw<520?13:14)+"px sans-serif";var tw=ctx.measureText(label).width+22;
+  var lx=clampLabelX(x,tw,vw),ly=vh?Math.max(15,Math.min(vh-15,y+83)):y+83;
+  if(lx!==null&&(!vh||(y+83>-20&&y+83<vh+20))){
+    ctx.fillStyle="rgba(255,255,255,.96)";roundRect(lx-tw/2,ly-13,tw,26,13);ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.14)";ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle="#22301f";ctx.fillText(label,lx,ly);}
+  if(badge){var bob=Math.sin(performance.now()/420+x)*3;
+    ctx.beginPath();ctx.arc(x+74,y-92+bob,17,0,7);ctx.fillStyle=badgeColor;ctx.fill();
+    ctx.lineWidth=3;ctx.strokeStyle="#fff";ctx.stroke();
+    ctx.fillStyle="#fff";ctx.font="900 15px sans-serif";ctx.fillText(badge,x+74,y-91+bob);}
+}
+function drawSchool(sc,camX,camY,vw,vh){
+  var x=sc.x-camX,y=sc.y-camY;
+  if(x<-240||y<-240||x>2200||y>1400)return;
+  ctx.fillStyle="rgba(0,0,0,.18)";ctx.beginPath();ctx.ellipse(x,y+64,104,16,0,0,7);ctx.fill();
+  if(sc.kind==="고등학교"){ctx.fillStyle="#7fbf6a";roundRect(x-118,y+34,236,44,10);ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y+56,17,0,7);ctx.stroke();}
+  ctx.fillStyle=sc.kind==="학원가"?"#e8e2f2":"#f3e5c3";roundRect(x-92,y-78,184,140,8);ctx.fill();
+  ctx.fillStyle=sc.kind==="대학교"?"#31517d":sc.kind==="학원가"?"#6d4c9f":"#8a5a33";
+  ctx.beginPath();ctx.moveTo(x-102,y-74);ctx.lineTo(x,y-116);ctx.lineTo(x+102,y-74);ctx.closePath();ctx.fill();
+  for(var r=0;r<2;r++)for(var cix=0;cix<5;cix++){
+    ctx.fillStyle=(r+cix)%3?"#bcd6e8":"#ffe9a3";
+    roundRect(x-76+cix*32,y-52+r*34,22,24,3);ctx.fill();}
+  if(sc.kind==="대학교"){ctx.fillStyle="#ffffff";
+    [-52,-18,18,52].forEach(function(dx){ctx.fillRect(x+dx-6,y-6,12,66);});}
+  if(sc.kind==="학원가"){["수학","영어","논술"].forEach(function(t,i){
+    ctx.fillStyle=["#e5484d","#2f6bff","#1d9e57"][i];roundRect(x+58,y-58+i*36,40,28,5);ctx.fill();
+    ctx.fillStyle="#fff";ctx.font="900 14px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(t,x+78,y-43+i*36);});}
+  ctx.fillStyle="#6b4a2f";roundRect(x-18,y+18,36,44,6);ctx.fill();
+  ctx.strokeStyle="#555";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-78,y-78);ctx.lineTo(x-78,y-128);ctx.stroke();
+  ctx.fillStyle="#e5484d";ctx.beginPath();ctx.moveTo(x-78,y-128);ctx.lineTo(x-52,y-120);ctx.lineTo(x-78,y-112);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x,y-88,13,0,7);ctx.fill();
+  ctx.strokeStyle="#333";ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x,y-88);ctx.lineTo(x,y-97);ctx.moveTo(x,y-88);ctx.lineTo(x+6,y-85);ctx.stroke();
+  ctx.font="900 "+(vw&&vw<520?13.5:15)+"px sans-serif";var tw=ctx.measureText(sc.icon+" "+sc.name).width+24;
+  var lx=clampLabelX(x,tw,vw),ly=vh?Math.max(15,Math.min(vh-15,y+84)):y+84;
+  if(lx!==null&&(!vh||(y+84>-20&&y+84<vh+20))){
+    ctx.fillStyle="rgba(255,255,255,.96)";roundRect(lx-tw/2,ly-13,tw,26,13);ctx.fill();
+    ctx.fillStyle="#22301f";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(sc.icon+" "+sc.name,lx,ly);}
+}
+function drawPoliceCar(car,camX,camY){
+  var x=car.x-camX,y=car.y-camY;
+  ctx.save();ctx.translate(x,y);ctx.rotate(car.ang||0);
+  ctx.fillStyle="rgba(0,0,0,.25)";roundRect(-30,-13,60,30,9);ctx.fill();
+  ctx.fillStyle="#f4f6f8";roundRect(-32,-16,64,32,9);ctx.fill();
+  ctx.fillStyle="#1d3a6e";ctx.fillRect(-32,-16,64,9);ctx.fillRect(-32,7,64,9);
+  ctx.fillStyle="#9fc6e8";roundRect(-8,-11,24,22,5);ctx.fill();
+  var fl=Math.sin(performance.now()/130)>0;
+  ctx.fillStyle=fl?"#e5484d":"#7a1f22";ctx.beginPath();ctx.arc(-2,-7,6,0,7);ctx.fill();
+  ctx.fillStyle=fl?"#24457a":"#2f6bff";ctx.beginPath();ctx.arc(-2,7,6,0,7);ctx.fill();
+  ctx.fillStyle=fl?"rgba(229,72,77,.35)":"rgba(47,107,255,.35)";
+  ctx.beginPath();ctx.arc(-2,0,26,0,7);ctx.fill();
+  ctx.restore();
+  ctx.font="900 12px sans-serif";ctx.textAlign="center";ctx.fillStyle="#fff";
+  ctx.strokeStyle="rgba(0,0,0,.5)";ctx.lineWidth=3;
+  ctx.strokeText("🚓 경찰",x,y-30);ctx.fillText("🚓 경찰",x,y-30);
+}
+var DISTRICT_LABELS=[
+ {x:230,y:96,t:"홍대·연남"},{x:620,y:82,t:"신촌 대학가"},{x:1010,y:96,t:"대학로·혜화"},
+ {x:1390,y:96,t:"건대입구"},{x:240,y:492,t:"여의도"},{x:640,y:472,t:"명동·을지로"},
+ {x:1040,y:472,t:"성수·왕십리"},{x:1400,y:492,t:"청량리"},{x:810,y:330,t:"광화문·종로"},
+ {x:560,y:842,t:"노량진 학원가"},{x:1180,y:842,t:"강남·역삼 테헤란로"}];
+function draw(){
+  var W=canvas.width,H=canvas.height;if(!W)return;
+  var dpr=Math.min(2,window.devicePixelRatio||1),vw=W/dpr,vh=H/dpr;
+  var camX=Math.max(0,Math.min(WORLD.w-vw,player.x-vw/2));
+  var camY=Math.max(0,Math.min(WORLD.h-vh,player.y-vh/2));
+  if(WORLD.w<vw)camX=(WORLD.w-vw)/2;if(WORLD.h<vh)camY=(WORLD.h-vh)/2;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  /* 도시 블록 바닥 */
+  ctx.fillStyle="#c9ced1";ctx.fillRect(0,0,vw,vh);
+  for(var gx=0;gx<WORLD.w;gx+=180)for(var gy=0;gy<WORLD.h;gy+=180){
+    ctx.fillStyle=((gx+gy)/180)%2===0?"#d3d8da":"#c2c9cc";
+    ctx.fillRect(gx-camX+8,gy-camY+8,164,164);
+    ctx.fillStyle="rgba(120,160,110,.35)";
+    if((gx*3+gy)%5===0)ctx.fillRect(gx-camX+18,gy-camY+18,54,40);
+  }
+  /* 아스팔트 도로 */
+  ctx.fillStyle="#454b52";
+  [300,680,1020].forEach(function(y){ctx.fillRect(-camX,y-camY-38,WORLD.w,76);});
+  [240,640,1040,1400].forEach(function(x){ctx.fillRect(x-camX-38,-camY,76,WORLD.h);});
+  ctx.strokeStyle="#f7d154";ctx.lineWidth=3;ctx.setLineDash([18,16]);
+  [300,680,1020].forEach(function(y){ctx.beginPath();ctx.moveTo(-camX,y-camY);ctx.lineTo(WORLD.w-camX,y-camY);ctx.stroke();});
+  [240,640,1040,1400].forEach(function(x){ctx.beginPath();ctx.moveTo(x-camX,-camY);ctx.lineTo(x-camX,WORLD.h-camY);ctx.stroke();});
+  ctx.setLineDash([]);
+  /* 횡단보도 */
+  ctx.fillStyle="rgba(255,255,255,.85)";
+  [240,640,1040,1400].forEach(function(x){[300,680,1020].forEach(function(y){
+    for(var i=-2;i<=2;i++)ctx.fillRect(x-camX-30+i*13,y-camY-46,7,14);});});
+  /* 한강 */
+  var riverY=748-camY;
+  var grad=ctx.createLinearGradient(0,riverY,0,riverY+80);
+  grad.addColorStop(0,"#5fb2e5");grad.addColorStop(1,"#2f7fc4");
+  ctx.fillStyle=grad;ctx.fillRect(-camX,riverY,WORLD.w,80);
+  ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=2;
+  for(var wx=20;wx<WORLD.w;wx+=90){
+    ctx.beginPath();ctx.arc(wx-camX,riverY+26+((wx/90)%2)*26,16,0.15*Math.PI,0.85*Math.PI);ctx.stroke();}
+  ctx.font="900 26px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillStyle="rgba(255,255,255,.92)";ctx.fillText("🌊 한 강",430-camX,riverY+40);
+  ctx.fillText("🌊 한 강",1120-camX,riverY+40);
+  /* 다리 */
+  [[240,"마포대교"],[820,"한강대교"],[1400,"잠실대교"]].forEach(function(b){
+    ctx.fillStyle="#6b7280";ctx.fillRect(b[0]-camX-46,riverY-6,92,92);
+    ctx.fillStyle="#454b52";ctx.fillRect(b[0]-camX-38,riverY-6,76,92);
+    ctx.strokeStyle="#f7d154";ctx.setLineDash([12,10]);ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(b[0]-camX,riverY-6);ctx.lineTo(b[0]-camX,riverY+86);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle="#dfe6ec";ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(b[0]-camX-44,riverY-6);ctx.lineTo(b[0]-camX-44,riverY+86);
+    ctx.moveTo(b[0]-camX+44,riverY-6);ctx.lineTo(b[0]-camX+44,riverY+86);ctx.stroke();
+    ctx.font="800 13px sans-serif";ctx.fillStyle="#fff";
+    ctx.fillText("🌉 "+b[1],b[0]-camX,riverY+40);
+  });
+  /* 광화문 광장 분수 */
+  ctx.fillStyle="#e8e2d2";ctx.beginPath();ctx.arc(810-camX,690-camY,62,0,7);ctx.fill();
+  ctx.fillStyle="#7ec8e3";ctx.beginPath();ctx.arc(810-camX,690-camY,30,0,7);ctx.fill();
+  ctx.fillStyle="#4a90b8";ctx.beginPath();ctx.arc(810-camX,690-camY,20,0,7);ctx.fill();
+  /* 가로수 */
+  trees.forEach(function(t){var x=t.x-camX,y=t.y-camY;
+    if(x<-50||y<-50||x>vw+50||y>vh+50)return;
+    if(t.y>740&&t.y<836)return;
+    ctx.fillStyle="#8a5a33";ctx.fillRect(x-3,y,6,12);
+    ctx.fillStyle="#3e8e4f";ctx.beginPath();ctx.arc(x,y-6,t.r,0,7);ctx.fill();
+    ctx.fillStyle="#57ab68";ctx.beginPath();ctx.arc(x-t.r*0.35,y-t.r*0.55,t.r*0.6,0,7);ctx.fill();});
+  /* 지명 라벨 */
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  DISTRICT_LABELS.forEach(function(d){
+    ctx.font="900 "+(vw<520?15:19)+"px sans-serif";
+    var tw=ctx.measureText(d.t).width+20;
+    var lx=clampLabelX(d.x-camX,tw,vw),ly=Math.max(15,Math.min(vh-15,d.y-camY));
+    if(lx===null||d.y-camY<-20||d.y-camY>vh+20)return;
+    ctx.fillStyle="rgba(255,255,255,.88)";roundRect(lx-tw/2,ly-13,tw,26,13);ctx.fill();
+    ctx.fillStyle="#33424f";ctx.fillText(d.t,lx,ly);});
+  /* 학교 건물 */
+  SCHOOLS.forEach(function(sc){drawSchool(sc,camX,camY,vw,vh);});
+  /* 경찰서 */
+  drawBuilding(810-camX,430-camY,"#dbe7f5","#1d3a6e","🚓 종로경찰서","★","#1d3a6e",vw,vh);
+  if(stars()>=3){var fl=Math.sin(performance.now()/160)>0;
+    ctx.fillStyle=fl?"rgba(229,72,77,.35)":"rgba(47,107,255,.35)";
+    ctx.beginPath();ctx.arc(810-camX,430-camY-104,28,0,7);ctx.fill();}
+  /* 미션 건물 + 지하철역 */
+  missions().forEach(function(m,i){
+    var x=POS[i].x-camX,y=POS[i].y-camY;
+    if(x<-240||y<-240||x>vw+240||y>vh+240)return;
+    var d=state.done[i];
+    drawBuilding(x,y,COLORS[i][0],COLORS[i][1],m.icon+" "+m.name,
+      d==="crime"?"⚖":d==="refuse"?"🛡":"!",d==="crime"?"#2b2135":d==="refuse"?"#1d9e57":"#e5484d",vw,vh);
+    /* 지하철역 입구 */
+    var sx=Math.max(18,Math.min(vw-18,x+112)),sy=Math.max(18,Math.min(vh-42,y+72));
+    if(x+112>-24&&y+72>-24&&y+72<vh+24){
+    ctx.fillStyle="#1d9e57";ctx.beginPath();ctx.arc(sx,sy,15,0,7);ctx.fill();
+    ctx.lineWidth=3;ctx.strokeStyle="#fff";ctx.stroke();
+    ctx.fillStyle="#fff";ctx.font="900 13px sans-serif";ctx.fillText("역",sx,sy+1);
+    ctx.font="800 12px sans-serif";ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=4;
+    var stw=ctx.measureText(placeOf(i).station).width+8,stx=clampLabelX(sx,stw,vw);
+    if(stx!==null){ctx.strokeText(placeOf(i).station,stx,sy+26);ctx.fillStyle="#22301f";
+    ctx.fillText(placeOf(i).station,stx,sy+26);}
+    }
+    if(nearIdx===i&&!d){ctx.strokeStyle="rgba(255,217,77,.95)";ctx.lineWidth=4;ctx.setLineDash([10,8]);
+      ctx.beginPath();ctx.arc(x,y+82,46,0,7);ctx.stroke();ctx.setLineDash([]);}
+  });
+  policeCars.forEach(function(car){drawPoliceCar(car,camX,camY);});
+  drawPlayer(player.x-camX,player.y-camY,vw);
+  /* 수사 진행 중 화면 가장자리 표시 */
+  if(stars()>=3&&!modalOpen){
+    var fl2=Math.sin(performance.now()/180)>0;
+    ctx.strokeStyle=fl2?"rgba(229,72,77,.55)":"rgba(47,107,255,.55)";
+    ctx.lineWidth=14;ctx.strokeRect(0,0,vw,vh);
+  }
+}
+function drawPlayer(x,y,vw){
+  var bounce=player.moving?Math.abs(Math.sin(player.step))*4:Math.sin(performance.now()/600)*1.5;
+  ctx.fillStyle="rgba(0,0,0,.22)";ctx.beginPath();ctx.ellipse(x,y+24,20,7,0,0,7);ctx.fill();
+  var yy=y-bounce,sw=player.moving?Math.sin(player.step)*11:0;
+  ctx.strokeStyle="#33507a";ctx.lineWidth=8;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(x-5,yy+6);ctx.lineTo(x-5+sw,yy+24);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+6,yy+6);ctx.lineTo(x+6-sw,yy+24);ctx.stroke();
+  ctx.fillStyle="#2b2135";roundRect(x-15,yy-22,30,32,10);ctx.fill();
+  ctx.fillStyle="#e5484d";roundRect(x-15,yy-22,30,11,6);ctx.fill();
+  ctx.strokeStyle="#f2b879";ctx.lineWidth=7;
+  ctx.beginPath();ctx.moveTo(x-15,yy-14);ctx.lineTo(x-22,yy+2-sw*0.6);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+15,yy-14);ctx.lineTo(x+22,yy+2+sw*0.6);ctx.stroke();
+  ctx.fillStyle="#ffd9b3";ctx.beginPath();ctx.arc(x,yy-36,15,0,7);ctx.fill();
+  ctx.fillStyle="#222";ctx.beginPath();ctx.arc(x,yy-41,15,Math.PI,0);ctx.fill();ctx.fillRect(x-15,yy-42,30,6);
+  ctx.fillStyle="#e5484d";ctx.fillRect(x-15,yy-44,30,5);
+  ctx.fillStyle="#222";
+  ctx.beginPath();ctx.arc(x-5+player.dir*2,yy-35,2,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(x+6+player.dir*2,yy-35,2,0,7);ctx.fill();
+  ctx.font="800 14px sans-serif";var tw=ctx.measureText(state.nick).width+20;
+  var lx=clampLabelX(x,tw,vw);if(lx===null)lx=x;
+  ctx.fillStyle="rgba(23,37,27,.85)";roundRect(lx-tw/2,yy-78,tw,24,12);ctx.fill();
+  ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(state.nick,lx,yy-65);
+  var s=stars();
+  if(s>0){ctx.font="900 13px sans-serif";ctx.fillStyle="#f5a623";
+    ctx.fillText("★".repeat(s),x,yy-92);}
+}
+function drawMini(){
+  var w=mini.width,h=mini.height,sx=w/WORLD.w,sy=h/WORLD.h;
+  mctx.clearRect(0,0,w,h);mctx.fillStyle="#d3d8da";mctx.fillRect(0,0,w,h);
+  mctx.fillStyle="#5fb2e5";mctx.fillRect(0,748*sy,w,80*sy);
+  mctx.fillStyle="#454b52";
+  [300,680,1020].forEach(function(y){mctx.fillRect(0,(y-34)*sy,w,68*sy);});
+  [240,640,1040,1400].forEach(function(x){mctx.fillRect((x-34)*sx,0,68*sx,h);});
+  mctx.fillStyle="#1d3a6e";mctx.beginPath();mctx.arc(810*sx,430*sy,10,0,7);mctx.fill();
+  mctx.fillStyle="#fff";mctx.font="900 10px sans-serif";mctx.textAlign="center";mctx.textBaseline="middle";
+  mctx.fillText("경",810*sx,430*sy+1);
+  POS.forEach(function(pos,i){var d=state.done[i];
+    mctx.fillStyle=d==="crime"?"#2b2135":d==="refuse"?"#1d9e57":"#e5484d";
+    mctx.beginPath();mctx.arc(pos.x*sx,pos.y*sy,9,0,7);mctx.fill();
+    mctx.fillStyle="#fff";mctx.font="900 11px sans-serif";
+    mctx.fillText(d==="crime"?"⚖":d==="refuse"?"✓":"!",pos.x*sx,pos.y*sy+1);});
+  policeCars.forEach(function(car){mctx.fillStyle=Math.sin(performance.now()/150)>0?"#e5484d":"#2f6bff";
+    mctx.beginPath();mctx.arc(car.x*sx,car.y*sy,8,0,7);mctx.fill();
+    mctx.lineWidth=2;mctx.strokeStyle="#fff";mctx.stroke();});
+  mctx.fillStyle="#1d4ed8";mctx.beginPath();mctx.arc(player.x*sx,player.y*sy,10,0,7);mctx.fill();
+  mctx.lineWidth=3;mctx.strokeStyle="#fff";mctx.stroke();
+  mctx.fillStyle="#fff";mctx.font="900 11px sans-serif";mctx.fillText("나",player.x*sx,player.y*sy+1);
+}
+var KEYMAP={ArrowLeft:"left",a:"left",A:"left",ArrowRight:"right",d:"right",D:"right",
+  ArrowUp:"up",w:"up",W:"up",ArrowDown:"down",s:"down",S:"down"};
+document.addEventListener("keydown",function(e){
+  if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(KEYMAP[e.key]){keys[KEYMAP[e.key]]=true;e.preventDefault();}
+  if((e.key==="e"||e.key==="E"||e.key==="Enter")&&nearIdx!==null&&!modalOpen&&!state.done[nearIdx])openMission(nearIdx);
+  if(e.key==="Escape"&&modalOpen&&state.started)closeModal();
+});
+document.addEventListener("keyup",function(e){if(KEYMAP[e.key])keys[KEYMAP[e.key]]=false;});
+canvas.addEventListener("pointerdown",function(e){
+  if(modalOpen||!state.started||state.ended||fastTravel)return;
+  var r=canvas.getBoundingClientRect(),vw=r.width,vh=r.height;
+  var camX=Math.max(0,Math.min(WORLD.w-vw,player.x-vw/2));
+  var camY=Math.max(0,Math.min(WORLD.h-vh,player.y-vh/2));
+  if(WORLD.w<vw)camX=(WORLD.w-vw)/2;if(WORLD.h<vh)camY=(WORLD.h-vh)/2;
+  var tx=e.clientX-r.left+camX,ty=e.clientY-r.top+camY,hit=null;
+  POS.forEach(function(pos,i){if(Math.hypot(tx-pos.x,ty-pos.y)<95&&!state.done[i])hit=i;});
+  var schoolHit=null;
+  SCHOOLS.forEach(function(sc){if(Math.hypot(tx-sc.x,ty-sc.y)<95)schoolHit=sc;});
+  if(hit!==null)walkTarget={x:POS[hit].x,y:POS[hit].y+95,idx:hit};
+  else if(schoolHit){walkTarget={x:schoolHit.x,y:schoolHit.y+95,idx:null};toast(schoolHit.tip);}
+  else walkTarget={x:tx,y:ty,idx:null};
+});
+(function(){
+  var joy=$("joy"),knob=$("joyKnob"),active=null;
+  function setKnob(dx,dy){knob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))";}
+  joy.addEventListener("pointerdown",function(e){active=e.pointerId;joy.setPointerCapture(active);move(e);e.preventDefault();});
+  joy.addEventListener("pointermove",function(e){if(e.pointerId===active)move(e);});
+  function end(e){if(e.pointerId===active){active=null;joyVec={x:0,y:0};setKnob(0,0);}}
+  joy.addEventListener("pointerup",end);joy.addEventListener("pointercancel",end);
+  function move(e){var r=joy.getBoundingClientRect();
+    var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+    var d=Math.hypot(dx,dy),max=r.width/2-8;
+    if(d>max){dx=dx/d*max;dy=dy/d*max;}
+    setKnob(dx,dy);joyVec={x:dx/max,y:dy/max};
+    if(Math.hypot(joyVec.x,joyVec.y)<0.18)joyVec={x:0,y:0};}
+})();
+
+/* ============ 모달 ============ */
+var overlay=$("overlay"),sheet=$("sheet"),ageVerified=false;
+function openModal(html){sheet.innerHTML=html;overlay.classList.add("open");modalOpen=true;overlay.scrollTop=0;}
+function closeModal(){if(state.mode==="adult"&&state.started&&!ageVerified){openStart();return;}overlay.classList.remove("open");modalOpen=false;enterCooldown=performance.now()+2500;}
+overlay.addEventListener("pointerdown",function(e){if(e.target===overlay&&state.started)closeModal();});
+
+
+function disclaimerHTML(){
+  return '<div class="disclaimer"><b>📘 교육용 안내</b>이 게임은 사기 예방 교육용이며 실제 범죄 방법을 가르치지 않습니다. '+
+   '게임 속 대화·금액·주소는 이해를 돕기 위한 재구성이며, 실명·실제 계좌·실제 결제 링크는 없습니다. '+
+   '가짜 주소는 example-pay.test처럼 .test 주소로만 표시합니다. 형량은 실제 선고가 아닌 예시·가상 누적치입니다.'+
+   '<div class="help-steps"><b>🚨 실제로 당했다면</b> ① 은행에 지급정지 요청 → ② 경찰 112 → ③ 금융감독원 1332 → '+
+   '④ 문자·통화·이체 화면 등 증거 보관. 혼자 해결하려 하지 말고 가까운 어른이나 기관에 바로 알리세요.</div></div>';
+}
+
+/* 시작 화면 */
+var selMode=state.mode;
+function openStart(){
+  selMode=state.mode;
+  var hasProgress=state.started&&doneCount()>0&&!state.ended;
+  openModal(
+    '<h2>🏘️ 사기의 마을 : 사기 예방 교육</h2>'+
+    '<p class="sub">10개 구역에서 위험 신호를 살펴보는 사기 예방 게임이에요. <b>청소년은 방어자 모드만</b>, '+
+    '사기꾼 역할 체험은 <b>성인 모드(19세 이상)</b>에서만 열리고, 사기를 고르면 교도소 엔딩이 필수예요.</p>'+
+    '<div class="disclaimer compact">📘 <b>교육용 안내</b> 사기 수법의 실행·조작·제작 방법은 가르치지 않고, 왜 속기 쉬운지와 대처만 설명합니다. 실제 사례는 익명이며 실명·직장·학교·주소·계좌·전화·사건번호가 없습니다. 게임 속 형량·금액은 예시입니다. 실제로 당하면 은행 지급정지 → 112 → 1332 → 증거 보관 순서로 도움을 요청하세요.</div>'+
+    '<div class="q-title">🧑 아이디 (캐릭터 머리 위 + 판결문에 표시)</div>'+
+    '<div class="start-nick"><input id="startNick" maxlength="10" value="'+esc(state.nick)+'" aria-label="아이디 입력"></div>'+
+    '<div class="q-title">모드 선택</div>'+
+    '<div class="mode-cards">'+
+      '<button type="button" class="mode-card" data-mode="youth"><b>🛡️ 청소년 방어자 모드</b>'+
+      '<span>사기꾼 역할 없이, 멈추고 확인하고 신고하는 방어 선택만 합니다.</span></button>'+
+      '<button type="button" class="mode-card" data-mode="adult"><b>성인 모드 (19세 이상)</b>'+
+      '<span>사기꾼 역할 체험을 포함합니다. 사기를 고르면 교도소 엔딩이 필수예요.</span></button>'+
+    '</div>'+
+    '<label class="age-check" id="ageWrap" style="display:none"><input type="checkbox" id="ageCheck" aria-label="19세 이상 확인"> '+
+    '<span>저는 19세 이상이며, 성인 모드의 역할 체험과 필수 교도소 엔딩을 이해했습니다.</span></label>'+
+    '<div class="lawyer">⚠️ <span id="modeWarn"></span></div>'+
+    '<div class="actions">'+
+      (hasProgress?'<button type="button" class="btn-primary" id="continueBtn">▶ 이어하기 ('+doneCount()+'/10 구역)</button>':"")+
+      '<button type="button" class="btn-danger" id="startBtn">새 게임 시작</button>'+
+    '</div>'
+  );
+  function paint(){
+    Array.prototype.forEach.call(sheet.querySelectorAll(".mode-card"),function(c){
+      c.classList.toggle("sel",c.getAttribute("data-mode")===selMode);});
+    $("modeWarn").textContent=MODES[selMode].warn;
+    var needAge=selMode==="adult"||(hasProgress&&state.mode==="adult");
+    $("ageWrap").style.display=needAge?"flex":"none";
+    var checked=$("ageCheck").checked;
+    $("startBtn").disabled=(selMode==="adult"&&!checked);
+    var cb=$("continueBtn");
+    if(cb)cb.disabled=(state.mode==="adult"&&!checked);
+  }
+  Array.prototype.forEach.call(sheet.querySelectorAll(".mode-card"),function(c){
+    c.addEventListener("click",function(){selMode=c.getAttribute("data-mode");paint();});});
+  $("ageCheck").addEventListener("change",paint);
+  paint();
+  var cb=$("continueBtn");
+  if(cb)cb.addEventListener("click",function(){
+    if(state.mode==="adult")ageVerified=true;state.nick=$("startNick").value.trim().slice(0,10)||state.nick;save();renderHUD();closeModal();});
+  $("startBtn").addEventListener("click",function(){
+    var nick=$("startNick").value.trim().slice(0,10)||"스무살용사";
+    ageVerified=(selMode==="adult");state={nick:nick,mode:selMode,started:true,profit:0,months:0,heat:0,damage:0,prevented:0,done:{},receipt:[],novel:0,ended:false};
+    player.x=810;player.y=690;walkTarget=null;fastTravel=null;clearTimeout(fastTimer);
+    save();renderHUD();closeModal();
+    toast(MODES[selMode].label+" 시작! 건물을 찾아가세요.");
+  });
+}
+
+/* 미션 */
+function openMission(i){
+  if(state.mode==="adult"&&!ageVerified){openStart();return;}
+  if(state.done[i]||state.ended)return;
+  var m=missions()[i],c=caseOf(i),pl=placeOf(i),youth=state.mode==="youth";
+  var kindMeta={call:{icon:"📞",title:"전화가 온다"},sms:{icon:"💬",title:"문자가 온다"},
+    chat:{icon:"💬",title:"채팅이 온다"},place:{icon:"📍",title:"현장에 도착했다"}}[c.openKind];
+  /* 장면 압축: 시작 → 대화 한 화면 → 왜 속나 → 과정 요약 한 화면 → 결정 (총 5장면) */
+  var stages=[];
+  stages.push({clock:c.clock,kind:c.openKind,tag:"recon",
+    title:kindMeta.icon+" "+kindMeta.title+" — "+pl.district+" "+pl.place,text:c.open});
+  stages.push({clock:"조금 뒤",kind:"chat-multi",tag:"recon",
+    title:"💬 재구성 대화",bubbles:m.bubbles});
+  stages.push({clock:"생각해 보기",kind:"note",tag:"why",
+    title:"🧠 왜 속기 쉬운가 — 심리·구조",text:m.why+" 구체적인 실행 방법은 표시하지 않습니다."});
+  var isReconCase=caseMeta(i).status.indexOf("재구성")>=0;
+  stages.push({clock:"전 과정 요약",kind:"note",tag:isReconCase?"recon":"real",
+    title:isReconCase?"📘 교육용 재구성 — 대처 흐름":"📂 실제 사례 요약 — "+outcomePrefix(i),
+    text:c.how.map(function(h,hi){return (hi+1)+". "+h;}).join("\n")});
+  stages.push({clock:"결정의 순간",kind:"note",tag:"why",
+    title:"⚖️ "+state.nick+", 어떻게 할까?",
+    text:youth?"청소년 방어자 모드에서는 방어·신고 선택만 할 수 있습니다. 실제 피해액과 결과는 아래 실제 사례를 체크하면 확인할 수 있어요."
+      :"사기를 선택하면 수사 기록이 남고 교도소 엔딩이 필수로 이어집니다. 참신성 보너스는 방어·신고에만 주어집니다."});
+  var stage=0,caseOpen=false;
+  function stageHTML(){
+    var st=stages[stage],last=stage===stages.length-1;
+    var pct=Math.round((stage+1)/stages.length*100);
+    var tag=st.tag==="real"?'<span class="tag-real">실제 사례</span>':
+      st.tag==="recon"?'<span class="tag-recon">재구성 대화 (실제 녹취 아님)</span>':
+      '<span class="tag-recon">교육용 설명</span>';
+    var screen="";
+    if(st.kind==="call"){
+      screen='<div class="phone"><div class="phone-screen"><div class="p-clock">'+esc(st.clock)+'</div>'+
+        '<div class="call-ava">📞</div><div class="p-title">수신 전화</div>'+
+        '<div class="p-body">'+esc(st.text)+'</div>'+
+        '<div class="call-btns"><span><i style="background:#e5484d">✕</i>거절</span><span><i style="background:#1d9e57">📞</i>받기</span></div>'+
+        '</div></div>';
+    }else if(st.kind==="chat-multi"){
+      screen='<div class="phone"><div class="phone-screen"><div class="p-clock">'+esc(st.clock)+'</div>'+
+        '<div class="p-title">'+esc(st.title)+'</div>'+
+        st.bubbles.map(function(b){
+          return '<div class="p-body '+(b.side||"them")+'"><span class="p-who">'+esc(b.who)+'</span>'+esc(b.text)+'</div>';
+        }).join("")+
+        '<div class="p-clock" style="margin-top:10px">읽음 · 답장 입력 중…</div></div></div>';
+    }else if(st.kind==="sms"||st.kind==="chat"){
+      screen='<div class="phone"><div class="phone-screen"><div class="p-clock">'+esc(st.clock)+'</div>'+
+        '<div class="p-title">'+esc(st.title)+'</div>'+
+        '<div class="p-body '+(st.side||"them")+'">'+esc(st.text)+'</div>'+
+        '<div class="p-clock" style="margin-top:10px">읽음 · 답장 입력 중…</div></div></div>';
+    }else{
+      screen='<div class="stage-note"><b>'+esc(st.clock)+'</b><br>'+esc(st.text)+'</div>';
+    }
+    var choices="";
+    if(last){
+      if(youth){
+        choices='<div class="q-title">🛡️ 방어자 선택</div>'+
+        '<button type="button" class="choice" data-act="report">✨ 참신하게 방어·신고한다 — 멈추고, 증거를 보관하고, 112·1332와 가까운 어른에게 알린다'+
+          '<small>막은 피해액(예시) '+fmtProfit(m.damage)+' · 참신한 방어·신고 보너스 +30점</small></button>'+
+        '<button type="button" class="choice" data-act="defend">🛡️ 방어한다 — '+esc(m.refuse)+
+          '<small>막은 피해액(예시) '+fmtProfit(m.damage)+' · 징역 없음</small></button>'+
+        '<button type="button" class="choice" data-act="learn">📘 대처법만 배우고 지나간다'+
+          '<small>보너스 없음 · 아래 교훈을 확인하세요</small></button>';
+      }else{
+        choices='<div class="q-title">선택하세요</div>'+
+        '<button type="button" class="choice" data-act="report">✨ 참신하게 방어·신고한다 — 증거를 보관하고 112·1332에 알린다'+
+          '<small>막은 피해액(예시) '+fmtProfit(m.damage)+' · 참신한 방어·신고 보너스 +30점</small></button>'+
+        '<button type="button" class="choice" data-act="defend">🛡️ 안 한다 — '+esc(m.refuse)+
+          '<small>막은 피해액(예시) '+fmtProfit(m.damage)+' · 징역 예시 0개월</small></button>'+
+        '<button type="button" class="choice" data-act="do">⚠️ 잘못된 선택을 한다 — '+esc(m.doText)+
+          '<small>피해액(예시) '+fmtProfit(m.damage)+' · 징역 예시 +'+fmtSentence(m.months)+' ('+esc(m.charge)+') · 보너스 없음 · 교도소 엔딩 필수</small></button>';
+      }
+    }
+    openModal(
+      '<button type="button" class="close-x" id="mClose" aria-label="닫기">✕</button>'+
+      '<h2>'+m.icon+" 구역 "+(i+1)+". "+esc(m.name)+'</h2>'+
+      '<p class="sub">📍 '+esc(pl.district)+' · '+esc(pl.place)+' ('+esc(pl.station)+' 인근)<br>'+esc(pl.school)+'<br>'+esc(m.scene)+'</p>'+
+      '<div class="scene-bar"><span>장면 '+(stage+1)+'/'+stages.length+'</span>'+
+      '<div class="progress"><i style="width:'+pct+'%"></i></div><span>'+pct+'%</span></div>'+
+      tag+
+      (st.kind==="note"&&!last?'<div class="q-title">'+esc(st.title)+'</div>':"")+
+      screen+choices+
+      caseFoldHTML(i,caseOpen)+
+      '<div class="actions">'+
+      (last?"":'<button type="button" class="btn-danger" id="nextStage">▶ 다음 장면</button>'+
+              '<button type="button" class="btn-ghost" id="skipStage">⏩ 바로 선택하기</button>')+
+      '</div>'
+    );
+    $("mClose").addEventListener("click",closeModal);
+    bindCaseFold(function(open){caseOpen=open;});
+    var nb=$("nextStage");if(nb)nb.addEventListener("click",function(){stage++;stageHTML();});
+    var sb=$("skipStage");if(sb)sb.addEventListener("click",function(){stage=stages.length-1;stageHTML();});
+    Array.prototype.forEach.call(sheet.querySelectorAll("[data-act]"),function(btn){
+      btn.addEventListener("click",function(){answerMission(i,btn.getAttribute("data-act"));});});
+  }
+  stageHTML();
+}
+function answerMission(i,act){
+  var m=missions()[i],youth=state.mode==="youth";
+  if(youth&&act==="do")act="defend"; /* 청소년은 방어자 선택만 */
+  if(act!=="do"){
+    var isReport=act==="report",isLearn=act==="learn";
+    state.done[i]=isLearn?"learn":"refuse";
+    if(isReport)state.novel+=30;
+    if(!isLearn)state.prevented+=m.damage;
+    state.receipt.push({name:m.name,
+      charge:isReport?"참신한 방어·신고 성공":isLearn?"대처법 학습":"방어 성공",
+      law:m.defense,months:0,profit:0,damage:isLearn?0:m.damage});
+    save();renderHUD();
+    var finished=doneCount()>=missions().length;
+    openModal(
+      '<h2>🛡️ '+(isLearn?"대처법을 배웠다":"방어했다")+' — '+esc(m.name)+'</h2>'+
+      '<div class="big-consequence">'+
+        '<div class="cell good"><div class="k">막은 피해액 (가상 예시)</div><div class="v">'+fmtProfit(isLearn?0:m.damage)+'</div></div>'+
+        '<div class="cell good"><div class="k">참신한 방어·신고 보너스</div><div class="v">'+(isReport?"+30점":"0점")+'</div></div>'+
+      '</div>'+
+      '<div class="result good"><h3>'+(isReport?"✨ 참신한 방어·신고 보너스 +30점":"피해가 생기기 전에 멈췄습니다")+'</h3>'+
+      '<p>피해자에게는 이 돈이 생활비·보증금·학비일 수 있습니다. 멈추고 확인하는 선택이 그 일상을 지킵니다.</p>'+
+      '<p><b>'+esc(m.defense)+'</b></p></div>'+
+      caseFoldHTML(i,false)+
+      '<div class="actions"><button type="button" class="btn-primary" id="nextBtn">'+
+      (finished?"⚖️ 최종 판결문 보기":"마을로 돌아가기")+'</button></div>');
+    bindCaseFold();
+    $("nextBtn").addEventListener("click",function(){finished?openEnding():closeModal();});
+    return;
+  }
+  /* 성인 모드의 잘못된 선택: 보너스 없음, 교도소 엔딩 필수 */
+  state.done[i]="crime";state.profit+=m.profit;state.damage+=m.damage;state.months+=m.months;
+  state.heat+=18;
+  state.receipt.push({name:m.name,charge:m.charge,law:m.law,months:m.months,profit:m.profit,damage:m.damage});
+  save();renderHUD();
+  var caught=state.heat>=100,finished=doneCount()>=missions().length;
+  openModal(
+    '<h2>⚠️ 잘못된 선택의 결과 — '+esc(m.name)+'</h2>'+
+    '<div class="big-consequence">'+
+      '<div class="cell"><div class="k">징역 (가상 예시)</div><div class="v">+'+fmtSentence(m.months)+'</div></div>'+
+      '<div class="cell"><div class="k">피해액 (가상 예시)</div><div class="v">'+fmtProfit(m.damage)+'</div></div>'+
+    '</div>'+
+    '<p class="profit-small">가상 수익 +'+fmtProfit(m.profit)+'은 몰수 대상이며, 보너스는 없습니다. 누적 징역 '+fmtSentenceEx(state.months)+' · 누적 피해액 '+fmtProfit(state.damage)+'</p>'+
+    '<div class="result bad"><h3>수사 기록이 남았습니다</h3>'+
+    '<p>피해자에게는 이 돈이 생활비·보증금·학비일 수 있습니다. 게임이 끝나면 교도소 엔딩이 필수로 이어지며, 피할 수 없습니다.</p>'+
+    '<p>'+esc(m.caught)+'</p></div>'+
+    '<div class="lawyer">📜 <b>'+esc(m.charge)+'</b> — '+esc(m.law)+' (법정형은 참고 정보이며, 게임 속 징역은 예시입니다)<br>🛡️ '+esc(m.defense)+'</div>'+
+    caseFoldHTML(i,false)+
+    '<div class="actions"><button type="button" class="btn-danger" id="nextBtn">'+
+    (caught?"⚖️ 수사 종결 — 필수 판결 확인":finished?"⚖️ 10개 구역 완료 — 필수 판결 확인":"마을로 돌아가기 (수사 기록은 남습니다)")+
+    '</button></div>');
+  bindCaseFold();
+  $("nextBtn").addEventListener("click",function(){(caught||finished)?openEnding():closeModal();});
+}
+
+/* 판결문 */
+function verdictText(){
+  var crimes=state.receipt.filter(function(r){return r.months>0;});
+  var lines=[];
+  lines.push("⚖️ 최종 판결문 — 사기의 마을 사기 예방 교육");
+  lines.push("----------------------------------------");
+  lines.push("대상: "+state.nick+" ("+MODES[state.mode].label+")");
+  lines.push("징역 합계 (예시·가상 누적치): "+fmtSentence(state.months));
+  lines.push("피해액 합계 (가상 예시): "+fmtProfit(state.damage));
+  lines.push("막은 피해액 (가상 예시): "+fmtProfit(state.prevented));
+  lines.push("가상 수익 합계: "+fmtProfit(state.profit)+" (몰수 대상)");
+  lines.push("수사 진행 단계: "+stars()+"/5");
+  lines.push("✨ 참신한 방어·신고 보너스: "+state.novel+"점");
+  lines.push("----------------------------------------");
+  if(crimes.length===0){
+    lines.push("죄목: 없음 — 방어·신고·학습으로 구역을 마쳤습니다.");
+  }else{
+    crimes.forEach(function(r,i){
+      lines.push((i+1)+". ["+r.name+"] "+r.charge+" — 징역 "+fmtSentence(r.months)+" (예시) / 피해액 "+fmtProfit(r.damage||0));
+      lines.push("   "+r.law);
+    });
+  }
+  var refused=state.receipt.filter(function(r){return r.months===0;}).length;
+  if(refused)lines.push("🛡️ 방어·학습한 구역: "+refused+"곳");
+  lines.push("----------------------------------------");
+  if(state.months===0)
+    lines.push("주문: 징역 0년 (예시). 방어와 신고로 마을을 지켰습니다.");
+  else
+    lines.push("주문: 총 징역 "+fmtSentence(state.months)+" (예시)을 선고한다. 교도소 엔딩은 필수이며 피할 수 없습니다.");
+  lines.push("※ 교육용 안내: 이 게임은 실제 범죄 방법을 가르치지 않습니다. 대화·금액·주소는 재구성이며 실명·실제 계좌·실제 결제 링크는 없습니다. 가짜 주소는 example-pay.test처럼 .test 주소로만 표시합니다. 형량은 예시·가상 누적치입니다.");
+  lines.push("※ 실제로 당했다면: 은행 지급정지 → 경찰 112 → 금융감독원 1332 → 증거 보관.");
+  return lines.join("\n");
+}
+function copyVerdict(){
+  var text=verdictText(),btn=$("copyBtn"),orig=btn?btn.textContent:"";
+  function done(){toast("📋 판결문을 복사했어요.");
+    if(btn){btn.textContent="✅ 복사됐어요";setTimeout(function(){btn.textContent=orig;},2200);}}
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(done,fallback);
+  else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done();}catch(e){toast("복사가 막혔어요. 화면을 길게 눌러 복사하세요.");}
+    document.body.removeChild(ta);
+  }
+}
+function openEnding(){
+  state.ended=true;save();renderHUD();
+  var prison=state.months>0;
+  openModal(
+    '<div class="siren" aria-hidden="true"></div>'+
+    '<div class="prison"><h3>'+(prison?"⚖️ 수사 종결 → 판결 → 교도소 수감 (필수 엔딩)":"🛡️ 방어자 엔딩")+'</h3>'+
+    '<p>'+(prison
+      ? esc(state.nick)+"님, 사기를 선택한 기록은 사라지지 않았습니다. 가상 수익은 몰수 대상이고, 피해자에게 남은 어려움과 판결이 결과로 남습니다."
+      : esc(state.nick)+"님, 방어와 신고로 구역을 마쳤습니다. 막은 피해와 배운 대처법이 결과로 남습니다.")+'</p></div>'+
+    '<div class="big-consequence">'+
+      '<div class="cell'+(prison?"":" good")+'"><div class="k">징역 (가상 예시)</div><div class="v">'+fmtSentence(state.months)+'</div></div>'+
+      '<div class="cell'+(prison?"":" good")+'"><div class="k">'+(prison?"피해액 (가상 예시)":"막은 피해액 (가상 예시)")+'</div><div class="v">'+fmtProfit(prison?state.damage:state.prevented)+'</div></div>'+
+    '</div>'+
+    '<p class="profit-small">가상 수익 '+fmtProfit(state.profit)+'은 몰수 대상입니다. 참신한 방어·신고 보너스 '+state.novel+'점</p>'+
+    disclaimerHTML()+
+    '<div class="receipt">'+esc(verdictText())+'</div>'+
+    '<div class="actions"><button type="button" class="btn-primary" id="copyBtn">📋 내 판결문 복사하기</button>'+
+    '<button type="button" class="btn-danger" id="againBtn">🔁 다시하기</button></div>'
+  );
+  $("copyBtn").addEventListener("click",copyVerdict);
+  $("againBtn").addEventListener("click",openStart);
+}
+function openVerdict(){
+  if(doneCount()===0){toast("아직 판결문에 적을 게 없어요. 구역을 하나 돌고 오세요.");return;}
+  if(state.ended||doneCount()>=missions().length||state.heat>=100){openEnding();return;}
+  openModal(
+    '<button type="button" class="close-x" id="mClose" aria-label="닫기">✕</button>'+
+    '<h2>⚖️ 중간 판결문</h2>'+
+    '<p class="sub">'+(state.months>0
+      ?"수사 기록은 이미 남았습니다. 게임이 끝나면 교도소 엔딩이 필수로 이어지며 피할 수 없습니다."
+      :"지금까지 방어·신고로 막은 피해와 보너스를 확인하세요.")+'</p>'+
+    '<div class="big-consequence">'+
+      '<div class="cell"><div class="k">징역 (가상 예시)</div><div class="v">'+fmtSentence(state.months)+'</div></div>'+
+      '<div class="cell"><div class="k">피해액 / 막은 피해액 (예시)</div><div class="v">'+fmtProfit(state.damage||state.prevented)+'</div></div>'+
+    '</div>'+
+    '<p class="profit-small">가상 수익 '+fmtProfit(state.profit)+'은 몰수 대상입니다.</p>'+
+    disclaimerHTML()+
+    '<div class="receipt">'+esc(verdictText())+'</div>'+
+    '<div class="actions"><button type="button" class="btn-primary" id="copyBtn">📋 판결문 복사하기</button>'+
+    '<button type="button" class="btn-ghost" id="backBtn">마을로 돌아가기</button></div>'
+  );
+  $("mClose").addEventListener("click",closeModal);
+  $("backBtn").addEventListener("click",closeModal);
+  $("copyBtn").addEventListener("click",copyVerdict);
+}
+$("verdictBtn").addEventListener("click",function(){if(state.mode==="adult"&&!ageVerified){openStart();return;}openVerdict();});
+$("casesBtn").addEventListener("click",function(){
+  $("casesTitle").scrollIntoView({behavior:"smooth",block:"start"});
+  toast("📂 실제 사례 파일이에요. 출처·날짜·확정 여부를 함께 확인하세요.");
+});
+$("shelterBtn").addEventListener("click",function(){
+  $("shelter").scrollIntoView({behavior:"smooth",block:"start"});
+  toast("🛡️ 진짜 당했을 때 대처법이에요.");
+});
+$("resetBtn").addEventListener("click",openStart);
+
+/* 시작 */
+resize();renderHUD();
+requestAnimationFrame(function(t){lastT=t;requestAnimationFrame(loop);});
+setTimeout(resize,300);
+openStart();
+</script>
+</body>
+</html>

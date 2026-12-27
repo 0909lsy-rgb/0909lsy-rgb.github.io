@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프레스 타발 현장 노트</title>
+<style>
+/* VOICE everyday study tool, pocket field manual for a press/stamping QC engineer (twin of the plating note)
+   IDEA a progressive-die strip layout and a sheared-edge card, like a die-shop laminated sheet
+   PICTURE the 9-step line strip on top, a drawn carrier strip of each Hirose terminal and a shear-edge section beside it
+   COLOUR white in light, graphite in dark; copper #c0703f accent (the strip itself), steel #7d8a96 for tooling, alarm red for burr
+   TYPE system Korean sans (Apple SD Gothic Neo / Malgun / Noto Sans KR), heavy weight for titles
+   LAYOUT sticky tab bar; tab 1 = line strip then station detail + strip/edge card; phone stacks in one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--ink:light-dark(#15171a,#eef0f2);--mute:light-dark(#5b636b,#a3abb3);--line:light-dark(#dfe3e7,#2c3136);--panel:light-dark(#f4f6f8,#1d2024);--cu:#c0703f;--cut:light-dark(#8f4a22,#f0a777);--steel:#7d8a96;--brass:#c9a24a;--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1b7a3a,#7fd49a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:16px/1.6 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Pretendard",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 48px max(16px,env(safe-area-inset-right,0px))}
+header{border-bottom:4px solid var(--cu);background:var(--panel)}
+header .wrap{padding-top:22px;padding-bottom:16px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:800}
+.sub{color:var(--mute);margin:6px 0 0;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-top:8px;padding-bottom:8px}
+nav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;color:var(--mute);font-weight:700;font-size:14px;text-align:center;line-height:1.2;padding:4px}
+nav a.on{background:var(--ink);color:var(--bg)}
+nav a:focus-visible,button:focus-visible,summary:focus-visible,label:focus-within{outline:3px solid var(--cu);outline-offset:2px}
+section{display:none;padding-top:20px}
+section.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:4px 0 6px;letter-spacing:-.01em}
+h3{font-size:17px;margin:18px 0 8px}
+p{margin:6px 0}
+.note{font-size:13px;color:var(--mute)}
+.strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:14px 0 6px;counter-reset:st}
+.st{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:700;line-height:1.25;padding:26px 6px 10px;min-height:76px;cursor:pointer;text-align:center}
+.st::before{counter-increment:st;content:counter(st);position:absolute;top:6px;left:0;right:0;font-size:12px;color:var(--mute);font-weight:600}
+.st i{display:block;height:5px;border-radius:3px;margin:6px auto 0;width:70%}
+.st.on{border-color:var(--cu);box-shadow:inset 0 0 0 2px var(--cu)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.kv{width:100%;border-collapse:collapse;font-size:14px}
+.kv th{text-align:left;color:var(--mute);font-weight:600;width:7.5em;padding:6px 8px 6px 0;vertical-align:top}
+.kv td{padding:6px 0;border-bottom:1px solid var(--line)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:3px 0}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:2px 4px 2px 0;color:var(--mute)}
+.prods,.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.prods button,.seg button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.prods button.on,.seg button.on{background:var(--cu);border-color:var(--cu);color:#1a0d04;font-weight:700}
+.fig{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:13px;margin-top:10px}
+.spec b{display:block;font-size:15px}
+.edge{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}
+.zn{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:0 10px;font-size:13px;font-weight:700;color:#15171a;transition:height .3s}
+.zn span:last-child{white-space:nowrap}
+.burrbar{height:12px;border-radius:6px;background:var(--panel);overflow:hidden;margin:6px 0 2px;position:relative}
+.burrbar i{display:block;height:100%;transition:width .3s}
+.burrbar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+details{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg)}
+details[open]{border-color:var(--cu)}
+summary{cursor:pointer;list-style:none;padding:12px 14px;min-height:44px;font-weight:700;display:flex;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;color:var(--mute);font-weight:400}
+details[open] summary::after{content:"−"}
+.dbody{padding:0 14px 14px}
+.flow{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 10px;font-size:14px;margin:0}
+.flow dt{color:var(--mute);font-weight:600}
+.flow dd{margin:0}
+.flow dd.hot{color:var(--bad);font-weight:700}
+.lesson{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--panel);font-weight:700;font-size:14px}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th{text-align:left;color:var(--mute);font-weight:600;border-bottom:2px solid var(--line);padding:8px 8px 8px 0}
+table.t td{border-bottom:1px solid var(--line);padding:8px 8px 8px 0;vertical-align:top}
+.bar{height:10px;border-radius:5px;background:var(--panel);overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--cu);width:0;transition:width .3s}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.ck input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--cu);flex:none}
+.ck.done span{color:var(--mute);text-decoration:line-through}
+.rowh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.btn{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.qa .k{display:inline-block;min-width:4.6em;font-size:12px;font-weight:700;color:var(--cut)}
+.qa p{margin:8px 0}
+.q{color:var(--cut);flex:none}
+footer{margin-top:28px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+footer a{color:inherit}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.stk thead{display:none}.stk tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stk td{border:0;padding:2px 0}.stk td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:600}}
+@media(prefers-reduced-motion:reduce){.bar i,.burrbar i,.zn{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>프레스 타발 현장 노트</h1>
+<p class="sub">히로세 커넥터 단자 순차이송 프레스 · 도금 바로 앞단 · 한국HRS 품질 직무 준비용 · 조건 수치는 업계 일반값</p>
+</div></header>
+<nav aria-label="탭"><div class="wrap">
+<a href="#line" data-t="line">라인·단면 맵</a>
+<a href="#defect" data-t="defect">불량·OCAP</a>
+<a href="#routine" data-t="routine">점검 루틴</a>
+<a href="#qa" data-t="qa">면접 Q1~Q9</a>
+</div></nav>
+<main class="wrap">
+
+<section id="t-line">
+<h2>피치는 파일럿이 지키고, 버는 펀치가 말해준다</h2>
+<p class="note">공정을 누르면 조건과 관리포인트가 나옵니다. 오른쪽은 제품별 스트립 레이아웃과 전단면입니다. 감긴 릴은 그대로 도금라인으로 갑니다.</p>
+<div class="strip" id="strip"></div>
+<div class="grid2">
+<div class="card" id="stDetail" aria-live="polite"></div>
+<div class="card">
+<h3 style="margin-top:0">제품별 스트립 레이아웃</h3>
+<div class="prods" id="prods"></div>
+<div class="fig" id="fig"></div>
+<div class="spec" id="spec"></div>
+<p class="note" id="specNote"></p>
+<h3>전단면: 새 펀치 vs 마모 펀치</h3>
+<div class="seg" id="wear"></div>
+<div class="edge" id="edge"></div>
+<div class="burrbar" id="burr"></div>
+<p class="note" id="burrNote"></p>
+</div>
+</div>
+</section>
+
+<section id="t-defect">
+<h2>증상을 누르면 원인과 즉시 조치가 나옵니다</h2>
+<p class="note">사건 6건은 업계에서 흔한 사례를 재구성한 것이며 한국HRS 실제 사례가 아닙니다.</p>
+<h3>불량 사건 일지 6건</h3>
+<div id="cases"></div>
+<h3>소리·진동·칩으로 읽는 이상 신호</h3>
+<div id="sense"></div>
+<h3>불량 모드 빠른 표</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>불량</th><th>주 원인</th><th>대책</th></tr></thead><tbody id="dtab"></tbody></table></div>
+<h3>이상 발생 시 조치 (OCAP)</h3>
+<div id="ocap"></div>
+</section>
+
+<section id="t-routine">
+<h2>베테랑 점검 루틴</h2>
+<p class="note">체크는 이 기기에만 저장됩니다. 매일 항목은 날짜가 바뀌면, 매주는 월요일, 매월은 1일에 새로 시작합니다.</p>
+<div id="routines"></div>
+<button class="btn" id="resetAll" type="button">전체 체크 지우기</button>
+</section>
+
+<section id="t-qa">
+<h2>면접 예상 질문 9개</h2>
+<p class="note">답은 결론 → 근거 숫자 → 히로세 연결 순서. 공부한 사례는 "공부했다"로 말하기.</p>
+<div id="qas" class="qa"></div>
+</section>
+
+<footer>
+출처: 히로세 카탈로그 <a href="https://www.mouser.lt/pdfDocs/BM28_Catalog_en_BM28_CAT.pdf">BM28</a> · <a href="https://www.farnell.com/datasheets/3983603.pdf">FX25</a> · <a href="https://www.mouser.com/pdfDocs/GT50_Catalog_en_GT50_CAT.pdf">GT50</a> · <a href="https://www.mouser.com/datasheet/3/731/1/GT8E_Catalog_D49379_en.pdf">GT8E</a> · <a href="https://www.mouser.com/datasheet/2/185/hirose%20electric_en_df13_20130411-1168176.pdf">DF13</a>, <a href="https://supplychain.molex.com/content/dam/molex/supplier-site/global/global-engineering-standards/GEOMETRIC%20CONDITIONS%20AND%20TOLERANCES%20FOR%20METAL%20STRIPS.pdf">Molex 스트립 버 기준</a>, <a href="https://www.aida-global.com/high-speed-press-technology/bdc-compensation/">AIDA BDC 보정</a>, <a href="https://www.iwu.fraunhofer.de/content/dam/iwu/en/documents/Events/symposium/04-praezisionsstanzen-baehler-bruderer-englisch.pdf">Bruderer</a>, <a href="https://us.misumi-ec.com/blog/understanding-punch-and-die-clearance/">Misumi 클리어런스</a>, <a href="https://www.thefabricator.com/thefabricator/article/bending/sharpening-for-a-longer-life">The Fabricator</a>, <a href="https://passive-components.eu/connector-materials-and-processes">Passive Components</a>. 판두께·클리어런스·SPM·재연마 주기·전단면 비율은 업계 일반값(설명용)이며 실제 값은 금형별 조건표를 따른다. 2026-12-07 작성.
+</footer>
+</main>
+
+<script>
+{
+const ST=[
+{n:"언코일러",c:"var(--cu)",cond:[["투입","동합금 코일 (폭 수십 mm, 두께 0.06~0.3mm)"],["확인","코일 로트·질별(H, EH, SH) 라벨, 성적서 인장강도"]],pt:["코일 로트 번호를 프레스 릴 번호에 연결 → 도금·조립까지 추적의 시작","코일 끝 용접부 위치 표시 (미스피드 원인 1순위)","겨울엔 찬 코일을 상온 안정화 후 투입"],df:["로트 혼입","용접부 미스피드"]},
+{n:"레벨러",c:"var(--steel)",cond:[["역할","코일셋(감김 습관)·캠버 교정"],["설정","롤 압하량, 롤 간격"],["기준","캠버: 0.1~0.3mm·폭 10~15mm에서 2mm/m (Molex)"]],pt:["너무 누르면 판이 늘어나 피치가 변한다","캠버가 크면 스트립이 가이드에 쏠려 한쪽 버·긁힘","롤 표면 이물 = 주기적 찍힘"],df:["캠버","찍힘"]},
+{n:"서보 피더",c:"var(--steel)",cond:[["역할","매 스트로크 1피치 이송"],["정밀도","±5 µm 수준(미세), 파일럿이 최종 보정"],["설정","이송 길이, 릴리스 타이밍"]],pt:["파일럿이 들어갈 때 피더가 놓아줘야 한다(릴리스)","가동 속도에 도달한 뒤 이송 시작 (시작 불량 감소)","미스피드 센서 바이패스 금지"],df:["미스피드","누적 피치"]},
+{n:"파일럿 홀·위치결정",c:"var(--cu)",cond:[["첫 스테이션","캐리어에 기준 구멍 피어싱"],["매 타","파일럿 핀이 먼저 들어가 스트립을 정위치로"],["관리","파일럿 핀 마모·직경, 구멍 변형"]],pt:["피치 정밀도의 주인공. 0.35mm 피치에서 µm 싸움","파일럿 구멍이 늘어나면 위치결정이 흐려져 누적 피치 산포","핀에서 '끼익' 소리 = 피치 어긋남"],df:["누적 피치","파일럿 구멍 변형"]},
+{n:"피어싱·노칭",c:"#b3261e",cond:[["클리어런스(편측)","판두께의 3~6% (미세), 5~8% (중형) · 일반 철판 10%"],["펀치","초경(WC), 필요 시 코팅"],["재연마","1회 0.02~0.05mm, 버·치수 추이로 결정"]],pt:["단자 사이를 여러 번 나눠 뚫는다 (펀치를 굵게 유지)","버 방향이 도면에 있다. 접점면 쪽 버 금지","칩 올라옴(슬러그 풀링) → 주기적 자국"],df:["버","칩 올라옴","펀치 파손"]},
+{n:"코이닝",c:"#8e6bbf",cond:[["역할","접점 면 압인, 모서리 라운드"],["지배 변수","하사점(BDC) 위치"],["BDC","±2~5 µm (고급기 자동 보정, AIDA ±5 µm)"]],pt:["코이닝 깊이 = BDC. 예열 전후로 바뀐다","재연마 후 다이 하이트 보정 기록 필수","모서리를 눌러두면 도금 모서리 탄 도금·긁힘이 준다"],df:["접점 높이 변동","면 거칠기"]},
+{n:"벤딩·성형",c:"#8e6bbf",cond:[["단계","여러 스테이션으로 나눠 굽힘"],["보정","마지막 스테이션 웨지·심으로 스프링백 보정"],["측정","접점 높이·각도, 접압(자동차)"]],pt:["인청동·코슨계는 스프링백이 크다","코일 로트가 바뀌면 강도가 수십 MPa 달라져 접점 높이가 흐른다","압연 방향 대비 굽힘 방향 균열 주의 (C7025)"],df:["스프링백","굽힘 균열","접압 부족"]},
+{n:"인라인 검사·캐리어",c:"var(--steel)",cond:[["검사","카메라: 피치·누락·변형"],["캐리어","도금·조립용으로 정리, 낱개 분리는 조립에서"],["마킹","불량 구간 자동 마킹"]],pt:["단자는 끝까지 캐리어에 붙어 있다 = R2R의 본질","불량 마킹 위치가 도금·조립에서 인식되는지 확인","카메라 판정 기준도 MSA 대상"],df:["피치 불량 유출","누락"]},
+{n:"리코일·간지 → 도금",c:"var(--cu)",cond:[["감기","간지(종이·필름)와 함께, 장력 관리"],["보관","도금까지 기한(예: 7일), 습도"],["인계","릴 번호, 유 도포량, 생산 시각"]],pt:["프레스 출하 기준 = 도금 입고 기준","프레스유가 오래 있으면 산화·고착 → 탈지에서 안 빠져 도금 박리","장력 세면 단자 눌림, 약하면 엉킴"],df:["눌림·엉킴","유분 고착","변색"]}
+];
+const PR=[
+{k:"BM28",t:"BM28 · 핸드셋 B2B",p:0.35,th:"0.06~0.10",tm:0.08,mat:"동합금 (금 0.05 µm)",spm:"1,000~2,500",shape:"spring",col:"var(--cu)",n:"0.35mm 피치 안에 2점 접촉 스프링. 피치 ±수 µm와 접점 높이가 핵심. 좌우 단자를 각각 찍어 인서트 몰딩에서 합치는 구조가 흔함."},
+{k:"FX25",t:"FX25 · 0.4mm 플로팅 B2B",p:0.4,th:"0.08~0.12",tm:0.1,mat:"동합금 / 고정탭 황동",spm:"1,000~2,000",shape:"spring",col:"var(--cu)",n:"플로팅 스프링의 굽힘 각도와 스프링백 관리."},
+{k:"GT50",t:"GT50 · 자동차 W2B",p:1.0,th:"0.15~0.25",tm:0.2,mat:"헤더 황동 / 크림프 동합금",spm:"600 (300~800)",shape:"box",col:"var(--brass)",n:"크림프 단자 박스 형상과 랜스 높이. 락 강도 25 N 이상, −40~125℃. 600 SPM이 이 급의 대표값."},
+{k:"GT8E",t:"GT8E · 자동차·산업 W2B",p:2.0,th:"0.2~0.3",tm:0.25,mat:"암 인청동 / 수 황동",spm:"300~600",shape:"pin",col:"var(--brass)",n:"암단자 인청동 스프링의 접압, 수단자 압입부·코이닝."},
+{k:"DF13",t:"DF13 · 1.25mm W2B 범용",p:1.25,th:"0.15~0.2",tm:0.18,mat:"크림프 인청동 / 핀 황동",spm:"600~1,000",shape:"box",col:"var(--cu)",n:"고물량 범용. 금형 수명과 재연마 주기가 원가를 좌우."}
+];
+const WEAR=[
+{k:"새 펀치",z:[["롤오버(처짐)",8,"#e6c9a8"],["전단면(반짝이는 띠)",45,"#d9dde2"],["파단면(거친 면)",47,"#a3abb3"]],b:0.35},
+{k:"마모 펀치",z:[["롤오버(처짐)",14,"#e6c9a8"],["전단면(반짝이는 띠)",55,"#d9dde2"],["파단면(거친 면)",31,"#a3abb3"]],b:0.85}
+];
+const BURR=t=>t<0.1?5:t<0.2?8:t<0.4?10:t<0.6?15:18;
+let cur=3,prod=0,wear=0;
+const $=s=>document.querySelector(s);
+function drawStrip(){$('#strip').innerHTML=ST.map((s,i)=>`<button type="button" class="st${i===cur?' on':''}" data-i="${i}" aria-pressed="${i===cur}">${s.n}<i style="background:${s.c}"></i></button>`).join('');
+const s=ST[cur];
+$('#stDetail').innerHTML=`<h3 style="margin-top:0">${cur+1}. ${s.n}</h3><table class="kv">${s.cond.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table><h3>관리포인트</h3><ul>${s.pt.map(p=>`<li>${p}</li>`).join('')}</ul><div>${s.df.map(d=>`<span class="tag">${d}</span>`).join('')}</div>`;}
+function term(x,shape,w,col){
+const cx=x+w/2,bw=Math.max(4,w*0.42);
+if(shape==='spring')return `<rect x="${cx-bw/2}" y="58" width="${bw}" height="34" fill="${col}"/><path d="M${cx} 92 q${w*0.35} 14 0 28 q-${w*0.35} 14 0 28" fill="none" stroke="${col}" stroke-width="${bw}" stroke-linecap="round"/><circle cx="${cx+w*0.16}" cy="106" r="${Math.max(2,bw*0.45)}" fill="#c8961e"/>`;
+if(shape==='box')return `<rect x="${cx-bw/2}" y="58" width="${bw}" height="22" fill="${col}"/><rect x="${x+w*0.12}" y="80" width="${w*0.76}" height="40" rx="3" fill="none" stroke="${col}" stroke-width="3"/><path d="M${x+w*0.3} 100 l${w*0.2} -12" stroke="${col}" stroke-width="2.5"/><path d="M${x+w*0.18} 120 v20 M${x+w*0.82} 120 v20" stroke="${col}" stroke-width="3"/><circle cx="${cx}" cy="86" r="3" fill="#c8961e"/>`;
+return `<rect x="${cx-bw/2}" y="58" width="${bw}" height="80" fill="${col}"/><path d="M${cx-bw/2} 138 L${cx} 152 L${cx+bw/2} 138 Z" fill="${col}"/><rect x="${cx-bw/2}" y="138" width="${bw}" height="6" fill="#c8961e"/>`;}
+function drawProd(){$('#prods').innerHTML=PR.map((p,i)=>`<button type="button" class="${i===prod?'on':''}" data-p="${i}" aria-pressed="${i===prod}">${p.k}</button>`).join('');
+const p=PR[prod],W=600,n=p.p<0.5?12:p.p<1.2?7:5,w=(W-40)/n;let g='';
+for(let i=0;i<n;i++)g+=term(20+i*w,p.shape,w,p.col);
+let holes='';for(let i=0;i<n;i+=(p.p<0.5?3:2))holes+=`<circle cx="${20+i*w+w/2}" cy="36" r="7" fill="var(--panel)" stroke="var(--steel)" stroke-width="1.5"/>`;
+$('#fig').innerHTML=`<svg viewBox="0 0 ${W} 180" role="img" aria-label="${p.k} 스트립 레이아웃 개략도"><rect x="0" y="20" width="${W}" height="38" fill="${p.col}" opacity=".85"/>${holes}<text x="${W-12}" y="16" text-anchor="end" font-size="12" fill="var(--mute)">캐리어 · 파일럿 홀 → 이송 방향</text>${g}<path d="M${20+w/2} 166 H${20+w*1.5}" stroke="var(--ink)" stroke-width="1.2"/><path d="M${20+w/2} 160 v12 M${20+w*1.5} 160 v12" stroke="var(--ink)" stroke-width="1.2"/><text x="${20+w*1.5+8}" y="170" font-size="12" fill="var(--ink)" font-weight="700">피치 ${p.p}mm</text></svg>`;
+$('#spec').innerHTML=[["소재 (카탈로그)",p.mat],["판두께 (업계 추정)",p.th+" mm"],["프레스 속도 (업계 일반)",p.spm+" SPM"],["버 허용 (Molex 기준)",BURR(p.tm)+" µm 이하"]].map(r=>`<div><span class="note">${r[0]}</span><b>${r[1]}</b></div>`).join('');
+$('#specNote').textContent=p.t+' · '+p.n+' 그림은 형상 개략도이며 축척이 아닙니다.';drawEdge();}
+function drawEdge(){$('#wear').innerHTML=WEAR.map((w,i)=>`<button type="button" class="${i===wear?'on':''}" data-w="${i}" aria-pressed="${i===wear}">${w.k}</button>`).join('');
+const w=WEAR[wear],p=PR[prod],lim=BURR(p.tm),b=+(lim*w.b).toFixed(1);
+$('#edge').innerHTML=w.z.map(z=>`<div class="zn" style="background:${z[2]};height:${Math.round(z[1]*1.5)+18}px"><span>${z[0]}</span><span>${z[1]}%</span></div>`).join('');
+$('#burr').innerHTML=`<i style="width:${Math.min(100,b/lim*80)}%;background:${w.b>0.6?'var(--bad)':'var(--ok)'}"></i><s style="left:80%"></s>`;
+$('#burrNote').textContent=`버 높이 예시 ${b} µm / 허용 ${lim} µm (세로선=허용). 마모되면 롤오버·전단면이 넓어지고 버가 커진다. 규격 60%를 넘으면 재연마 신호로 잡는 것이 이 노트의 기준. 비율은 설명용 예시.`;}
+$('#strip').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;drawStrip()}});
+$('#prods').addEventListener('click',e=>{const b=e.target.closest('button');if(b){prod=+b.dataset.p;drawProd()}});
+$('#wear').addEventListener('click',e=>{const b=e.target.closest('button');if(b){wear=+b.dataset.w;drawEdge()}});
+
+const CASES=[
+["치수는 합격인데 Ppk가 안 나온다: 펀치 마모 드리프트","0.35mm 피치 단자. 전수 합격인데 Ppk 1.27, 자체 Cpk 1.47.","측정 산포, 소재 두께","마지막 7군 평균이 한 방향으로 상승, 버 3→6 µm. 재연마 기준이 타수 하나뿐이었고 고강도 인청동으로 바뀐 뒤 마모가 빨라진 것을 반영 못 함.","재연마 기준을 타수 OR 버 규격 60% OR 평균 연속 7점 상승으로. 질별별 기준 타수","Cpk와 Ppk의 차이는 시간이 만드는 산포. 프레스에서 그 시간은 펀치가 닳는 시간."],
+["아침 첫 릴만 접점 높이가 낮다: 웜업과 하사점","월요일 아침 첫 릴 앞부분 접점 높이 하한 근처.","코일 로트","가동 후 20분까지 높이가 변하다 안정. 프레스가 데워지며 하사점이 내려가 코이닝 깊이가 변함.","웜업 시간·초물 채취 시점 표준화, 웜업 구간 마킹 폐기, BDC 자동 보정","초물은 첫 타가 아니라 안정된 첫 타에서."],
+["도금 들뜸이 고객에서 터졌는데 원인은 프레스","금도금 단자 테이프 필 시험 박리. 도금 욕 분석은 정상.","도금 탈지조","박리가 릴 특정 구간에 몰림. 그 구간은 유 도포량이 많았고 리코일 후 3주 보관. 프레스유가 산화·고착해 탈지에서 안 빠짐.","유 도포량 상한, 프레스→도금 보관 기한(예: 7일), 탈지 후 물막 테스트","도금 불량의 상당수는 도금 앞단에서 온다. 같은 릴 번호로 이어져야 추적된다."],
+["주기적으로 찍힌 자국: 칩 올라옴","외관 검사에서 작은 자국이 일정 간격으로 반복.","소재 표면 결함","자국 간격을 피치로 나눠 스테이션 특정. 재연마 직후부터 발생. 펀치가 탈자되지 않아 칩이 자석처럼 붙어 올라옴.","재연마 표준에 탈자 추가, 이젝터 핀 점검, 슬러그 흡입 확인","재연마 직후는 마모보다 더 위험한 순간."],
+["새 코일 로트에서 접압 부족: 소재 강도 산포","자동차 암단자 삽입력·접압 하한 근처. 치수는 합격.","금형 마모","코일 성적서 인장강도가 규격 하한 쪽. 스프링백이 줄어 각도는 맞지만 스프링 힘이 약함.","수입검사에서 성적서 강도 추이 관리, 소재사와 구간 협소화, 로트 변경 시 초물에 접압 측정","치수가 맞아도 기능이 틀릴 수 있다. 자동차는 기능 특성까지 초물에서."],
+["미스피드 한 번에 펀치 4개 파손","코일 용접부가 금형에 들어가며 미스피드, 고속이라 여러 타가 더 들어감.","작업자 실수","용접부 검출 센서가 꺼져 있었고 미스피드 센서 감도가 낮게 설정됨.","용접부 통과 시 저속 자동 전환, 센서 바이패스 키 관리, 재가동은 초물 전치수","고속 프레스의 센서는 품질장치. 끄는 순간 고객이 불량을 발견한다."]
+];
+$('#cases').innerHTML=CASES.map((c,i)=>`<details><summary><span class="q">${i+1}</span>${c[0]}</summary><div class="dbody"><dl class="flow"><dt>증상</dt><dd>${c[1]}</dd><dt>처음 의심</dt><dd>${c[2]}</dd><dt>실제 원인</dt><dd class="hot">${c[3]}</dd><dt>즉시·재발 대책</dt><dd>${c[4]}</dd></dl><div class="lesson">${c[5]}</div></div></details>`).join('');
+const SENSE=[
+["소리: 리듬 중 한 박자 둔탁한 '퍽'","칩 끼임, 이중타, 미스피드 직전","즉시 정지, 금형 위 칩·스트립 위치 확인, 직전 릴 격리"],
+["소리: 쇳소리 '끼익'이 섞임","파일럿 핀이 구멍에 긁힘(피치 어긋남), 가이드 포스트 윤활 부족","피더 릴리스 타이밍·파일럿 핀 마모 확인, 누적 피치 측정"],
+["진동: 특정 타에서 튀는 느낌","펀치 한 개 파손·편하중","정지 후 스테이션별 펀치 확인, 마지막 정상 시점 이후 격리"],
+["톤수 모니터 피크가 서서히 상승","펀치 마모 (무딘 날은 힘이 더 든다)","버 높이 측정, 재연마 일정 앞당김"],
+["칩: 전단면 띠가 넓어지고 가장자리 뭉개짐","재연마 시점 도래","버·구멍 치수 측정 후 재연마"],
+["칩: 다이 위에 칩이 남음","칩 올라옴, 흡입 불량","이젝터 핀·흡입 확인, 다이 역테이퍼 점검"],
+["스트립이 옆으로 휘어 감김","캠버(레벨러·코일), 스트리퍼 편마모","캠버 측정(mm/m), 레벨러 롤 점검"],
+["탄 냄새, 칩 변색","마찰열, 프레스유 부족","도포량·노즐 확인, 속도 일시 하향"]
+];
+$('#sense').innerHTML=SENSE.map(s=>`<details><summary>${s[0]}</summary><div class="dbody"><dl class="flow"><dt>의심</dt><dd>${s[1]}</dd><dt>즉시 조치</dt><dd>${s[2]}</dd></dl></div></details>`).join('');
+const DT=[["버 과대","펀치 마모, 클리어런스 과대, 펀치·다이 편심","재연마, 클리어런스 재설정, 코이닝"],["누적 피치 불량","레벨러 과압, 파일럿 마모, 피더","레벨러 설정, 파일럿 핀 교체, 피더 교정"],["접점 높이 변동","BDC 열 이동, 재연마 후 보정 누락","웜업 표준, BDC 보정, 다이 하이트 기록"],["스프링백·접압 부족","소재 강도 산포, 질별 변경","수입 강도 관리, 조정 편 보정"],["굽힘 균열","압연 방향 대비 굽힘, 소재 연신 부족","레이아웃 방향, 굽힘 R, 소재 질별"],["찍힘·덴트","칩 올라옴, 이물, 롤 이물","슬러그 흡입, 탈자, 롤 청소"],["긁힘","가이드·스트리퍼 마모, 캠버","가이드 교체, 캠버 관리"],["변형·눌림","리코일 장력, 간지 누락","장력 기록, 간지 확인"],["유분 과다·고착","도포량, 장기 보관","도포량 상한, 보관 기한"],["누락·파손 단자","펀치 파손, 미스피드","센서, 인라인 카메라, 격리 범위 결정"]];
+$('#dtab').innerHTML=DT.map(r=>`<tr><td data-l="불량"><b>${r[0]}</b></td><td data-l="주 원인">${r[1]}</td><td data-l="대책">${r[2]}</td></tr>`).join('');
+const OC=[["특별특성(피치·접점 높이) 관리 한계 이탈","정지 → 직전 정상 중물 이후 릴 격리 → 원인 확인(마모/BDC/소재) → 조치 후 초물 전치수로 재가동"],["버 규격 60% 도달","생산은 유지하되 중물 주기 단축, 교대 끝나면 금형 내림·재연마"],["미스피드·금형 파손","즉시 정지 → 파손 전 정상 확인 시점까지 격리 → 센서 설정 확인 → 수리 후 초물 승인"],["코일 로트·질별 변경","초물에 접점 높이·접압 측정 추가, 조정 편 값 기록"],["금형 형상 수정·복제","4M 변경점: 초물 승인, 자동차는 고객 통보·PPAP 검토"]];
+$('#ocap').innerHTML=OC.map(o=>`<details><summary>${o[0]}</summary><div class="dbody">${o[1]}</div></details>`).join('');
+
+const RT=[
+{id:"d",t:"매일 (교대 시작 15분)",items:["전 교대 종물 스트립과 이상 기록 확인","톤수 모니터 피크 추이, 누적 타수 vs 재연마 기준","웜업 후 초물: 피치(누적 포함), 접점 높이, 버, 외관","칩 박스 칩 상태, 다이 위 칩 유무","프레스유 도포량·탱크 레벨","리코일 장력·간지 상태"]},
+{id:"w",t:"매주",items:["단면 사진으로 버·전단면 비율 기록","Cpk/Ppk 추이 검토, 차이가 벌어진 금형 표시","레벨러 롤·피더 클리닝, 파일럿 핀 마모 확인","도금 공정과 밀착 불량·이물 이슈 공유"]},
+{id:"m",t:"매월",items:["금형별 누적 타수·재연마 이력·남은 수명 정리","프레스 평행도·BDC 정밀도 점검","4M 변경 이력 검토와 PFMEA 반영 여부 확인"]}
+];
+function pad(n){return String(n).padStart(2,'0')}
+function period(id){const d=new Date();if(id==='d')return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;if(id==='m')return `${d.getFullYear()}-${pad(d.getMonth()+1)}`;const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));return `w${m.getFullYear()}-${pad(m.getMonth()+1)}-${pad(m.getDate())}`}
+let store={};
+try{store=JSON.parse(localStorage.getItem('press-routine')||'{}')||{}}catch(e){store={}}
+function save(){try{localStorage.setItem('press-routine',JSON.stringify(store))}catch(e){}}
+function drawRoutine(){$('#routines').innerHTML=RT.map(r=>{const key=r.id+':'+period(r.id);const got=store[key]||[];const n=got.length;return `<div class="card" style="margin-bottom:14px"><div class="rowh"><h3 style="margin:0">${r.t}</h3><span class="note">${n} / ${r.items.length}</span></div><div class="bar"><i style="width:${Math.round(n/r.items.length*100)}%"></i></div>${r.items.map((it,i)=>{const on=got.includes(i);return `<label class="ck${on?' done':''}"><input type="checkbox" id="ck-${r.id}-${i}" data-r="${r.id}" data-i="${i}"${on?' checked':''}><span>${it}</span></label>`}).join('')}</div>`}).join('')}
+$('#routines').addEventListener('change',e=>{const c=e.target;if(!c.dataset.r)return;const key=c.dataset.r+':'+period(c.dataset.r);let a=store[key]||[];const i=+c.dataset.i;a=c.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);store[key]=a;save();drawRoutine()});
+$('#resetAll').addEventListener('click',()=>{store={};save();drawRoutine()});
+
+const QA=[
+["프레스 공정에서 품질 담당이 가장 중요하게 보는 것은?","피치와 버입니다.","BM28은 0.35mm 피치라 µm 오차가 접촉 불량이 됩니다. 버는 판두께 0.1~0.2mm에서 8 µm 이하가 업계 기준(Molex)입니다.","버 높이와 피치 평균 추이를 금형 재연마 신호로 쓰겠습니다. 도금 밀착 불량까지 앞에서 막는 일입니다."],
+["Cpk는 좋은데 Ppk가 낮다면?","시간에 따라 평균이 움직인다는 뜻입니다.","프레스에서는 대부분 펀치 마모, 아니면 열로 인한 하사점 이동입니다. 연속 상승이면 마모, 가동 초반에만 흔들리면 웜업입니다.","BM28 예시의 Cpk 1.47 대 Ppk 1.27이 마지막 7군 펀치 마모 패턴입니다."],
+["재연마 주기는 어떻게 정하나?","타수, 버 높이, 치수 추이 중 먼저 닿는 것으로 정합니다.","1회 0.02~0.05mm만 갈고, 다이는 펀치의 1/2~1/3 빈도. 재연마 후 다이 하이트 보정과 초물 전치수를 세트로 합니다.","갈아낸 두께를 누적 기록하면 금형 수명이 예측됩니다."],
+["600 SPM과 2,500 SPM은 품질 관리가 어떻게 다른가?","속도가 오르면 실시간 감시가 필수가 됩니다.","2,500 SPM은 한 타 0.024초, 1시간 늦게 잡으면 15만~30만 개가 묶입니다. 600 SPM은 1초에 10타입니다.","핸드셋(BM28급)은 BDC 보정·인라인 카메라·톤수 모니터, 자동차(GT50급) 600 SPM은 접압 같은 기능 특성을 더 봅니다."],
+["도금 밀착 불량이 났는데 프레스도 원인일 수 있나?","네, 상당수가 도금 앞단에서 옵니다.","프레스유가 많거나 오래 보관해 굳으면 탈지에서 안 빠져 니켈이 들뜹니다. 버와 금속 분은 모서리 탄 도금과 돌기를 만듭니다.","릴 번호로 프레스 조건·보관 기간을 역추적하고, 프레스 후 도금까지 보관 기한을 정하겠습니다."],
+["금형 수정은 4M 변경인가?","형상이 바뀌면 변경점, 같은 치수 재연마·교체는 유지보수입니다.","스테이션 추가, 금형 복제, 코일 재질·제조사 변경은 초물 승인과 자동차 고객 통보, 필요하면 PPAP 재제출입니다.","이 경계를 문서로 정해두는 것이 품질 담당의 일이라고 생각합니다."],
+["미스피드로 금형이 파손됐다. 무엇부터?","파손 직전 생산분 봉쇄입니다.","파손 전 몇 타는 이미 이상 단자일 수 있으니 마지막 정상 초·중물 이후 릴을 격리합니다. 센서 설정·바이패스 여부를 확인하고 수리 후 초물 전치수로 승인합니다.","8D로 정리해 다른 금형에 수평전개합니다."],
+["비용절감 아이디어를 프레스에서 낸다면?","상태 기반 재연마입니다.","금형 상각이 연 286억이라 수명을 몇 %만 늘려도 큽니다. 정리한 금형 아이디어는 연 4.1~18.7억, 리스크 반영 7.0억입니다.","버·평균 추이로 시점을 맞추면 한 번에 덜 갈고 더 여러 번 씁니다. 피치가 좋아지면 선택도금 금 면적도 줄일 수 있습니다."],
+["소재가 황동과 인청동인 이유는?","수단자·고정탭은 싸고 잘 찍히는 황동, 스프링이 필요한 암단자는 인청동입니다.","인청동은 약 100℃까지 응력완화를 견딥니다(Wieland). 대신 가공경화가 커서 펀치 마모가 빠르고 스프링백이 큽니다.","히로세 카탈로그도 GT8E 암 인청동·수 황동, DF13 크림프 인청동·핀 황동, GT50 헤더 황동입니다."]
+];
+$('#qas').innerHTML=QA.map((q,i)=>`<details><summary><span class="q">Q${i+1}</span>${q[0]}</summary><div class="dbody"><p><span class="k">결론</span>${q[1]}</p><p><span class="k">근거 숫자</span>${q[2]}</p><p><span class="k">히로세 연결</span>${q[3]}</p></div></details>`).join('');
+
+const TABS=['line','defect','routine','qa'];
+function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'line';TABS.forEach(x=>{document.getElementById('t-'+x).classList.toggle('on',x===t)});document.querySelectorAll('nav a').forEach(a=>{const on=a.dataset.t===t;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+window.addEventListener('hashchange',route);
+drawStrip();drawProd();drawRoutine();route();
+}
+</script>
+</body>
+</html>

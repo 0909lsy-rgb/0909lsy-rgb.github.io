@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="알바 생존 키트 고양이 도사">
+  <rect width="64" height="64" rx="15" fill="#E6F3ED"/>
+  <path d="M13.5 29 C10.5 20.5 11.5 13.5 14.5 11.5 C19 11.5 25.5 15.5 28.5 20 Z" fill="#a1742a" stroke="#1f1a14" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M50.5 29 C53.5 20.5 52.5 13.5 49.5 11.5 C45 11.5 38.5 15.5 35.5 20 Z" fill="#fffdf8" stroke="#1f1a14" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M32 14.5 C43.5 14.5 52 22 52 33 C52 44 43 50.5 32 50.5 C21 50.5 12 44 12 33 C12 22 20.5 14.5 32 14.5 Z" fill="#fffdf8" stroke="#1f1a14" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M13.8 31.5 C20.5 24.5 43.5 24.5 50.2 31.5" fill="none" stroke="#1f1a14" stroke-width="8.6" stroke-linecap="round"/>
+  <path d="M13.8 31.5 C20.5 24.5 43.5 24.5 50.2 31.5" fill="none" stroke="#bf4d22" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="32" cy="28.4" r="4.2" fill="#a1742a" stroke="#1f1a14" stroke-width="1.9"/>
+  <rect x="30.8" y="27.2" width="2.4" height="2.4" fill="#fffdf8"/>
+  <path d="M19.6 39.2 Q24 34.8 28.4 39.2" fill="none" stroke="#1f1a14" stroke-width="3" stroke-linecap="round"/>
+  <path d="M35.6 39.2 Q40 34.8 44.4 39.2" fill="none" stroke="#1f1a14" stroke-width="3" stroke-linecap="round"/>
+  <path d="M29.4 43.4 Q32 41.9 34.6 43.4 Q34 46.4 32 46.8 Q30 46.4 29.4 43.4 Z" fill="#bf4d22" stroke="#1f1a14" stroke-width="1.7" stroke-linejoin="round"/>
+  <ellipse cx="17.2" cy="43.6" rx="2.9" ry="2" fill="#bf4d22" opacity=".5"/>
+  <ellipse cx="46.8" cy="43.6" rx="2.9" ry="2" fill="#bf4d22" opacity=".5"/>
+</svg>

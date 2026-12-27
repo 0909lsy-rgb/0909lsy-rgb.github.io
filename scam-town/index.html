@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Scam Town USA</title>
+<style>
+:root{
+  --bg:#e9eef5; --card:#ffffff; --ink:#14202e; --muted:#5b6b7c; --line:#d7e0ea;
+  --blue:#1457c9; --green:#0c7a4d; --amber:#b45309; --red:#b3261e; --gold:#f5b301;
+  --shadow:0 6px 22px rgba(20,40,70,.14);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d141d;--card:#17222f;--ink:#eef4fb;--muted:#a7b7c8;--line:#2a3a4c;--shadow:0 6px 22px rgba(0,0,0,.45)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font:inherit;cursor:pointer;min-height:44px}
+.wrap{max-width:1060px;margin:0 auto;padding:12px 12px 40px}
+.topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 10px}
+.badge{background:#14202e;color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px}
+@media (prefers-color-scheme:dark){.badge{background:#f5b301;color:#14202e}}
+.topbar .spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;
+  padding:10px 16px;font-weight:700;box-shadow:0 2px 8px rgba(20,40,70,.08)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#231a00}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;min-width:0}
+.stat .k{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .v{font-size:19px;font-weight:800;line-height:1.25;white-space:nowrap}
+.stars{color:var(--gold);letter-spacing:2px}
+.stars .off{color:var(--line)}
+.mapwrap{position:relative;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);background:#bfe0f2}
+canvas#map{display:block;width:100%;height:440px;touch-action:none}
+@media (max-width:640px){canvas#map{height:380px}.hud{grid-template-columns:repeat(2,1fr)}}
+#minimap{position:absolute;top:10px;right:10px;width:118px;height:76px;border-radius:10px;
+  border:2px solid rgba(255,255,255,.9);box-shadow:0 3px 10px rgba(0,0,0,.25);background:#dcecf7}
+/* toast lives at the bottom of the screen, never over the map or the player */
+#toast{position:fixed;left:50%;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(10px);width:max-content;max-width:min(560px,calc(100vw - 32px));
+  background:rgba(16,26,38,.94);color:#fff;border-radius:999px;padding:10px 18px;font-size:13.5px;font-weight:700;
+  text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:40;
+  box-shadow:0 10px 26px rgba(10,20,35,.28)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:640px){#minimap{width:92px;height:60px;left:10px;right:auto}}
+#joy{position:absolute;left:16px;bottom:16px;width:104px;height:104px;border-radius:50%;
+  background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.85);touch-action:none;z-index:4}
+#joyKnob{position:absolute;left:50%;top:50%;width:46px;height:46px;border-radius:50%;
+  background:rgba(20,32,46,.88);transform:translate(-50%,-50%);pointer-events:none}
+#enterBtn{position:absolute;right:14px;bottom:16px;z-index:4;display:none;border:none;border-radius:999px;
+  background:var(--gold);color:#231a00;font-weight:800;padding:12px 18px;box-shadow:0 6px 16px rgba(0,0,0,.3);max-width:62%}
+.hint{color:var(--muted);font-size:13px;margin:8px 2px 14px}
+h2{font-size:19px;margin:20px 0 10px}
+.missions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (max-width:640px){.missions{grid-template-columns:1fr}}
+.mbtn{display:flex;align-items:center;gap:11px;text-align:left;background:var(--card);color:var(--ink);
+  border:1px solid var(--line);border-radius:14px;padding:11px 13px;box-shadow:0 2px 8px rgba(20,40,70,.06)}
+.mbtn .num{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.mbtn.done .num{background:var(--green)}
+.mbtn .t{font-weight:750;line-height:1.25}
+.mbtn .p{color:var(--muted);font-size:12.5px;line-height:1.3}
+.mbtn .check{margin-left:auto;color:var(--green);font-weight:900;font-size:18px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+@media (max-width:640px){.actions{grid-template-columns:1fr}}
+.actions .btn{padding:14px 10px;font-size:15.5px}
+.shelter{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:22px;box-shadow:var(--shadow)}
+.shelter h2{margin-top:0}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:760px){.steps{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.steps{grid-template-columns:1fr}}
+.step{border:1px solid var(--line);border-radius:14px;padding:13px}
+.step .n{width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;
+  display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.step b{display:block;margin-bottom:4px}
+.step p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
+.step a{color:var(--blue);font-weight:700}
+.fine{color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:18px}
+/* modals */
+.overlay{position:fixed;inset:0;background:rgba(8,15,24,.62);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.overlay.open{display:flex}
+@media (min-width:700px){.overlay{align-items:center;padding:20px}}
+.sheet{background:var(--card);color:var(--ink);width:100%;max-width:620px;max-height:92dvh;overflow-y:auto;
+  border-radius:22px 22px 0 0;padding:20px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (min-width:700px){.sheet{border-radius:22px}}
+.sheet h2{margin:0 0 6px;font-size:23px;line-height:1.25}
+.sheet .sub{color:var(--muted);margin:0 0 14px;line-height:1.5;font-size:14.5px}
+label.f{display:block;font-weight:750;margin:12px 0 6px}
+input[type=text]{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;
+  background:var(--bg);color:var(--ink);min-height:48px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media (max-width:480px){.modes{grid-template-columns:1fr}}
+.mode{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;padding:14px;text-align:left}
+.mode b{font-size:16.5px;display:block;margin-bottom:3px}
+.mode span{color:var(--muted);font-size:13px;line-height:1.45;display:block}
+.mode.sel{border-color:var(--blue);outline:2px solid rgba(20,87,201,.25)}
+.checkrow{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);
+  border-radius:12px;padding:12px 14px;margin-top:14px;cursor:pointer;font-size:14.5px;line-height:1.45}
+.checkrow input{width:22px;height:22px;flex:0 0 22px;margin:1px 0 0;accent-color:var(--blue)}
+.bigbtn{width:100%;margin-top:16px;padding:15px;font-size:16.5px;border-radius:14px}
+.bigbtn:disabled{opacity:.45;cursor:not-allowed}
+.disclaimer{font-size:12px;color:var(--muted);line-height:1.6;border-top:1px dashed var(--line);padding-top:10px;margin-top:16px}
+.sceneTag{font-size:12px;font-weight:800;color:var(--blue);letter-spacing:.06em;text-transform:uppercase}
+.sceneBody{font-size:16.5px;line-height:1.65;margin:10px 0 4px}
+.chat{background:#e9f5e3;border-radius:16px;padding:14px;margin:12px 0}
+@media (prefers-color-scheme:dark){.chat{background:#1d2b22}}
+.bubble{max-width:86%;padding:10px 13px;border-radius:17px;margin:0 0 8px;line-height:1.45;font-size:15px;clear:both}
+.bubble.them{background:#fff;color:#14202e;float:left;border-bottom-left-radius:5px}
+.bubble.me{background:#1c7ed6;color:#fff;float:right;border-bottom-right-radius:5px}
+.chat::after{content:"";display:block;clear:both}
+.chat .who{font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:8px;text-align:center}
+.flags{margin:10px 0;padding:0;list-style:none}
+.flags li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px;line-height:1.5;font-size:15px}
+.flags li::before{content:"🚩 "}
+.navrow{display:flex;gap:8px;margin-top:16px}
+.sheet .navrow{position:sticky;bottom:0;background:var(--card);padding:10px 0 2px;z-index:2}
+.navrow .btn{flex:1;padding:13px 8px}
+.choices{display:grid;gap:9px;margin-top:14px}
+.choice{text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:15px;padding:14px;line-height:1.45}
+.choice b{display:block;font-size:15.5px;margin-bottom:2px}
+.choice span{color:var(--muted);font-size:13.5px}
+.choice.good{border-color:var(--green)} .choice.creative{border-color:var(--gold)}
+.choice.bad{border-color:var(--red)}
+.result{border-radius:16px;padding:16px;line-height:1.65;font-size:15.5px;margin-top:12px}
+.result.good{background:#e5f6ec;color:#0b3d27}.result.bad{background:#fdecea;color:#5c1712}.result.mid{background:var(--bg)}
+@media (prefers-color-scheme:dark){.result.good{background:#123324;color:#d8f5e4}.result.bad{background:#3d1a16;color:#ffdcd6}}
+.delta{font-weight:800;margin-top:10px}
+.casebox{display:none;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;line-height:1.65;font-size:14.5px;background:var(--bg)}
+.casebox.show{display:block}
+.casebox .src{font-weight:800;color:var(--blue)}
+.verdictDoc{border:2px solid var(--ink);border-radius:6px;padding:20px;line-height:1.75;font-size:15.5px;background:var(--card)}
+.verdictDoc h3{text-align:center;margin:0 0 4px;letter-spacing:.08em}
+.verdictDoc .court{text-align:center;color:var(--muted);font-size:13px;margin-bottom:14px}
+.verdictDoc table{width:100%;border-collapse:collapse;margin:12px 0}
+.verdictDoc td{border-top:1px solid var(--line);padding:8px 4px}
+.verdictDoc td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+.progressDots{display:flex;gap:5px;margin:12px 0 2px}
+.progressDots i{flex:1;height:5px;border-radius:99px;background:var(--line)}
+.progressDots i.on{background:var(--blue)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span class="badge">📍 New York · Scam Town USA</span>
+  </div>
+
+  <div class="hud" aria-label="Game status">
+    <div class="stat"><div class="k" id="hudMode">Mode</div><div class="v" id="hudMissions">0 / 10</div></div>
+    <div class="stat"><div class="k">Money protected</div><div class="v" id="hudBlocked">$0</div></div>
+    <div class="stat"><div class="k">Defense bonus</div><div class="v" id="hudBonus">0 pts</div></div>
+    <div class="stat"><div class="k" id="hudStarsK">Wanted level</div><div class="v stars" id="hudStars"></div></div>
+  </div>
+
+  <div class="mapwrap">
+    <canvas id="map" aria-label="2D map of New York: Manhattan, Brooklyn and Queens"></canvas>
+    <canvas id="minimap" width="236" height="152" aria-hidden="true"></canvas>
+    <div id="joy" aria-label="Joystick"><div id="joyKnob"></div></div>
+    <button id="enterBtn" type="button"></button>
+  </div>
+  <p class="hint">Walk with the joystick, WASD, or arrow keys. Step up to a numbered pin — or tap a mission below to zip straight there. Progress saves automatically on this device.</p>
+
+  <h2>Today's 10 stops</h2>
+  <div class="missions" id="missionList"></div>
+
+  <div class="actions">
+    <button class="btn" id="verdictBtn" type="button">⚖️ View my verdict</button>
+    <button class="btn" id="shelterBtn" type="button">🛟 If You Got Scammed</button>
+    <button class="btn" id="newGameBtn" type="button">↺ New game</button>
+  </div>
+
+  <section class="shelter" id="shelter">
+    <h2>🛟 If You Got Scammed</h2>
+    <p class="sub" style="color:var(--muted);line-height:1.55;margin-top:0">Being scammed is not a character flaw — these crews practice on thousands of people. Speed matters more than shame. Do these in order:</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><b>Freeze the money</b><p>Call your bank or card issuer right away (number on the back of your card). Ask for a payment stop, dispute, and a new card number.</p></div>
+      <div class="step"><div class="n">2</div><b>Report it federally</b><p>File at <a href="https://ReportFraud.ftc.gov" target="_blank" rel="noopener">ReportFraud.ftc.gov</a>. For online crime, also report to the FBI's IC3 at <a href="https://www.ic3.gov" target="_blank" rel="noopener">ic3.gov</a>.</p></div>
+      <div class="step"><div class="n">3</div><b>Call 911 / local police</b><p>If someone is threatening you or money is moving right now, call 911. Otherwise file a report with your local precinct and keep the report number.</p></div>
+      <div class="step"><div class="n">4</div><b>Keep the evidence</b><p>Screenshot chats, numbers, receipts, and gift-card codes before blocking. Don't delete anything — investigators and your bank will ask for it.</p></div>
+    </div>
+  </section>
+
+  <p class="fine">Scam Town USA is a free educational game. Every person, message, and amount in it is fictional and anonymized; real-case summaries describe patterns reported by agencies such as the FTC, FBI, USPIS, and BBB, with no real names, companies, phone numbers, or addresses. No agency logos are used. Sentence lengths are examples for learning, not legal advice. This is general information, not legal advice — for a real case, talk to a qualified attorney.</p>
+</div>
+
+<div id="toast" role="status"></div>
+
+<!-- START -->
+<div class="overlay" id="startOverlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <h2 id="startTitle">🗽 Scam Town USA</h2>
+    <p class="sub">Walk New York — Manhattan, Brooklyn, Queens. Ten everyday scams are waiting at ten stops. Spot <b>why</b> they work, and shut them down.</p>
+    <label class="f" for="nameInput">Your name</label>
+    <input type="text" id="nameInput" maxlength="18" placeholder="e.g. BrooklynHero" autocomplete="off">
+    <label class="f">Pick your mode</label>
+    <div class="modes">
+      <button type="button" class="mode sel" id="modeTeen"><b>🛡️ Teen Defender</b><span>Ages 13–17. Defender only — you protect people and report. No scammer role, ever.</span></button>
+      <button type="button" class="mode" id="modeAdult"><b>⚖️ Adult Mode</b><span>18+. You may be tempted to join a crew — wanted stars and prison time (example) pile up fast.</span></button>
+    </div>
+    <label class="checkrow"><input type="checkbox" id="ageCheck"><span id="ageLabel">I confirm I am 13 or older.</span></label>
+    <button class="btn primary bigbtn" id="startBtn" type="button" disabled>Start walking New York →</button>
+    <p class="disclaimer">Educational game only. All characters and messages are fictional and anonymized; no real names, brands, phone numbers, or agency logos. We never show how to run a scam — only why people fall for it and how to stop it. Sentences shown are examples, not legal advice.</p>
+  </div>
+</div>
+
+<!-- MISSION -->
+<div class="overlay" id="missionOverlay">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sceneTag" id="mTag"></div>
+    <h2 id="mTitle"></h2>
+    <div class="progressDots" id="mDots"></div>
+    <div id="mBody"></div>
+    <div class="navrow" id="mNav"></div>
+  </div>
+</div>
+
+<!-- VERDICT -->
+<div class="overlay" id="verdictOverlay">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div id="verdictBody"></div>
+    <div class="navrow">
+      <button class="btn" id="copyVerdict" type="button">📋 Copy my verdict</button>
+      <button class="btn primary" id="closeVerdict" type="button">Keep playing</button>
+    </div>
+    <p class="disclaimer">Example outcome for education only — not a real court record and not legal advice. Real sentences depend on the actual facts and the court.</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============ DATA: 10 missions. No how-to, no real names/brands/numbers.
+   Real-case notes = anonymized patterns per FTC / FBI / USPIS / BBB alerts. ============ */
+var MISSIONS=[
+{id:"irs",place:"Times Square, Manhattan",x:760,y:430,title:"The “IRS” arrest call",
+ hook:"Your phone buzzes between the neon signs. An official-sounding voice says a warrant is out in your name and you must pay today — by gift card — or officers will come to your door.",
+ who:"Unknown caller · “tax office”",
+ chat:[["them","This is the tax office. You owe back taxes and a warrant has been issued."],["them","Do not hang up. Do not tell anyone. Pay now to stop the arrest."],["me","Can you mail me the bill so I can check it?"],["them","There is no time for mail. Stay on the line."]],
+ why:"Fear shuts down checking. A badge-sounding voice, a deadline of “today,” and secrecy (“don't tell anyone”) are designed so you never call a family member or the real agency — the two moves that would end it.",
+ flags:["Real tax agencies contact you by mail first — they don't demand gift cards.","“Stay on the line, tell no one” is isolation, the scammer's favorite tool.","A real warrant is never cancelled by a payment over the phone."],
+ defend:"Hang up, then call the agency on its official number",defendSub:"You check the claim through a channel you chose.",
+ creative:"Hang up, warn the group chat, report the number",creativeSub:"One screenshot protects your whole block. Bonus!",
+ walk:"Just hang up and say nothing",walkSub:"You're safe — but the next caller gets the same script.",
+ join:"Join the crew making these calls",joinSub:"The offer is abstract here on purpose. The consequences won't be.",
+ amount:2400,years:3,gain:300,
+ caseSrc:"Pattern reported by the FTC & USPIS",
+ caseText:"In anonymized consumer reports, victims describe exactly this arc: an arrest threat, a demand to stay on the phone, and payment by gift card or wire. Agencies note the real IRS does not demand immediate payment this way and does not threaten arrest by phone.",
+ lesson:"Hang up. Look up the official number yourself. Any “official” who forbids that is not official."},
+{id:"loan",place:"Queens — campus gates",x:1290,y:300,title:"Student-loan “forgiveness” fee",
+ hook:"A flyer near campus and a DM right after: “Your loans qualify for total forgiveness — just pay a small processing fee and share your account login so we can file for you.”",
+ who:"DM · “loan help center”",
+ chat:[["them","Great news — you qualify for full forgiveness 🎓"],["them","Just a $299 processing fee + your login, we handle the rest."],["me","Can't I apply on the official site for free?"],["them","That site is closing applications Friday. Hurry."]],
+ why:"Hope plus a deadline. Students carrying real debt want relief to be true, and a fake “closing Friday” stops them from checking the free official route.",
+ flags:["Federal loan help and forgiveness applications are free — a fee is the tell.","Never hand your account login to a “helper.”","Urgency about a deadline you can't verify = pressure, not information."],
+ defend:"Apply only through the official student-aid site",defendSub:"Free, direct, and your login stays yours.",
+ creative:"Report the flyer + post the free official route",creativeSub:"You save classmates the fee too. Bonus!",
+ walk:"Ignore the DM",walkSub:"Safe, but the flyer stays up for the next student.",
+ join:"Join the crew selling fake forgiveness",joinSub:"An abstract offer — with very concrete court dates.",
+ amount:1800,years:2,gain:250,
+ caseSrc:"Pattern reported by the FTC & BBB",
+ caseText:"Consumer complaints describe companies charging hundreds of dollars for “forgiveness” paperwork that is free through official channels, sometimes collecting logins and doing nothing at all.",
+ lesson:"If help with a government program costs a fee, go to the government site yourself — it's free."},
+{id:"crypto",place:"Downtown Manhattan",x:700,y:640,title:"The crypto group-chat guru",
+ hook:"A friendly stranger from a group chat shares screenshots of huge wins and invites you to a “private platform.” Your first small deposit seems to grow — withdrawals need one more fee.",
+ who:"Group chat · “mentor”",
+ chat:[["them","My students made 40% this week. Look at the screenshots 📈"],["them","Start small. The platform will show your profit growing."],["me","Can I withdraw to my own bank first, to test it?"],["them","Withdrawals unlock after the verification fee. Trust the process."]],
+ why:"It starts as friendship, not a pitch — weeks of small talk, then “opportunity.” Fake profit screens make the next deposit feel safe, and each fee is framed as the last one.",
+ flags:["Profit you can see but never withdraw is not profit.","A stranger who becomes your “mentor” and then your broker is a script.","Any platform that charges a fee to release your own money is a trap."],
+ defend:"Test a withdrawal before depositing more — then stop",defendSub:"The “fee to withdraw” answer tells you everything.",
+ creative:"Screenshot, report the account, warn the chat",creativeSub:"You break the funnel for everyone watching. Bonus!",
+ walk:"Leave the group quietly",walkSub:"You're out. The guru keeps fishing.",
+ join:"Join the crew running the fake platform",joinSub:"Abstract offer. Real victims, real charges.",
+ amount:5200,years:5,gain:600,
+ caseSrc:"Pattern reported by the FBI (IC3)",
+ caseText:"Federal internet-crime reports describe “pig-butchering” style cases: a friendly online contact builds trust, steers the victim to a look-alike trading site, shows fake gains, then blocks withdrawals behind endless fees.",
+ lesson:"Never invest through a link a chat friend sent. If you can't withdraw freely, it's not your money anymore."},
+{id:"job",place:"Brooklyn — brownstone block",x:1050,y:800,title:"Fake job, real check problem",
+ hook:"You got the remote job — no interview! They mail a check for “equipment,” ask you to buy from their supplier, and send back the difference. Days later the check bounces.",
+ who:"Email · “hiring manager”",
+ chat:[["them","Welcome aboard! Your equipment check is in the mail."],["them","Deposit it, buy from our supplier, refund the extra to us."],["me","Shouldn't the company buy equipment directly?"],["them","This is faster. Please send the refund today."]],
+ why:"A new job feels like luck, and the check looks official. The trick: banks release funds before a check truly clears, so the “refund” you send is your real money — the check was never real.",
+ flags:["Hired with no interview + a check to deposit = classic setup.","Any job asking you to move money through your account is not a job.","“Refund the difference” before a check clears leaves you owing the bank."],
+ defend:"Call the bank and wait for the check to fully clear",defendSub:"It never does — and you lose nothing.",
+ creative:"Report the listing + warn other applicants",creativeSub:"You close the trap for the next job-seeker. Bonus!",
+ walk:"Ghost the “employer”",walkSub:"Safe. The listing stays up.",
+ join:"Join the crew mailing fake checks",joinSub:"Abstract offer. Bank fraud charges are not abstract.",
+ amount:3100,years:4,gain:400,
+ caseSrc:"Pattern reported by the FTC & BBB",
+ caseText:"Job-seeker complaints describe overpayment checks for “equipment” or “mystery shopping,” where victims wire back the difference and then owe their bank when the check is returned as fake.",
+ lesson:"A real employer never routes company money through your personal account. Wait for checks to fully clear — or refuse."},
+{id:"giftcard",place:"The corner bodega",x:880,y:520,title:"“Pay with gift cards”",
+ hook:"A caller claiming to be your boss — or a utility company about to shut off your power — needs gift cards bought right now, codes read aloud. The bodega clerk looks worried.",
+ who:"Phone call · “urgent”",
+ chat:[["them","I'm in a meeting. Buy gift cards for a client, now, quietly."],["them","Scratch the codes and read them to me. I'll repay you tonight."],["me","Can I confirm with you in person first?"],["them","No time. This is confidential — don't ask anyone."]],
+ why:"Gift cards are cash with no undo button. Authority (“your boss,” “the utility”) plus secrecy plus speed means the codes are gone before doubt catches up.",
+ flags:["No real boss, agency, or utility is paid in gift cards. Ever.","Reading codes aloud = handing over cash.","A clerk asking “are you sure?” is often the last safety net — listen."],
+ defend:"Stop, and confirm through a known number",defendSub:"One callback ends the whole performance.",
+ creative:"Thank the clerk, report it, warn your workplace",creativeSub:"You turn a near-miss into a team drill. Bonus!",
+ walk:"Say you can't and hang up",walkSub:"Safe — this time, for you.",
+ join:"Join the crew draining gift cards",joinSub:"Abstract offer. The clerk remembers faces, though.",
+ amount:1500,years:2,gain:200,
+ caseSrc:"Pattern reported by the FTC",
+ caseText:"Consumer reports show gift cards remain a top payment method scammers demand precisely because codes can be drained in minutes and are nearly impossible to reverse.",
+ lesson:"Gift cards are for gifts. Anyone demanding them as payment is running a scam — full stop."},
+{id:"tech",place:"Queens — public library",x:1360,y:470,title:"Tech-support pop-up panic",
+ hook:"A full-screen warning screams that your computer is infected and your bank account is at risk. A “support” number flashes. Don't turn off the computer, it says.",
+ who:"Pop-up · “security alert”",
+ chat:[["them","⚠️ VIRUS DETECTED. Call support immediately. Do not shut down."],["them","We can fix it remotely — just install this tool and log in to your bank to “secure” it."],["me","Why would fixing a virus need my bank login?"],["them","To stop the hackers draining it right now!"]],
+ why:"Panic is the product. A loud warning, a countdown feeling, and a helpful voice — the goal is remote access and a bank login while you're too scared to think.",
+ flags:["Real security alerts don't demand you call a number in a pop-up.","Support never needs your bank login. Ever.","Closing the tab / restarting is safe — the “don't shut down” line protects the scam."],
+ defend:"Close the tab, restart, run your own antivirus",defendSub:"The “infection” was a web page all along.",
+ creative:"Help the person next to you close theirs too",creativeSub:"Library hero status. Bonus!",
+ walk:"Walk away from the computer",walkSub:"The pop-up waits for the next person.",
+ join:"Join the crew running fake support",joinSub:"Abstract offer. Wire-fraud charges follow.",
+ amount:2700,years:3,gain:350,
+ caseSrc:"Pattern reported by the FBI & FTC",
+ caseText:"Reports describe pop-up and phone “tech support” schemes where victims grant remote access and are walked into logging into bank accounts, after which funds are moved out.",
+ lesson:"Hang up, close the tab. Get support from the number on the manufacturer's own site — typed by you."},
+{id:"package",place:"Subway entrance, Manhattan",x:640,y:500,title:"The package-delivery text",
+ hook:"A text: “Your package is held — pay a $1.99 redelivery fee.” You're expecting a package. The link asks for your card, then your bank login “to verify.”",
+ who:"Text message · “delivery service”",
+ chat:[["them","📦 Your package is on hold. Pay $1.99 to reschedule delivery."],["them","Confirm your card and bank login to verify identity."],["me","Why would a $1.99 fee need my bank login?"],["them","Standard verification. Your package will be returned today."]],
+ why:"Everyone has a package coming, and $1.99 feels too small to be a scam. The small fee is bait — the real prize is the card and login typed into a look-alike page.",
+ flags:["Delivery services don't text links demanding bank logins.","Small fee + big credential ask = credential theft.","Check tracking in the official app you open yourself."],
+ defend:"Open the carrier's app yourself — no package is held",defendSub:"Two taps, zero risk.",
+ creative:"Forward the text to your carrier's spam line + warn family",creativeSub:"Grandma gets your warning before the text. Bonus!",
+ walk:"Delete the text",walkSub:"Safe. It'll text someone else.",
+ join:"Join the crew sending delivery texts",joinSub:"Abstract offer. Mail/text fraud is federal.",
+ amount:900,years:2,gain:150,
+ caseSrc:"Pattern reported by the USPIS & FTC",
+ caseText:"Postal inspectors and consumer alerts describe waves of fake delivery texts that harvest card and banking credentials through look-alike payment pages, timed to busy shipping seasons.",
+ lesson:"A text link is never your tracking page. Open the official app or site yourself."},
+{id:"family",place:"Central Park bench",x:720,y:230,title:"“Grandma, it's me” — family emergency",
+ hook:"A crying voice: your grandchild (or your kid) is in trouble, needs bail money wired now, and begs you not to tell their parents. The voice sounds… almost right.",
+ who:"Phone call · “family”",
+ chat:[["them","Grandma? It's me. I'm in trouble, please don't tell Mom."],["them","I need bail money wired today or I stay in jail."],["me","What did we name the dog when you were little?"],["them","There's no time for that — please, just send it!"]],
+ why:"Love plus panic. Modern voice-cloning can copy a few seconds of someone's voice from social media, and “don't tell anyone” blocks the one call that would expose it.",
+ flags:["Secrecy from family is the scam's shield — break it.","Ask a question only the real person can answer, or hang up and call their real number.","Bail is never paid by gift card or wire to a stranger."],
+ defend:"Hang up and call your grandchild's real number",defendSub:"They're fine. They're at lunch.",
+ creative:"Set a family code word and share it with everyone",creativeSub:"One word defeats every clone. Bonus!",
+ walk:"Say you need to think, and hang up",walkSub:"Safe — but they may call your sister next.",
+ join:"Join the crew making family-emergency calls",joinSub:"Abstract offer. Targeting grandparents draws long sentences (example).",
+ amount:4600,years:5,gain:500,
+ caseSrc:"Pattern reported by the FTC & FBI",
+ caseText:"Agencies warn of “family emergency” impersonation calls, increasingly using cloned voices, pressuring relatives to wire money or hand cash to a courier before checking with family.",
+ lesson:"Agree on a family code word today. Any emergency call that can't say it gets a hang-up and a callback."},
+{id:"rental",place:"Brooklyn — rental row",x:1180,y:700,title:"The too-good apartment",
+ hook:"A sunny two-bedroom at half the going rent. The “landlord” is overseas, can't show it, but will mail the keys after you wire the deposit. Three other people are “about to take it.”",
+ who:"Listing chat · “landlord”",
+ chat:[["them","I'm abroad for work, but the place is yours if you wire the deposit today."],["them","Keys by mail. Two other renters are ready to pay."],["me","Can a friend walk through it first?"],["them","No viewings — that's why the rent is so low. Decide now."]],
+ why:"Housing pressure is real, and a bargain feels like winning the lottery. Scammers copy real listings' photos, price them low, and harvest deposits from people who can't afford to hesitate.",
+ flags:["Can't see it + wire the deposit + hurry = deposit theft.","Rent far below the neighborhood is bait, not luck.","A real landlord can prove ownership and show the unit."],
+ defend:"Insist on an in-person viewing and proof of ownership",defendSub:"The “landlord” vanishes. Telling.",
+ creative:"Report the listing + flag it in the housing group",creativeSub:"You save the next renter's deposit. Bonus!",
+ walk:"Keep scrolling",walkSub:"Safe. The listing keeps fishing.",
+ join:"Join the crew posting fake listings",joinSub:"Abstract offer. Deposit theft adds up fast.",
+ amount:3400,years:3,gain:450,
+ caseSrc:"Pattern reported by the BBB & FTC",
+ caseText:"Rental-scam reports describe copied listings, out-of-town “landlords,” and deposit demands before any viewing — victims arrive to find a real tenant already living there.",
+ lesson:"Never wire a deposit for a place you haven't walked through, to a person who can't prove they own it."},
+{id:"tickets",place:"Times Square — theater row",x:820,y:360,title:"Sold-out show, fake tickets",
+ hook:"The show is sold out, but a DM offers two great seats at face value — pay by instant transfer, tickets by screenshot. The account was created last week.",
+ who:"Social DM · “seller”",
+ chat:[["them","Can't go anymore 😢 Two seats, face value, pay now and I'll send the screenshot."],["them","Three people are asking. First to pay gets them."],["me","Can we use the official resale transfer in the app?"],["them","My account can't transfer. Screenshot works at the door, trust me."]],
+ why:"Scarcity plus fandom. A screenshot feels like a ticket, but barcodes can be sold fifty times — only the first scan gets in, and instant payments can't be pulled back.",
+ flags:["A screenshot is not a ticket transfer.","Refusing the official transfer system is the tell.","New account + urgency + instant payment = gone money."],
+ defend:"Only buy through official transfer / resale",defendSub:"No transfer, no deal.",
+ creative:"Report the account + post the warning in the fan group",creativeSub:"Fifty fans keep their money. Bonus!",
+ walk:"Skip the show",walkSub:"Safe, if sad. The DM finds another fan.",
+ join:"Join the crew selling fake tickets",joinSub:"Abstract offer. The door staff scan, and remember.",
+ amount:1100,years:2,gain:180,
+ caseSrc:"Pattern reported by the BBB",
+ caseText:"Consumer alerts around big events describe fake-ticket sellers using screenshots and instant payments, leaving buyers turned away at the door with no refund path.",
+ lesson:"If the ticket can't move through the official transfer system, it isn't a ticket."}
+];
+var DISCLAIMER="Educational game: all people and messages are fictional and anonymized. Sentence lengths are examples, not legal advice.";
+
+/* ============ STATE + localStorage autosave ============ */
+var SAVE_KEY="scam-town-usa-html-v1";
+var state=null;
+function freshState(name,mode){return{name:name||"Hero",mode:mode,done:{},blocked:0,bonus:0,stars:0,years:0,gain:0,fines:0,px:760,py:560};}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){}}
+function load(){try{var s=localStorage.getItem(SAVE_KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
+function money(n){return "$"+n.toLocaleString("en-US");}
+function $(id){return document.getElementById(id);}
+
+/* ============ WORLD ============ */
+var WORLD={w:1600,h:1000};
+var player={x:760,y:560,vx:0,vy:0,face:1,walk:0};
+var keys={},joyVec={x:0,y:0},travel=null,nearMission=null,taxis=[];
+for(var i=0;i<7;i++)taxis.push({x:200+Math.random()*1200,y:120+Math.random()*760,horiz:Math.random()<.5,sp:40+Math.random()*50,dir:Math.random()<.5?1:-1});
+var canvas=$("map"),ctx=canvas.getContext("2d"),mini=$("minimap").getContext("2d");
+function resize(){var r=canvas.getBoundingClientRect();canvas.width=Math.round(r.width);canvas.height=Math.round(r.height);uiBoxes=null;}
+window.addEventListener("resize",resize);
+
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toast._h);toast._h=setTimeout(function(){t.classList.remove("show");},2600);}
+
+/* deterministic pseudo-random blocks */
+function rng(seed){var s=seed;return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648;};}
+var blocks=[];(function(){var r=rng(42);
+  var zones=[[430,90,300,560],[90,90,300,760],[960,90,560,380],[960,560,560,380]];
+  zones.forEach(function(z){for(var x=z[0];x<z[0]+z[2]-50;x+=64)for(var y=z[1];y<z[1]+z[3]-50;y+=64){
+    if(r()<.18)continue;blocks.push({x:x+4,y:y+4,w:52,h:52,c:["#f2d8b3","#e8b4a0","#c9d6e8","#f4e3c1","#d9c7e7","#bcd8c0"][Math.floor(r()*6)]});}});})();
+
+function drawWorld(camX,camY,W,H,t){
+  ctx.save();ctx.translate(-camX,-camY);
+  /* water + land */
+  ctx.fillStyle="#8fd0ee";ctx.fillRect(0,0,WORLD.w,WORLD.h);
+  ctx.fillStyle="#f3ecd9";ctx.fillRect(70,40,760,920);           /* Manhattan + west */
+  ctx.fillStyle="#f3ecd9";ctx.fillRect(920,40,640,920);          /* Queens + Brooklyn */
+  ctx.fillStyle="#7fc8e8";ctx.fillRect(838,40,74,920);           /* East River */
+  ctx.fillStyle="#7fc8e8";ctx.fillRect(0,40,62,920);             /* Hudson */
+  /* bridges */
+  ctx.fillStyle="#9aa7b4";[300,560,820].forEach(function(y){ctx.fillRect(828,y,94,16);});
+  /* Central Park */
+  ctx.fillStyle="#57a85e";roundRect(560,70,250,190,26);ctx.fill();
+  ctx.fillStyle="#6fbf73";for(var i=0;i<26;i++){var r=rng(i*7+3);ctx.beginPath();ctx.arc(580+r()*210,90+r()*150,13+r()*10,0,7);ctx.fill();}
+  ctx.fillStyle="#a8dcf0";ctx.beginPath();ctx.ellipse(690,150,52,26,0,0,7);ctx.fill();
+  /* roads grid */
+  ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=13;
+  for(var x=110;x<1560;x+=64){ctx.beginPath();ctx.moveTo(x,40);ctx.lineTo(x,960);ctx.stroke();}
+  for(var y=80;y<960;y+=64){ctx.beginPath();ctx.moveTo(70,y);ctx.lineTo(1560,y);ctx.stroke();}
+  ctx.strokeStyle="rgba(245,179,1,.55)";ctx.lineWidth=2;ctx.setLineDash([12,12]);
+  for(var x2=110;x2<1560;x2+=64){ctx.beginPath();ctx.moveTo(x2,40);ctx.lineTo(x2,960);ctx.stroke();}
+  ctx.setLineDash([]);
+  /* buildings */
+  blocks.forEach(function(b){
+    if(b.x+b.w<camX||b.x>camX+W||b.y+b.h<camY||b.y>camY+H)return;
+    if(b.x>545&&b.x<825&&b.y>55&&b.y<275)return; /* keep park clear */
+    ctx.fillStyle="rgba(0,0,0,.14)";ctx.fillRect(b.x+4,b.y+5,b.w,b.h);
+    ctx.fillStyle=b.c;ctx.fillRect(b.x,b.y,b.w,b.h);
+    ctx.fillStyle="rgba(255,255,255,.5)";
+    for(var wx=b.x+7;wx<b.x+b.w-8;wx+=13)for(var wy=b.y+7;wy<b.y+b.h-8;wy+=13)ctx.fillRect(wx,wy,7,7);
+  });
+  /* Times Square neon */
+  var neon=[["BROADWAY","#ff2e88",700,392],["★ NYC ★","#00b3ff",806,392],["PIZZA","#ff7a00",700,452],["BAGELS","#00a651",806,452],["BODEGA","#7b2ff7",753,482]];
+  neon.forEach(function(n,idx){
+    var glow=.75+.25*Math.sin(t/280+idx*1.7);
+    ctx.save();ctx.shadowColor=n[1];ctx.shadowBlur=16*glow;
+    ctx.fillStyle="#141c28";roundRect(n[2],n[3],86,30,6);ctx.fill();
+    ctx.fillStyle=n[1];ctx.font="800 14px Arial";ctx.textAlign="center";ctx.fillText(n[0],n[2]+43,n[3]+20);
+    ctx.restore();
+  });
+  /* NYPD precinct (text label only, no logo) */
+  ctx.fillStyle="#1d3a6e";roundRect(560,700,120,64,8);ctx.fill();
+  ctx.fillStyle="#fff";ctx.font="800 19px Arial";ctx.textAlign="center";ctx.fillText("NYPD",620,728);
+  ctx.font="700 11px Arial";ctx.fillText("PRECINCT",620,746);
+  /* subway entrances */
+  [["A","#2850ad",640,540],["1","#d42b2b",760,600],["7","#7b2ff7",1240,360],["L","#5b6b7c",1060,760],["E","#2850ad",1330,540]].forEach(function(s){
+    ctx.fillStyle="#14202e";roundRect(s[2]-26,s[3]-8,52,30,6);ctx.fill();
+    ctx.fillStyle=s[1];ctx.beginPath();ctx.arc(s[2],s[3]+7,12,0,7);ctx.fill();
+    ctx.fillStyle="#fff";ctx.font="800 13px Arial";ctx.textAlign="center";ctx.fillText(s[0],s[2],s[3]+12);
+  });
+  /* taxis */
+  taxis.forEach(function(tx){
+    ctx.save();ctx.translate(tx.x,tx.y);
+    ctx.fillStyle="#f5b301";roundRect(-17,-9,34,18,5);ctx.fill();
+    ctx.fillStyle="#14202e";roundRect(-9,-7,16,14,3);ctx.fill();
+    ctx.fillStyle="#fff";ctx.font="800 7px Arial";ctx.textAlign="center";ctx.fillText("TAXI",0,-11);
+    ctx.restore();
+  });
+  /* district labels — culled so they never clip at the edge or hide under on-map controls */
+  var ui=uiKeepOut();
+  label("CENTRAL PARK",685,282,"#1e5c2e",camX,camY,W,H,ui);label("MANHATTAN",620,660,"#6b5a3e",camX,camY,W,H,ui);
+  label("QUEENS",1240,120,"#6b5a3e",camX,camY,W,H,ui);label("BROOKLYN",1240,920,"#6b5a3e",camX,camY,W,H,ui);
+  label("TIMES SQUARE",730,378,"#8a1450",camX,camY,W,H,ui);label("Hudson River",110,930,"#1c6ea4",camX,camY,W,H,ui);
+  label("East River",875,640,"#1c6ea4",camX,camY,W,H,ui);
+  /* mission pins */
+  MISSIONS.forEach(function(m,idx){
+    var done=state&&state.done[m.id];
+    var bob=Math.sin(t/320+idx)*3;
+    ctx.save();ctx.translate(m.x,m.y+bob);
+    ctx.fillStyle="rgba(0,0,0,.25)";ctx.beginPath();ctx.ellipse(0,16-bob,13,5,0,0,7);ctx.fill();
+    ctx.fillStyle=done?"#0c7a4d":"#d42b2b";
+    ctx.beginPath();ctx.arc(0,0,16,0,7);ctx.fill();
+    ctx.beginPath();ctx.moveTo(-9,11);ctx.lineTo(9,11);ctx.lineTo(0,24);ctx.fill();
+    ctx.fillStyle="#fff";ctx.font="900 15px Arial";ctx.textAlign="center";
+    ctx.fillText(done?"✓":String(idx+1),0,5.5);
+    ctx.restore();
+  });
+  /* player */
+  var bobY=Math.abs(Math.sin(player.walk))*3;
+  ctx.save();ctx.translate(player.x,player.y-bobY);
+  ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(0,17+bobY,14,5,0,0,7);ctx.fill();
+  ctx.fillStyle="#1457c9";roundRect(-10,2,20,17,7);ctx.fill();       /* body */
+  ctx.fillStyle="#f2c094";ctx.beginPath();ctx.arc(0,-6,10,0,7);ctx.fill(); /* head */
+  ctx.fillStyle="#14202e";ctx.beginPath();ctx.arc(0,-9,10,Math.PI,0);ctx.fill(); /* cap */
+  ctx.fillRect(player.face>0?2:-16,-11,14,4);
+  ctx.fillStyle="#14202e";ctx.beginPath();ctx.arc(player.face*3.5,-5,1.7,0,7);ctx.fill();
+  ctx.restore();
+  /* name tag */
+  if(state){ctx.font="800 12px Arial";var nm=state.name;var w=ctx.measureText(nm).width+16;
+    ctx.fillStyle="rgba(16,26,38,.85)";roundRect(player.x-w/2,player.y-46-bobY,w,19,9);ctx.fill();
+    ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(nm,player.x,player.y-33-bobY);}
+  ctx.restore();
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function label(txt,x,y,color,camX,camY,W,H,ui){
+  ctx.font="900 17px Arial";ctx.textAlign="center";
+  var w=ctx.measureText(txt).width,pad=8;
+  var l=x-camX-w/2,r=x-camX+w/2,t=y-camY-18,b=y-camY+4;
+  if(l<pad||r>W-pad||t<pad||b>H-pad)return;            /* would clip at the canvas edge */
+  for(var i=0;i<ui.length;i++){var u=ui[i];
+    if(r>u[0]&&l<u[2]&&b>u[1]&&t<u[3])return;}          /* would sit under minimap / joystick / enter button */
+  ctx.fillStyle="rgba(255,255,255,.75)";
+  ctx.fillText(txt,x,y);ctx.fillStyle=color;ctx.fillText(txt,x,y-1);
+}
+/* screen-space boxes of the on-map controls, used to keep labels clear of them */
+var uiBoxes=null;
+function uiKeepOut(){
+  if(uiBoxes)return uiBoxes;
+  var cr=canvas.getBoundingClientRect(),out=[];
+  [$("minimap"),$("joy"),$("enterBtn")].forEach(function(e){
+    if(!e)return;var r=e.getBoundingClientRect();
+    if(r.width<1||r.height<1)return;
+    out.push([r.left-cr.left-8,r.top-cr.top-8,r.right-cr.left+8,r.bottom-cr.top+8]);});
+  return (uiBoxes=out);
+}
+function drawMini(){
+  var sx=236/WORLD.w,sy=152/WORLD.h;
+  mini.fillStyle="#8fd0ee";mini.fillRect(0,0,236,152);
+  mini.fillStyle="#f3ecd9";mini.fillRect(70*sx,40*sy,760*sx,920*sy);mini.fillRect(920*sx,40*sy,640*sx,920*sy);
+  mini.fillStyle="#57a85e";mini.fillRect(560*sx,70*sy,250*sx,190*sy);
+  MISSIONS.forEach(function(m){mini.fillStyle=state&&state.done[m.id]?"#0c7a4d":"#d42b2b";
+    mini.beginPath();mini.arc(m.x*sx,m.y*sy,4.5,0,7);mini.fill();});
+  mini.fillStyle="#1457c9";mini.strokeStyle="#fff";mini.lineWidth=2;
+  mini.beginPath();mini.arc(player.x*sx,player.y*sy,6,0,7);mini.fill();mini.stroke();
+}
+
+/* ============ GAME LOOP ============ */
+var lastT=0;
+function loop(t){
+  requestAnimationFrame(loop);
+  var dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;
+  if(!canvas.width)resize();
+  /* movement */
+  var mx=joyVec.x,my=joyVec.y;
+  if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;
+  if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;
+  var len=Math.hypot(mx,my);
+  if(travel){
+    travel.t+=dt/.35;var k=Math.min(1,travel.t),e=1-Math.pow(1-k,3);
+    player.x=travel.fx+(travel.tx-travel.fx)*e;player.y=travel.fy+(travel.ty-travel.fy)*e;
+    player.walk+=dt*16;if(travel.tx>travel.fx)player.face=1;else if(travel.tx<travel.fx)player.face=-1;
+    if(k>=1){var m=travel.m;travel=null;openMission(m);}
+  }else if(len>.08&&state&&!anyOverlayOpen()){
+    var sp=265;player.x+=mx/len*sp*dt*Math.min(1,len);player.y+=my/len*sp*dt*Math.min(1,len);
+    if(mx)player.face=mx>0?1:-1;player.walk+=dt*13;
+  }
+  player.x=Math.max(84,Math.min(WORLD.w-30,player.x));
+  player.y=Math.max(66,Math.min(WORLD.h-34,player.y));
+  taxis.forEach(function(tx){if(tx.horiz){tx.x+=tx.sp*tx.dir*dt;if(tx.x>1520||tx.x<110)tx.dir*=-1;}
+    else{tx.y+=tx.sp*tx.dir*dt;if(tx.y>930||tx.y<90)tx.dir*=-1;}});
+  /* near mission? */
+  nearMission=null;var best=86;
+  MISSIONS.forEach(function(m){var d=Math.hypot(m.x-player.x,m.y-player.y);if(d<best){best=d;nearMission=m;}});
+  var eb=$("enterBtn");
+  if(nearMission&&state&&!anyOverlayOpen()){
+    if(eb.style.display!=="block"){eb.style.display="block";uiBoxes=null;}
+    var lbl="▶ "+(MISSIONS.indexOf(nearMission)+1)+". "+nearMission.title;
+    if(eb.textContent!==lbl){eb.textContent=lbl;uiBoxes=null;}
+  }else if(eb.style.display!=="none"){eb.style.display="none";uiBoxes=null;}
+  var W=canvas.width,H=canvas.height;
+  var camX=Math.max(0,Math.min(WORLD.w-W,player.x-W/2));
+  var camY=Math.max(0,Math.min(WORLD.h-H,player.y-H/2));
+  if(WORLD.w<W)camX=(WORLD.w-W)/2;if(WORLD.h<H)camY=(WORLD.h-H)/2;
+  ctx.clearRect(0,0,W,H);drawWorld(camX,camY,W,H,t);drawMini();
+}
+function anyOverlayOpen(){return document.querySelector(".overlay.open")!==null;}
+
+/* ============ HUD + LIST ============ */
+function refreshHUD(){
+  if(!state)return;
+  var doneCount=Object.keys(state.done).length;
+  $("hudMode").textContent=(state.mode==="teen"?"🛡️ Teen":"⚖️ Adult")+" · missions";
+  $("hudMissions").textContent=doneCount+" / 10";
+  $("hudBlocked").textContent=money(state.blocked);
+  $("hudBonus").textContent=state.bonus+" pts";
+  $("hudStarsK").textContent=state.mode==="teen"?"Defender record":"Wanted level";
+  var s="";for(var i=0;i<5;i++)s+='<span class="'+(i<state.stars?"":"off")+'">★</span>';
+  $("hudStars").innerHTML=state.mode==="teen"?(doneCount?'<span style="color:var(--green);font-size:15px">Clean ✓</span>':"—"):s;
+  var list=$("missionList");list.innerHTML="";
+  MISSIONS.forEach(function(m,idx){
+    var b=document.createElement("button");b.type="button";
+    b.className="mbtn"+(state.done[m.id]?" done":"");
+    b.innerHTML='<span class="num">'+(state.done[m.id]?"✓":idx+1)+'</span><span><span class="t"></span><br><span class="p"></span></span>'+(state.done[m.id]?'<span class="check">✓</span>':"");
+    b.querySelector(".t").textContent=m.title;
+    b.querySelector(".p").textContent=m.place;
+    b.addEventListener("click",function(){goToMission(m);});
+    list.appendChild(b);
+  });
+}
+function goToMission(m){
+  if(!state){$("startOverlay").classList.add("open");return;}
+  toast("🗽 Heading to "+m.place+"…");
+  travel={fx:player.x,fy:player.y,tx:m.x,ty:m.y+34,t:0,m:m};
+}
+$("enterBtn").addEventListener("click",function(){if(nearMission)openMission(nearMission);});
+
+/* ============ MISSION FLOW: 5 scenes ============ */
+var cur=null,scene=0;
+function openMission(m){
+  cur=m;scene=state.done[m.id]?5:0;
+  $("missionOverlay").classList.add("open");renderScene();
+}
+function closeMission(){$("missionOverlay").classList.remove("open");
+  if(state){state.px=player.x;state.py=player.y;save();}refreshHUD();}
+function dots(n){var d=$("mDots");d.innerHTML="";for(var i=0;i<5;i++){var e=document.createElement("i");if(i<=n)e.className="on";d.appendChild(e);}}
+function renderScene(){
+  var m=cur,idx=MISSIONS.indexOf(m);
+  $("mTag").textContent="Stop "+(idx+1)+" · "+m.place;
+  $("mTitle").textContent=m.title;
+  var body=$("mBody"),nav=$("mNav");body.innerHTML="";nav.innerHTML="";
+  var tags=["1 · The hook","2 · The message","3 · Why it works","4 · Red flags","5 · Your move"];
+  if(scene<5){$("mTag").textContent+="  —  "+tags[scene];dots(scene);}
+  function navBtn(label,fn,primary){var b=document.createElement("button");b.type="button";
+    b.className="btn"+(primary?" primary":"");b.textContent=label;b.addEventListener("click",fn);nav.appendChild(b);return b;}
+  if(scene===0){
+    body.innerHTML='<p class="sceneBody"></p>';body.querySelector("p").textContent=m.hook;
+    navBtn("See the message →",function(){scene=1;renderScene();},true);
+    navBtn("Skip to choice",function(){scene=4;renderScene();});
+  }else if(scene===1){
+    var chat=document.createElement("div");chat.className="chat";
+    chat.innerHTML='<div class="who"></div>';chat.querySelector(".who").textContent=m.who;
+    m.chat.forEach(function(c){var b=document.createElement("p");b.className="bubble "+c[0];b.textContent=c[1];chat.appendChild(b);});
+    body.appendChild(chat);
+    var note=document.createElement("p");note.className="sceneBody";
+    note.textContent="Notice the pattern: urgency, secrecy, and a payment method with no undo button.";
+    body.appendChild(note);
+    navBtn("Why does this work? →",function(){scene=2;renderScene();},true);
+    navBtn("Skip to choice",function(){scene=4;renderScene();});
+  }else if(scene===2){
+    body.innerHTML='<p class="sceneBody"></p>';body.querySelector("p").textContent=m.why;
+    navBtn("Spot the red flags →",function(){scene=3;renderScene();},true);
+    navBtn("Skip to choice",function(){scene=4;renderScene();});
+  }else if(scene===3){
+    var ul=document.createElement("ul");ul.className="flags";
+    m.flags.forEach(function(f){var li=document.createElement("li");li.textContent=f;ul.appendChild(li);});
+    body.appendChild(ul);
+    navBtn("Make your move →",function(){scene=4;renderScene();},true);
+  }else if(scene===4){
+    body.innerHTML='<p class="sceneBody">What do you do?</p>';
+    var box=document.createElement("div");box.className="choices";
+    function choice(cls,title,sub,kind){
+      var b=document.createElement("button");b.type="button";b.className="choice "+cls;
+      b.innerHTML="<b></b><span></span>";b.querySelector("b").textContent=title;b.querySelector("span").textContent=sub;
+      b.addEventListener("click",function(){applyChoice(kind);});box.appendChild(b);
+    }
+    choice("good","🛡️ "+m.defend,m.defendSub,"defend");
+    choice("creative","✨ "+m.creative,m.creativeSub,"creative");
+    choice("","🚶 "+m.walk,m.walkSub,"walk");
+    /* Teen Defender is defender-only: the join option is never rendered,
+       and applyChoice hard-blocks it too. */
+    if(state.mode==="adult")choice("bad","💀 "+m.join,m.joinSub,"join");
+    body.appendChild(box);
+    navBtn("← Back to red flags",function(){scene=3;renderScene();});
+  }else{
+    renderResult(body,nav,navBtn);
+  }
+}
+function applyChoice(kind){
+  var m=cur;
+  if(kind==="join"&&state.mode!=="adult")kind="walk"; /* hard guard */
+  if(!state.done[m.id]){
+    state.done[m.id]=kind;
+    if(kind==="defend"){state.blocked+=m.amount;state.bonus+=10;}
+    if(kind==="creative"){state.blocked+=m.amount;state.bonus+=25;}
+    if(kind==="join"){
+      state.stars=Math.min(5,state.stars+1);
+      state.years+=m.years;state.gain+=m.gain;
+      state.fines+=m.amount*2; /* loss always dwarfs the gain */
+    }
+    state.px=player.x;state.py=player.y;save();refreshHUD();
+  }
+  scene=5;renderScene();
+}
+function renderResult(body,nav,navBtn){
+  var m=cur,kind=state.done[m.id]||"walk";
+  dots(4);$("mTag").textContent+="  —  Result";
+  var r=document.createElement("div");
+  if(kind==="defend"||kind==="creative"){
+    r.className="result good";
+    r.innerHTML="<b>🛡️ Scam shut down.</b> "+(kind==="creative"
+      ?"You didn't just protect yourself — you warned everyone else in range. That's the creative-defense bonus."
+      :"You checked through a channel you chose, and the whole performance collapsed.")
+      +'<div class="delta">Protected: '+money(m.amount)+" · Bonus: +"+(kind==="creative"?25:10)+" pts</div>";
+  }else if(kind==="join"){
+    r.className="result bad";
+    r.innerHTML="<b>🚔 It caught up with you.</b> The crew's money was small and fast; the investigation was neither. "
+      +"Victims reported, records connected, and your name is now on the case file."
+      +'<div class="delta">You pocketed '+money(m.gain)+" · Example sentence: +"+m.years+" years · Fines & restitution (example): "+money(m.amount*2)+" · Wanted ★ "+state.stars+"</div>";
+  }else{
+    r.className="result mid";
+    r.innerHTML="<b>🚶 You walked away safe.</b> No loss — but no warning to the next person either. Defending and reporting is where the bonus lives.";
+  }
+  body.appendChild(r);
+  /* real case: only revealed when the player checks the box */
+  var label=document.createElement("label");label.className="checkrow";
+  label.innerHTML='<input type="checkbox" id="caseCheck"><span><b>Show real case</b> — the anonymized real-world pattern behind this stop</span>';
+  body.appendChild(label);
+  var box=document.createElement("div");box.className="casebox";
+  box.innerHTML='<div class="src"></div><p style="margin:8px 0"></p><p style="margin:0"><b>Lesson:</b> <span class="lesson"></span></p>'
+    +'<p class="disclaimer">'+DISCLAIMER+'</p>';
+  box.querySelector(".src").textContent="📁 "+m.caseSrc;
+  box.querySelectorAll("p")[0].textContent=m.caseText;
+  box.querySelector(".lesson").textContent=m.lesson;
+  body.appendChild(box);
+  label.querySelector("input").addEventListener("change",function(e){box.classList.toggle("show",e.target.checked);});
+  var doneCount=Object.keys(state.done).length;
+  if(doneCount>=10)navBtn("⚖️ See my final verdict",function(){closeMission();showVerdict();},true);
+  navBtn(doneCount>=10?"Back to the map":"Back to the map →",closeMission,doneCount<10);
+}
+
+/* ============ VERDICT ============ */
+var verdictText="";
+function showVerdict(){
+  if(!state){$("startOverlay").classList.add("open");return;}
+  var doneCount=Object.keys(state.done).length;
+  var defended=0,joined=0;
+  Object.keys(state.done).forEach(function(k){var v=state.done[k];
+    if(v==="defend"||v==="creative")defended++;if(v==="join")joined++;});
+  var html="",lines=[];
+  if(state.mode==="teen"||joined===0){
+    var title=state.mode==="teen"?"CERTIFICATE OF DEFENSE":"CLEAN RECORD";
+    html='<div class="verdictDoc"><h3>'+title+'</h3><div class="court">Scam Town USA · Educational Game</div>'
+      +"<p><b>"+esc(state.name)+"</b> walked New York and shut down <b>"+defended+"</b> of 10 scams"
+      +(doneCount<10?" so far ("+doneCount+"/10 stops visited)":"")+".</p>"
+      +"<table><tr><td>Money protected</td><td>"+money(state.blocked)+"</td></tr>"
+      +"<tr><td>Defense bonus</td><td>"+state.bonus+" pts</td></tr>"
+      +"<tr><td>Wanted level</td><td>None — clean</td></tr></table>"
+      +"<p>Remember the three moves: <b>hang up, check through a channel you chose, report it</b> (ReportFraud.ftc.gov).</p></div>";
+    lines=[title+" — Scam Town USA",state.name+" shut down "+defended+"/10 scams.",
+      "Money protected: "+money(state.blocked)+" · Defense bonus: "+state.bonus+" pts"];
+  }else{
+    html='<div class="verdictDoc"><h3>⚖️ SENTENCING — EXAMPLE</h3><div class="court">Fictional court · Educational game · Not a real record</div>'
+      +"<p><b>"+esc(state.name)+"</b> joined scam crews at <b>"+joined+"</b> stop"+(joined>1?"s":"")
+      +" and defended at "+defended+". The crews are gone. The case file is not.</p>"
+      +"<table><tr><td>Total pocketed</td><td>"+money(state.gain)+"</td></tr>"
+      +"<tr><td>Fines & restitution (example)</td><td>"+money(state.fines)+"</td></tr>"
+      +"<tr><td>Prison time (example)</td><td>"+state.years+" years</td></tr>"
+      +"<tr><td>Wanted level reached</td><td>"+"★".repeat(state.stars)+"</td></tr></table>"
+      +"<p><b>Sentence (example): "+state.years+" years</b> in prison. The money is repaid many times over, "
+      +"the record follows every job application, and the victims remember. It was never worth "+money(state.gain)+".</p></div>";
+    lines=["SENTENCING (EXAMPLE) — Scam Town USA",
+      state.name+" joined crews at "+joined+" stop(s). Pocketed: "+money(state.gain)+".",
+      "Fines & restitution (example): "+money(state.fines)+" · Prison (example): "+state.years+" years."];
+  }
+  verdictText=lines.join("\n")+"\n"+DISCLAIMER;
+  $("verdictBody").innerHTML=html;
+  $("verdictOverlay").classList.add("open");
+}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+$("verdictBtn").addEventListener("click",showVerdict);
+$("closeVerdict").addEventListener("click",function(){$("verdictOverlay").classList.remove("open");});
+$("copyVerdict").addEventListener("click",function(){
+  var btn=this;
+  function ok(){btn.textContent="✓ Copied!";setTimeout(function(){btn.textContent="📋 Copy my verdict";},1800);}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(verdictText).then(ok,function(){fallback();});
+  else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=verdictText;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");ok();}catch(e){}ta.remove();}
+});
+
+/* ============ START / MODE / AGE GATE ============ */
+var pickedMode="teen";
+function pickMode(mode){
+  pickedMode=mode;
+  $("modeTeen").classList.toggle("sel",mode==="teen");
+  $("modeAdult").classList.toggle("sel",mode==="adult");
+  $("ageLabel").textContent=mode==="teen"
+    ?"I confirm I am 13 or older. (Teen Defender is defender-only.)"
+    :"I confirm I am 18 or older.";
+  $("ageCheck").checked=false;$("startBtn").disabled=true;
+}
+$("modeTeen").addEventListener("click",function(){pickMode("teen");});
+$("modeAdult").addEventListener("click",function(){pickMode("adult");});
+$("ageCheck").addEventListener("change",function(e){$("startBtn").disabled=!e.target.checked;});
+$("startBtn").addEventListener("click",function(){
+  if(!$("ageCheck").checked)return;
+  var name=$("nameInput").value.trim()||"Hero";
+  state=freshState(name,pickedMode);
+  player.x=state.px;player.y=state.py;save();refreshHUD();
+  $("startOverlay").classList.remove("open");
+  toast(pickedMode==="teen"?"🛡️ Teen Defender — protect New York!":"⚖️ Adult Mode — every choice counts.");
+});
+$("newGameBtn").addEventListener("click",function(){
+  try{localStorage.removeItem(SAVE_KEY);}catch(e){}
+  state=null;pickMode("teen");
+  $("startOverlay").classList.add("open");
+});
+$("shelterBtn").addEventListener("click",function(){$("shelter").scrollIntoView({behavior:"smooth"});});
+
+/* ============ INPUT: keys + joystick ============ */
+window.addEventListener("keydown",function(e){
+  if(e.target&&e.target.tagName==="INPUT")return;
+  keys[e.key.toLowerCase()]=true;
+  if(e.key.indexOf("Arrow")===0)e.preventDefault();
+});
+window.addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=false;});
+(function(){
+  var joy=$("joy"),knob=$("joyKnob"),active=null;
+  function setKnob(dx,dy){knob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))";}
+  function move(e){
+    var r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    var dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy),max=34;
+    if(d>max){dx=dx/d*max;dy=dy/d*max;}
+    setKnob(dx,dy);joyVec.x=dx/max;joyVec.y=dy/max;
+  }
+  joy.addEventListener("pointerdown",function(e){active=e.pointerId;joy.setPointerCapture(active);move(e);});
+  joy.addEventListener("pointermove",function(e){if(e.pointerId===active)move(e);});
+  function end(e){if(e.pointerId===active){active=null;joyVec.x=0;joyVec.y=0;setKnob(0,0);}}
+  joy.addEventListener("pointerup",end);joy.addEventListener("pointercancel",end);
+})();
+
+/* ============ BOOT ============ */
+resize();
+var saved=load();
+if(saved&&saved.mode){
+  state=saved;player.x=state.px||760;player.y=state.py||560;refreshHUD();
+  toast("🗽 Welcome back, "+state.name+" — progress restored.");
+}else{
+  state=freshState("Hero","teen");refreshHUD();state=null;
+  $("startOverlay").classList.add("open");
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

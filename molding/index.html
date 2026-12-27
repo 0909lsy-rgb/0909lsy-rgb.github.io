@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사출 하우징 현장 노트</title>
+<style>
+/* VOICE pocket field manual for an injection-molding QC engineer (triplet of the press and plating notes)
+   IDEA a mold section card: dark resin housing, copper terminals through it, gate and weld line drawn in
+   COLOUR white/graphite like the twins; molten-resin amber #d08a2e accent, steel for tooling, alarm red for defects
+   TYPE same system Korean sans; LAYOUT same sticky 4-tab bar, line strip then station detail + section card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--ink:light-dark(#15171a,#eef0f2);--mute:light-dark(#5b636b,#a3abb3);--line:light-dark(#dfe3e7,#2c3136);--panel:light-dark(#f4f6f8,#1d2024);--cu:#d08a2e;--cut:light-dark(#8a5410,#f2b766);--resin:light-dark(#2b2d31,#4a4e55);--steel:#7d8a96;--brass:#c9a24a;--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1b7a3a,#7fd49a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:16px/1.6 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Pretendard",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 48px max(16px,env(safe-area-inset-right,0px))}
+header{border-bottom:4px solid var(--cu);background:var(--panel)}
+header .wrap{padding-top:22px;padding-bottom:16px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:800}
+.sub{color:var(--mute);margin:6px 0 0;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-top:8px;padding-bottom:8px}
+nav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;color:var(--mute);font-weight:700;font-size:14px;text-align:center;line-height:1.2;padding:4px}
+nav a.on{background:var(--ink);color:var(--bg)}
+nav a:focus-visible,button:focus-visible,summary:focus-visible,label:focus-within{outline:3px solid var(--cu);outline-offset:2px}
+section{display:none;padding-top:20px}
+section.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:4px 0 6px;letter-spacing:-.01em}
+h3{font-size:17px;margin:18px 0 8px}
+p{margin:6px 0}
+.note{font-size:13px;color:var(--mute)}
+.strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:14px 0 6px;counter-reset:st}
+.st{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:700;line-height:1.25;padding:26px 6px 10px;min-height:76px;cursor:pointer;text-align:center}
+.st::before{counter-increment:st;content:counter(st);position:absolute;top:6px;left:0;right:0;font-size:12px;color:var(--mute);font-weight:600}
+.st i{display:block;height:5px;border-radius:3px;margin:6px auto 0;width:70%}
+.st.on{border-color:var(--cu);box-shadow:inset 0 0 0 2px var(--cu)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.kv{width:100%;border-collapse:collapse;font-size:14px}
+.kv th{text-align:left;color:var(--mute);font-weight:600;width:7.5em;padding:6px 8px 6px 0;vertical-align:top}
+.kv td{padding:6px 0;border-bottom:1px solid var(--line)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:3px 0}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:2px 4px 2px 0;color:var(--mute)}
+.prods,.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.prods button,.seg button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.prods button.on,.seg button.on{background:var(--cu);border-color:var(--cu);color:#1a0d04;font-weight:700}
+.fig{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:13px;margin-top:10px}
+.spec b{display:block;font-size:15px}
+.edge{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}
+.zn{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:0 10px;font-size:13px;font-weight:700;color:#15171a;transition:height .3s}
+.zn span:last-child{white-space:nowrap}
+.burrbar{height:12px;border-radius:6px;background:var(--panel);overflow:hidden;margin:6px 0 2px;position:relative}
+.burrbar i{display:block;height:100%;transition:width .3s}
+.burrbar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+details{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg)}
+details[open]{border-color:var(--cu)}
+summary{cursor:pointer;list-style:none;padding:12px 14px;min-height:44px;font-weight:700;display:flex;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;color:var(--mute);font-weight:400}
+details[open] summary::after{content:"−"}
+.dbody{padding:0 14px 14px}
+.flow{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 10px;font-size:14px;margin:0}
+.flow dt{color:var(--mute);font-weight:600}
+.flow dd{margin:0}
+.flow dd.hot{color:var(--bad);font-weight:700}
+.lesson{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--panel);font-weight:700;font-size:14px}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th{text-align:left;color:var(--mute);font-weight:600;border-bottom:2px solid var(--line);padding:8px 8px 8px 0}
+table.t td{border-bottom:1px solid var(--line);padding:8px 8px 8px 0;vertical-align:top}
+.bar{height:10px;border-radius:5px;background:var(--panel);overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--cu);width:0;transition:width .3s}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.ck input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--cu);flex:none}
+.ck.done span{color:var(--mute);text-decoration:line-through}
+.rowh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.btn{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.qa .k{display:inline-block;min-width:4.6em;font-size:12px;font-weight:700;color:var(--cut)}
+.qa p{margin:8px 0}
+.q{color:var(--cut);flex:none}
+footer{margin-top:28px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+footer a{color:inherit}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.stk thead{display:none}.stk tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stk td{border:0;padding:2px 0}.stk td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:600}}
+@media(prefers-reduced-motion:reduce){.bar i,.burrbar i,.zn{transition:none}}
+.flowbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin:8px 0}
+.flowbox span{border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--panel)}
+.flowbox span.me{border-color:var(--cu);box-shadow:inset 0 0 0 2px var(--cu);font-weight:700}
+.flowbox a{color:inherit}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:13px}
+.links a{color:var(--cut);font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>사출 하우징 현장 노트</h1>
+<p class="sub">히로세 커넥터 하우징 사출·인서트 성형 · 프레스·도금 다음 공정 · 한국HRS 품질 직무 준비용 · 조건 수치는 업계 일반값</p>
+<div class="links"><a href="../press/index.html">← 프레스 타발 노트</a><a href="../plating/index.html">도금 노트</a><a href="../3d/index.html">공정 3D</a><a href="../index.html">QMS Lite</a></div>
+</div></header>
+<nav aria-label="탭"><div class="wrap">
+<a href="#line" data-t="line">라인·단면 맵</a>
+<a href="#defect" data-t="defect">불량·OCAP</a>
+<a href="#routine" data-t="routine">점검 루틴</a>
+<a href="#qa" data-t="qa">면접 Q1~Q10</a>
+</div></nav>
+<main class="wrap">
+
+<section id="t-line">
+<h2>수분은 건조기가 막고, 휨은 금형 온도가 말해준다</h2>
+<p class="note">공정을 누르면 조건과 관리포인트가 나옵니다. 오른쪽은 제품별 하우징 단면과 수지 수분 게이지입니다.</p>
+<div class="card" style="margin-top:12px">
+<b>공정 흐름에서 사출의 자리</b>
+<div class="flowbox"><span><a href="../press/index.html">프레스 단자</a></span>→<span><a href="../plating/index.html">도금 (선도금 릴)</a></span>→<span class="me">인서트 성형</span>→<span>조립·테이핑</span></div>
+<div class="flowbox"><span><a href="../press/index.html">프레스 단자</a></span>→<span><a href="../plating/index.html">도금</a></span>→<span>조립 압입</span>←<span class="me">하우징 단독 사출</span></div>
+<p class="note">단자는 보통 도금을 끝낸 릴로 성형에 들어옵니다. 그래서 성형 쪽 불량(접점 위 수지막, 단자 눌림)은 도금면을 망치고, 프레스 쪽 문제(판두께·피치·버)는 금형 틈으로 수지를 새게 합니다. 인서트 방식인지 압입 방식인지는 제품마다 다르며 히로세 공개 자료로는 확인되지 않아 이 노트는 두 경로를 모두 다룹니다.</p>
+</div>
+<div class="strip" id="strip"></div>
+<div class="grid2">
+<div class="card" id="stDetail" aria-live="polite"></div>
+<div class="card">
+<h3 style="margin-top:0">제품별 하우징 단면</h3>
+<div class="prods" id="prods"></div>
+<div class="fig" id="fig"></div>
+<div class="spec" id="spec"></div>
+<p class="note" id="specNote"></p>
+<h3>수지 수분 게이지</h3>
+<div class="seg" id="wet"></div>
+<div class="burrbar" id="moist"></div>
+<p class="note" id="moistNote"></p>
+</div>
+</div>
+</section>
+
+<section id="t-defect">
+<h2>증상을 누르면 원인과 즉시 조치가 나옵니다</h2>
+<p class="note">사건 6건은 업계에서 흔한 사례를 재구성한 것이며 한국HRS 실제 사례가 아닙니다.</p>
+<h3>불량 사건 일지 6건</h3>
+<div id="cases"></div>
+<h3>소리·냄새·외관으로 읽는 이상 신호</h3>
+<div id="sense"></div>
+<h3>계절·설비별로 오는 문제</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>언제·어디서</th><th>무슨 일이</th><th>미리 할 일</th></tr></thead><tbody id="season"></tbody></table></div>
+<h3>불량 모드 빠른 표</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>불량</th><th>주 원인</th><th>대책</th></tr></thead><tbody id="dtab"></tbody></table></div>
+<h3>이상 발생 시 조치 (OCAP)</h3>
+<div id="ocap"></div>
+</section>
+
+<section id="t-routine">
+<h2>베테랑 점검 루틴</h2>
+<p class="note">체크는 이 기기에만 저장됩니다. 매일 항목은 날짜가 바뀌면, 매주는 월요일, 매월은 1일에 새로 시작합니다.</p>
+<div id="routines"></div>
+<button class="btn" id="resetAll" type="button">전체 체크 지우기</button>
+</section>
+
+<section id="t-qa">
+<h2>면접 예상 질문 10개</h2>
+<p class="note">답은 결론 → 근거 숫자 → 히로세 연결 순서. 공부한 사례는 "공부했다"로 말하기.</p>
+<div id="qas" class="qa"></div>
+</section>
+
+<footer>
+출처: 히로세 카탈로그 <a href="https://www.mouser.lt/pdfDocs/BM28_Catalog_en_BM28_CAT.pdf">BM28</a> · <a href="https://www.mouser.lt/pdfDocs/ER8_Catalog_D164128_en-2.pdf">ER8</a> · <a href="https://www.mouser.com/pdfDocs/GT50_Catalog_en_GT50_CAT.pdf">GT50</a> · <a href="https://www.mouser.com/datasheet/3/731/1/GT8E_Catalog_D49379_en.pdf">GT8E</a> · <a href="https://www.mouser.com/datasheet/2/185/hirose%20electric_en_df13_20130411-1168176.pdf">DF13</a>, <a href="https://www.fictiv.com/articles/lcp-injection-molding">Fictiv LCP 사출</a>, <a href="https://www.plasticstoday.com/troubleshooter-part-65-liquid-crystal-polymers">PlasticsToday LCP 트러블슈터</a>, <a href="https://help.autodesk.com/cloudhelp/2015/ENU/MoldflowComm/files/GUID-07AA75E1-1266-47DB-96F8-D97DB700DC04.htm">Moldflow PBT</a>, <a href="https://static.samtec.com/processing/smthb/plastics.html">Samtec 커넥터 수지</a>, <a href="https://www.molex.com/documents/moisture-spec.pdf">Molex 나일론 조습</a>, <a href="https://www.genestar.kuraray.com/en/electrical/index.php?type=all">Kuraray PA9T</a>. 수지·리플로 조건은 카탈로그, 건조·온도·벤트·재생재 비율 등은 업계 일반값(설명용)이며 실제 값은 수지 그레이드별 성형조건표를 따른다. 성형 방식(인서트/압입)은 공개 자료로 확인되지 않은 추정. 2026-12-07 작성.
+</footer>
+</main>
+
+<script>
+{
+const ST=[
+{n:"수지 입고",c:"var(--steel)",cond:[["확인","그레이드·색상·로트, COA(MFR·수분·난연), UL 파일 번호"],["할로겐 프리","Br·Cl 각 900ppm 이하, 합 1,500ppm 이하 (BM28 표기)"],["보관","밀봉 상태, 개봉 백은 재밀봉 후 재건조"]],pt:["수지 로트를 성형 로트에 연결 → 블리스터·강도 클레임 역추적의 시작","같은 LCP라도 그레이드(유리섬유 함량)가 다르면 수축·휨이 달라진다","겨울에 찬 포대를 바로 뜯으면 결로. 상온에 두었다가 개봉"],df:["그레이드 혼입","흡습 포대"]},
+{n:"제습 건조",c:"var(--cu)",cond:[["LCP","150℃ 4~6시간, 수분 0.01% 미만 (Fictiv)"],["PBT","120℃ 2.5~8시간, 0.03% 미만 (Moldflow)"],["PPS·PA9T·PA","PPS 130~150℃ 3~4h, PA 80℃ 2~4h (업계)"],["이슬점","−40℃ 이하 (업계)"]],pt:["건조기 온도가 아니라 이슬점과 체류 시간을 본다","과건조도 문제: PBT·PA는 장시간 고온에 황변·열화","건조 시작 시각을 호퍼 라벨에 적는다. 4시간이 안 됐으면 못 쓴다"],df:["블리스터","은줄","가수분해(강도 저하)"]},
+{n:"호퍼·재생재",c:"var(--steel)",cond:[["공급","밀폐 진공 이송, 호퍼 체류 최소"],["재생재","런너 분쇄재 비율 정량 (업계 0~25%, 자동차는 고객 승인 범위)"],["체류","실린더 체류 시간 = 샷 중량 대비 실린더 용량"]],pt:["작은 하우징을 큰 사출기에 걸면 체류가 길어져 수지가 탄다","재생재는 유리섬유가 짧아져 강도·유동이 변한다","색·그레이드 바꿀 때 퍼지 기록"],df:["흑점·탄화","강도 저하"]},
+{n:"단자 릴 투입",c:"var(--cu)",cond:[["인서트","도금 끝난 단자 릴을 금형으로 피딩"],["입고 확인","릴 번호, 피치, 판두께, 도금 상태"],["보관","간지·방청, 지문 금지"]],pt:["판두께가 하한이면 금형 쉬트오프와 단자 사이에 틈 → 접점 위 수지막","누적 피치가 틀리면 파일럿이 단자를 밀어 휘게 한다","단자 릴 번호 + 수지 로트 + 금형 번호 = 성형 릴 이력"],df:["플래시(수지막)","단자 변형"]},
+{n:"금형·인서트 위치결정",c:"#8e6bbf",cond:[["금형 온도","LCP 80~120℃, PBT 40~80℃, PPS 130~150℃ (업계)"],["쉬트오프","단자를 금형이 물어 수지를 막는 면"],["벤트","LCP 0.005~0.01mm (PlasticsToday)"]],pt:["고정측·가동측 온도차가 휨 방향을 정한다","벤트가 막히면 충전 끝단이 탄다(디젤링)","캐비티마다 번호 각인 → 캐비티별 추적"],df:["휨","가스 탄","캐비티 편차"]},
+{n:"사출 충전",c:"#b3261e",cond:[["LCP 실린더","285~295℃ (Fictiv) · 그레이드별 335~345℃"],["충전 시간","0.2~0.3초 (LCP 박육)"],["VP 전환","위치 기준, 충전 95~98%에서 보압 전환 (업계)"]],pt:["LCP는 빨리 굳는다. 느리면 끝까지 못 간다(쇼트)","웰드라인이 어디 생기는지 게이트 위치로 정해진다. 락 레버 위에 오면 안 된다","최대 사출압·충전 시간을 샷마다 기록 = 공정 지문"],df:["쇼트","웰드라인","버"]},
+{n:"보압·냉각",c:"#8e6bbf",cond:[["보압","충전압의 50~80% (업계)"],["쿠션","일정 유지 (변동 = 체크링 마모)"],["수축","LCP 흐름 0 / 직각 0.7%, PBT GF30 0.3~1.6%"]],pt:["LCP는 방향에 따라 수축이 달라 휨이 방향성을 띤다","보압이 길면 게이트 주변 잔류응력 → 리플로 때 휨","냉각 시간을 줄여 사이클을 빼면 치수가 늦게 변한다"],df:["휨","싱크·보이드","잔류응력"]},
+{n:"취출·게이트 컷",c:"var(--steel)",cond:[["취출","로봇 또는 낙하, 인서트품은 캐리어째 릴로"],["게이트","핀포인트·서브마린 자동 절단, 잔여 높이 관리"],["분리","공정 모니터 이탈 샷 자동 배출"]],pt:["이형 저항이 크면 얇은 벽이 하얗게 늘어난다(백화)","게이트 잔여가 높으면 조립·실장에서 간섭","이탈 샷 분리 슈트가 막히면 불량이 양품 상자로 간다"],df:["이형 변형","게이트 잔여"]},
+{n:"인라인 검사·포장",c:"var(--cu)",cond:[["검사","비전: 쇼트·버·단자 위치, 코플라나리티"],["캐비티","캐비티별 샘플링, 캐비티 번호 판독"],["포장","방습백+건조제+습도지시카드 (흡습성 수지)"]],pt:["코플라나리티는 성형 휨 + 단자 높이의 합","흡습성 수지는 성형 후에도 물을 먹는다. 리드타임 관리","출하 전 리플로 시뮬레이션 샘플로 블리스터 확인"],df:["코플라나리티","흡습","캐비티 혼입"]}
+];
+const PR=[
+{k:"BM28",t:"BM28 · 핸드셋 B2B 0.35mm",resin:"LCP 흑색 UL94V-0",rf:"피크 250℃, 2회",way:"인서트 성형 가능성 높음 (추정)",dry:"150℃ 4~6h, 0.01% 미만",mold:"80~120℃",lim:0.01,shape:"b2b",col:"#2b2d31",n:"결합 높이 0.6mm라 벽이 극박. 쇼트·휨·코플라나리티가 핵심. 고객 기판 휨 0.02mm 권장이니 커넥터도 같은 급."},
+{k:"ER8",t:"ER8 · 0.8mm 메자닌",resin:"LCP 흑색 UL94V-0",rf:"피크 260℃ 30초, 217℃ 이상 40~150초",way:"단자 압입 또는 인서트 (추정)",dry:"150℃ 4~6h, 0.01% 미만",mold:"80~120℃",lim:0.01,shape:"mezz",col:"#2b2d31",n:"적층 7~12mm로 긴 하우징. 길이 방향 휨과 리플로 260℃ 블리스터가 핵심. 금 0.76µm 접점에 수지막이 생기면 치명."},
+{k:"GT50",t:"GT50 · 자동차 W2B 1.0mm",resin:"소켓 PBT / 헤더 LCP, UL94V-0",rf:"헤더 SMT (카탈로그 프로파일)",way:"소켓 단독 사출 + 단자 삽입",dry:"PBT 120℃ 2.5~8h, 0.03% 미만",mold:"40~80℃ (GF 그레이드)",lim:0.03,shape:"wtb",col:"#3a3d42",n:"락 레버·불완전 감합 방지 구조가 소켓에 있다. 락 강도 25N 이상, 125℃ 1,000시간. 웰드라인과 재생재가 락 강도를 깎는다."},
+{k:"GT8E",t:"GT8E · 자동차·산업 2.0mm",resin:"암 하우징 PBT / SMT 헤더 PPS / 일부 PA",rf:"SMT 헤더 리플로",way:"헤더 인서트 또는 압입 (추정)",dry:"PPS 130~150℃ 3~4h (업계)",mold:"130~150℃ (PPS 결정화, 업계)",lim:0.02,shape:"pin",col:"#3a3d42",n:"PPS는 점도가 낮아 버가 잘 생긴다. 금형 온도가 낮으면 결정화가 덜 돼 리플로 때 치수가 변한다. 오삽입 방지 구조 치수가 CTQ."},
+{k:"DF13",t:"DF13 · 1.25mm 범용",resin:"폴리아미드 베이지 UL94V-0",rf:"최대 230℃ 10초, 2회",way:"하우징 단독 사출 + 단자 삽입",dry:"80℃ 2~4h, 0.2% 이하 (업계)",mold:"60~90℃ (업계)",lim:0.2,shape:"wtb",col:"#d9c9a3",n:"나일론은 마르면 깨지고 젖으면 치수가 큰다. 성형 직후 조습(Molex 2.5% 목표)과 리플로 블리스터 사이 균형이 핵심."}
+];
+const WET=[
+{k:"건조 직후",m:0.5,txt:"한계의 절반. 이 상태로 성형하면 은줄·블리스터 위험 낮음."},
+{k:"호퍼 방치 4시간(장마)",m:1.6,txt:"한계 초과. 외관은 멀쩡해 보여도 은줄, LCP·PBT는 강도 저하, 리플로 블리스터 씨앗."},
+{k:"미건조",m:5,txt:"노즐 침 흘림·거품, 은줄, PBT·PA는 가수분해로 분자량이 떨어져 락 레버가 부러진다. 즉시 정지·재건조."}
+];
+let cur=1,prod=0,wet=0;
+const $=s=>document.querySelector(s);
+function drawStrip(){$('#strip').innerHTML=ST.map((s,i)=>`<button type="button" class="st${i===cur?' on':''}" data-i="${i}" aria-pressed="${i===cur}">${s.n}<i style="background:${s.c}"></i></button>`).join('');
+const s=ST[cur];
+$('#stDetail').innerHTML=`<h3 style="margin-top:0">${cur+1}. ${s.n}</h3><table class="kv">${s.cond.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table><h3>관리포인트</h3><ul>${s.pt.map(p=>`<li>${p}</li>`).join('')}</ul><div>${s.df.map(d=>`<span class="tag">${d}</span>`).join('')}</div>`;}
+function section(p){
+const W=600,cu='#c0703f',au='#c8961e',hc=p.col,tx=p.col==='#d9c9a3'?'#3a3020':'#e8e8e8';let g='',n,y0,h;
+if(p.shape==='b2b'){y0=70;h=50;n=12;g+=`<rect x="40" y="${y0}" width="520" height="${h}" rx="4" fill="${hc}"/><rect x="60" y="${y0+12}" width="480" height="18" rx="2" fill="var(--panel)"/>`;
+for(let i=0;i<n;i++){const x=70+i*40;g+=`<path d="M${x} ${y0+h+14} V${y0+h-6} q8 -10 0 -24 V${y0+14}" stroke="${cu}" stroke-width="5" fill="none"/><circle cx="${x+3}" cy="${y0+26}" r="3" fill="${au}"/>`}
+g+=`<rect x="40" y="${y0+h+10}" width="520" height="6" fill="${cu}" opacity=".5"/><text x="44" y="${y0+h+32}" font-size="12" fill="var(--mute)">테일(SMT) · 높이 차 = 코플라나리티</text>`;}
+else if(p.shape==='mezz'){y0=40;h=100;n=9;g+=`<rect x="60" y="${y0}" width="480" height="${h}" rx="4" fill="${hc}"/><rect x="80" y="${y0+10}" width="440" height="60" rx="2" fill="var(--panel)"/>`;
+for(let i=0;i<n;i++){const x=95+i*50;g+=`<path d="M${x} ${y0+h+14} V${y0+18}" stroke="${cu}" stroke-width="6"/><rect x="${x-3}" y="${y0+18}" width="6" height="16" fill="${au}"/>`}
+g+=`<path d="M60 ${y0+h+22} Q300 ${y0+h+34} 540 ${y0+h+22}" stroke="var(--bad)" stroke-width="2" fill="none" stroke-dasharray="5 4"/><text x="300" y="${y0+h+48}" font-size="12" fill="var(--bad)" text-anchor="middle">길이 방향 휨 (과장 표시)</text>`;}
+else if(p.shape==='wtb'){y0=40;h=100;n=5;g+=`<rect x="70" y="${y0}" width="460" height="${h}" rx="6" fill="${hc}"/>`;
+for(let i=0;i<n;i++){const x=95+i*88;g+=`<rect x="${x}" y="${y0+18}" width="58" height="70" rx="3" fill="var(--panel)"/><rect x="${x+20}" y="${y0+24}" width="18" height="58" fill="none" stroke="${cu}" stroke-width="3"/>`}
+g+=`<path d="M230 ${y0} q70 -32 140 0" stroke="${hc}" stroke-width="10" fill="none"/><text x="378" y="${y0-10}" font-size="12" fill="var(--ink)" font-weight="700">락 레버</text><path d="M300 ${y0-2} V${y0+h}" stroke="var(--bad)" stroke-width="2" stroke-dasharray="4 4"/><text x="306" y="${y0+h+16}" font-size="12" fill="var(--bad)">웰드라인이 오면 안 되는 자리</text>`;}
+else{y0=50;h=80;n=6;g+=`<rect x="60" y="${y0}" width="480" height="${h}" rx="4" fill="${hc}"/>`;
+for(let i=0;i<n;i++){const x=100+i*80;g+=`<path d="M${x} ${y0-26} V${y0+h+10} h18" stroke="${cu}" stroke-width="7" fill="none"/><rect x="${x-4}" y="${y0-26}" width="8" height="14" fill="${au}"/>`}
+g+=`<path d="M60 ${y0} h480" stroke="var(--bad)" stroke-width="3" stroke-dasharray="2 6"/><text x="540" y="${y0-8}" font-size="12" fill="var(--bad)" text-anchor="end">쉬트오프 버 주의</text>`;}
+const gx=p.shape==='b2b'?40:60;g+=`<circle cx="${gx}" cy="${y0+h/2}" r="7" fill="var(--cu)"/><text x="${gx}" y="${y0-8}" font-size="12" fill="var(--cut)" font-weight="700" text-anchor="middle">게이트</text>`;
+return `<svg viewBox="0 0 ${W} 200" role="img" aria-label="${p.k} 하우징 단면 개략도">${g}</svg>`;}
+function drawProd(){$('#prods').innerHTML=PR.map((p,i)=>`<button type="button" class="${i===prod?'on':''}" data-p="${i}" aria-pressed="${i===prod}">${p.k}</button>`).join('');
+const p=PR[prod];$('#fig').innerHTML=section(p);
+$('#spec').innerHTML=[["수지 (카탈로그)",p.resin],["리플로 (카탈로그)",p.rf],["건조 (업계 일반)",p.dry],["금형 온도 (업계 일반)",p.mold],["성형 방식",p.way],["수분 한계 (업계)",p.lim+"% 미만"]].map(r=>`<div><span class="note">${r[0]}</span><b>${r[1]}</b></div>`).join('');
+$('#specNote').textContent=p.t+' · '+p.n+' 그림은 형상 개략도이며 축척이 아닙니다.';drawWet();}
+function drawWet(){$('#wet').innerHTML=WET.map((w,i)=>`<button type="button" class="${i===wet?'on':''}" data-w="${i}" aria-pressed="${i===wet}">${w.k}</button>`).join('');
+const w=WET[wet],p=PR[prod],v=+(p.lim*w.m).toPrecision(2);
+$('#moist').innerHTML=`<i style="width:${Math.min(100,w.m*50)}%;background:${w.m>1?'var(--bad)':'var(--ok)'}"></i><s style="left:50%"></s>`;
+$('#moistNote').textContent=`${p.resin.split(' ')[0]} 수분 예시 ${v}% / 한계 ${p.lim}% (세로선=한계). ${w.txt} 수치는 설명용 예시.`;}
+$('#strip').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;drawStrip()}});
+$('#prods').addEventListener('click',e=>{const b=e.target.closest('button');if(b){prod=+b.dataset.p;drawProd()}});
+$('#wet').addEventListener('click',e=>{const b=e.target.closest('button');if(b){wet=+b.dataset.w;drawWet()}});
+
+const CASES=[
+["장마철 고객 리플로에서 하우징 물집: 수분은 두 번 들어간다","고객이 리플로 2회 후 하우징 표면 물집(블리스터) 클레임. 7~8월 생산 로트에 몰림.","수지 그레이드, 고객 리플로 프로파일","성형 직후 방습 포장까지 3일 대기, 습도 80% 현장. 방습백 실링 불량 1건. 성형 전 펠릿 수분은 정상이었고 성형 후 제품이 물을 먹음.","성형→방습 포장 리드타임 상한, 실링 검사, 습도지시카드, 출하 전 리플로 시뮬레이션 샘플(카탈로그 피크 온도), 초과 시 베이킹 기준","수분은 펠릿과 완제품 두 번 들어온다. 블리스터는 우리 공장이 아니라 고객 라인에서 터진다."],
+["LCP 하우징 휨이 늘 같은 방향: 범인은 금형 온도 지도","0.35mm급 B2B 코플라나리티 산포 증가, 휨 방향이 항상 같음.","수지 로트, 보압","고정측·가동측 표면 온도 실측 차 8℃. 온조기 한쪽 냉각 채널에 스케일이 쌓여 유량이 줄어 있었음. 온조기 설정 온도는 정상 표시.","금형 표면 온도 교대별 접촉식 실측, 채널별 유량계, 냉각수 수질·디스케일 주기, 휨 방향 기록","LCP 휨은 수지보다 금형 온도 차에서 온다. 설정값이 아니라 표면 실측값을 본다."],
+["접점 위 얇은 수지막: 원인은 프레스 판두께","인서트 성형품 접점부에 투명한 수지막, 고객 접촉저항 상승.","사출압 과다, 금형 마모","새 코일 로트 판두께가 공차 하한. 쉬트오프와 단자 사이에 수 µm 틈이 생김. 벤트 깊이 0.01mm 수준이면 저점도 수지는 그 정도 틈에도 들어간다.","단자 릴 입고 시 판두께·피치 확인, 쉬트오프부 마모 관리, 접점부 비전 검사, 프레스와 릴 번호로 연결","성형 불량의 원인이 앞 공정에 있다. 릴 번호가 이어져야 찾을 수 있다."],
+["락 레버 강도 하한: 재생재 비율이 교대마다 달랐다","자동차 소켓 락 강도 초물 측정값이 야간조에만 낮음.","웰드라인 위치","야간조가 런너 분쇄재를 눈대중으로 30% 넘게 넣음. 유리섬유가 짧아져 강도가 떨어짐.","정량 혼합기, 재생재 비율 기록, 자동차 특별특성 제품은 고객 승인 범위 명시, 락 강도를 초·중물 항목으로","재생재는 원가 아이템이자 4M 변경점. 비율이 기록돼야 관리다."],
+["외관은 멀쩡한데 조립에서 락이 부러짐: 건조기 이슬점","PBT 소켓 락이 조립 중 부러짐. 외관·치수 합격, 은줄 약간.","금형 웰드라인","제습 건조기 재생 히터 고장으로 이슬점이 −40℃에서 −10℃로 올라감. 건조 온도 표시는 정상. 젖은 PBT가 사출 중 가수분해되어 분자량이 떨어짐.","이슬점 상시 모니터·알람, 교대 1회 수분계 측정, 가수분해 의심 시 MFR(MVR) 비교, 마지막 정상 기록 이후 격리","건조기 온도는 거짓말을 안 하지만 진실도 말하지 않는다. 이슬점을 봐라."],
+["겨울에 나일론 하우징이 쩍: 너무 말라서","DF13급 폴리아미드 하우징, 겨울철 고객 조립 중 락 크랙.","수지 로트","성형 직후 하우징은 거의 절건 상태라 취성이 크다. 난방으로 건조한 창고에서 수분을 못 되찾음.","성형 후 조습 공정(Molex 예: 2.5% 목표, 부품 1kg당 탈이온수 25ml, 24시간), 겨울철 포장 내 습도 관리","LCP·PBT엔 수분이 적, 나일론엔 약. 같은 품질 담당이 수지마다 반대 판단을 해야 한다."]
+];
+$('#cases').innerHTML=CASES.map((c,i)=>`<details><summary><span class="q">${i+1}</span>${c[0]}</summary><div class="dbody"><dl class="flow"><dt>증상</dt><dd>${c[1]}</dd><dt>처음 의심</dt><dd>${c[2]}</dd><dt>실제 원인</dt><dd class="hot">${c[3]}</dd><dt>즉시·재발 대책</dt><dd>${c[4]}</dd></dl><div class="lesson">${c[5]}</div></div></details>`).join('');
+const SENSE=[
+["노즐에서 수지가 줄줄, 거품이 섞임","수분 과다, 실린더 온도 과다","수분 측정, 건조 이력·이슬점 확인, 직전 성형품 은줄 확인"],
+["표면에 은색 줄(실버 스트리크)","수분 또는 열분해 가스","건조 확인, 체류 시간(사출기 크기 대비 샷량) 확인"],
+["충전 끝단이 검게 타고 시큼한 냄새","벤트 막힘(디젤링), 사출 속도 과다","벤트 청소, 가스 탄 위치 = 벤트 위치 지도로 기록"],
+["쿠션이 점점 줄거나 흔들림","체크링 마모로 역류","쿠션 추이 확인, 샷 중량 측정, 체크링 교체 계획"],
+["계량 시간이 늘어남","호퍼 브리지, 공급 부족, 스크류 마모","호퍼 하단 확인, 재생재 입도 확인"],
+["특정 캐비티만 쇼트·무게 가벼움","핫러너 히터·열전대 고장, 게이트 막힘","캐비티별 샷 무게, 핫러너 존 온도 확인, 해당 캐비티 격리"],
+["이형 때 '뿌득' 소리, 얇은 벽 백화","이형 저항, 언더컷 긁힘, 금형 온도","이형 부위 연마 상태, 이젝터 밸런스, 금형 온도 확인"],
+["LCP 표면 껍질이 벗겨짐(박리)","다른 수지 혼입, 금형 온도 낮음, 전단 과다","호퍼·퍼지 이력, 금형 온도 실측"]
+];
+$('#sense').innerHTML=SENSE.map(s=>`<details><summary>${s[0]}</summary><div class="dbody"><dl class="flow"><dt>의심</dt><dd>${s[1]}</dd><dt>즉시 조치</dt><dd>${s[2]}</dd></dl></div></details>`).join('');
+const SEASON=[["장마·여름","펠릿·완제품 흡습, 블리스터·은줄, 냉각수 온도 상승으로 사이클·치수 변동","건조 시간 여유, 호퍼 체류 단축, 방습 포장 리드타임 단축, 냉각탑 점검"],["겨울","찬 포대 결로, 나일론 취성 크랙, 금형 예열 부족으로 월요일 첫 샷 쇼트","포대 상온 안정화, 조습, 예열 시간 표준화와 초물 시점 고정"],["월요일·장기 정지 후","실린더 체류 탄화(흑점), 금형 녹·결로, 핫러너 게이트 굳음","퍼지 샷 수 표준, 금형 방청 제거 확인, 웜업 구간 폐기"],["건조기","재생 히터·밸브 고장 → 이슬점 상승(온도 표시는 정상)","이슬점 알람, 건조제 교체 주기"],["온조기·냉각수","스케일로 유량 감소 → 한쪽 금형 온도 저하 → 휨","유량계, 수질 관리, 정기 디스케일"],["핫러너","히터·열전대 단선 → 특정 캐비티 쇼트·드룰","존별 온도 이력, 예비 히터"],["사출기 스크류","체크링 마모 → 쿠션 불안정, 샷 중량 산포","쿠션·샷 무게 추이, 정기 교체"]];
+$('#season').innerHTML=SEASON.map(r=>`<tr><td data-l="언제·어디서"><b>${r[0]}</b></td><td data-l="무슨 일이">${r[1]}</td><td data-l="미리 할 일">${r[2]}</td></tr>`).join('');
+const DT=[["쇼트(미성형)","LCP 조기 고화, 사출 속도 부족, 벤트 막힘, 핫러너","속도·금형 온도 상향, 벤트 청소, 캐비티별 무게"],["버(플래시)","쉬트오프 마모, 형체력 부족, 단자 판두께 하한, PPS 저점도","쉬트오프 보수, 형체력, 단자 입고 확인"],["휨·코플라나리티","금형 온도 차, 이방성 수축(LCP), 보압·게이트 위치","표면 온도 실측, 보압 최적화, 게이트 설계"],["웰드라인","게이트 위치, 수지 온도 낮음, 벤트 부족","웰드 위치 이동, 벤트 추가, 강도 부위 회피"],["싱크·보이드","두꺼운 부위, 보압 부족","보압·시간, 살빼기 설계"],["은줄","수분, 열분해","건조, 체류 시간"],["가스 탄","벤트 막힘, 속도 과다","벤트 청소, 다단 속도"],["리플로 블리스터","흡습(펠릿·완제품), 내부 보이드","건조, 방습 포장, 리플로 시뮬레이션"],["락 크랙·강도 저하","가수분해, 재생재 과다, 웰드라인, 나일론 과건조","이슬점, 재생재 정량, 조습"],["단자 변형·위치 어긋남","인서트 위치결정, 단자 피치, 수지 압력","파일럿·쉬트오프 점검, 충전 밸런스"],["접점 위 수지막","쉬트오프 틈, 판두께 하한","비전 검사, 프레스 연계"],["캐비티 간 치수 차","캐비티 가공차, 충전 불균형, 냉각 불균일","캐비티별 Cpk, 금형 수정"]];
+$('#dtab').innerHTML=DT.map(r=>`<tr><td data-l="불량"><b>${r[0]}</b></td><td data-l="주 원인">${r[1]}</td><td data-l="대책">${r[2]}</td></tr>`).join('');
+const OC=[["건조기 이슬점 한계 초과·건조 시간 미달","사용 중지 → 마지막 정상 기록 이후 성형품 격리 → 수분 측정·재건조 → 격리품은 강도·리플로 시험 후 판정"],["공정 모니터 이탈(쿠션·최대 사출압·충전 시간·계량)","이탈 샷 자동 배출 → 연속 3샷 이탈이면 정지 → 원인 확인 후 초물 승인"],["금형 온도 관리 한계 이탈","정지 → 휨·코플라나리티·치수 측정 → 이탈 구간 격리"],["특정 캐비티 쇼트·버","해당 캐비티 격리·막음 조치. 캐비티 수 변경은 승인된 조건인지 확인, 자동차는 고객 승인 범위 확인"],["수지 그레이드·공급사·재생재 비율·건조 조건 변경","4M 변경점: 초물 승인, 자동차는 고객 통보·PPAP 검토"],["금형 수리(용접·쉬트오프 수정)·이관","초물 전치수 캐비티별, 자동차는 고객 통보·PPAP 재제출 검토"]];
+$('#ocap').innerHTML=OC.map(o=>`<details><summary>${o[0]}</summary><div class="dbody">${o[1]}</div></details>`).join('');
+
+const RT=[
+{id:"d",t:"매일 (교대 시작 15분)",items:["건조기 이슬점·온도·건조 시작 시각 확인 (호퍼 라벨)","수분계로 수지 수분 1회 측정","공정 모니터 추이: 쿠션, 최대 사출압, 충전 시간, 계량 시간","금형 온도 표면 실측 (고정측·가동측)","초물: 캐비티별 외관·쇼트·버, 핵심 치수, 코플라나리티","재생재 비율·혼합 기록 확인","방습 포장 대기 중인 완제품 대기 시간 확인"]},
+{id:"w",t:"매주",items:["캐비티별 Cpk 추이, 하위 캐비티 표시","벤트 청소·가스 탄 위치 사진 기록","핫러너 존 온도 이력, 이상 존 표시","프레스·도금 공정과 단자 릴 이슈 공유 (판두께·버·도금 상태)"]},
+{id:"m",t:"매월",items:["금형별 누적 샷·수리 이력·쉬트오프 마모 정리","건조기 건조제·필터, 온조기 유량·스케일 점검","리플로 시뮬레이션 샘플 시험 결과 검토","4M 변경 이력과 PFMEA·관리계획서 반영 확인"]}
+];
+function pad(n){return String(n).padStart(2,'0')}
+function period(id){const d=new Date();if(id==='d')return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;if(id==='m')return `${d.getFullYear()}-${pad(d.getMonth()+1)}`;const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));return `w${m.getFullYear()}-${pad(m.getMonth()+1)}-${pad(m.getDate())}`}
+let store={};
+try{store=JSON.parse(localStorage.getItem('molding-routine')||'{}')||{}}catch(e){store={}}
+function save(){try{localStorage.setItem('molding-routine',JSON.stringify(store))}catch(e){}}
+function drawRoutine(){$('#routines').innerHTML=RT.map(r=>{const key=r.id+':'+period(r.id);const got=store[key]||[];const n=got.length;return `<div class="card" style="margin-bottom:14px"><div class="rowh"><h3 style="margin:0">${r.t}</h3><span class="note">${n} / ${r.items.length}</span></div><div class="bar"><i style="width:${Math.round(n/r.items.length*100)}%"></i></div>${r.items.map((it,i)=>{const on=got.includes(i);return `<label class="ck${on?' done':''}"><input type="checkbox" id="ck-${r.id}-${i}" data-r="${r.id}" data-i="${i}"${on?' checked':''}><span>${it}</span></label>`}).join('')}</div>`}).join('')}
+$('#routines').addEventListener('change',e=>{const c=e.target;if(!c.dataset.r)return;const key=c.dataset.r+':'+period(c.dataset.r);let a=store[key]||[];const i=+c.dataset.i;a=c.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);store[key]=a;save();drawRoutine()});
+$('#resetAll').addEventListener('click',()=>{store={};save();drawRoutine()});
+
+const QA=[
+["사출 공정에서 품질 담당이 가장 중요하게 보는 것은?","수분과 캐비티별 치수입니다.","LCP는 수분 0.01% 미만, PBT는 0.03% 미만이 업계 기준입니다. 다캐비티 금형은 캐비티마다 평균이 달라 전체 Cpk를 깎습니다.","BM28·ER8은 LCP이고 리플로 피크가 각각 250℃ 2회, 260℃입니다. 수분 관리가 곧 고객 실장 품질입니다."],
+["커넥터 하우징에 왜 LCP를 쓰나?","얇게 잘 흐르고 리플로 열을 견디기 때문입니다.","충전 0.2~0.3초로 박육을 채우고, 하중 변형 온도가 230~270℃(Samtec)입니다. 대신 흐름 방향 수축 0, 직각 0.7%라 휨이 방향성을 띠고 웰드라인이 약합니다.","BM28·ER8, GT50 헤더가 LCP입니다. 휨은 금형 온도, 웰드는 게이트 위치로 관리하겠습니다."],
+["리플로 블리스터 클레임이 오면?","수분이 언제 들어갔는지부터 봅니다.","펠릿 단계(건조기 이슬점·건조 시간)와 완제품 단계(성형→방습 포장 대기 시간, 실링) 두 경로입니다. 같은 로트 보관품을 고객 프로파일(ER8 기준 피크 260℃ 30초)로 재현합니다.","8D로 격리 범위를 성형 일자·건조기 기록으로 정하고, 방습 포장 리드타임 상한을 관리계획서에 넣겠습니다."],
+["코플라나리티(휨)가 나빠지면?","금형 온도 지도와 보압부터 봅니다.","고정측·가동측 표면 온도 차가 휨 방향을 만듭니다. 온조기 설정이 정상이어도 냉각 채널 스케일로 실측이 다를 수 있습니다.","BM28은 고객 기판 휨을 0.02mm 이하로 권장합니다. 커넥터 쪽도 그 수준을 맞춰야 실장 불량이 안 납니다."],
+["인서트 성형의 품질 포인트는?","단자 위치, 접점 위 수지막, 단자 변형 세 가지입니다.","판두께가 하한이면 쉬트오프에 수 µm 틈이 생기고, 벤트 깊이 0.01mm 수준이면 수지가 그 틈에도 들어갑니다.","프레스 판두께·피치와 도금 상태를 단자 릴 번호로 이어 받겠습니다. 성형 불량의 원인이 앞 공정에 있을 때가 많습니다."],
+["8캐비티 금형의 Cpk는 어떻게 보나?","캐비티별로 층별해서 봅니다.","캐비티마다 Cpk 1.6이어도 평균이 서로 다르면 합친 Cpk가 1.1까지 떨어질 수 있습니다(예시). 그때는 공정 조건이 아니라 해당 캐비티 금형 수정이 답입니다.","QMS Lite의 Cpk 화면에 캐비티 번호를 부분군으로 넣어 하위 캐비티를 찾겠습니다."],
+["사출 조건 변경은 4M 변경인가?","승인된 조건 범위 안은 아니고, 벗어나면 변경점입니다.","수지 그레이드·공급사, 재생재 비율, 금형 수리·이관, 캐비티 수 변경은 초물 승인과 자동차 고객 통보, 필요하면 PPAP 재제출입니다.","GT50처럼 락 강도 25N 이상을 보증하는 제품은 재생재·건조 조건까지 관리계획서에 묶겠습니다."],
+["재생재(런너 분쇄재)는 써도 되나?","비율을 정하고 기록하면 씁니다.","업계는 0~25% 상한이 흔하지만 유리섬유가 짧아지고 열이력이 쌓여 강도가 떨어집니다. 자동차 특별특성 제품은 고객 승인 범위입니다.","원가 절감 아이템이지만 정량 혼합기와 락 강도 초·중물로 리스크를 막겠습니다."],
+["사출에서 비용절감 아이디어를 낸다면?","불량 손실(COPQ)부터 줄이겠습니다.","정리해 둔 COPQ 절감은 연 9.4~37.4억(기준 18.7억)입니다. 블리스터·쇼트 같은 불량은 고객 라인에서 터지면 단가의 수십 배가 됩니다.","공정 모니터 이탈 샷 자동 배출과 캐비티별 관리로 외부 유출을 막고, 핫러너·재생재로 수지 손실을 줄이겠습니다."]
+,
+["공정 변동을 줄이는 데 가장 중요한 것은?","사람이 오래 남는 것, 그리고 사소한 루틴입니다.","4M 중 Man 변경도 변동입니다. 숙련자가 나가면 현장 감각이, 신입이 나가면 최신 기술이 함께 사라집니다. 첫 주에 몸에 밴 루틴이 그 사람의 표준작업이 되어 몇 년을 갑니다.","사출 사건 4번(야간조 재생재 눈대중)이 사람·루틴 변동 사례입니다. 저는 데이터·툴을 들고 와서 현장 숙련을 배우고, 신입이 오래 다니도록 사소한 것까지 정리하겠습니다."]
+];
+$('#qas').innerHTML=QA.map((q,i)=>`<details><summary><span class="q">Q${i+1}</span>${q[0]}</summary><div class="dbody"><p><span class="k">결론</span>${q[1]}</p><p><span class="k">근거 숫자</span>${q[2]}</p><p><span class="k">히로세 연결</span>${q[3]}</p></div></details>`).join('');
+
+const TABS=['line','defect','routine','qa'];
+function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'line';TABS.forEach(x=>{document.getElementById('t-'+x).classList.toggle('on',x===t)});document.querySelectorAll('nav a').forEach(a=>{const on=a.dataset.t===t;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+window.addEventListener('hashchange',route);
+drawStrip();drawProd();drawRoutine();route();
+}
+</script>
+</body>
+</html>

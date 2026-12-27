@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>우리 아이 내신</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>/* 색, 글꼴, 둥글기는 앱 0.27과 같다 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--card:light-dark(#f5f5f7,#1c1c1e);--field:light-dark(#f5f5f7,#2c2c2e);--on:light-dark(#fff,#636366);--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#6e6e73,#98989d);--rule:light-dark(rgba(60,60,67,.14),rgba(84,84,88,.4));--line:light-dark(rgba(60,60,67,.22),rgba(84,84,88,.55));--blue:light-dark(#0066cc,#2997ff);--fill:light-dark(#0071e3,#0a6cd6);--amber:light-dark(#8a5a00,#ffcf7a);--amberbg:light-dark(#fff4e0,#3a2c10);--good:light-dark(#1c5c2e,#9fe8b4);--goodbg:light-dark(#e8f6ec,#12351d);--bad:light-dark(#b3261e,#ff9d94);--nav:56px;--foot:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit;-webkit-tap-highlight-color:transparent}button:active{opacity:.65}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}#main:focus{outline:0}
+h1,h2,h3,p,ul,ol{margin:0}h1{font-size:32px;line-height:1.2;letter-spacing:-.025em}h2{font-size:24px;line-height:1.28;letter-spacing:-.02em}h3{font-size:17px;font-weight:600}
+a{color:var(--blue);text-decoration:none}.soft{color:var(--soft);font-size:14px;line-height:1.5;font-weight:400}.soft b{color:var(--ink)}
+/* 메뉴 */
+#brand{display:none}#nav{display:grid;grid-template-columns:repeat(4,1fr)}
+#nav a{display:grid;justify-items:center;align-content:center;gap:2px;height:var(--nav);color:var(--soft);font-size:12px;line-height:1.1}#nav svg{height:22px;width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#nav [aria-current]{color:var(--blue);font-weight:600}
+#bar{position:fixed;z-index:5;inset:auto 0 0;background:light-dark(rgba(251,251,253,.88),rgba(22,22,23,.88));backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--rule);padding-bottom:var(--foot)}
+#main{padding:20px 20px calc(var(--nav) + var(--foot) + 32px);display:grid;gap:14px;max-width:1100px;margin:0 auto}
+.pos{font-size:15px;color:var(--soft)}.pos b{color:var(--ink)}
+/* 단추와 입력 */
+.btn{min-height:46px;padding:0 20px;border-radius:999px;background:var(--field);color:var(--blue);font-weight:600;font-size:16px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}.btn.on{background:var(--fill);color:#fff}.btn.plain{background:none}.btn.sm{min-height:44px;padding:0 16px;font-size:15px}.box .btn:not(.on){background:var(--bg)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.lnk{min-height:44px;color:var(--blue);font-size:15px;font-weight:500;display:inline-flex;align-items:center;justify-self:start}.lnk::after{content:"›";margin-left:4px}
+input:not([type=checkbox],[type=range]),select,textarea{width:100%;height:48px;padding:0 14px;border:0;border-radius:14px;background:var(--field);font-size:17px}textarea{height:auto;padding:12px 14px}.box input:not([type=checkbox],[type=range]){background:var(--bg)}
+label{font-size:14px;color:var(--soft)}input::placeholder{color:var(--soft)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;background:var(--field);border-radius:14px;padding:3px}.seg button{min-height:44px;border-radius:11px;color:var(--soft);font-size:15px;text-align:center;white-space:nowrap}.seg [aria-pressed=true]{background:var(--on);color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button,.chips a{min-height:44px;padding:0 15px;border-radius:999px;background:var(--field);color:var(--ink);font-size:15px;display:inline-flex;align-items:center}.box .chips button{background:var(--bg)}.chips [aria-pressed=true],.chips [aria-current],.box .chips [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.step{width:48px;height:48px;border-radius:50%;background:var(--field);color:var(--blue);font-size:24px;font-weight:500;display:grid;place-items:center;flex:none}.box .step{background:var(--bg)}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--fill);display:block}
+/* 상자 */
+.box{padding:20px;border-radius:24px;background:var(--card);display:grid;gap:12px;align-content:start}.box>.lnk{margin-block:-8px}
+#floor:empty{display:none}#floor .lnk{text-align:left}
+.ask{display:grid;gap:10px;margin-top:2px}.ask .q{font-weight:600}
+.pick5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.pick5 button{min-height:58px;border-radius:16px;background:var(--field);text-align:center;font-size:20px;font-weight:700;line-height:1.15}.pick5 small{display:block;font-size:12px;font-weight:500;color:var(--soft)}.pick5 [aria-pressed=true]{background:var(--fill);color:#fff}.pick5 [aria-pressed=true] small{color:#fff}
+.num{display:flex;align-items:center;gap:8px}.num input{width:3.6em!important;height:56px!important;font-size:30px!important;font-weight:700;text-align:center;border-radius:16px!important;padding:0!important}.num.ex input{color:var(--soft)}.num .t{flex:1;font-size:14px;color:var(--soft);line-height:1.4}.num .step{width:44px;height:44px}
+.strip{display:flex;align-items:flex-end;gap:14px}.strip b{flex:none;white-space:nowrap;font-size:60px;line-height:1;letter-spacing:-.03em}.strip div{display:grid;padding-bottom:4px;font-size:15px;color:var(--soft)}.strip .d{color:var(--ink);font-weight:600}
+.pill{justify-self:start;padding:4px 10px;border-radius:999px;background:var(--amberbg);color:var(--amber);font-size:13px;font-weight:700}
+/* 다섯 학기: 이 앱의 대표 그림 */
+.terms{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:22px}.terms>div{display:grid;gap:4px;text-align:center;font-size:13px;color:var(--soft);line-height:1.25}.terms .col{height:132px;display:flex;align-items:flex-end}.terms i{flex:1;border-radius:10px;background:var(--fill)}.terms .fut i{background:light-dark(#cfe4fb,#17395f);outline:2px dashed light-dark(#7db6ee,#3d79b8);outline-offset:-2px}.terms b{color:var(--ink);font-size:16px}
+.terms u{position:absolute;left:0;right:0;border-top:3px solid var(--ink);text-decoration:none}.terms u span{position:absolute;right:0;bottom:3px;padding:3px 9px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;white-space:nowrap}
+.slide{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fact{background:var(--bg);border-radius:16px;padding:12px;display:grid;gap:1px;font-size:14px;color:var(--soft);line-height:1.4}.fact b{font-size:22px;color:var(--ink);letter-spacing:-.02em}
+/* 눈금 */
+.lane{position:relative;height:34px}.lane::before{content:"";position:absolute;inset:50% 0 auto;border-top:1px solid var(--line)}.lane i{position:absolute;top:9px;height:16px;border-radius:99px;background:light-dark(#b7b7bd,#5a5a5f)}.lane u{position:absolute;top:3px;bottom:3px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px}.lane s{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--blue);opacity:.5}.lane s.l{width:15px;height:15px;margin:-7.5px;opacity:1}
+.ax{position:relative;height:18px;font-size:12.5px;color:var(--soft)}.ax i{position:absolute;transform:translateX(-50%);font-style:normal}.ax i:first-child{transform:none}.ax i:last-child{transform:translateX(-100%)}
+.band{display:flex;gap:2px;height:44px}.band span{display:grid;place-items:center;background:var(--bg);color:var(--soft);border-radius:8px;font-size:15px;overflow:hidden}.band .on{background:var(--fill);color:#fff;font-weight:700}
+.ladder{position:relative;display:grid;gap:4px}.ladder small{font-size:13px;color:var(--soft)}.ladder u{position:absolute;top:22px;bottom:-5px;width:3px;margin-left:-1.5px;background:var(--ink)}
+.hist{position:relative;height:96px;border-bottom:1px solid var(--rule)}.hist i{position:absolute;bottom:0;border-radius:3px 3px 0 0;border-right:2px solid var(--card);background:color-mix(in srgb,var(--fill) var(--m),var(--bg))}.hist u{position:absolute;top:0;bottom:-34px;width:3px;margin-left:-1.5px;background:var(--ink);z-index:1}.band.xs{height:28px}.band.xs span{font-size:13px}
+/* 할 일 */
+.one{font-size:20px;font-weight:700;line-height:1.4}
+.tk{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:11px 0;min-height:44px;border-top:1px solid var(--rule);font-size:16px;color:var(--ink);line-height:1.45;cursor:pointer}.tk input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--fill)}.tk :checked+span{color:var(--soft)}.tk small{display:block;color:var(--soft);font-size:13px}
+
+.when{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border-top:1px solid var(--rule);padding:11px 0;font-size:16px}.when:first-of-type{border-top:0;padding-top:0}.when span:last-child{color:var(--soft);font-size:14px;text-align:right}.when.nx{font-weight:700}.when.past{color:var(--soft)}
+details>summary{min-height:48px;display:flex;align-items:center;gap:10px;padding:8px 0;font-weight:600;line-height:1.4;list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}summary>span{flex:1}summary small{flex:none;font-size:13px;font-weight:500;color:var(--soft)}summary::after{content:"›";color:var(--soft);font-size:20px}[open]>summary::after{transform:rotate(90deg)}
+.wq{border-top:1px solid var(--rule)}.wq>div{display:grid;gap:10px;justify-items:start;padding:0 0 16px;max-width:44em;line-height:1.6}.wq .src a{display:block;padding-block:11px;line-height:1.4}
+.rows a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:60px;padding:9px 0;border-top:1px solid var(--rule);color:var(--ink);font-weight:600;line-height:1.4}.rows a::after{content:"›";color:var(--soft);font-size:20px;font-weight:400}.rows small{display:block;color:var(--soft);font-size:14px;font-weight:400}
+/* 성적 */
+.gt{width:100%;border-collapse:collapse;table-layout:fixed}.gt th,.gt td{border-top:1px solid var(--rule);height:48px;padding:0;text-align:center;font-weight:400}.gt thead th{border:0;height:28px;font-size:13px;color:var(--soft)}.gt th:first-child{text-align:left;width:4.4em;font-weight:600;font-size:16px}.gt .g{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--fill) var(--m),var(--bg));font-weight:700;font-size:16px}.gt .av td,.gt .av th{font-weight:700;font-size:15px}.gt .hd{color:var(--soft)}.gt thead button{min-height:44px;width:100%;text-align:center;color:var(--blue);font-size:14px;font-weight:600}
+.gl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px;align-items:center}
+/* 성적표 넣기 */
+#sheetBody form,#sheetBody{display:grid;gap:16px;align-content:start}.rr{display:grid;grid-template-columns:4em minmax(0,1fr);gap:4px 8px;align-items:center}.rr>b{font-size:16px;font-weight:600;line-height:1.25}.omr{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}.omr button{height:48px;display:grid;place-items:center}.omr i{font-style:normal;width:40px;height:40px;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;font-weight:600}.omr [aria-pressed=true] i{background:var(--fill);border-color:var(--fill);color:#fff}
+.rr .cr{grid-column:2;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}.rr .cr input{width:64px;height:44px;text-align:center}
+.sc{display:grid;grid-template-columns:4em 1fr 1fr;gap:8px;align-items:center}.sc input{text-align:center}.sc.h{font-size:13px;color:var(--soft);text-align:center;margin-bottom:-8px}.yr3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ach{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.ach input{padding:0;text-align:center}.ach label{text-align:center}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:16px}.ck input{width:22px;height:22px;accent-color:var(--fill);margin:0;flex:none}
+.how{counter-reset:h;list-style:none;padding:0;display:grid;gap:10px}.how li{counter-increment:h;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;font-size:15px;line-height:1.5}.how li::before{content:counter(h);width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:700}
+dialog{border:0;padding:0;margin:auto 0 0;width:100%;max-width:none;max-height:94dvh;background:light-dark(#fff,#1c1c1e);color:var(--ink);border-radius:24px 24px 0 0}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba(0,0,0,.4)}.sheetHead{display:flex;justify-content:space-between;align-items:center;padding:14px 8px 4px 24px}.sheetHead h2{font-size:22px}#sheetBody{overflow:auto;padding:8px 24px 16px}.sheetFoot{padding:10px 20px calc(16px + var(--foot))}.sheetFoot .btn{width:100%;min-height:54px;font-size:17px}
+/* 내 6장 */
+.slots{display:flex;gap:8px}.slots i{font-style:normal;flex:0 1 46px;aspect-ratio:1;border:1.5px dashed var(--line);border-radius:50%;display:grid;place-items:center;color:var(--soft);font-weight:600}.slots .on{background:var(--ink);border:0;color:var(--bg)}
+.uc{border-top:1px solid var(--rule);padding:16px 0;display:grid;gap:6px}.uc .h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.uc h3{font-size:18px}.uc .btn{margin-top:-6px;margin-right:-10px}
+.e1{color:var(--amber)}.warn{padding:14px 16px;border-radius:16px;background:var(--amberbg);color:light-dark(#6b4a00,#ffd9a0);font-size:15px}
+/* 허락을 받으면 붙을 자리 */
+.acc{display:grid;grid-template-columns:6.2em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:15px;padding:5px 0}.acc div{height:18px;border-radius:9px;background:var(--bg);overflow:hidden}.acc i{display:block;height:100%;background:var(--fill)}.acc b{text-align:right}
+.txt ul{padding-left:1.15em}.txt li{margin-bottom:7px}
+#toast{position:fixed;z-index:9;left:16px;right:16px;bottom:calc(var(--nav) + var(--foot) + 14px);margin:auto;max-width:420px;border-radius:999px;background:var(--ink);color:var(--bg);display:none;justify-content:space-between;align-items:center;gap:10px;min-height:50px;padding:4px 8px 4px 20px;font-size:15px}#toast.on{display:flex}#toast button{min-height:44px;padding:0 12px;font-weight:700;white-space:nowrap;color:light-dark(#7ab8ff,#0066cc)}
+@media(max-width:350px){#main{padding-inline:16px}.box{padding:18px 14px}h1{font-size:28px}.pick5 button{font-size:17px}.num .step{width:40px}#sheetBody{padding-inline:16px}.omr i{width:36px;height:36px}.seg button{font-size:14px}}
+@media(min-width:760px){
+#bar{position:sticky;inset:0 0 auto;display:flex;align-items:center;gap:24px;border:0;border-bottom:1px solid var(--rule);padding:4px max(24px,calc(50vw - 530px))}#brand{display:block;font-size:19px;letter-spacing:-.02em;white-space:nowrap}#nav{display:flex;gap:4px}#nav a{height:48px;padding:0 16px;border-radius:999px;font-size:16px}#nav svg{display:none}#nav [aria-current]{background:var(--field);color:var(--ink)}
+#main{padding:28px 20px 48px;gap:18px}.pos{display:none}h1{font-size:38px}#toast{bottom:24px}
+dialog{margin:auto;width:500px;border-radius:24px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.cols>div{display:grid;gap:18px}}
+@media(max-width:759px){.cols{display:grid;gap:14px}.cols>div{display:contents}}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px)}}.terms i{transition:height .15s}}
+
+/* 자녀용과 통합용 */
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.role{display:flex;background:var(--field);border-radius:999px;padding:3px;flex:none}.role button{min-height:44px;padding:0 14px;border-radius:999px;font-size:15px;color:var(--soft)}.role [aria-pressed=true]{background:var(--on);color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.who{display:grid;gap:12px}.who button{display:grid;gap:4px;padding:24px 22px;border-radius:24px;background:var(--card);font-size:15px;color:var(--soft);line-height:1.5}.who b{font-size:24px;color:var(--ink);letter-spacing:-.02em}.who span{color:var(--blue);font-weight:600;font-size:16px;margin-top:6px}
+.dday{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.dday b{font-size:44px;line-height:1;letter-spacing:-.03em;white-space:nowrap}
+.stamps{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:360px}.stamps span{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--soft)}.stamps .on{border-style:solid;border-color:var(--fill);color:var(--blue);transform:rotate(-8deg)}
+.tl{border-left:2px solid var(--rule);margin-left:7px}.tl button{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;width:100%;padding:10px 0 10px 20px;min-height:60px;align-content:center;font-size:16px}.tl button::before{content:"";position:absolute;left:-7px;top:19px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}.tl .sch{font-weight:700}.tl .sch::before{background:var(--fill);border-color:var(--fill)}.tl span{font-size:14px;font-weight:400;color:var(--soft);text-align:right}.tl small{grid-column:1/-1;font-size:14px;font-weight:400;color:var(--blue)}
+.wb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}.wb i{height:12px;border-radius:9px;background:var(--fill);min-width:4px}
+.why{display:grid;grid-template-columns:1fr 1fr;gap:6px}.why button{min-height:48px;border-radius:14px;background:var(--field);padding:4px 12px;font-size:14.5px;line-height:1.3}.box .why button{background:var(--bg)}.why .on{background:var(--ink)!important;color:var(--bg)}
+.sel6{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sel6 input{text-align:center}
+/* 목표에서 거꾸로 */
+.goalc{display:grid;grid-template-columns:repeat(4,1fr) 1.15fr;gap:6px}.goalc button{min-height:48px;border-radius:14px;background:var(--bg);font-weight:600;text-align:center}.goalc [aria-pressed=true]{background:var(--ink);color:var(--bg)}.box .goalc input{padding:0 4px;text-align:center;font-weight:600}.gout{display:grid;gap:10px}.goalc input::placeholder{font-weight:400}
+.mix{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:360px}.mix i,.gg i{font-style:normal;font-weight:700;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--fill) var(--m,0%),var(--bg))}.mix i{aspect-ratio:1;font-size:18px}.mix .f,.gg .f{background:var(--fill);color:#fff}
+.up{display:grid;grid-template-columns:3.4em auto minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:60px;border-top:1px solid var(--rule);padding:8px 0}.up small{text-align:right;color:var(--soft);font-size:14px;line-height:1.4}.gg{display:flex;align-items:center;gap:7px;color:var(--soft)}.gg i{width:36px;height:36px;color:var(--ink)}
+.tower{display:grid;margin-top:26px;position:relative}.tower::before{content:"";position:absolute;left:43px;top:-24px;transform:translateX(-50%);border:23px solid transparent;border-top:0;border-bottom:22px solid var(--stone)}
+.tower{--stone:light-dark(#e9dfc8,#4d4535)}.am{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:stretch;width:100%;min-height:58px;font-size:16px}.am>i{justify-self:center;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700;background:var(--stone);border-bottom:2px solid var(--card)}.am>span{align-self:center;padding:8px 0;line-height:1.35}.am b{font-size:17px;white-space:nowrap}.am u{display:block;text-decoration:none}.am small{display:block;font-size:13.5px;color:var(--soft);line-height:1.4}.am strong{display:block;font-size:14px;color:var(--blue);line-height:1.4}.am em{font-style:normal;font-size:12px;font-weight:700;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--bg);vertical-align:2px}.am em.gl2{background:var(--fill);color:#fff}.am.me>i{background:var(--ink);color:var(--bg)}.am[aria-pressed=true]>i{background:var(--fill);color:#fff}.am[aria-pressed=true]>span{box-shadow:inset 0 0 0 2px var(--fill);border-radius:14px;padding:8px 12px;margin:3px 0;background:var(--bg);align-self:stretch}
+.ab>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;font-size:16px}.ab>div i{grid-column:1/-1;height:16px;border-radius:9px;background:linear-gradient(var(--fill),var(--fill)) 0/var(--w) 100% no-repeat var(--bg)}
+.grp{margin:14px 0 4px;font-size:14px;font-weight:700;color:var(--soft)}
+.tri small{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}.tri small b{font-size:20px;color:var(--ink)}.tri u{top:30px}.tri small:not(:first-child){margin-top:8px;background:var(--card);position:relative;z-index:1}
+@media(max-width:759px){#nav:has(a:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}}
+</style>
+<script>const EDITION='parent',APP_NAME='우리 아이 내신',APP_VER='0.9'</script></head><body>
+<header id="bar"><strong id="brand">우리 아이 내신</strong><nav id="nav" aria-label="화면"></nav></header>
+<main id="main" tabindex="-1"></main>
+<dialog id="sheet" aria-labelledby="sheetT"><div class="sheetHead"><h2 id="sheetT"></h2><button class="btn plain" data-act="close">닫기</button></div><div id="sheetBody"></div><div class="sheetFoot"><button class="btn on" id="sheetGo"></button></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>{const F={};const o=self.fetch;self.fetch=(u,...a)=>{const k=String(u).split("/").pop().split("?")[0];return k in F?Promise.resolve(new Response(F[k])):o(u,...a)}}</script>
+<script>// 목표 어림표(10층 탑). 만든 사람의 개인적인 어림이고 입결이 아니다. 여기에 컷 숫자나 학과별 값을 적지 않는다.
+// 표를 빼려면 이 파일을 const AIM = null; 한 줄로 바꾼다. 근거와 고치는 법은 data-list.md 7번.
+const AIM = {
+  // 위에서부터 10층. [폭, 대학, 목표로 쓸 등급(그 층에서 가장 뒤), 여섯 과목이면]. 폭은 소수 첫째 자리로 나눠 겹치지 않는다. 확인한 대학이 없는 층은 비워 둔다
+  rows: [
+    ['1.0~1.1쯤', ['연세대', '서강대', '이화여대', '중앙대'], 1.1, '1등급 5~6과목'],
+    ['1.2~1.3쯤', ['경희대', '서울시립대', '건국대', '홍익대'], 1.3, '1등급 4~5과목, 나머지 2등급'],
+    ['1.4~1.5쯤', ['세종대', '숭실대'], 1.5, '1등급 3과목, 나머지 2등급'],
+    ['1.6~1.7쯤', ['한양대(ERICA)', '명지대'], 1.7, '1등급 2과목, 나머지 2등급'],
+    ['1.8~1.9쯤', ['한성대'], 1.9, '1등급 1과목, 나머지 2등급'],
+    ['2.0~2.2쯤', ['전남대', '전북대'], 2.2, '2등급 5~6과목'],
+    ['2.3~2.6쯤', ['건국대(글로컬)', '고려대(세종)', '국립공주대'], 2.6, '2등급 3~4과목, 나머지 3등급'],
+    ['2.7~3.0쯤', ['제주대'], 3, '3등급 4~6과목, 나머지 2등급'],
+    ['3.1~3.5쯤', [], 3.5, '3등급 3~5과목, 나머지 4등급'],
+    ['3.6부터', [], 5, '4등급이 가장 많아요'],
+  ],
+  who: '대학이 발표한 2025·2026학년도 교과전형 결과를 참고한, 만든 사람의 개인적인 어림이에요. 계산 방법에 따라 한 층쯤 달라질 수 있고, 5등급제 결과가 나오면 또 달라질 수 있어요.',
+  care: '합격 기준이 아니에요. 대학 순위가 아니라 내신 평균 순서예요.',
+  more: '같은 기준으로 견줄 대학 발표가 있는 19곳만 적었어요. 서울에 있는 고려대, 한양대와 국민대가 없는 것은 어려워서가 아니에요. 고려대는 발표 자료에서 같은 기준의 값을 찾지 못했고, 한양대는 평균만, 국민대는 최고·평균·최저만 발표해서 비워 뒀어요. 학과마다 차이가 크고, 수능 최저나 학교장 추천이 필요한 곳도 있어요.',
+};
+</script>
+<script>// 공개판 문구와 자료. gen.js가 guide.js, worries.json, subjects.json, links.json에서 남길 것만 뽑아 만든다. 입결은 없다.
+const GUIDE={
+ "checked": "2026년 12월 23일",
+ "dates": {
+  "2028": [
+   [
+    "수시 모집요강 발표 마감",
+    "2027-05-31"
+   ],
+   [
+    "수시 학생부 기준일",
+    "2027-08-31"
+   ],
+   [
+    "정시 모집요강 발표 마감",
+    "2027-09-01"
+   ],
+   [
+    "수시 원서접수",
+    "2027-09-20",
+    "2027-09-23"
+   ],
+   [
+    "수능",
+    "2027-11-18"
+   ],
+   [
+    "수능 성적 통지",
+    "2027-12-10"
+   ],
+   [
+    "수시 합격자 등록",
+    "2027-12-22",
+    "2027-12-24"
+   ],
+   [
+    "정시 원서접수",
+    "2028-01-03",
+    "2028-01-06"
+   ],
+   [
+    "정시 합격자 등록",
+    "2028-02-11",
+    "2028-02-14"
+   ],
+   [
+    "추가모집",
+    "2028-02-22",
+    "2028-02-29"
+   ]
+  ],
+  "2029": [
+   [
+    "수시 학생부 기준일",
+    "2028-08-31"
+   ],
+   [
+    "수시 원서접수",
+    "2028-09-18",
+    "2028-09-21"
+   ],
+   [
+    "수능",
+    "2028-11-16"
+   ],
+   [
+    "수능 성적 통지",
+    "2028-12-08"
+   ],
+   [
+    "수시 합격자 등록",
+    "2028-12-20",
+    "2028-12-22"
+   ],
+   [
+    "정시 원서접수",
+    "2029-01-02",
+    "2029-01-05"
+   ],
+   [
+    "정시 합격자 등록",
+    "2029-02-07",
+    "2029-02-09"
+   ],
+   [
+    "추가모집",
+    "2029-02-21",
+    "2029-02-28"
+   ]
+  ]
+ },
+ "share": [
+  [
+   "학생부교과",
+   45.3,
+   "fit"
+  ],
+  [
+   "학생부종합",
+   24.3,
+   "safe"
+  ],
+  [
+   "논술",
+   3.6,
+   "try"
+  ],
+  [
+   "실기·실적",
+   6.3,
+   "try"
+  ],
+  [
+   "수시 기타",
+   1.3,
+   "try"
+  ],
+  [
+   "정시",
+   19.2,
+   "risk"
+  ]
+ ],
+ "tracks": {
+  "교과": {
+   "name": "학생부교과",
+   "when": "수시",
+   "how": "학교 내신 성적이 중심이에요. 수능 최저학력기준을 함께 요구하는 대학이 있고, 학교장 추천이 필요한 전형도 있어요. 2028학년도부터는 내신에 서류평가를 더하는 대학이 있어요. 고려대 학교추천전형은 교과 80%, 서류 20%예요.",
+   "fit": [
+    "내신이 모의고사 성적보다 좋은 학생",
+    "과목별 편차가 작고 시험을 꾸준히 챙기는 학생",
+    "비수도권 대학을 넓게 보는 학생. 비수도권 수시의 67.9%가 교과전형이에요."
+   ],
+   "now": [
+    [
+     "중학교 국어·영어·수학에서 약한 단원을 입학 전에 메워요.",
+     "고교를 고를 때 학생 수를 확인해요. 학생이 적은 학교는 1등급 인원도 적어요.",
+     "첫 중간고사 전에 과목별 시험 범위와 수행평가 비율을 확인하는 습관을 들여요."
+    ],
+    [
+     "1학년 성적도 반영돼요. 시험이 끝날 때마다 과목별 등급과 성취도를 적어 두세요.",
+     "2학년 선택과목은 등급이 잘 나올 것 같은지만 보지 말고, 희망 학과가 권하는 과목인지도 확인해요.",
+     "수행평가 마감일을 달력에 적어요. 지필고사만큼 등급을 좌우할 수 있어요."
+    ],
+    [
+     "대개 3학년 1학기까지 반영돼요. 남은 학기에 올릴 과목을 정해요.",
+     "관심 대학의 2028학년도 시행계획에서 반영 과목, 추천 자격, 수능 최저를 확인해요.",
+     "겨울방학에는 수능 최저를 맞출 과목 두세 개를 먼저 챙겨요."
+    ],
+    [
+     "3학년 1학기 기말고사까지 내신에 집중해요.",
+     "학교장 추천 인원과 교내 선발 기준을 담임 선생님께 미리 물어봐요.",
+     "접수 전 6장의 컷과 수능 최저를 모의평가 결과와 함께 다시 봐요."
+    ]
+   ],
+   "help": [
+    "등급 하나보다 과목별 흐름을 같이 봐 주세요.",
+    "반영 과목과 계산법이 대학마다 달라요. 관심 대학 3곳만 골라 표로 정리해 주면 큰 도움이 돼요."
+   ],
+   "care": [
+    "수능 최저를 못 맞추면 내신이 좋아도 불합격이에요.",
+    "작년 컷은 참고값이에요. 모집인원과 최저 기준이 바뀌면 컷도 움직여요."
+   ]
+  },
+  "종합": {
+   "name": "학생부종합(학종)",
+   "when": "수시",
+   "how": "입학사정관이 학교생활기록부를 읽고 종합 평가해요. 건국대, 경희대, 연세대, 중앙대, 한국외대가 함께 정리한 기준은 세 가지예요. 학업역량(성취도, 태도, 탐구력), 진로역량(관련 과목 이수와 성취, 진로 탐색), 공동체역량(협업, 배려, 성실성, 리더십)이에요. 면접을 보는 전형도 있어요.",
+   "fit": [
+    "수업에서 질문하고 더 찾아보는 학생",
+    "관심 분야가 있고 관련 과목을 골라 듣는 학생",
+    "수도권 대학을 목표로 하는 학생. 수도권 수시의 45.1%가 학종이에요."
+   ],
+   "now": [
+    [
+     "관심 분야를 하나로 못 박지 말고 책, 견학, 체험으로 넓게 살펴봐요.",
+     "지원할 고교의 선택과목 목록과 동아리를 학교 누리집에서 비교해요.",
+     "읽고 궁금했던 점을 한두 줄로 남기는 습관을 들여요."
+    ],
+    [
+     "수업 중 발표와 탐구가 과목별 세부능력 및 특기사항(세특)의 재료예요. 활동을 짧게 기록해 두세요.",
+     "희망 계열의 권장 과목을 대학 안내에서 찾아 2·3학년 과목 선택에 반영해요.",
+     "진로가 바뀌어도 괜찮아요. 왜 바뀌었는지 과정이 보이면 돼요."
+    ],
+    [
+     "1학년 때 궁금했던 주제를 2·3학년 과목에서 더 깊게 이어 가요.",
+     "학년말에 학생부를 열람해 사실과 다른 내용이나 빠진 활동을 선생님께 여쭤봐요.",
+     "3학년 과목은 희망 전공과 이어지는지 마지막으로 확인해요."
+    ],
+    [
+     "3학년 1학기 활동까지가 수시 평가 자료예요. 기준일은 보통 8월 31일이에요.",
+     "학생부를 처음부터 읽고 면접 예상 질문을 만들어요.",
+     "6장 중 면접일과 논술일이 겹치는 곳이 없는지 확인해요."
+    ]
+   ],
+   "help": [
+    "활동을 대신 만들어 주기보다 \"오늘 뭐가 재미있었어?\"처럼 말로 풀어 보게 해 주세요.",
+    "학부모 상담 때 과목 선택과 수업 태도를 물어보면 학생부 흐름을 알 수 있어요."
+   ],
+   "care": [
+    "교외 수상, 어학 성적, 자율동아리, 개인 봉사, 교내 수상, 독서 기록은 대입에 반영되지 않아요. 자기소개서도 2024학년도에 없어졌어요.",
+    "이런 활동에 큰돈을 쓰기 전에 대입에 쓰이는지 먼저 확인하세요.",
+    "같은 내신이라도 고교와 전형에 따라 결과가 달라서, 등급만으로 합격을 말하기 어려워요."
+   ]
+  },
+  "논술": {
+   "name": "논술",
+   "when": "수시",
+   "how": "대학이 직접 내는 논술 시험이 중심이에요. 인문계는 글을 읽고 쓰는 문제, 자연계는 수학 풀이가 많아요. 수능 최저나 학생부를 함께 보는 곳도 있어요. 2028학년도에 한양대는 논술 90%와 출결 10%, 인하대와 경기대는 논술 90%와 교과 10%로 뽑을 계획이에요.",
+   "fit": [
+    "내신은 아쉽지만 수능 공부가 되어 있는 학생",
+    "글로 논리를 세우거나 수학 풀이를 끝까지 쓰는 학생"
+   ],
+   "now": [
+    [
+     "따로 준비하기는 일러요. 독서와 수학 서술형 풀이면 충분해요.",
+     "읽은 글을 세 문장으로 요약해 봐요."
+    ],
+    [
+     "학교 서술형 평가를 연습 기회로 써요.",
+     "수학은 답만 맞히지 말고 풀이 과정을 끝까지 써 봐요."
+    ],
+    [
+     "관심 대학의 기출문제를 하나 풀어 보고 맞는 전형인지 확인해요. 대학 입학처 누리집에 공개돼 있어요.",
+     "논술만 믿지 말고 내신과 수능을 함께 가져가요."
+    ],
+    [
+     "상반기에 대학이 여는 모의논술에 참여해요.",
+     "수능 최저를 맞출 수 있는지 먼저 보고 지원해요.",
+     "시험일이 수능 전인지 후인지, 다른 대학과 겹치는지 확인해요."
+    ]
+   ],
+   "help": [
+    "학원을 정하기 전에 대학이 무료로 공개한 기출과 해설을 먼저 보게 해 주세요.",
+    "시험 날 이동 시간과 숙소를 챙겨 주세요."
+   ],
+   "care": [
+    "전체 모집의 3.6%뿐이고 대부분 수도권 대학이에요. 경쟁률이 높은 편이라 6장을 모두 논술로 쓰는 건 위험해요."
+   ]
+  },
+  "실기": {
+   "name": "실기·실적",
+   "when": "수시와 정시",
+   "how": "미술, 음악, 체육 같은 실기 시험이나 대회 실적이 중심이에요. 내신이나 수능을 함께 보는 대학이 많아서 실기만으로 정해지지 않아요. 수시 21,848명, 정시 4,484명을 뽑을 계획이에요(2028학년도).",
+   "fit": [
+    "예체능 진로가 뚜렷하고 꾸준히 연습할 수 있는 학생"
+   ],
+   "now": [
+    [
+     "예고, 체고, 일반고 중 어디가 맞는지 통학과 비용까지 따져 봐요.",
+     "취미인지 진로인지 1년쯤 해 보고 정해도 늦지 않아요."
+    ],
+    [
+     "기초 실기를 다지면서 내신을 놓치지 않아요.",
+     "희망 학과의 실기 종목을 찾아봐요. 대학마다 달라요."
+    ],
+    [
+     "지원할 대학 서너 곳을 정하고 그 대학의 종목에 맞춰요.",
+     "실기와 공부 시간을 주 단위로 나눠요."
+    ],
+    [
+     "수시와 정시의 실기 종목, 날짜, 준비물을 표로 정리해요.",
+     "실기일이 겹치는 대학이 없는지 확인해요."
+    ]
+   ],
+   "help": [
+    "레슨비, 재료비, 이동비를 1년 단위로 함께 계산해 보세요.",
+    "다치지 않게 쉬는 날을 정해 주세요."
+   ],
+   "care": [
+    "종목과 배점이 해마다 바뀔 수 있어요. 학원 말보다 그해 모집요강이 기준이에요."
+   ]
+  },
+  "정시": {
+   "name": "정시(수능 위주)",
+   "when": "정시",
+   "how": "수능 성적이 중심이에요. 대학마다 과목별 반영 비율이 달라서 총점이 같아도 유리한 대학이 달라요. 2028학년도부터 서울대, 고려대, 연세대, 한양대 등은 학생부도 함께 봐요. 중앙대에는 수능 67%, 서류 33%로 뽑는 전형이 있어요.",
+   "fit": [
+    "모의고사 성적이 내신보다 꾸준히 좋은 학생",
+    "한 번의 시험에 집중력을 내는 학생"
+   ],
+   "now": [
+    [
+     "통합사회와 통합과학은 고1 때 배우고 수능에도 나와요. 입학 전에 중학교 사회와 과학을 훑어 봐요.",
+     "국어 독해와 수학 기본기를 먼저 다져요."
+    ],
+    [
+     "통합사회와 통합과학을 확실히 해 두세요. 문과, 이과 구분 없이 모두 수능에서 봐요.",
+     "학력평가는 등수보다 틀린 이유를 남기는 데 써요."
+    ],
+    [
+     "수능 범위는 국어, 수학(대수, 미적분Ⅰ, 확률과 통계), 영어, 한국사, 통합사회와 통합과학이에요.",
+     "학력평가 결과를 내신과 비교해 수시와 정시 중 무게를 정해요.",
+     "정시도 학생부를 보는 대학이 있으니 내신과 출결을 포기하지 않아요."
+    ],
+    [
+     "평가원 모의평가로 위치를 확인해요. 졸업생도 함께 봐서 학교 시험보다 실제에 가까워요.",
+     "성적표를 받으면 대학별 반영 비율로 다시 계산해요.",
+     "가, 나, 다군에 한 장씩 어디를 쓸지 정해요."
+    ]
+   ],
+   "help": [
+    "성적표가 나온 날은 평가보다 휴식을 먼저 챙겨 주세요.",
+    "원서 마감 시각은 대학마다 달라요. 마감 전날까지 접수를 끝내도록 도와주세요."
+   ],
+   "care": [
+    "수시에 합격하면 등록하지 않아도 정시에 지원할 수 없어요. 수능을 잘 볼 것 같다면 수시 대학을 신중히 골라야 해요.",
+    "같은 군에는 한 곳만 지원할 수 있어요."
+   ]
+  }
+ },
+ "refs": [
+  [
+   "대학 모집요강과 입학처 입결",
+   "기준으로 삼아요",
+   "지원 자격, 반영 과목, 수능 최저, 날짜는 그해 모집요강이 최종이에요. 다른 곳과 말이 다르면 이쪽을 따르세요. 입결은 작년 결과라서 올해와 다를 수 있어요."
+  ],
+  [
+   "대입정보포털 어디가",
+   "비교할 때 믿을 만해요",
+   "대학들이 낸 컷을 한곳에서 비교해요. 대학마다 등급 계산법이 달라서 숫자만 나란히 놓으면 안 돼요. <a href=\"https://www.adiga.kr\">어디가 열기</a>"
+  ],
+  [
+   "학교 선생님과 선배 결과",
+   "학종에서 특히 중요해요",
+   "같은 학교에서 비슷한 내신으로 어디에 붙고 떨어졌는지 물어보세요. 불합격 사례도 꼭 함께 물어보세요."
+  ],
+  [
+   "진학사 같은 예측 서비스",
+   "참고만 해요",
+   "지원할 대학을 넓게 추리는 데 써요. 생활기록부와 면접은 거의 반영하지 못하니 학종은 더 조심하세요."
+  ],
+  [
+   "수만휘 등 커뮤니티 후기",
+   "분위기만 봐요",
+   "합격한 사람이 더 많이 글을 써서 실제보다 쉬워 보일 수 있어요. 내신 기준과 고교 유형이 없는 글은 비교하지 마세요."
+  ]
+ ],
+ "rules": [
+  "수시는 최대 6번, 정시는 가·나·다군에 한 번씩 지원해요. 전문대와 산업대는 이 횟수에 들어가지 않아요.",
+  "수시에 한 곳이라도 합격하면(충원 합격 포함) 정시와 추가모집에 지원할 수 없어요.",
+  "등록은 한 곳에만 해요. 두 곳에 등록하면 입학이 취소될 수 있어요.",
+  "2026학년도부터 학교폭력 조치사항을 모든 전형에 반영해요. 감점인지 지원 제한인지는 대학이 정해요."
+ ],
+ "sources": [
+  [
+   "대교협, 2027학년도 정시·추가모집 일정",
+   "https://kcue.or.kr/_upload/news/2026/07/31/application_8366fe4b41bdfd2721e0b5596d3a265d.pdf"
+  ],
+  [
+   "대교협, 2028학년도 시행계획(모집인원)",
+   "https://www.kcue.or.kr/_upload/news/2026/04/30/application_3eb96f4ffbc6cf20a16a3396bd07fe8b.pdf"
+  ],
+  [
+   "대교협, 2028학년도 기본사항(일정·지원 규칙)",
+   "https://www.kcue.or.kr/_upload/news/2025/08/28/application_e184daa942fe84363f0a4d34381665f3.pdf"
+  ],
+  [
+   "2029학년도 기본사항 일정 보도",
+   "https://koreaiin.com/news/932249"
+  ],
+  [
+   "교육부, 2028 대입 개편 확정안",
+   "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156607888"
+  ],
+  [
+   "2029학년도 수능 과목 보도",
+   "https://www.hankyung.com/article/2026081878891"
+  ],
+  [
+   "교육부, 학생부 미반영 항목",
+   "https://www.korea.kr/special/policyCurationView.do?newsId=148867886"
+  ],
+  [
+   "학교폭력 조치 반영 보도",
+   "https://www.khan.co.kr/article/202405022102025"
+  ],
+  [
+   "2028학년도 대학별 변화 보도",
+   "https://www.fnnews.com/news/202604291003410134"
+  ],
+  [
+   "정시 학생부 반영 보도",
+   "https://www.kmib.co.kr/article/view.asp?arcid=1778059161&code=11131300&sid1=soc"
+  ]
+ ]
+};
+const WORRY={
+ "checked": "2026-12-23",
+ "title": "5등급제, 걱정되는 것부터",
+ "lead": "확인된 것과 아직 모르는 것을 나눠 적었어요.",
+ "levels": {
+  "fact": "확인됨",
+  "est": "추정",
+  "open": "아직 모름"
+ },
+ "who": "0 예비고1, 1 고1, 2 고2. 앞에 있는 것부터 그 학년에 먼저 보여 준다",
+ "order": {
+  "0": [
+   "school",
+   "special",
+   "report",
+   "one",
+   "first",
+   "again",
+   "stress",
+   "nodata",
+   "tie",
+   "money",
+   "leave",
+   "retake"
+  ],
+  "1": [
+   "one",
+   "first",
+   "stress",
+   "leave",
+   "report",
+   "small",
+   "money",
+   "tie",
+   "nodata",
+   "retake",
+   "special",
+   "again"
+  ],
+  "2": [
+   "one",
+   "money",
+   "tie",
+   "retake",
+   "small",
+   "again",
+   "nodata",
+   "report",
+   "stress",
+   "leave"
+  ]
+ },
+ "items": {
+  "one": {
+   "q": "1등급이 아니면 서울은 어려운가요?",
+   "level": "est",
+   "a": "모든 과목이 1등급인 학생은 드물어요. 2025학년도 고1은 두 학기 통틀어 1.08%였어요. 그러니 서울 대학이 모두 그런 학생으로 채워지지는 않아요. 한 과목이 2등급이라고 평균이 크게 떨어지지도 않아요. 시수가 같은 8과목 중 하나만 2등급이면 평균은 1.13이에요.",
+   "go": "six",
+   "src": [
+    [
+     "교육부 설명 보도, 2026년 7월",
+     "https://www.newsis.com/view/NISX20260706_0003697338"
+    ]
+   ]
+  },
+  "first": {
+   "q": "첫 시험을 못 보면 끝인가요?",
+   "level": "est",
+   "a": "아니에요. 수시에는 보통 3학년 1학기까지 다섯 학기가 들어가요. 첫 학기가 2.5이고 나머지 네 학기가 1.8이면 평균은 1.94예요.",
+   "note": "학기마다 시수가 같다고 보고 계산한 예시예요. 반영 방법은 대학마다 달라요.",
+   "go": "score",
+   "src": []
+  },
+  "tie": {
+   "q": "동점자가 많으면 대학은 무엇을 보나요?",
+   "level": "fact",
+   "a": "성적표에는 등급 말고도 원점수, 과목 평균, 성취도(A~E), 성취도별 비율, 수강자 수가 나와요. 2028학년도에는 교과전형에 서류평가를 넣는 대학도 있어요. 고려대 학교추천은 서류 20%, 한양대 추천형은 40%예요.",
+   "note": "동점자는 생각보다 적어요. 부산 98개 고교에서 전 과목 1등급은 한 학기 2.07%, 세 학기 0.68%였어요.",
+   "go": "types",
+   "src": [
+    [
+     "성적표에 적히는 정보 보도",
+     "https://mobile.newsis.com/view/NISX20250102_0003019022"
+    ],
+    [
+     "세 학기 성적 분석 보도, 2026년 11월",
+     "https://newstomato.com/ReadNews.aspx?no=1319049"
+    ],
+    [
+     "2028 교과전형 변화 보도",
+     "https://etoday.co.kr/news/view/2639440"
+    ]
+   ]
+  },
+  "school": {
+   "q": "학생이 많은 고등학교가 유리한가요?",
+   "level": "est",
+   "a": "비율은 같아요. 100명이 들으면 1등급은 10명, 300명이면 30명쯤이에요. 다만 듣는 학생이 아주 적은 과목은 한두 명 차이로 등급이 바뀌어요. 학교 크기만 보지 말고, 희망 과목이 열리는지와 몇 명이 듣는지를 물어보세요.",
+   "note": "큰 학교에서 실제로 대학을 더 잘 갔다는 자료는 찾지 못했어요. 2026학년도에 300명 이상 학교로 간 학생이 30.6% 늘었다는 것까지만 확인돼요.",
+   "go": "ladder",
+   "src": [
+    [
+     "큰 학교 진학 증가 보도, 2026년 7월",
+     "https://www.segye.com/newsView/20260705504834"
+    ]
+   ]
+  },
+  "small": {
+   "q": "듣는 학생이 적은 과목은 피해야 하나요?",
+   "level": "fact",
+   "a": "4명 이하가 듣는 과목에서는 1등급이 나오지 않아요. 5명 이하면 석차등급을 적지 않을 수 있어요. 사회·과학 융합선택 9과목은 석차등급 없이 성취도만 나와요. 희망 학과가 권하는 과목이라면 등급만 보고 빼지 말고 담임 선생님과 상의하세요.",
+   "go": "ladder",
+   "src": [
+    [
+     "1등급이 없는 학교 분석 보도, 2026년 7월",
+     "https://www.newsis.com/view/NISX20260728_0003726122"
+    ],
+    [
+     "석차등급을 내지 않는 과목 보도",
+     "https://mobile.newsis.com/view/NISX20250102_0003019022"
+    ]
+   ]
+  },
+  "special": {
+   "q": "특목고나 자사고가 더 유리해졌나요?",
+   "level": "open",
+   "a": "아직 몰라요. 5등급제로 뽑은 대입 결과가 없어요. 고2 1학기 주요 교과에서 성취도 A 비율은 특목·자사고 52.0%, 일반고 23.0%였지만, 석차등급은 그 학교 안에서 정해져요. 둘 중 무엇이 더 크게 작용할지는 결과가 나와야 알 수 있어요.",
+   "go": "types",
+   "src": [
+    [
+     "고교 유형별 성취도 보도, 종로학원 분석",
+     "https://www.metroseoul.co.kr/article/20261206500126"
+    ]
+   ]
+  },
+  "leave": {
+   "q": "자퇴하고 다시 시작하면 나을까요?",
+   "level": "fact",
+   "a": "성적 때문이라면 서두르지 않는 게 좋아요. 2028학년도에는 서울 주요 16개 대학 중 11곳이 정시에서도 학생부를 봐요. 다시 입학해서 성적이 나아진다는 보장도 없어요. 아이가 이 말을 꺼냈다면 득실을 따지기 전에 무엇이 힘든지부터 들어 주세요.",
+   "note": "고1 자퇴가 1만 명을 넘은 건 사실이에요. 5등급제 때문인지는 입시업체와 교육부의 설명이 달라요. 자퇴했다가 다시 입학한 학생 수는 전년과 비슷했어요.",
+   "go": "",
+   "src": [
+    [
+     "교육부 5등급제 문답, 2026년 8월",
+     "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=340&boardSeq=106943&lev=0"
+    ],
+    [
+     "학업중단 통계 보도, 종로학원 분석",
+     "https://www.khan.co.kr/article/202606071209001/"
+    ]
+   ]
+  },
+  "nodata": {
+   "q": "첫 학년이라 기준이 없는데 어떻게 준비하나요?",
+   "level": "open",
+   "a": "5등급제 합격선은 아직 없어요. 지금 나오는 숫자는 모두 환산한 추정이에요. 첫 결과는 2028학년도 입시가 끝나야 나와요. 그때까지는 소수점보다 반영 과목, 수능 최저, 권장과목처럼 이미 발표된 것부터 맞춰 보세요.",
+   "go": "dates",
+   "src": []
+  },
+  "again": {
+   "q": "입시가 또 바뀌는 건 아닌가요?",
+   "level": "fact",
+   "a": "수능 절대평가와 서·논술형은 2033학년도부터 적용하는 안으로 논의됐고, 확정된 건 없어요. 이 안대로라면 2032학년도까지 대학에 가는 학생은 대상이 아니에요.",
+   "note": "2026년 12월 23일에 확인한 내용이에요. 국가교육위원회의 새 교육계획에 대입이 들어갈지도 정해지지 않았어요.",
+   "go": "dates",
+   "src": [
+    [
+     "적용 시기 보도, 2026년 8월",
+     "https://www.insight.co.kr/news/566151"
+    ],
+    [
+     "논의 상황 보도, 2026년 12월",
+     "https://supple.kr/news/cmxhae31f1wt4cpr9b5re68fu"
+    ]
+   ]
+  },
+  "money": {
+   "q": "비싼 컨설팅을 받아야 하나요?",
+   "level": "fact",
+   "a": "먼저 무료 상담을 써 보세요. 대교협 1600-1615에서 상담 경험이 있는 현직 교사가 1대1로 답해 줘요. 평일 9시~22시, 토요일 9시~13시이고 누구나 쓸 수 있어요.",
+   "note": "5등급제 결과가 아직 없으니 어디서도 합격선을 확실히 말할 수는 없어요.",
+   "tel": "1600-1615",
+   "go": "",
+   "src": [
+    [
+     "대교협 안내, 2026년 4월",
+     "https://www.kcue.or.kr/_upload/news/2026/04/07/application_0c40638a97bb0498e2603cccafab38a7.pdf"
+    ]
+   ]
+  },
+  "report": {
+   "q": "성취도는 A인데 왜 1등급이 아닌가요?",
+   "level": "fact",
+   "a": "둘은 다른 숫자예요. 성취도 A~E는 점수로 정하고, 1~5등급은 듣는 학생 중 몇 번째인지로 정해요. 2026학년도 1학기 일반고 고1에서 A는 과목에 따라 100명 중 20~23명이었는데 1등급은 10명까지예요. 그래서 A를 받고도 2등급인 학생이 많아요.",
+   "note": "중학교 성적표의 A도 고등학교 1등급과 같은 뜻이 아니에요. 수능은 내신과 달리 9등급 그대로예요.",
+   "go": "",
+   "src": [
+    [
+     "고1 성취도 비율 보도, 종로학원 분석, 2026년 11월",
+     "https://view.asiae.co.kr/article/education/2026110116035204000"
+    ],
+    [
+     "교육부 2028 대입 개편 확정안",
+     "https://www.korea.kr/news/policyNewsView.do?newsId=156607888"
+    ]
+   ]
+  },
+  "retake": {
+   "q": "재수하게 되면 많이 불리한가요?",
+   "level": "fact",
+   "a": "교과전형은 좁아져요. 2028학년도에는 주요 14개 대학 중 12곳이 교과전형에서 졸업생을 받지 않아요. 정시, 논술, 학종에는 졸업생이 쓸 수 있는 전형이 많지만 일부는 재학생만 받아요.",
+   "note": "2028학년도 계획 기준이에요. 그 뒤 학년도는 대학 발표를 확인해야 해요.",
+   "go": "six",
+   "src": [
+    [
+     "졸업생 지원 제한 보도, 2026년 10월",
+     "https://etoday.co.kr/news/view/2639440"
+    ]
+   ]
+  },
+  "stress": {
+   "q": "아이가 시험 때문에 너무 힘들어해요",
+   "level": "fact",
+   "a": "성적 이야기는 잠시 미뤄도 괜찮아요. 먼저 잠은 자는지, 밥은 먹는지, 학교에서 이야기할 친구가 있는지 물어봐 주세요. 힘든 날이 이어지면 담임 선생님이나 학교 상담 선생님에게 알리세요. 청소년상담 1388은 24시간 무료이고 부모도 이용할 수 있어요.",
+   "note": "앞부분은 일반적인 조언이고, 1388 안내는 정부 누리집에서 확인했어요. 아이가 위험해 보이면 기다리지 말고 바로 전화하세요.",
+   "go": "",
+   "tel": "1388",
+   "src": [
+    [
+     "성평등가족부 청소년상담 1388",
+     "https://www.mogef.go.kr/cc/ccy/cc_ccy_f001.do"
+    ]
+   ]
+  }
+ }
+};
+const NAT={"year":"2026학년도 1학기 고1","scope":"전국 일반고 1,679개교","source":"종로학원의 학교알리미 공시자료 분석(보도)","url":"https://sgsg.hankyung.com/article/202611200420m","avg":{"cum":[[1,2.07],[1.16,2.85],[1.33,5.03],[1.5,7.3],[1.66,9.97],[1.83,13.56],[2,18.59],[2.16,21.06],[2.33,26.45],[2.5,31.87],[2.66,36.92],[2.83,43.7],[3,51.18],[3.16,55.22],[3.33,62.16],[3.5,68.5],[3.66,73.48],[3.83,79.42],[4,85.22],[4.16,87.27],[4.33,91.06],[4.5,93.51],[4.66,95.14],[4.83,96.95],[5,100]],"url":"https://www.kyobit.com/news/articleView.html?idxno=1347"},"subjects":[{"name":"공통국어","mean":71.3,"bins":[[0,5,0.08],[5,10,0.23],[10,15,0.38],[15,20,0.51],[20,25,0.63],[25,30,0.74],[30,35,0.95],[35,40,1.92],[40,45,2.85],[45,50,3.61],[50,55,6.07],[55,60,7.93],[60,65,8.25],[65,70,9.22],[70,75,9.74],[75,80,10.6],[80,85,10.73],[85,90,9.39],[90,95,8.51],[95,100,7.67]],"edge":[93.6,81,64.9,47.5],"nearEdge":[10,13,10.5,4.4]},{"name":"공통수학","mean":66.3,"bins":[[0,5,0.15],[5,10,0.43],[10,15,0.69],[15,20,0.93],[20,25,1.14],[25,30,1.51],[30,35,3.54],[35,40,4.8],[40,45,4.88],[45,50,5.49],[50,55,6.06],[55,60,6.53],[60,65,7.17],[65,70,7.78],[70,75,8.78],[75,80,9.82],[80,85,9.17],[85,90,7.77],[90,95,7.08],[95,100,6.29]],"edge":[92.3,78.1,58.4,36.8],"nearEdge":[8.5,11.7,8,5.6]},{"name":"공통영어","mean":67.2,"bins":[[0,5,0.15],[5,10,0.44],[10,15,0.71],[15,20,0.95],[20,25,1.18],[25,30,1.37],[30,35,2.73],[35,40,4.74],[40,45,5.37],[45,50,5.52],[50,55,6.25],[55,60,6.57],[60,65,6.84],[65,70,7.26],[70,75,7.82],[75,80,8.59],[80,85,8.75],[85,90,8.38],[90,95,8.24],[95,100,8.12]],"edge":[93.9,79.7,58.5,37.8],"nearEdge":[9.9,10.5,7.9,5.8]},{"name":"통합사회","mean":71.2,"bins":[[0,5,0.11],[5,10,0.33],[10,15,0.53],[15,20,0.71],[20,25,0.88],[25,30,1.04],[30,35,1.26],[35,40,2.72],[40,45,4.01],[45,50,4.49],[50,55,4.84],[55,60,5.79],[60,65,6.71],[65,70,8.04],[70,75,8.96],[75,80,10.1],[80,85,10.88],[85,90,10.07],[90,95,9.49],[95,100,9.05]],"edge":[94.5,82.5,65.4,43.1],"nearEdge":[11.2,12.9,9,4.9]},{"name":"통합과학","mean":68.9,"bins":[[0,5,0.11],[5,10,0.31],[10,15,0.49],[15,20,0.66],[20,25,0.81],[25,30,0.95],[30,35,1.61],[35,40,3],[40,45,3.94],[45,50,5.27],[50,55,7.57],[55,60,7.94],[60,65,7.62],[65,70,7.94],[70,75,8.57],[75,80,9.57],[80,85,9.54],[85,90,8.57],[90,95,8.03],[95,100,7.49]],"edge":[93.4,79.8,60.9,42.7],"nearEdge":[9.5,11.5,9.2,4.7]}]};
+const MOCK={"2026":{"a":{"m3":"2026-03-24","m6":"2026-06-04","m9":"2026-09-02","m10":"2026-10-20"},"b":{"m3":"2026-03-24","m5":"2026-05-07","m6":"2026-06-04","m7":"2026-07-08","m9":"2026-09-02","m10":"2026-10-20","csat":"2026-11-19"}},"2027":{"a":{"m3":"2027-03-24","m6":"2027-06-03","m9":"2027-08-25","m10":"2027-10-19"},"b":{"m3":"2027-03-24","m5":"2027-05-11","m6":"2027-06-03","m7":"2027-07-08","m9":"2027-08-25","m10":"2027-10-19","csat":"2027-11-18"}}},UNIT={"국":[["국어",["듣기·말하기","읽기(독서)","쓰기","문법","문학","매체"]]],"수":[["공통수학1",["다항식","방정식과 부등식","경우의 수","행렬"]],["공통수학2",["도형의 방정식","집합과 명제","함수와 그래프"]],["대수",["지수함수와 로그함수","삼각함수","수열"]],["미적분Ⅰ",["함수의 극한과 연속","미분","적분"]],["확률과 통계",["경우의 수","확률","통계"]],["미적분Ⅱ",["수열의 극한","미분법","적분법"]],["기하",["이차곡선","공간도형과 공간좌표","벡터"]]],"영":[["문제 유형",["듣기","어휘","어법","글의 중심 내용","빈칸 추론","글의 순서·문장 넣기","서술형"]]],"사":[["통합사회1",["통합적 관점","인간, 사회, 환경과 행복","자연환경과 인간","문화와 다양성","생활공간과 사회"]],["통합사회2",["인권 보장과 헌법","사회 정의와 불평등","시장 경제와 지속가능발전","세계화와 평화","미래와 지속가능한 삶"]],["선택과목",["세계시민과 지리","세계사","사회와 문화","현대사회와 윤리"]]],"과":[["통합과학1",["과학의 기초","물질과 규칙성","시스템과 상호작용"]],["통합과학2",["변화와 다양성","환경과 에너지","과학과 미래 사회"]],["선택과목",["물리학","화학","생명과학","지구과학"]]],"한":[["한국사1",["근대 이전 한국사의 이해","근대 이전 한국사의 탐구","근대 국가 수립의 노력"]],["한국사2",["일제 식민 통치와 민족운동","대한민국의 발전","오늘날의 대한민국"]]]},WHY={"개념":["개념을 몰랐어요","교과서 개념과 예제부터 다시 보고, 쉬운 문제로 확인해요."],"풀이":["풀이가 안 떠올랐어요","같은 유형을 서너 문제 이어 풀고, 첫 줄을 왜 그렇게 쓰는지 말로 설명해 봐요."],"실수":["계산이나 옮겨 쓰기 실수","풀이를 줄마다 쓰고, 틀렸던 실수를 목록으로 모아 시험 직전에 봐요."],"시간":["시간이 모자랐어요","시간을 재고 풀면서, 막히면 표시하고 넘어가는 연습을 해요."],"읽기":["문제를 잘못 읽었어요","조건과 묻는 것에 밑줄을 긋고, 답을 쓰기 전에 다시 봐요."],"암기":["외운 것이 생각 안 났어요","하루, 사흘, 일주일 뒤에 안 보고 다시 써 봐요."]};
+// 대학 이름: 어디가 대학 번호.표 번호. 주소만 만들고 자료는 싣지 않는다
+const LINKS={"강원대":"0000003.20","경일대":"0000064.20","경희대":"0000066.20","계명대":"0000068.20","동국대":"0000100.20","백석대":"0000178.20","순천향대":"0000142.20","신라대":"0000144.20","아주대":"0000146.20","연세대":"0000149.20","울산대":"0000158.20","인하대":"0000169.20","충남대":"0000029.20","고려대":"0000069.20","제주대":"0000027.20","전북대":"0000025.20","충북대":"0000030.20","한양대(ERICA)":"0000204.20","가톨릭대":"0000046.20","을지대":"0000161.10","차의과학대":"0000187.20","경상국립대":"0000007.20","부산대":"0000014.20","건양대(대전)":"0000055.20","우석대":"0000157.10","조선대":"0000172.20","가톨릭관동대":"0000072.20","숙명여대":"0000141.20","신한대(2캠)":"0002712.20","인제대":"0000164.10","중앙대":"0000175.20","건국대":"0000052.20","동아대":"0000105.20","동의대":"0000107.20","전남대":"0000023.20","대구가톨릭대":"0000088.20","경북대":"0000005.20","삼육대":"0000116.20","세명대":"0000137.20","연세대(미래)":"0000150.20","한양대":"0000203.20","대구한의대":"0000061.20","한림대":"0000198.20","동신대":"0000104.10","건국대(글로컬)":"0000053.20","원광대":"0000159.20","동국대(WISE)":"0000101.20","상지대":"0000119.20","덕성여대":"0000099.20","서강대":"0000120.20","고신대":"0000071.20","단국대(천안)":"0002726.20","경성대":"0000062.20","영남대":"0000151.20","한국항공대":"0000194.20","한서대":"0000199.10","동덕여대":"0000102.20","김천대":"0000241.10","이화여대":"0000163.20","목원대":"0000112.20","성균관대":"0000133.20","국립강릉원주대":"0000001.20","경남대":"0000059.20","한국침례신학대":"0000182.10","경기대(서울)":"0000058.20","대구대":"0000084.20","서울시립대":"0000040.20","국립한국교통대":"0000034.20","신한대":"0002712.20","용인대":"0000156.10","청주대":"0000179.10","서울교대":"0000255.20","서울과기대":"0000036.20","국립목포대":"0000011.20","홍익대":"0000212.20","경기대":"0000056.20","세종대":"0000138.20","성신여대":"0000136.20","경운대":"0000244.20","대신대":"0000093.10","숭실대":"0000143.20","광운대":"0000074.20","국민대":"0000078.20","전주대":"0000171.20","호서대":"0000211.20","부산가톨릭대":"0000114.20","한경국립대":"0000037.20","국립부경대":"0000013.20","성공회대":"0000132.20","중부대":"0000173.10","중원대":"0000239.20","추계예대":"0000181.10","명지대(자연)":"0000109.20","단국대(죽전)":"0000082.20","부산외대":"0000115.20","창신대":"0000249.10","광주교대":"0000252.20","국립군산대":"0000009.20","국립경국대":"0000021.20","상명대":"0000117.20","수원대":"0000140.10","경인교대":"0000256.20","명지대":"0000109.20","한성대":"0000200.20","인천대":"0002660.20","선문대":"0000129.20","국립창원대":"0000028.20","한국체대":"0000032.10","국립목포해양대":"0000012.10","우송대":"0000240.20","국립공주대":"0000008.20","인천가톨릭대(송도)":"0000167.10","강원대(삼척)":"0000004.20","성결대":"0000131.20","평택대":"0000186.20","화성의과학대":"0000233.10","안양대":"0000147.20","동명대":"0000235.20","서원대":"0000128.10","한국공학대":"0000247.20","서울여대":"0000126.20","국립한국해양대":"0000033.20","중앙대(다빈치)":"0000174.20","상명대(천안)":"0002959.20","동양대":"0000106.10","한남대":"0000195.20","나사렛대":"0000081.10","가야대":"0002748.10","강남대":"0000051.20","한세대":"0000201.10","협성대":"0000207.20","한신대":"0000202.10","고려대(세종)":"0000070.20","국립한밭대":"0000039.20","한동대":"0000196.20","서울신학대":"0000125.20","홍익대(세종)":"0002949.20","한국기술교대":"0000189.20","한라대":"0000197.10","건양대":"0000054.20","극동대":"0000080.10","청운대":"0000284.10","강서대":"0000079.10","초당대":"0000246.10","경동대(제3캠)":"0002574.10","장로회신학대":"0000170.10","한국성서대":"0000191.10","국립금오공대":"0000010.20","총신대":"0000180.20","가톨릭꽃동네대":"0000215.10","광주가톨릭대":"0000075.10","대전가톨릭대":"0000094.10","경동대(제4캠)":"0002744.10","유원대":"0000154.10","예수대":"0000228.10","광주여대":"0000076.10","호남대":"0000208.10","전남대(여수)":"0000024.20","목포가톨릭대":"0000221.20","광주대":"0000231.10","안양대(강화)":"0000148.20","위덕대":"0000160.10","루터대":"0000108.20","송원대":"0000243.10","수원가톨릭대":"0000139.10","신경주대":"0000065.10","한일장신대":"0000206.10","호원대":"0000282.10","아신대":"0000145.10","서울한영대":"0000205.10","남부대":"0000216.10","인천가톨릭대":"0000168.10","감신대":"0000050.10","서울기독대":"0000098.10","광신대":"0000073.10","대전신학대":"0000238.10","부산장신대":"0000222.10","호남신학대":"0000209.10","서울장신대":"0000127.10","칼빈대":"0000184.10","서울대":"0000019.20","가천대":"0000063.20","한국외대":"0000192.20","한국교원대":"0000031.20","공주교대":"0000251.20","청주교대":"0000261.20","부산교대":"0000254.20","한국외대(글로벌)":"0000192.20","춘천교대":"0000262.20","진주교대":"0000260.20","가톨릭대(성신)":"0000049.20"};
+</script>
+<script>// 과목 점수가 얼마나 몰린 구간인지, 등급 경계가 몇 점 근처인지 추정한다. 브라우저와 node에서 같이 쓴다.
+// 입력은 성적표에 나오는 성취도별 분포비율(A~E). 새 성적표에는 표준편차가 없어서 정규분포 대신 이 비율을 쓴다.
+(function (root) {
+  const GRADE = [10, 34, 66, 90, 100];      // 5등급제 누적 비율(%)
+  const CUTS = [90, 80, 70, 60];            // A/B, B/C, C/D, D/E 고정분할점수
+  const E_LOW = 0.27;                       // E 학생 중 40점 미만 비율(추정). E 평균이 약 44점이 되는 값
+
+  // 단조 3차 보간(Fritsch-Carlson). 점수가 오를수록 누적 비율이 절대 거꾸로 가지 않는다.
+  function pchip(x, y) {
+    const n = x.length, h = [], d = [], m = Array(n).fill(0);
+    for (let i = 0; i < n - 1; i++) { h[i] = x[i + 1] - x[i]; d[i] = (y[i + 1] - y[i]) / h[i]; }
+    for (let i = 1; i < n - 1; i++) if (d[i - 1] * d[i] > 0) {
+      const a = 2 * h[i] + h[i - 1], b = h[i] + 2 * h[i - 1];
+      m[i] = (a + b) / (a / d[i - 1] + b / d[i]);
+    }
+    const end = (h0, h1, d0, d1) => { const v = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1); return v * d0 <= 0 ? 0 : (d0 * d1 <= 0 && Math.abs(v) > 3 * Math.abs(d0)) ? 3 * d0 : v; };
+    m[0] = end(h[0], h[1], d[0], d[1]); m[n - 1] = end(h[n - 2], h[n - 3], d[n - 2], d[n - 3]);
+    return v => {
+      if (v <= x[0]) return y[0]; if (v >= x[n - 1]) return y[n - 1];
+      let i = 0; while (v > x[i + 1]) i++;
+      const t = (v - x[i]) / h[i], t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * y[i] + (t3 - 2 * t2 + t) * h[i] * m[i] + (-2 * t3 + 3 * t2) * y[i + 1] + (t3 - t2) * h[i] * m[i + 1];
+    };
+  }
+
+  // ach: [A,B,C,D,E] 비율, cuts: 분할점수. 돌려주는 below(점수) = 그 점수보다 낮은 학생 비율(%)
+  function curve(ach, cuts = CUTS) {
+    const s = ach.reduce((a, b) => a + b, 0), [, B, C, D, E] = ach.map(v => v / s * 100);
+    const low = cuts[3] * 2 / 3;            // 60점 기준이면 40점
+    return pchip([0, low, cuts[3], cuts[2], cuts[1], cuts[0], 100], [0, E * E_LOW, E, E + D, E + D + C, E + D + C + B, 100]);
+  }
+  function scoreAt(below, top) {            // 상위 top%가 되는 점수
+    let a = 0, b = 100; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (100 - below(m) > top) a = m; else b = m; }
+    return (a + b) / 2;
+  }
+  const mean = below => { let s = 0; for (let v = 0; v < 100; v++) s += (below(v + 1) - below(v)) * (v + .5); return s / 100; };
+  const bins = (below, step = 5) => Array.from({ length: 100 / step }, (_, i) => [i * step, (i + 1) * step, +(below((i + 1) * step) - below(i * step)).toFixed(2)]);
+
+  function calc({ score, ach, cuts = CUTS, near = 3 }) {
+    const below = curve(ach, cuts), top = 100 - below(score);
+    const grade = GRADE.findIndex(g => top <= g + 1e-9) + 1;
+    const edge = GRADE.slice(0, 4).map(g => scoreAt(below, g));
+    // 성취도 구간만으로 확실한 범위: 보간 없이 말할 수 있는 상위 비율
+    const s = ach.reduce((a, b) => a + b, 0), k = cuts.findIndex(c => score >= c), i = k < 0 ? 4 : k;
+    const sure = [ach.slice(0, i).reduce((a, b) => a + b, 0) / s * 100, ach.slice(0, i + 1).reduce((a, b) => a + b, 0) / s * 100];
+    return {
+      top, grade, edge,
+      sure, sureGrades: [GRADE.findIndex(g => sure[0] < g) + 1, GRADE.findIndex(g => sure[1] <= g + 1e-9) + 1],
+      near: below(Math.min(100, score + near)) - below(Math.max(0, score - near)),
+      up: grade > 1 ? edge[grade - 2] - score : null,     // 한 등급 위까지 점수
+      down: grade < 5 ? score - edge[grade - 1] : null,   // 한 등급 아래까지 여유
+    };
+  }
+  // 평균이 성취도 비율과 안 맞으면 그 학교는 90/80/70/60이 아닌 추정분할점수를 쓴다고 본다.
+  const cutsLookFixed = (ach, avg) => { const [A, B, C, D, E] = ach; if (E < 5) return Math.abs(mean(curve(ach)) - avg) < 3; const e = (avg * 100 - 95 * A - 85 * B - 75 * C - 65 * D) / E; return e > 30 && e < 56; };
+  const api = { GRADE, CUTS, curve, scoreAt, mean, bins, calc, cutsLookFixed, _p: pchip };
+  if (typeof module !== 'undefined') module.exports = api; else root.Crowd = api;
+})(this);
+</script>
+<script>'use strict';
+/* 공개판: 학부모용(parent), 자녀용(student), 통합용(public). 시안에서 port.py가 만든다. 여기서 직접 고치지 않는다.
+   대학별 입결은 없다. 컷은 쓰는 사람이 적는다. 값은 이 기기에만 저장하고, 판마다 따로 저장한다. */
+const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const NOW = new Date(), DAY = 864e5, TERM = ['1-1', '1-2', '2-1', '2-2', '3-1'], tName = t => `${t[0]}학년 ${t[2]}학기`;
+const SUB = { 국: '국어', 수: '수학', 영: '영어', 사: '사회', 과: '과학', 한: '한국사' }, HOURS = { 한: 3 };
+// 판(EDITION), 이름(APP_NAME), 버전(APP_VER)은 build.py가 index.html에 넣는다
+const ED = { parent: 'par', student: 'kid', public: 'all' }[EDITION];
+const own = (o, k) => Object.hasOwn(o, k);
+
+/* ---------- 저장 ---------- */
+const blank = () => ({ role: '', exam: 0, lv: 0, g: '', n: 0, next: 0, rank: 20, cls: '200', rep: {}, mid: {}, mock: {}, wrong: {}, dates: {}, goal: '', goalFrom: null, todo: [], done: [], stamps: [], six: [], ok: {}, sub: '공통수학', score: {}, ex: false });
+const P = { ed: ED }, KEY = 'susi-pub-' + ED; let S = blank(), warned = false;
+const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { if (!warned) { warned = true; setTimeout(() => toast('이 기기에 저장하지 못했어요. 자료 기준 화면에서 기록을 백업해 두세요')); } } };
+const FIRST = () => SY + (NOW.getMonth() > 1 && NOW.getMonth() < 11 ? 3 : 4); // 처음 골라져 있는 학년은 시안을 따른다
+const par = () => P.ed === 'par' || P.ed === 'all' && S.role === 'par', w = (p, k) => par() ? p : k;
+
+/* 기록 읽기: 저장해 둔 것과 붙여 넣은 것 모두 아는 모양만 받는다. 화면에 새 값을 저장하게 되면 여기에도 적는다. */
+function readState(I) {
+  const R = blank(), obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, arr = v => Array.isArray(v) ? v : [], st = (v, n = 200) => typeof v === 'string' ? v.slice(0, n) : typeof v === 'number' ? String(v) : '';
+  const int = (v, a, b, d) => Number.isInteger(+v) && +v >= a && +v <= b ? +v : d, ent = (o, f, n = 60) => Object.fromEntries(Object.entries(obj(o)).slice(0, n).map(f).filter(Boolean)), okK = k => k && k.length <= 12 && k !== '__proto__', evOk = (id, re) => re.test(id), ymd = v => /^\d{4}-\d\d-\d\d$/.test(v);
+  const dig = v => /^\d{0,3}(\.\d*)?$/.test(st(v, 5)) ? st(v, 5) : ''; // 시험 점수는 숫자만
+  I = obj(I); R.role = ['par', 'kid'].includes(I.role) ? I.role : ''; R.exam = int(I.exam, 2028, 2060, 0); R.lv = int(I.lv, 0, 5, 0); R.g = st(I.g, 4); R.n = int(I.n, 0, 5, 0); R.next = +I.next >= 1 && +I.next <= 5 ? +I.next : 0; R.rank = int(I.rank, 1, 100, 20); R.cls = I.cls === undefined ? '200' : st(I.cls, 3).replace(/\D/g, ''); R.goal = st(I.goal, 4);
+  const F = obj(I.goalFrom); if (F.t && typeof F.t === 'string') R.goalFrom = { t: st(F.t, 40) }; else if (F.n && typeof F.n === 'string' && num9(st(F.c, 4)) !== null) R.goalFrom = { n: st(F.n, 61), c: +F.c };
+  R.rep = ent(I.rep, ([t, o]) => TERM.includes(t) && [t, ent(o, ([k, x]) => okK(k) && [k, { g: int(x?.g, 1, 5, ''), h: st(x?.h, 2).replace(/\D/g, '') }], 40)]);
+  for (const o of Object.values(R.rep)) if (!Object.values(o).some(x => x.g && +x.h > 0)) for (const x of Object.values(o)) if (x.g) x.h = '4'; // 학점이 하나도 없는 학기는 평균을 낼 수 없으니 4학점으로 본다
+  R.mid = ent(I.mid, ([id, o]) => evOk(id, /^[123]-[12][ab]$/) && [id, ent(o, ([k, x]) => own(SUB, k) && [k, { v: dig(x?.v), m: dig(x?.m) }])]);
+  R.mock = ent(I.mock, ([id, o]) => evOk(id, /^[123]-m\d+$/) && [id, ent(o, ([k, v]) => own(SUB, k) && /^[1-9]$/.test(v) && [k, String(v)])]);
+  R.wrong = ent(I.wrong, ([id, o]) => evOk(id, /^[123]-(?:[12][ab]|m\d+)$/) && [id, ent(o, ([q, n]) => { const p = q.split('|'); return p.length === 3 && q.length <= 80 && own(SUB, p[0]) && own(WHY, p[2]) && int(n, 1, 199, 0) && [q, +n]; }, 200)]);
+  R.dates = ent(I.dates, ([id, d]) => evOk(id, /^[123]-[12][abr]$/) && ymd(d) && [id, d]);
+  R.todo = arr(I.todo).slice(0, 40).map(x => ({ t: st(x?.t), d: !!x?.d, s: st(x?.s, 20), ex: !!x?.ex })).filter(x => x.t); R.done = arr(I.done).slice(0, 200).map(x => st(x)).filter(Boolean); R.stamps = arr(I.stamps).filter(ymd).slice(-400);
+  R.six = arr(I.six).slice(0, 30).map(c => ({ uni: st(c?.uni, 30), major: st(c?.major, 30), kind: KIND.includes(c?.kind) ? c.kind : '교과', prog: st(c?.prog, 30), cut: ent(c?.cut, ([y, v]) => /^20\d\d$/.test(y) && [y, st(v, 4)]), min: st(c?.min, 60), rec: !!c?.rec, int: !!c?.int })).filter(c => c.uni && c.major);
+  R.ok = Object.fromEntries(Object.keys(obj(I.ok)).filter(k => k.length < 900).slice(0, 80).map(k => [k, 1])); if (NAT.subjects.some(x => x.name === I.sub)) R.sub = I.sub;
+  R.score = ent(I.score, ([k, o]) => NAT.subjects.some(x => x.name === k) && [k, { ...(o?.v === undefined ? {} : { v: st(o.v, 5) }), ...(Array.isArray(o?.a) ? { a: [0, 1, 2, 3, 4].map(i => st(o.a[i], 5)) } : {}) }]);
+  R.ex = !!I.ex; if (I.exSix) R.exSix = true; if (I.seen) R.seen = true; if (own(I, 'back')) R.back = int(I.back, 2028, 2060, 0); if (I.open) R.open = true; if (okK(st(I.k))) R.k = st(I.k); if (int(I.y, 1, 3, 0)) R.y = +I.y; if (own(GUIDE.tracks, st(I.tr))) R.tr = I.tr; if (I.last && typeof I.last === 'object') R.last = { t: st(I.last.t) || undefined, my: !!I.last.my };
+  return R;
+}
+
+/* ---------- 학년과 학기 ---------- */
+const SY = NOW.getFullYear() - (NOW.getMonth() < 2 ? 1 : 0), YR = ['예비고1', '고1', '고2', '고3'];
+const idx = () => Math.max(0, Math.min(3, SY + 4 - S.exam)), first5 = i => SY + 4 - i >= 2028; // 5등급제는 2028학년도 대입부터
+const overAt = i => new Date(S.exam - 3 + (i >> 1), i % 2 ? 12 : 7, 1), nOver = () => TERM.filter((_, i) => NOW >= overAt(i)).length;
+const day = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }, today = () => new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+const left = d => Math.round((d - today()) / DAY), md = d => `${d.getMonth() + 1}월 ${d.getDate()}일`, key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// 학교 시험은 날짜를 적기 전에는 보통 때를 적어 두고, 순서를 정할 때만 어림 날짜를 쓴다
+const EXAM = { '1a': ['1학기 중간고사', '4월 말~5월 초', 4, 5], '1b': ['1학기 기말고사', '6월 말~7월 초', 6, 7], '1r': ['1학기 성적표', '7월쯤', 6, 25], '2a': ['2학기 중간고사', '9월 말~10월 중순', 9, 15], '2b': ['2학기 기말고사', '12월 초~중순', 11, 18], '2r': ['2학기 성적표', '12월 말~2월', 12, 20] };
+const MK = { m3: ['3월 모의고사', 2], m6: ['6월 모의고사', 5], m9: ['8월 모의고사', 7], m10: ['10월 모의고사', 9] };
+function events(y) {
+  const Y = S.exam - 4 + y, E = Object.entries(EXAM).filter(([k]) => !(y === 3 && k[0] === '2')).map(([k, [n, u, m, d]]) => { const id = `${y}-${k}`, set = S.dates[id]; return { id, y, k, n, u: set ? md(day(set)) : '보통 ' + u, set: !!set, at: set ? day(set) : new Date(Y, m, d), kind: k[1] === 'r' ? 'rep' : 'mid' }; });
+  if (y < 3) for (const [k, [n, m]] of Object.entries(MK)) { const s = MOCK[Y]?.a[k]; E.push({ id: `${y}-${k}`, y, k, n: k === 'm9' && s && day(s).getMonth() === 8 ? '9월 모의고사' : n, u: s ? md(day(s)) : '날짜 발표 전', set: !!s, at: s ? day(s) : new Date(Y, m, 20), kind: 'mock' }); }
+  return E.sort((a, b) => a.at - b.at);
+}
+const ahead = f => [1, 2, 3].flatMap(events).filter(e => e.at >= today() && f(e)), term = e => `${e.y}-${e.k[0]}`, hasRep = t => Object.values(S.rep[t] || {}).some(x => x.g);
+
+/* ---------- 계산: 입결 없이 할 수 있는 것만 ---------- */
+const G5 = [10, 34, 66, 90, 100], G9 = [4, 11, 23, 40, 60, 77, 89, 96, 100], ACH = '점수';
+const num = v => /^\d(\.\d{0,2})?$/.test(v) && +v >= 1 && +v <= 5 ? +v : null, num9 = v => /^\d(\.\d{0,2})?$/.test(v) && +v >= 1 && +v <= 9 ? +v : null;
+const wavg = R => { const a = Object.values(R || {}).filter(x => x.g && +x.h > 0), h = a.reduce((t, x) => t + +x.h, 0); return a.length ? { h, v: a.reduce((t, x) => t + x.g * x.h, 0) / h } : null; };
+function avg() { // 성적표를 넣었으면 그 평균, 아니면 직접 고른 평균, 둘 다 없으면 예시
+  const T = TERM.map(t => wavg(S.rep[t])), D = T.filter(Boolean);
+  if (D.length) { const h = D.reduce((t, o) => t + o.h, 0); return { src: 'rep', v: D.reduce((t, o) => t + o.v * o.h, 0) / h, n: D.length, T, h }; }
+  const v = num(S.g), n = S.n || nOver(); return { src: v === null ? 'ex' : 'me', v: v ?? 2, n, T: TERM.map((_, i) => i < n ? { v: v ?? 2 } : null) };
+}
+// 9등급제로 바꿔 보기: 두 제도의 누적 비율만 쓴다. [등급 안에서 맨 앞, 고르게 있을 때, 맨 뒤]
+const TO9 = G5.map((b, i) => { const a = G5[i - 1] || 0, hit = G9.map((c, k) => [k + 1, Math.min(b, c) - Math.max(a, G9[k - 1] || 0)]).filter(x => x[1] > 0); return [hit[0][0], hit.reduce((t, x) => t + x[0] * x[1], 0) / (b - a), hit.at(-1)[0]]; });
+const to9 = v => { const i = Math.min(3, Math.floor(v) - 1), f = v - 1 - i; return TO9[i].map((x, k) => x + (TO9[i + 1][k] - x) * f); };
+const crowd = v => { const c = NAT.avg.cum.filter(x => x[0] <= v + .004).at(-1); return c ? c[1] : null; };
+const gOf = (p, C) => C.findIndex(c => p <= c + 1e-9) + 1, f2 = x => (Math.round(x * 100 + 1e-6) / 100).toFixed(2), f1 = x => x.toFixed(1);
+const ro = s => s + ('036'.includes(String(s).at(-1)) ? '으로' : '로'), eul = s => s + (no(s) ? '를' : '을');
+const no = s => '2459'.includes(String(s).at(-1)), un = s => s + (no(s) ? '는' : '은'), ye = s => s + (no(s) ? '예요' : '이에요');
+function weak() { // 가장 최근 성적표에서, 목표(없으면 평균)보다 뒤인 정도에 학점을 곱해 큰 과목부터
+  const t = TERM.filter(hasRep).at(-1); if (!t) return null; const R = S.rep[t], a = wavg(R), base = num(S.goal) ?? a.v, i = TERM.indexOf(t), p = TERM.slice(0, i).filter(hasRep).at(-1);
+  return { t, a, L: Object.entries(R).filter(([, x]) => x.g > 1 && +x.h > 0).map(([k, x]) => ({ k, g: +x.g, h: +x.h, pull: x.h * (x.g - base), up: a.v - x.h / a.h, was: +S.rep[p]?.[k]?.g || 0 })).sort((x, y) => y.pull - x.pull || y.g - x.g) };
+}
+function wrongs(k) { const u = {}, y = {}; let n = 0; const ex = new Set(); for (const [id, o] of Object.entries(S.wrong)) for (const [q, c] of Object.entries(o)) { const [a, b, r] = q.split('|'); if (a !== k || !c) continue; u[b] = (u[b] || 0) + c; y[r] = (y[r] || 0) + c; n += c; ex.add(id); } const s = o => Object.entries(o).sort((a, b) => b[1] - a[1]); return { n, ex: ex.size, u: s(u), y: s(y) }; }
+
+/* ---------- 조각 ---------- */
+const at = (n, h) => h && h.replace(/^\s*<section class="/, `<section style="order:${n}" class="`); // 휴대폰에서 보이는 순서
+const btn = (act, t, c = '') => `<button class="btn ${c}" data-act="${act}">${t}</button>`, goB = (h, t, c = '') => `<button class="btn ${c}" data-go="${h}">${t}</button>`, lnk = (h, t) => `<button class="lnk" data-go="${h}">${t}</button>`;
+const segYr = () => `<div class="seg" role="group" aria-label="학년">${YR.map((n, i) => first5(i) ? `<button data-yr="${i}" aria-pressed="${i === idx()}">${n}</button>` : '').join('')}</div>`;
+const LV = [['1', '거의 다', 1.1], ['1·2', '섞임', 1.5], ['2', '거의 다', 2], ['2·3', '섞임', 2.5], ['3', '이하', 3.3]];
+const head = () => `<div class="top"><p class="pos"><b>${APP_NAME}</b></p>${P.ed === 'all' ? `<div class="role" role="group" aria-label="보는 사람"><button data-role="par" aria-pressed="${par()}">학부모</button><button data-role="kid" aria-pressed="${!par()}">자녀</button></div>` : ''}</div>`;
+const used = () => avg().src !== 'ex' && !early() || early() && (S.seen || S.done.length || S.todo.length);
+function intro() { return used() ? '' : early() ? `<h1>첫 시험 전까지<br>하루 하나씩</h1><p class="soft" style="font-size:16px;margin-top:-6px">합격 예측이 아니라 지금 할 일을 정해요.</p>` : `<h1>시험이 끝나면 적고,<br>할 일 하나만 정해요</h1><p class="soft" style="font-size:16px;margin-top:-6px">합격 예측이 아니라 지금 할 일을 정해요.</p>`; }
+function ask() {
+  const a = avg(), i = idx();
+  if (early()) return `<section class="ask"><p class="q">${w('아이가 몇 학년이에요?', '몇 학년이에요?')}</p>${segYr()}</section>`;
+  if (a.src === 'rep') { const t = TERM.filter(hasRep), l = wavg(S.rep[t.at(-1)]).v, p = t.length > 1 ? wavg(S.rep[t.at(-2)]).v : null, d = p === null ? 0 : p - l; return `<section class="ask"><div class="strip"><b>${f2(a.v)}</b><div>${S.ex ? '<span class="pill">지어낸 예시</span>' : ''}<span>${YR[i]}, 성적표 ${t.length}개 평균</span>${p === null ? '' : `<span class="d">${Math.abs(d) < .005 ? '지난 학기와 같아요' : `지난 학기보다 ${f2(Math.abs(d))} ${d > 0 ? '좋아졌어요' : '내려갔어요'}`}</span>`}</div></div><div class="btns">${goB('rep', '성적표 넣기', 'on')}${S.ex ? btn('clearEx', '예시 지우기') : par() ? '' : goB(w('score', 'subject'), '과목별로 보기')}</div>${floorBox()}</section>`; }
+  return `<section class="ask"><p class="q">${w('아이가 몇 학년이에요?', '몇 학년이에요?')}</p>${segYr()}<p class="q">성적표에 어떤 등급이 많아요?</p><div class="pick5" role="group" aria-label="많은 등급">${LV.map(([n, t], k) => `<button data-lv="${k + 1}" aria-pressed="${S.lv === k + 1}">${n}<small>${t}</small></button>`).join('')}</div>
+  <div class="num${a.src === 'ex' ? ' ex' : ''}"><button class="step" data-gs="-.1" aria-label="0.1 좋게">−</button><input id="g" inputmode="decimal" maxlength="4" aria-label="내신 평균 등급" placeholder="2.00" value="${esc(S.g)}"><button class="step" data-gs=".1" aria-label="0.1 낮게">+</button><span class="t" id="gMsg">${gMsg(a)}</span></div>${floorBox()}</section>`;
+}
+// 등급을 넣은 뒤에만 지금 층을 한 줄로 말한다. 대학 이름은 여기 적지 않는다
+const floorIn = () => { const a = avg(); return !hasAim || early() || S.ex || a.src === 'ex' ? '' : lnk('aim', `<span>지금 평균은 목표 어림표 <b>${floorNo(aimMe())}층</b>쯤이에요. ${AIM.rows[aimMe()][1].length ? '어떤 대학이 있는지 보기' : '어림표 보기'}</span>`); };
+const floorBox = () => par() && hasAim ? `<div id="floor">${floorIn()}</div>` : '';
+const gMsg = a => a.src === 'ex' ? '아는 평균이 있으면 적으세요' : `${tName(TERM[a.n - 1] || '1-1')}까지의 평균`;
+const nxOf = a => { if (S.next) return S.next; const q = num(S.goal) || a.src === 'ex' ? need(a) : null; return q !== null && q >= 1 && q < a.v ? q : Math.round(a.v * 10) / 10; }; // 목표를 골랐거나 예시면 필요한 등급, 아니면 지금처럼
+function termsIn() {
+  const a = avg(), r = 5 - a.n, nx = nxOf(a), end = x => (a.v * a.n + x * r) / 5, H = v => 14 + (5 - v) / 4 * 86, e = end(nx);
+  const done = TERM.map((t, i) => a.T[i]?.v ?? null); let k = a.src === 'rep' ? 0 : null;
+  const cell = TERM.map((t, i) => { const v = done[i], f = v === null; return `<div class="${f ? 'fut' : ''}"><div class="col"><i style="height:${H(v ?? nx)}%"></i></div><span>${t}</span><b>${f2(v ?? nx)}</b></div>`; }).join('');
+  if (!r) return `<h2>다섯 학기가 모두 끝났어요</h2><div class="terms">${cell}</div><p>마지막 평균은 <b>${f2(a.v)}</b>이에요. 이제 6장의 컷과 최저를 확인할 때예요.</p>`;
+  return `${a.src === 'ex' && a.n ? '<span class="pill">평균 2.00을 예로 들었어요</span>' : ''}<h2>${a.n ? `다섯 학기 중 ${['', '한', '두', '세', '네'][r]} 학기가 남았어요` : '다섯 학기가 모두 남았어요'}</h2>
+  <div class="terms" role="img" aria-label="${done.map((v, i) => `${tName(TERM[i])} ${v === null ? '남음, ' + f2(nx) + ' 가정' : f2(v)}`).join(', ')}. 마지막 평균 ${f2(e)}">${cell}<u style="bottom:${(43 + H(e) / 100 * 132).toFixed(0)}px"><span>마지막 평균 ${f2(e)}</span></u></div>
+  <div class="slide"><button class="step" data-nx="-.1" aria-label="남은 학기 0.1 좋게">−</button><label for="next">남은 학기를 평균 <b style="color:var(--ink)">${f2(nx)}</b>${ro(f2(nx)).slice(4)} 받으면<input type="range" id="next" min="1" max="5" step="0.1" value="${nx}"></label><button class="step" data-nx=".1" aria-label="남은 학기 0.1 낮게">+</button></div>
+  <div class="two"><div class="fact"><span>모두 1등급이면</span><b>${f2(end(1))}</b></div><div class="fact"><span>${a.n ? '지금처럼이면' : '모두 2등급이면'}</span><b>${f2(end(a.n ? a.v : 2))}</b></div></div>
+  <p class="soft">수시에는 보통 3학년 1학기까지 다섯 학기가 들어가요. 학기마다 학점이 같다고 보고 계산했어요.</p>`;
+}
+const termsBox = () => `<section class="box" id="terms">${termsIn()}</section>`;
+function meanIn() {
+  const a = avg(), [lo, mid, hi] = to9(a.v), c = crowd(a.v), x = v => (v - 1) / 8 * 100;
+  return `<h2>${un(f2(a.v))} 예전 9등급제로<br>${f1(lo)}~${f1(hi)}쯤이에요</h2><div><div class="lane" role="img" aria-label="9등급제 눈금에서 ${f1(lo)}부터 ${f1(hi)}까지, 가운데 ${f1(mid)}"><i style="left:${x(lo)}%;width:${x(hi) - x(lo)}%"></i><u style="left:${x(mid)}%"></u></div><div class="ax" aria-hidden="true">${[1, 3, 5, 7, 9].map(v => `<i style="left:${x(v)}%">${v}</i>`).join('')}</div></div>
+  <p>과목마다 등급 안에서 맨 앞이면 ${f1(lo)}, 맨 뒤면 ${f1(hi)}, 고르게 섞이면 <b>${f1(mid)}</b>쯤이에요. 5등급제 2등급에는 예전 2~4등급이 함께 들어가서 한 숫자로 말할 수 없어요.</p>
+  ${c ? `<p class="soft">부산 고1 13,553명 가운데 평균이 이보다 좋거나 같은 학생은 <b>100명 중 ${Math.max(1, Math.round(c))}명쯤</b>이었어요. 2025학년도 1학기 자료라 다른 지역과 다를 수 있어요. <a href="${NAT.avg.url}" target="_blank" rel="noopener">출처</a></p>` : ''}${lnk('ladder', '등급이 어떻게 나뉘는지 보기')}`;
+}
+const meanBox = () => `<section class="box" id="mean">${meanIn()}</section>`;
+const MID_A = 28; // 중학교 성취도 A 비율(전국 3,281곳 다섯 과목 평균 28.2%, 종로학원, 2025년 5월 보도)
+function ladderPar() {
+  const p = S.rank, a = gOf(p, G9), b = gOf(p, G5), isA = p <= MID_A;
+  const row = (C, N, g, n, v) => `<small><span>${n}</span><b>${v}</b></small><div class="band" role="img" aria-label="${n} ${v}">${C.map((x, i) => `<span class="${i + 1 === g ? 'on' : ''}" style="flex:${x - (C[i - 1] || 0)}">${N[i]}</span>`).join('')}</div>`, num = n => [...Array(n)].map((_, i) => i + 1);
+  const say = p <= 10 ? '10등까지는 중학교에서도 A, 고등학교에서도 1등급이에요. 11등으로 옮겨 보세요.' : isA ? `중학교에서는 28등쯤까지 A를 받아요. 고등학교 1등급은 10등까지예요. <b>등수가 그대로여도 ${b}등급이 돼요.</b> 아이가 못해진 것이 아니라 재는 방법이 달라진 거예요.` : `중학교에서 A를 받지 못한 자리예요. 고등학교에서는 ${b}등급이에요.`;
+  return `<h2>100명 중 ${p}등이라면</h2><div class="ladder tri">${row([MID_A, 100], ['A', 'B~E'], isA ? 1 : 2, '중학교', isA ? 'A' : 'B~E')}${row(G5, num(5), b, '고등학교, 지금 5등급제', b + '등급')}${row(G9, num(9), a, '고등학교, 예전 9등급제', a + '등급')}<u style="left:${Math.max(.6, p - .5)}%"></u></div>
+  <div class="slide" style="margin-top:4px"><button class="step" data-rk="-1" aria-label="한 등 위로">−</button><label for="rank">등수를 움직여 보세요<input type="range" id="rank" min="1" max="100" value="${p}"></label><button class="step" data-rk="1" aria-label="한 등 아래로">+</button></div>
+  <p>${say}</p><p class="soft">중학교 A는 90점 이상이면 받는 점수 이름이라 몇 명이든 나와요. 28등은 전국 평균이에요. <a href="https://sgsg.hankyung.com/article/2025052311161" target="_blank" rel="noopener">출처</a> 지역마다도 달라요. 중3 수학 A는 100명 중 대구 22명, 울산 37명쯤이었어요. <a href="https://www.mt.co.kr/policy/2025/08/26/2025082610292942678" target="_blank" rel="noopener">출처</a></p>`;
+}
+const oldBox = () => `<section class="box"><h2>지금 2등급은<br>예전 2등급이 아니에요</h2><div>${[1, 2, 3].map(g => `<div class="when${g === 2 ? ' nx' : ''}"><span>지금 ${g}등급</span><span>예전 ${TO9[g - 1][0]}~${TO9[g - 1][2]}등급</span></div>`).join('')}</div><p class="soft">등급이 9개에서 5개로 줄면서 한 등급에 들어가는 학생이 많아졌어요. 비율은 교육부 2028 대입 개편 확정안에서 가져왔어요.</p></section>`;
+function ladder() {
+  if (par()) return ladderPar();
+  const p = S.rank, a = gOf(p, G9), b = gOf(p, G5), c = G5[b - 1], row = (C, g, n) => `<small>${n}</small><div class="band" role="img" aria-label="${n} ${g}등급">${C.map((x, i) => `<span class="${i + 1 === g ? 'on' : ''}" style="flex:${x - (C[i - 1] || 0)}">${i + 1}</span>`).join('')}</div>`, n = Math.max(1, Math.min(999, +S.cls || 200));
+  return `<h2>100명 중 ${p}등이면 ${b}등급이에요</h2><div class="ladder">${row(G9, a, '예전 9등급제')}${row(G5, b, '지금 5등급제')}<u style="left:${Math.max(.6, p - .5)}%"></u></div>
+  <div class="slide" style="margin-top:4px"><button class="step" data-rk="-1" aria-label="한 등 위로">−</button><label for="rank">과목 석차를 움직여 보세요<input type="range" id="rank" min="1" max="100" value="${p}"></label><button class="step" data-rk="1" aria-label="한 등 아래로">+</button></div>
+  <p>9등급제였다면 ${a}등급이에요. ${c < 100 ? `${c}등까지 ${b}등급이고, ${c + 1}등부터 ${b + 1}등급이에요.` : ''}</p><p class="soft">${n}명이 듣는 과목이면 1등급은 ${Math.round(n * .1)}명쯤이에요. 비율은 교육부 2028 대입 개편 확정안에서 가져왔어요.</p>`;
+}
+const ladBox = () => `<section class="box" id="lad">${ladder()}</section>`;
+
+/* 첫 성적표 전: 예비고1과, 고1 첫 성적표가 나올 때까지. 때에 맞는 할 일만 앞에 보인다 */
+const early = () => !TERM.some(hasRep) && !nOver();
+const PRE = [
+  ['겨울방학', ['중학교 수학에서 막히는 단원을 찾아 메워요. 고1 공통수학이 바로 이어져요.', '국어와 영어는 매일 조금씩 읽고 모르는 낱말을 적어 둬요.', '중학교 사회와 과학을 훑어 봐요. 통합사회와 통합과학은 고1 때 배우고 수능에도 나와요.'], '“고등학교 가면 어떤 과목이 제일 궁금해?”'],
+  ['배정 뒤부터 입학 전', ['학교 안내에서 입학 등록과 예비소집 날짜를 확인해요.', '학교알리미에서 1학년 학생 수를 찾아 ‘우리 학교 1등급은 몇 명?’에 넣어 봐요.', '학교알리미에서 지난해 1학년 평가계획을 봐요. 과목마다 수행평가 비율이 달라요.'], '“새 학교에서 해 보고 싶은 게 있어?”'],
+  ['3월', ['과목별 평가계획에서 중간고사, 기말고사, 수행평가 비율을 확인해요.', '학사일정에서 첫 중간고사 날짜를 찾아 달력에 적어요.', '수행평가 마감일을 달력에 적어요. 지필고사만큼 등급을 좌우할 수 있어요.'], '“오늘 수업에서 재미있었던 게 있어?”'],
+  ['첫 중간고사', ['시험 3~4주 전에 과목별 시험 범위를 적고 공부할 날을 나눠요.', '교과서와 수업 자료부터 봐요. 학교 시험은 그 학교 선생님들이 내요.', '시험이 끝나면 점수와 과목 평균을 적어요.'], '“시험 준비하면서 제일 막막한 과목이 뭐야?”'],
+  ['첫 기말고사와 성적표', ['중간고사에서 틀린 문제마다 이유를 하나씩 적어요.', '남은 수행평가를 빠짐없이 내요. 중간, 기말, 수행평가를 더해 등급이 하나 나와요.', '성적표가 나오면 과목마다 등급만 눌러요.'], '“첫 시험을 해 보니 뭐가 제일 달랐어?”'],
+];
+const entry = () => new Date(S.exam - 3, 2, 2), preAt = () => { const y = S.exam - 3; return [[0, 20], [2, 1], [3, 5], [4, 10]].filter(([m, d]) => NOW >= new Date(y, m, d)).length; };
+const abBox = () => `<section class="box ab"><h2>중학교 A와<br>고등학교 1등급은 달라요</h2><div><span>중학교 A</span><b>100명 중 28명쯤</b><i style="--w:28%"></i></div><div><span>고등학교 1등급</span><b>100명 중 10명</b><i style="--w:10%"></i></div><p>중학교 A는 90점 이상이면 몇 명이든 받아요. 고등학교 등급은 등수로 정해요. 중학교에서 모두 A였어도 2등급을 받는 건 이상한 일이 아니에요.</p><p class="soft">중학교는 전국 3,281곳의 다섯 과목 평균이에요. 종로학원 분석을 다룬 2025년 5월 보도이고 학교마다 달라요. <a href="https://sgsg.hankyung.com/article/2025052311161" target="_blank" rel="noopener">출처</a></p></section>`;
+const wayBox = () => {
+  const k = preAt(), wk = Math.round(left(entry()) / 7), mid = events(1).find(e => e.k === '1a').u;
+  return `<section class="box" id="way"><h2>${wk > 0 ? `입학까지 ${wk}주쯤 남았어요` : '첫 성적표까지 이렇게 가요'}</h2><div>${[['중학교 빈틈 메우기', '1월까지'], ['고등학교 배정', '보통 1월 말~2월 초'], ['입학', '3월 초'], ['첫 중간고사', mid], ['첫 성적표', '보통 7월쯤']].map(([t, u], i) => `<div class="when${i === k ? ' nx' : i < k ? ' past' : ''}"><span>${t}</span><span>${u}</span></div>`).join('')}</div><p>첫 성적표는 다섯 학기 가운데 하나예요. 첫 시험이 어려웠어도 네 학기가 남아 있어요.</p><div class="btns">${k > 3 ? goB('rep', '성적표 넣기', 'on') : ''}${btn('fillEx', '성적표가 나오면 보일 화면')}</div></section>`;
+};
+const sizeOut = () => { const n = Math.min(999, +S.cls || 0); return n < 5 ? '학생 수를 넣으면 계산해요.' : `1등급은 <b>${Math.round(n * .1)}명</b>쯤, 2등급까지 더하면 <b>${Math.round(n * .34)}명</b>쯤이에요.`; };
+const sizeBox = () => `<section class="box"><h2>우리 학교 1등급은 몇 명?</h2><label for="cls">1학년 학생 수<input id="cls" inputmode="numeric" maxlength="3" value="${esc(S.cls)}"></label><p id="clsOut" data-size>${sizeOut()}</p><p class="soft">모두 함께 듣는 공통과목으로 계산했어요. 학생 수는 배정된 뒤 <a href="https://www.schoolinfo.go.kr" target="_blank" rel="noopener">학교알리미</a>에서 볼 수 있어요. 해마다 5월에 새로 올라와요.</p></section>`;
+
+/* 할 일: 적어 둔 일, 성적표에서 나온 과목, 학년별 안내 순서로 하나만 */
+const TALK = ['“고등학교 가면 어떤 과목이 제일 궁금해?”', '“오늘 수업에서 재미있었던 게 있어?”', '“남은 학기에 올리고 싶은 과목 하나만 정해 볼까?”', '“6장 중에 네가 가 보고 싶은 곳부터 말해 줘.”'];
+const tips = () => { if (early()) return PRE.flatMap(x => x[1]); const i = idx(); return [...GUIDE.tracks.교과.now[i], ...GUIDE.tracks.종합.now[i]]; };
+const whyBtns = k => `<div class="why">${Object.entries(WHY).map(([r, x]) => `<button data-why="${esc(k + '|' + r)}">${x[0]}</button>`).join('')}</div>`;
+function doBox() {
+  const my = S.todo.find(x => !x.d), W = weak(), k = W?.L[0], pre = early(), T = (pre ? PRE[preAt()][1] : tips()).filter(t => !S.done.includes(t)), dn = S.stamps.includes(key(NOW)), H = '오늘의 한 수';
+  let h, can = !dn;
+  if (dn) h = `<p class="one">오늘은 다 했어요</p>${S.last?.t ? `<p class="soft">${esc(S.last.t)}</p>` : ''}`;
+  else if (my || !(k && !S.todo.some(x => x.s === W.t + k.k)) && T[0]) h = `<p class="one">${esc(my ? my.t : T[0])}</p>`;
+  else if (k && !S.todo.some(x => x.s === W.t + k.k)) can = false, h = `<p class="one">${SUB[k.k] || esc(k.k)}부터 볼까요</p><p>${tName(W.t)} ${k.g}등급${k.was && k.g > k.was ? '이고 지난 학기보다 내려갔어요' : '이에요'}. 한 등급만 올라도 그 학기 평균이 ${f2(W.a.v)}에서 <b>${f2(k.up)}</b>${no(f2(k.up)) ? '가' : '이'} 돼요.</p><p class="q" style="font-weight:600">가장 많이 틀린 이유는 뭐였어요?</p>${whyBtns(k.k)}`;
+  else h = pre ? `<p class="one">지금 할 일은 다 했어요</p>${PRE[preAt() + 1] ? `<p class="soft">다음 할 일은 ‘${PRE[preAt() + 1][0]}’ 때 나와요.</p>` : ''}` : '<p>지금 학년에서 챙길 일을 모두 했어요.</p>';
+  const L = S.todo.map((x, i) => [x.t, x.d, `data-my="${i}"`]).concat(tips().map((t, i) => [t, S.done.includes(t), `data-tip="${i}"`]));
+  const st = `<div class="stamps" aria-label="최근 7일 도장">${[...Array(7)].map((_, i) => { const d = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() - 6 + i), on = S.stamps.includes(key(d)); return `<span class="${on ? 'on' : ''}">${on ? '✓' : '일월화수목금토'[d.getDay()]}</span>`; }).join('')}</div>${dn || can ? btn('stamp', dn ? '오늘 도장 되돌리기' : '했어요, 도장 찍기', dn ? '' : 'on') : '<p class="soft">이유를 고르면 오늘 할 일이 정해져요.</p>'}`;
+  return `<section class="box"><h2>${H}</h2>${h}${st}<details${S.open ? ' open' : ''} data-open><summary><span>할 일 모두 보기</span><small>${L.filter(x => x[1]).length}/${L.length}</small></summary>${L.map(([t, d, a]) => `${pre && PRE.find(x => x[1][0] === t) ? `<p class="grp">${PRE.find(x => x[1][0] === t)[0]}</p>` : ''}<label class="tk"><input type="checkbox" ${a}${d ? ' checked' : ''}><span>${esc(t)}</span></label>`).join('')}</details></section>`;
+}
+function nextBox() {
+  const L = ahead(e => !(e.kind === 'rep' && hasRep(term(e)))).slice(0, 3); if (!L.length) return '';
+  const e = L[0], d = left(e.at); return `<section class="box"><div class="dday"><div><h2>${YR[e.y]} ${e.n}</h2><p class="soft">${e.u}</p></div><b>${e.set ? d ? `D-${d}` : '오늘' : ''}</b></div>${L.slice(1).map(x => `<div class="when" style="border-top:1px solid var(--rule);padding-top:11px"><span>${x.n}</span><span>${x.u}</span></div>`).join('')}${lnk('exams', '시험 기록 보기')}</section>`;
+}
+const wq = k => { const x = WORRY.items[k], G = { six: '6장에 적어 보기', score: par() ? '우리 아이에서 계산해 보기' : '성적에서 계산해 보기', types: '전형 알아보기', dates: '일정 보기', ladder: '등급이 나뉘는 비율 보기' }; return `<details class="wq"><summary><span>${esc(x.q)}</span><small>${WORRY.levels[x.level]}</small></summary><div><p>${esc(x.a)}</p>${x.note ? `<p class="soft">${esc(x.note)}</p>` : ''}${x.src.length ? `<p class="soft src">출처 ${x.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</p>` : ''}${x.tel ? `<a class="btn sm" href="tel:${x.tel}">${x.tel} 전화하기</a>` : x.go ? goB(x.go, G[x.go], 'sm') : ''}</div></details>`; };
+const worryBox = () => { const o = WORRY.order[Math.min(2, idx())]; return `<section class="box"><h2>${WORRY.title}</h2><p class="soft">${WORRY.lead}</p><div>${o.map(wq).join('')}</div></section>`; };
+const aboutBox = () => `<section class="box rows"><h2>이 앱에서 할 수 있는 것</h2><div>${[['exams', '시험 기록하기', '점수와 틀린 문제'], ['subject', '과목별로 약한 곳 보기', '단원, 이유, 등급이 갈리는 점수'], ['six', '수시 6장 준비하기', '대학이 발표한 컷을 적어 견줘 보기'], ['types', '전형과 일정 알아보기', '교과, 학종, 논술, 정시']].map(([h, t, d]) => `<a href="#${h}"><span>${t}<small>${d}</small></span></a>`).join('')}</div><p class="soft">5등급제를 쓰는 예비고1부터 고2까지를 위해 만들었어요. <b>없는 것도 있어요.</b> 대학별 합격선은 싣지 않았고 합격을 예측하지 않아요. 적은 내용은 이 기기에만 저장돼요.</p></section>`;
+
+/* ---------- 화면 ---------- */
+const V = {
+  now() {
+    if (P.ed === 'all' && !S.role) return `<p class="pos"><b>${APP_NAME}</b> 합격 예측이 아니라 지금 할 일을 정해요</p><h1>누가 볼 거예요?</h1><div class="who"><button data-role="par"><b>학부모예요</b>성적표가 나온 날 아이 위치와 할 일, 나눌 말을 봐요.<span>학부모로 시작</span></button><button data-role="kid"><b>자녀예요</b>학생이 직접 시험과 틀린 문제를 적고 약한 곳부터 챙겨요.<span>자녀로 시작</span></button></div><p class="soft">두 화면은 같은 기록을 써요. 위쪽에서 언제든 바꿀 수 있어요.</p>`;
+    if (par()) { const a = avg(), mine = a.src === 'rep' && !S.ex; return `${head()}<h1>중학교 때 A였는데<br>왜 2등급일까요?</h1><div class="cols"><div>${at(1, ladBox())}</div><div>${at(2, oldBox())}${at(3, sizeBox())}<section class="box" style="order:4"><h2>${mine ? `우리 아이 평균은 ${f2(a.v)}` : '우리 아이는 어디쯤일까요?'}</h2><p>${mine ? '예전 등급으로는 어디쯤인지, 목표까지 무엇이 필요한지 볼 수 있어요.' : early() ? '첫 성적표는 보통 7월쯤 나와요. 그 전에는 목표를 골라 몇 과목이 1등급이면 되는지 볼 수 있어요.' : '성적표를 보고 등급만 누르면 예전 등급으로는 어디쯤인지 보여요.'}</p><div class="btns">${goB('score', '우리 아이로 보기', 'on')}</div>${lnk('guide', '학부모가 많이 걱정하는 것')}</section></div></div>`; }
+    if (early()) return `${head()}${intro()}<div class="cols"><div>${at(used() ? 2 : 1, ask())}${at(used() ? 1 : 2, doBox())}${at(4, goalBox())}${at(6, sizeBox())}${at(7, ladBox())}</div><div>${at(3, abBox())}${at(5, idx() ? nextBox() : wayBox())}${at(8, aboutBox())}</div></div>`;
+    return `${head()}${intro()}<div class="cols"><div>${at(used() ? 2 : 1, ask())}${at(used() ? 1 : 2, doBox())}</div><div>${at(3, goalBox())}${at(3, nextBox())}${at(4, termsBox())}${at(7, aboutBox())}</div></div>`;
+  },
+  score() {
+    const T = TERM.some(hasRep), a = avg();
+    return `${head()}<h1>우리 아이</h1><div class="cols"><div>${at(1, ask())}${a.src === 'ex' ? '' : at(2, meanBox())}</div><div>${at(3, goalBox())}${T ? at(4, gradeBox()) : early() ? `<section class="box" style="order:4"><h2>성적표가 나오면</h2><p>과목마다 등급만 눌러요. 1분이면 끝나고, 아이에게 묻지 않아도 돼요.</p><div class="btns">${goB('rep', '성적표 넣기')}${btn('fillEx', '예시로 먼저 보기')}</div></section>` : `<section class="box" style="order:4"><h2>과목별로 보려면</h2><p>성적표를 보고 과목마다 등급만 눌러요. 1분이면 끝나요.</p><div class="btns">${goB('rep', '성적표 넣기', 'on')}${btn('fillEx', '예시로 먼저 보기')}</div></section>`}</div></div>`;
+  },
+  exams() {
+    const y = S.y || Math.max(1, idx());
+    return `${head()}<h1>시험</h1><div class="seg" role="group" aria-label="학년">${[1, 2, 3].map(i => `<button data-ey="${i}" aria-pressed="${i === y}">고${i}</button>`).join('')}</div><p class="soft">시험을 누르면 점수와 틀린 문제를 적을 수 있어요. 모의고사는 9등급제이고 내신에 섞지 않아요.</p>
+    <div class="tl">${events(y).map(e => { const o = e.kind === 'rep' ? S.rep[term(e)] : e.kind === 'mock' ? S.mock[e.id] : S.mid[e.id], n = Object.values(S.wrong[e.id] || {}).reduce((a, b) => a + b, 0), s = e.kind === 'rep' ? hasRep(term(e)) && `평균 ${f2(wavg(o).v)}` : o && Object.entries(o).filter(x => x[1].v ?? x[1]).map(([k, x]) => `${SUB[k] || k} ${esc(x.v ?? x)}`).join(', '); return `<button class="${e.kind === 'mock' ? '' : 'sch'}" data-ev="${e.id}">${e.n}<span>${e.u}</span><small>${[s, n && `틀린 문제 ${n}개`].filter(Boolean).join(' · ') || (e.at < today() ? '결과 적기' : e.kind === 'mid' && !e.set ? '날짜 넣기' : '')}</small></button>`; }).join('')}</div>
+    ${S.ex || TERM.some(hasRep) ? '' : `<div class="btns">${btn('fillEx', '예시로 먼저 보기')}</div>`}`;
+  },
+  subject() {
+    const k = S.k || weak()?.L[0]?.k || '수', W = wrongs(k), T = TERM.filter(t => S.rep[t]?.[k]?.g), M = Object.entries(S.mid).filter(([, o]) => o[k]?.v).sort(), mx = W.u[0]?.[1], ks = [...Object.keys(SUB), ...new Set(TERM.flatMap(t => Object.keys(S.rep[t] || {})).filter(x => !own(SUB, x)))], few = W.n < 5 || W.ex < 2;
+    return `${head()}<h1>과목</h1><div class="chips" role="group" aria-label="과목">${ks.map(x => `<button data-k="${esc(x)}" aria-pressed="${x === k}">${SUB[x] || esc(x)}</button>`).join('')}</div>
+    <div class="cols"><div><section class="box"><h2>${SUB[k] || esc(k)}, ${T.length ? `지금 ${S.rep[T.at(-1)][k].g}등급` : '아직 등급이 없어요'}</h2>${T.length ? `<div class="two">${T.slice(-2).map(t => `<div class="fact"><span>${tName(t)}</span><b>${S.rep[t][k].g}등급</b></div>`).join('')}</div>` : `<div class="btns">${goB('rep', '성적표 넣기', 'on')}${TERM.some(hasRep) ? '' : btn('fillEx', '예시로 먼저 보기')}</div>`}${M.map(([id, o]) => `<div class="when"><span>고${id[0]} ${EXAM[id.slice(2)][0]}</span><span>${esc(o[k].v)}점${o[k].m ? `, 평균 ${esc(o[k].m)}점` : ''}</span></div>`).join('')}</section>
+    <section class="box"><h2>${W.n ? few ? '틀린 문제를 모으는 중이에요' : `${esc(W.u[0][0].replace(/^.*: /, ''))}에서 가장 많이 틀렸어요` : '어디서 틀렸는지 모아 봐요'}</h2>${W.n ? `<p class="soft">시험 ${W.ex}번에서 ${W.n}문제를 모았어요.${few ? ' 약한 단원이라고 말하기엔 아직 일러요.' : ''}</p>${W.u.slice(0, 4).map(([u, c]) => `<div class="wb"><span>${esc(u)}</span><i style="width:${c / mx * 100}%"></i><b>${c}</b></div>`).join('')}<p><b>${few ? '지금까지 많은 이유' : '가장 많은 이유'}: ${WHY[W.y[0][0]][0]}</b><br>${WHY[W.y[0][0]][1]}</p><div class="btns"><button class="btn" data-why="${esc(k + '|' + W.y[0][0])}">할 일에 넣기</button></div>` : `<p>점수만으로는 어느 단원이 약한지 알 수 없어요. 시험마다 틀린 문제의 단원과 이유를 적으면 여기에 모여요.</p>${lnk('exams', '시험 고르러 가기')}`}</section></div><div>${histBox(k)}${goalBox()}</div></div>`;
+  },
+  six() {
+    const L = S.six, n = Math.min(6, L.length), i = idx(), a = avg(), me = a.src === 'ex' ? null : to9(a.v);
+    return `${head()}${par() ? '<p style="margin:0"><button class="lnk" data-go="guide">안내로 돌아가기</button></p>' : ''}<h1>${w('수시 6장', '내 수시 6장')}</h1><div class="slots" aria-label="6장 중 ${n}장">${[1, 2, 3, 4, 5, 6].map(x => `<i class="${x <= n ? 'on' : ''}">${x}</i>`).join('')}</div>
+    <p class="soft" style="font-size:15px">${i < 3 ? `고3 9월에 쓰는 원서예요. 지금은 ${w('궁금한', '가 보고 싶은')} 곳 한두 곳만 적어도 충분해요.` : '수시는 최대 여섯 번 지원해요. 접수 전에 하나씩 확인해요.'}</p>
+    ${L.length ? `<div class="btns">${goB('card', '대학 넣기', 'on')}${S.exSix ? btn('clearSix', '예시 지우기') : ''}</div>${S.exSix ? '<p class="warn">없는 대학 이름과 지어낸 숫자로 만든 예시예요.</p>' : ''}
+    <div class="cols"><div><section><h2>한눈에 견주기</h2>${me ? `<p class="soft">회색 띠가 ${w('아이', '내')} 평균 ${f2(a.v)}을 9등급제로 바꾼 범위예요. 파란 점은 적어 둔 컷이고, 큰 점이 가장 최근이에요.</p>` : `<p class="warn">${w('아이', '내')} 평균을 넣으면 컷과 나란히 볼 수 있어요.</p>`}<div>${L.map((c, j) => uniCard(c, j, me)).join('')}</div><p class="soft">컷은 9등급제 시절 결과이고 5등급제 결과는 아직 없어요. 컷보다 앞이어도 합격을 뜻하지 않아요.</p></section></div><div>${checkBox()}${consult()}</div></div>`
+      : `<section class="box"><h2>컷은 이렇게 넣어요</h2><ol class="how"><li>대학 이름을 고르면 대입정보포털 어디가의 결과 화면을 열어 줘요.</li><li>그 표에서 원하는 학과의 70% 컷을 찾아요.</li><li>여기에 숫자를 적으면 ${w('아이', '내')} 등급과 나란히 보여 줘요.</li></ol><div class="btns">${goB('card', '대학 넣기', 'on')}${btn('fillSix', '예시로 먼저 보기')}</div><p class="soft">대학별 컷을 앱에 싣지 않은 이유는 ‘자료 기준’에 적어 두었어요.</p>${lnk('basis', '자료 기준 보기')}</section>${consult()}`}`;
+  },
+  guide() {
+    const s = view, N = [...(par() ? [['guide', '걱정 문답']] : []), ...(hasAim ? [['aim', '목표 어림표']] : []), ...(par() ? [['six', '6장']] : [['ladder', '5등급제']]), ['types', '전형'], ['dates', '일정'], ['basis', '자료 기준']], nav = `${head()}<h1>안내</h1><nav class="chips" aria-label="안내 고르기">${N.map(([h, t]) => `<a href="#${h}"${s === h ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+    if (s === 'ladder') return nav + `<div class="cols"><div>${ladBox()}</div><div><section class="box"><h2>듣는 학생이 몇 명인가요?</h2><label for="cls">과목을 듣는 학생 수<input id="cls" inputmode="numeric" maxlength="3" value="${esc(S.cls)}"></label><p id="clsOut">${clsOut()}</p></section></div></div>`;
+    if (s === 'aim' && hasAim) return nav + aimBox();
+    if (s === 'types') { const t = S.tr || '교과', x = GUIDE.tracks[t], ul = a => `<ul>${a.map(q => `<li>${esc(q)}</li>`).join('')}</ul>`; return nav + `<div class="seg" role="group" aria-label="전형">${Object.keys(GUIDE.tracks).map(q => `<button data-tr="${q}" aria-pressed="${q === t}">${q === '종합' ? '학종' : q}</button>`).join('')}</div><div class="cols txt"><div><section class="box"><h2>${esc(x.name)}</h2><p>${esc(x.how)}</p></section>${par() ? '' : `<section class="box"><h2>${YR[idx()]}이 지금 할 일</h2>${ul(x.now[idx()])}</section>`}</div><div><section class="box"><h2>이런 학생에게 맞아요</h2>${ul(x.fit)}<h3>조심할 점</h3>${ul(x.care)}${par() ? `<h3>부모님이 도울 수 있는 일</h3>${ul(x.help)}` : ''}</section><section class="box"><h2>10명 중 8명은 수시로 뽑아요</h2>${GUIDE.share.map(([n, v]) => `<div class="acc"><span>${n}</span><div><i style="width:${v / 45.3 * 100}%"></i></div><b>${v}%</b></div>`).join('')}<p class="soft">2028학년도 4년제 대학 모집계획 348,789명 기준이에요.</p></section></div></div>`; }
+    if (s === 'dates') { const D = GUIDE.dates[S.exam] || [], end = d => new Date(+day(d[2] || d[1]) + DAY), nx = D.find(d => NOW < end(d)), full = x => `${day(x).getFullYear()}년 ${md(day(x))}`; return nav + `<section class="box">${D.length ? `<span class="pill">${NOW < new Date(S.exam - 1, 5, 1) ? '모집요강이 나오기 전, 참고용' : '모집요강을 꼭 확인하세요'}</span>` : ''}<h2>${YR[idx()]}, ${S.exam}학년도 대입</h2>${SURE[S.exam] ? `<p>${SURE[S.exam]}</p>` : ''}${D.length ? `<div>${D.map(d => `<div class="when${d === nx ? ' nx' : NOW >= end(d) ? ' past' : ''}"><span>${d[0]}</span><span>${full(d[1])}${d[2] ? `~${md(day(d[2]))}` : ''}</span></div>`).join('')}</div>` : '<p>아직 발표 전이에요. 큰 흐름은 고3 9월 수시 접수, 11월 수능, 1월 정시 접수예요.</p>'}</section><section class="box txt"><h2>모두가 알아야 할 규칙</h2><ul>${GUIDE.rules.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`; }
+    if (s === 'basis') return nav + `<div class="cols txt"><div><section class="box"><h2>대학별 합격선이 없는 이유</h2><p>대학 결과를 모은 자료는 만든 곳의 허락이 있어야 다시 실을 수 있어요. 아직 허락받지 않아서 싣지 않았어요. 대신 대학 이름을 고르면 어디가의 원래 화면을 열어 줘요.</p><h3>그래서 하지 않는 것</h3><ul><li>합격할지 알려 주거나 확률을 말하지 않아요.</li><li>적은 컷에 안정, 소신 같은 이름을 붙이지 않아요.</li><li>수능 최저, 지원 자격은 모집요강을 보고 직접 적어요.</li></ul></section></div><div><section class="box"><h2>숫자는 이렇게 계산해요</h2><ul><li><b>평균</b>은 과목 등급에 학점을 곱해 더한 뒤 전체 학점으로 나눠요.</li><li><b>남은 학기에 필요한 평균</b>은 수시에 보통 들어가는 3학년 1학기까지 다섯 학기로 계산해요. 학기마다 학점이 같다고 봤어요.</li><li><b>9등급제 범위</b>는 두 제도의 누적 비율(10·34·66·90%와 4·11·23·40·60·77·89·96%)로 바꾼 추정이에요.</li>${hasAim ? '<li><b>목표 어림표</b>는 공개된 결과를 참고한 개인적인 어림이에요. 대학 이름만 몇 곳 적고 컷은 싣지 않아요.</li>' : ''}${par() ? `<li><b>중학교 A 28명</b>은 전국 중학교 3,281곳의 다섯 과목 평균 28.2%예요. 종로학원 분석을 다룬 2025년 5월 보도에서 가져왔어요. <a href="https://sgsg.hankyung.com/article/2025052311161" target="_blank" rel="noopener">출처</a> 과목마다 달라서 과학은 25.8%, 영어는 31.0%였어요. <a href="https://mobile.newsis.com/view_amp.html?ar_id=NISX20250516_0003179225" target="_blank" rel="noopener">출처</a> 중3 수학의 지역별 값은 대구 22%, 울산 37.2%이고 2025년 8월 보도예요. <a href="https://www.mt.co.kr/policy/2025/08/26/2025082610292942678" target="_blank" rel="noopener">출처</a></li>` : ''}${par() ? '' : `<li><b>등급이 갈리는 점수</b>는 ${esc(NAT.year)} ${esc(NAT.scope)} 보도 자료로 추정했어요. <a href="${NAT.url}" target="_blank" rel="noopener">출처</a></li>`}</ul></section><section class="box"><h2>기록 백업과 복원</h2><p>적은 내용은 이 기기에만 있어요. 휴대폰을 바꾸거나 앱을 지우기 전에 백업해 두세요.</p><h3>백업하기</h3><p>누르면 기록이 글로 복사돼요. 메모 앱이나 나에게 보내는 메시지에 붙여 넣어 두세요.</p><div class="btns">${btn('copy', '기록 백업하기', 'on')}</div><h3>복원하기</h3><p>새 휴대폰에서 백업한 글을 아래 칸에 붙여 넣어요. 지금 이 기기에 있는 기록은 백업한 기록으로 바뀌어요.</p><label for="io">백업한 글<textarea id="io" rows="2"></textarea></label><div class="btns">${btn('load', '붙여넣어 복원하기')}${btn('wipe', '모두 지우기')}</div></section></div></div><section class="box"><h2>출처</h2><p class="soft">제도와 일정은 ${GUIDE.checked}에 확인했어요. 버전 ${APP_VER}</p><div class="wq" style="border:0"><p class="soft src">${GUIDE.sources.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</p></div></section>`;
+    return nav + worryBox();
+  },
+};
+// 학년도마다 어디까지 확정됐는지. 새 발표가 나오면 content.js의 날짜와 함께 고친다(2026-12-24 확인)
+const srcA = u => `<a href="${u}" target="_blank" rel="noopener">출처</a>`, SURE = {
+  2028: `아래 날짜와 대학별 계획은 발표됐어요. ${srcA('https://www.kcue.or.kr/_upload/news/2025/08/28/application_e184daa942fe84363f0a4d34381665f3.pdf')} 모집요강 발표 기한은 수시 2027년 5월 31일, 정시 9월 1일이에요. 드물게 바뀌는 것이 있으니 지원 전에 모집요강을 다시 보세요.`,
+  2029: `아래는 교육부와 대교협이 2026년 8월에 발표한 전국 공통 일정이에요. 수능 성적 통지일은 예정이에요. ${srcA('https://www.kcue.or.kr/_upload/news/2026/08/27/application_b0177fd24ea317b35af75da11011b9cf.pdf')} <b>대학마다 어떻게 뽑는지는 아직 정해지지 않은 것이 있어요.</b> 대학별 계획 발표 기한이 2027년 4월 30일이고, ${srcA('https://www.ccdn.co.kr/news/articleView.html?idxno=1096845')} 모집요강은 그 뒤에 나와요.`,
+};
+const clsOut = () => { const n = Math.min(999, +S.cls || 0), k = Math.round(n * .1); return n < 5 ? '다섯 명이 안 되면 1등급이 나오지 않아요.' : `1등급은 <b>${k}명</b>쯤이에요. 9등급제에서는 ${Math.round(n * .04)}명쯤이었어요. 학생이 적은 과목일수록 한두 명 차이로 등급이 바뀌어요.`; };
+function gradeBox() {
+  const T = TERM.filter(hasRep), ks = [...new Set(T.flatMap(t => Object.keys(S.rep[t]).filter(k => S.rep[t][k].g)))], M = [0, 48, 34, 23, 14, 7];
+  return `<section class="box">${S.ex ? '<span class="pill">지어낸 예시</span>' : ''}<h2>과목별 등급</h2><table class="gt"><thead><tr><th scope="col"></th>${T.map(t => `<th scope="col"><button data-rep="${t}" aria-label="${tName(t)} 고치기">${t}</button></th>`).join('')}</tr></thead><tbody>${ks.map(k => `<tr><th scope="row">${SUB[k] || esc(k)}</th>${T.map(t => { const g = S.rep[t][k]?.g; return `<td>${g ? `<span class="g" style="--m:${M[g]}%">${g}</span>` : '–'}</td>`; }).join('')}</tr>`).join('')}<tr class="av"><th scope="row">평균</th>${T.map(t => `<td>${f2(wavg(S.rep[t]).v)}</td>`).join('')}</tr></tbody></table><p class="soft">위쪽 학기를 누르면 고칠 수 있어요.</p><div class="btns">${goB('rep', '성적표 더 넣기', 'on')}${S.ex ? btn('clearEx', '예시 지우기') : ''}</div></section>`;
+}
+/* 목표에서 거꾸로: 남은 학기에 필요한 평균, 과목마다 필요한 등급. 닿으면 합격한다는 말은 하지 않는다 */
+const GOALS = ['1.20', '1.50', '2.00', '2.50'], TOP = ['', 10, 34, 66, 90, 100];
+const qOf = (a, t) => (t * 5 - a.v * a.n) / (5 - a.n);
+// 목표를 안 골랐으면 닿을 수 있는 예를 하나 보여 준다
+function goalV(a) { const t = num(S.goal); if (t !== null || S.goal || a.n >= 5) return t; if (!a.n) return 1.5; const g = GOALS.map(Number).find(x => x < a.v && qOf(a, x) >= 1.2); return g ?? Math.max(1.2, Math.ceil((((a.v * a.n + 5 - a.n) / 5 + a.v) / 2) * 10 - 1e-9) / 10); }
+function need(a) { const t = goalV(a); return t === null || a.n >= 5 ? null : Math.floor(qOf(a, t) * 100 + 1e-6) / 100; }
+// 9등급제 컷을 5등급제로 어림한다. k: 0 등급 안에서 맨 앞, 1 고르게, 2 맨 뒤일 때
+const to5 = (c, k = 1) => { let lo = 1, hi = 5; if (to9(1)[k] >= c) return 1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (to9(m)[k] <= c) lo = m; else hi = m; } return lo; };
+function plan(q, any) { // 등급이 가장 뒤인 과목부터, 같으면 학점이 큰 과목부터 한 등급씩 올려 본다
+  const t = any ? '' : TERM.filter(hasRep).at(-1), R = t ? Object.entries(S.rep[t]).filter(([, x]) => x.g && +x.h > 0).map(([k, x]) => ({ k, h: +x.h, was: +x.g, g: +x.g })) : Object.keys(SUB).map(k => ({ k, h: HOURS[k] || 4, was: 0, g: Math.min(5, Math.ceil(q)) }));
+  const H = R.reduce((x, y) => x + y.h, 0), v = () => R.reduce((x, y) => x + y.h * y.g, 0) / H; while (v() > q + 1e-9) { const b = R.filter(x => x.g > 1).sort((x, y) => y.g - x.g || y.h - x.h)[0]; if (!b) break; b.g--; } return { t, R, up: R.filter(x => x.was && x.g < x.was) };
+}
+function ptsUp(k, g) { const o = S.score[NM[k]]; if (!o?.a || o.a.length < 5 || o.a.some(q => q === '') || !(+o.v > 0 && +o.v <= 100) || Math.abs(o.a.reduce((x, y) => x + +y, 0) - 100) > 1.5) return null; const c = Crowd.calc({ score: +o.v, ach: o.a.map(Number) }); return Math.max(0, Math.ceil(c.edge[g - 1] - o.v)); }
+/* 목표 어림표: 내용은 aim.js. AIM이 null이면 칸, 메뉴, 단추를 모두 그리지 않는다 */
+const hasAim = typeof AIM !== 'undefined' && !!AIM;
+/* 10층 탑: 줄마다 한 층. 대학 순위가 아니라 지금 층에서 한 층 위만 보게 한다. 층은 소수 첫째 자리로 나눠 겹치지 않는다 */
+let aim = null;
+const aimAt = v => { const r = Math.round(v * 10 + 1e-6) / 10, i = AIM.rows.findIndex(x => r <= x[2] + 1e-9); return i < 0 ? AIM.rows.length - 1 : i; }, floorNo = i => AIM.rows.length - i;
+const aimMe = () => { const a = avg(); return a.src === 'ex' ? null : aimAt(a.v); }, aimGoal = () => { const g = num(S.goal); return g === null ? null : aimAt(g); };
+const aimOn = () => aim ?? (aimMe() !== null ? Math.max(0, aimMe() - 1) : aimGoal() ?? aimAt(goalV(avg()) ?? 1.5)); // 처음에는 지금 층의 한 층 위
+function aimStep() { // 고른 층까지 무엇이 필요한지 한두 문장으로
+  const a = avg(), i = aimOn(), me = aimMe(), n = floorNo(i), g = AIM.rows[i][2], left = 5 - a.n, by = me === null ? '' : `${floorNo(me)}층에서 ${floorNo(me) + 1 === n ? '한 층' : n + '층으로'} 올라가기`;
+  if (me === null) return a.n ? `<p class="one">${n}층은 평균 ${f1(g)}까지예요</p><p>성적표를 넣으면 지금 몇 층인지, 한 층 위까지 무엇이 필요한지 보여요.</p><div class="btns">${goB('rep', '성적표 넣기')}</div>` : `<p class="one">다섯 학기를 평균 ${ro(f1(g))} 받으면 ${n}층이에요</p><p>아직 성적표가 없으니 어느 층이든 열려 있어요.</p>`;
+  if (i === me) return `<p class="one">지금 ${n}층이에요</p><p>평균 ${f2(a.v)}이에요. ${!left ? '다섯 학기가 모두 끝났어요.' : i ? '바로 위층을 눌러 보면 무엇이 필요한지 나와요.' : '맨 위층이에요. 지금처럼만 이어 가면 돼요.'}</p>`;
+  if (!left) return `<p class="one">지금 ${floorNo(me)}층이에요</p><p>다섯 학기가 모두 끝나 평균은 더 바뀌지 않아요.</p>`;
+  if (i > me) return `<p class="one">지금은 ${floorNo(me)}층, 이보다 위에 있어요</p><p>아래층은 따로 볼 것이 없어요. ${me ? '지금 층의 바로 위층을 눌러 보세요.' : '지금처럼만 이어 가면 돼요.'}</p>`;
+  const q = Math.floor(qOf(a, g) * 100 + 1e-6) / 100; if (q < 1) return `<p class="one">남은 학기만으로는 ${n}층까지 닿지 않아요</p><p>이미 지난 학기가 평균에 들어 있어서 그래요. 지금 층을 지키는 것도 좋은 목표예요.</p>`;
+  const U = plan(q); return `<p class="one">${by}</p><p>남은 ${left}개 학기를 평균 <b>${ro(f2(q))}</b> 받으면 돼요.${U.t && U.up.length ? ` 지난 학기에서 <b>${U.up.map(x => `${esc(SUB[x.k] || x.k)} ${x.was}→${x.g}`).join(', ')}</b>만큼이에요.` : ''}</p>`;
+}
+const aimShort = () => { // 고른 줄 안에 바로 보이는 한 줄
+  const a = avg(), i = aimOn(), me = aimMe(), left = 5 - a.n; if (me === null || !left || i >= me) return ''; const q = Math.floor(qOf(a, AIM.rows[i][2]) * 100 + 1e-6) / 100;
+  return `<strong>${q < 1 ? '남은 학기만으로는 닿지 않아요' : `남은 ${left}개 학기 평균 ${f2(q)}${no(f2(q)) ? '' : '이'}면 돼요`}</strong>`;
+};
+const aimBox = () => { const on = aimOn(), me = aimMe(), gl = aimGoal(), N = AIM.rows.length; return `<section class="box"><h2>목표 어림표</h2><p><b>${esc(AIM.care)}</b> ${esc(AIM.who)}</p><div class="tower" role="group" aria-label="평균 구간, 위에서부터 ${N}층">${AIM.rows.map(([t, u, , m], i) => `<button class="am${i === me ? ' me' : ''}" data-aim="${i}" aria-pressed="${i === on}"><i style="width:${54 + i / (N - 1) * 46}%">${floorNo(i)}층</i><span><b>${esc(t)}</b>${i === me ? '<em>지금</em>' : ''}${i === gl ? '<em class="gl2">목표</em>' : ''}${u.length ? `<u>${esc(u.join(', '))}</u>` : ''}<small>${esc(m)}</small>${i === on ? aimShort() : ''}</span></button>`).join('')}</div><div class="gout" aria-live="polite">${aimStep()}</div><button class="btn on" data-act="aimGo" style="white-space:normal;text-align:center;justify-content:center;min-height:54px;padding-block:6px">그럼 남은 학기에 몇 등급이 필요할까?</button><p class="soft">${floorNo(on)}층의 ${f2(AIM.rows[on][2])}까지를 목표로 계산해요. 과목은 여섯 과목으로 어림했고, 대학 이름이 없는 층은 아직 확인한 곳이 없는 층이에요.</p><p class="soft">${esc(AIM.more)} 학종은 내신만으로 뽑지 않아서 이 표와 달라요.</p></section>`; };
+const goalBox = () => `<section class="box" id="goalBox"><h2>${w('얼마나 공부해야 할까요?', '얼마나 해야 할까?')}</h2><p class="soft">목표 평균을 고르면 거꾸로 계산해요.</p><div class="goalc" role="group" aria-label="목표 평균">${GOALS.map(g => `<button data-goal="${g}" aria-pressed="${goalV(avg()) === +g}">${g}</button>`).join('')}<input id="goal" inputmode="decimal" maxlength="4" aria-label="목표 평균 직접 적기" placeholder="직접" value="${GOALS.some(g => +g === num(S.goal)) ? '' : esc(S.goal)}"></div><div id="goalOut" class="gout" aria-live="polite">${goalOut()}</div>${hasAim ? lnk('aim', '목표를 모르겠어요, 어림표 보기') : ''}</section>`;
+function goalOut() {
+  const a = avg(), t = goalV(a), left = 5 - a.n, q = need(a), ex = a.src === 'ex' && a.n > 0, eg = [ex && `평균 ${f2(a.v)}`, !S.goal && t !== null && `목표 ${f2(t)}`].filter(Boolean).join(', '), pill = eg ? `<span class="pill">${ro(eg)} 예를 들었어요</span>` : '';
+  if (S.goal && t === null) return '<p>1.00부터 5.00 사이로 적어 주세요.</p>';
+  if (!left) return `<p>지금 평균은 ${f2(a.v)}이고 남은 학기는 없어요. 이제 6장의 최저와 날짜를 챙길 때예요.</p>`;
+  const from = S.goalFrom?.t ? `<p class="soft"><b>${esc(S.goalFrom.t)}</b>에서 고른 목표예요. 합격선이 아니라 어림이에요.</p>` : S.goalFrom ? `<p class="soft"><b>${esc(S.goalFrom.n)}</b> 컷 ${eul(f2(S.goalFrom.c))} 5등급제로 어림한 목표예요. 실제로는 ${f2(to5(S.goalFrom.c, 2))}~${f2(to5(S.goalFrom.c, 0))} 사이일 수 있어요.</p>` : '', tail = `${from}<p class="soft">목표에 닿아도 합격을 뜻하지는 않아요. 공부 시간은 사람마다 달라서 말하지 않아요.${w(' 부모 혼자 가늠하는 숫자라 아이에게 목표로 내밀지 않아도 돼요.', '')}</p>`;
+  if (q < 1) { const best = (a.v * a.n + left) / 5, g = f2(Math.ceil((best + .1) * 10 - 1e-9) / 10); return `${pill}<p class="one">남은 학기만으로는 ${f2(best)}까지 갈 수 있어요</p><p>이미 지난 학기가 평균에 들어 있어서 그래요. ${w('아이가', '내가')} 부족해서가 아니에요. 목표를 조금 옮기면 할 일이 다시 보여요.</p><div class="btns"><button class="btn on" data-goal="${g}">목표를 ${ro(g)} 바꾸기</button></div>${from}`; }
+  const P = plan(q), keep = `<p>남은 ${left}개 학기 평균이 ${f2(Math.min(5, q))}보다 뒤로 가지 않으면 돼요. 지금 하던 방법을 이어 가세요.</p>`;
+  if (a.n && a.v <= t + 1e-9) return `${pill}<p class="one">지금처럼만 이어 가면 목표 안이에요</p>${keep}${tail}`;
+  const head = `${pill}<p class="one">${a.n ? `남은 ${left}개 학기` : '다섯 학기'}를 평균 ${ro(f2(q))}</p>`;
+  if (!P.t) { const C = [1, 2, 3, 4, 5].map(g => [g, P.R.filter(x => x.g === g).length]).filter(x => x[1]); return `${head}<div class="mix" role="img" aria-label="${C.map(([g, n]) => `${g}등급 ${n}과목`).join(', ')}">${P.R.map(x => x.g).sort().map(g => `<i style="--m:${[0, 100, 55, 32, 20, 12][g]}%" class="${g === 1 ? 'f' : ''}">${g}</i>`).join('')}</div><p>여섯 과목이라면 <b>${C.map(([g, n]) => `${g}등급 ${n}과목`).join(', ')}</b>쯤이에요. ${C.filter(x => x[0] < 5).map(([g]) => `${g}등급은 100명 중 ${TOP[g]}등까지`).join(', ')}예요.</p>${idx() ? `<div class="btns">${goB('rep', '성적표 넣고 과목별로 보기')}</div>` : ''}${tail}`; }
+  if (!P.up.length) return `${head}<p>가장 최근 학기만큼 받으면 닿아요. 지난 학기 등급을 그대로 지키는 것이 목표예요.</p>${tail}`;
+  return `${head}<p>지난 학기에서 이만큼 달라지면 돼요. 나머지 과목은 지금 등급을 지켜요.</p><div>${P.up.map(x => { const n = ptsUp(x.k, x.g); return `<${par() ? 'div class="up"' : `button class="up" data-pt="${esc(x.k)}"`}><b>${SUB[x.k] || esc(x.k)}</b><span class="gg"><i>${x.was}</i>→<i class="f">${x.g}</i></span><small>100명 중 ${TOP[x.g]}등 안${n ? `<br>${n}점쯤 더` : NM[x.k] && !par() ? '<br>몇 점인지 보기 ›' : ''}</small></${par() ? 'div' : 'button'}>`; }).join('')}</div><p class="soft">다른 과목을 올려도 돼요. 등급이 가장 뒤인 과목부터 골라 본 예예요.</p>${tail}`;
+}
+const NM = { 국: '공통국어', 수: '공통수학', 영: '공통영어', 사: '통합사회', 과: '통합과학' };
+function histBox(k) { if (k && !NM[k]) return ''; if (k) S.sub = NM[k]; return `<section class="box" id="hist">${histIn(!k)}</section>`; }
+function histIn(pick) {
+  const n = NAT.subjects.find(x => x.name === S.sub) || NAT.subjects[1], o = S.score[n.name] || {}, v = /^\d{1,3}(\.\d)?$/.test(o.v || '') && +o.v <= 100 ? +o.v : null, A = (o.a || []).map(Number), ok = v !== null && o.a?.length === 5 && o.a.every(q => q !== '') && Math.abs(A.reduce((p, q) => p + q, 0) - 100) <= 1.5, r = ok ? Crowd.calc({ score: v, ach: A }) : null;
+  const bins = r ? Crowd.bins(Crowd.curve(A)) : n.bins, E = r ? r.edge : n.edge, x = q => Math.max(0, Math.min(100, (q - 20) / 80 * 100)), mx = Math.max(...bins.map(b => b[2])), S2 = [100, ...E, 20];
+  return `${pick ? `<h2>몇 점에서 등급이 갈리나요</h2><div class="chips" role="group" aria-label="과목">${NAT.subjects.map(q => `<button data-sub="${q.name}" aria-pressed="${q === n}">${q.name}</button>`).join('')}</div>` : ''}<p class="one">${r ? `${r.grade}등급쯤이에요${r.up !== null ? `. ${Math.max(1, Math.ceil(r.up))}점쯤 더 받으면 ${r.grade - 1}등급` : ''}` : `${pick ? '' : n.name + ' '}전국 모습으로는 ${Math.round(E[0])}점쯤에서 1·2등급이 갈려요`}</p>
+  <div><div class="hist" role="img" aria-label="점수 분포 추정">${bins.filter(b => b[0] >= 20).map(([l, h, p]) => `<i style="left:${x(l)}%;width:${x(h) - x(l)}%;height:${Math.max(3, p / mx * 100)}%;--m:${Math.round(25 + p / mx * 50)}%"></i>`).join('')}${v === null ? '' : `<u style="left:${x(v)}%"></u>`}</div><div class="band xs" aria-hidden="true" style="margin-top:4px">${S2.slice(0, -1).map((h, i) => { const l = Math.max(20, S2[i + 1]); return h > l ? `<span class="${r?.grade === i + 1 ? 'on' : ''}" style="order:${-i};flex:${h - l}">${h - l > 4 ? i + 1 : ''}</span>` : ''; }).join('')}</div><div class="ax" aria-hidden="true">${E.filter(e => e > 26 && e < 97).map(e => `<i style="left:${x(e)}%;transform:translateX(-50%)">${Math.round(e)}</i>`).join('')}</div></div>
+  <div class="gl"><input id="sv" inputmode="decimal" maxlength="5" aria-label="${n.name} 점수" placeholder="점수" value="${esc(o.v)}"><p class="soft">${r ? '경계는 추정이라 앞뒤 등급도 함께 보세요.' : '우리 학교 등급은 성적표의 A~E 비율까지 넣어야 짐작할 수 있어요.'}</p></div>${lnk('ach', '성적표의 A~E 비율 넣기')}<p class="soft">${r ? '넣은 비율로 그린 추정이에요.' : `${esc(NAT.year)} 자료의 추정이에요. 여러 학교를 합친 모습이라 우리 학교와 달라요.`}</p>`;
+}
+/* 6장 */
+const KIND = ['교과', '학종', '논술'], cutsOf = c => Object.entries(c.cut || {}).map(([y, v]) => [y, num9(v)]).filter(x => x[1] !== null).sort((a, b) => b[0] - a[0]);
+function uniCard(c, j, me) {
+  const C = cutsOf(c), x = v => (v - 1) / 8 * 100, l = C[0]?.[1], sp = C.length > 1 ? Math.max(...C.map(q => q[1])) - Math.min(...C.map(q => q[1])) : 0, [lo, mid, hi] = me || [];
+  const say = c.kind === '논술' ? '논술은 시험이 중심이라 내신 컷으로 견주지 않아요.' : !l ? '아직 컷을 안 적었어요.' : !me ? '' : c.kind === '학종' ? `${C[0][0]}학년도 컷 ${f2(l)}. 학종은 내신만으로 뽑지 않아서 앞뒤를 말하지 않아요.` : `${C[0][0]}학년도 컷 ${f2(l)}은 ${w('아이', '내')} 범위${l < lo ? '보다 앞(더 좋은 등급)에 있어요.' : l > hi ? '보다 뒤에 있어요.' : ` 안에 있고, 가운데 값과 ${f2(Math.abs(l - mid))} 차이예요.`}`;
+  return `<article class="uc"><div class="h"><div><h3>${esc(c.uni)} ${esc(c.major)}</h3><p class="soft">${j < 6 ? `${j + 1}번째` : '후보'} · ${c.kind}${c.prog ? ` · ${esc(c.prog)}` : ''}</p></div><button class="btn plain sm" data-card="${j}">고치기</button></div>
+  ${c.kind !== '논술' && (l || me) ? `<div><div class="lane" role="img" aria-label="컷 ${C.map(q => `${q[0]}학년도 ${f2(q[1])}`).join(', ') || '없음'}">${me ? `<i style="left:${x(lo)}%;width:${x(hi) - x(lo)}%"></i>` : ''}${C.map((q, i) => `<s class="${i ? '' : 'l'}" style="left:${x(q[1])}%"></s>`).join('')}</div><div class="ax" aria-hidden="true">${[1, 3, 5, 7, 9].map(v => `<i style="left:${x(v)}%">${v}</i>`).join('')}</div></div>` : ''}
+  <p style="font-size:15px">${say}${sp >= .5 ? ` <b class="e1">${C.at(-1)[0]}~${C[0][0]} 사이에 ${f2(sp)} 달라졌어요.</b>` : ''}</p>${c.kind === '교과' && l ? `<button class="lnk" data-gc="${j}">이 컷을 목표로 계산해 보기</button>` : ''}${c.min ? `<p class="soft"><b>최저</b> ${esc(c.min)}</p>` : ''}</article>`;
+}
+function checkBox() {
+  const L = S.six.slice(0, 6), nm = c => `${c.uni} ${c.major}`, o = [], add = (id, t, f) => { const R = L.filter(f); if (R.length) o.push([id + ':' + R.map(nm).join('~'), t, R.map(nm).join(', ')]); };
+  add('cut', '최근 컷을 찾아 적어 주세요.', c => c.kind !== '논술' && !cutsOf(c).length); add('one', '한 해 컷만 적혀 있어요. 지난해 것도 적으면 얼마나 움직이는지 보여요.', c => c.kind !== '논술' && cutsOf(c).length === 1);
+  add('min', '수능 최저가 있는지 모집요강에서 확인하세요.', c => !c.min); add('rec', '학교장 추천이 필요해요. 학교의 추천 기준과 인원을 담임 선생님께 물어보세요.', c => c.rec); add('int', '면접이 있어요. 모집요강이 나오면 날짜가 겹치지 않는지 보세요.', c => c.int);
+  const U = L.map(c => c.uni); add('dup', '같은 대학을 둘 이상 넣었어요. 함께 지원할 수 있는지 확인하세요.', c => U.filter(u => u === c.uni).length > 1); add('non', '논술 시험 날짜와 시각을 확인하세요.', c => c.kind === '논술');
+  return `<section class="box"><h2>${w('원서 쓰기 전 점검', '6장 점검')}</h2><p class="soft">확인할 것 ${o.filter(x => !S.ok[x[0]]).length}개. 확인한 줄은 눌러 두세요.</p><div>${o.map(([id, t, r]) => `<label class="tk"><input type="checkbox" data-ok="${esc(id)}"${S.ok[id] ? ' checked' : ''}><span>${t}<small>${esc(r)}</small></span></label>`).join('')}</div></section>`;
+}
+function consultText() { const a = avg(), W = weak(), i = idx(); return `${YR[i]}, ${S.exam}학년도 대입${a.src === 'ex' ? '' : `, 평균 ${f2(a.v)}등급(5등급제, ${tName(TERM[a.n - 1] || '1-1')}까지)`}\n${W?.L[0] ? `가장 뒤인 과목: ${SUB[W.L[0].k] || W.L[0].k} ${W.L[0].g}등급\n` : ''}${S.six.length ? `생각하는 곳: ${S.six.slice(0, 6).map(c => `${c.uni} ${c.major}(${c.kind})`).join(', ')}\n` : ''}물어볼 것\n- 희망 학과가 권하는 과목 중 우리 학교에 없는 것은 무엇인가요?\n- 학교장 추천은 어떤 기준으로 뽑나요?\n- 지금 성적에서 먼저 챙길 과목은 무엇인가요?`; }
+const consult = () => `<section class="box"><h2>상담 준비 한 장</h2><p style="white-space:pre-line;font-size:15px">${esc(consultText())}</p><div class="btns">${btn('consult', '복사하기')}<a class="btn" href="tel:1600-1615">1600-1615 전화</a></div><p class="soft">대교협 무료 대입상담이에요. 평일 9~22시, 토요일 9~13시.</p></section>`;
+
+/* ---------- 아래에서 올라오는 입력 창 ---------- */
+let D = null, evId = '', wk = '수', wu = {}, picked = null;
+const rowsOf = t => { const has = S.rep[t], prev = TERM.slice(0, TERM.indexOf(t)).filter(hasRep).at(-1); return has && Object.keys(has).length ? structuredClone(has) : prev ? Object.fromEntries(Object.entries(S.rep[prev]).map(([k, x]) => [k, { g: '', h: x.h }])) : Object.fromEntries(Object.keys(SUB).map(k => [k, { g: '', h: String(HOURS[k] || 4) }])); };
+const SHEET = {
+  rep() { const t = D.t; return [`${tName(t)} 성적표`, `<div class="seg" role="group" aria-label="학기">${TERM.map(x => `<button type="button" data-rt="${x}" aria-pressed="${x === t}">${x}</button>`).join('')}</div><p class="soft">성적표의 석차등급을 누르세요. 없는 과목은 비워 두면 돼요.</p>${par() ? '<details class="wq"><summary><span>성적표가 손에 없다면</span></summary><div><p>나이스 학부모서비스에서 성적을 볼 수 있어요. 간편인증으로 로그인해야 성적 메뉴가 보여요. 처음 한 번은 아이가 나이스플러스에서 보호자 승인을 눌러 줘야 해요.</p><a class="btn sm" href="https://parents.neis.go.kr" target="_blank" rel="noopener">나이스 학부모서비스 열기</a></div></details>' : ''}${Object.entries(D.r).map(([k, x]) => `<div class="rr"><b>${SUB[k] || esc(k)}</b><div class="omr" role="group" aria-label="${SUB[k] || esc(k)} 등급">${[1, 2, 3, 4, 5].map(g => `<button type="button" data-og="${esc(k)}|${g}" aria-pressed="${+x.g === g}"><i>${g}</i></button>`).join('')}</div>${D.h ? `<label class="cr">학점(시수)<input data-oh="${esc(k)}" id="oh-${esc(k)}" inputmode="numeric" maxlength="2" value="${esc(x.h)}"></label>` : ''}</div>`).join('')}<div class="btns"><button type="button" class="btn sm" data-act="hours">${D.h ? '학점 접기' : '학점이 다르면 고치기'}</button></div><div class="gl" style="grid-template-columns:minmax(0,1fr) auto"><input id="newSub" maxlength="12" aria-label="더할 과목 이름" placeholder="다른 과목 이름"><button type="button" class="btn sm" data-act="addSub">더하기</button></div><p class="soft">성취도(A~E)만 나오는 과목은 넣지 않아요. 석차등급이 없는 과목이에요.</p>`, repGo()]; },
+  mid() { const [y, k] = evId.split('-'), e = EXAM[k]; const o = D.o; return [`고${y} ${e[0]}`, `${par() ? `<label for="evSel">어느 시험이에요?<select id="evSel">${[1, 2, 3].flatMap(events).filter(x => x.kind === 'mid').map(x => `<option value="${x.id}"${x.id === evId ? ' selected' : ''}>고${x.y} ${x.n}</option>`).join('')}</select></label>` : `<label for="xd">시험 시작일<input type="date" id="xd" value="${esc(S.dates[evId])}"></label>`}<div class="sc h"><span></span><span>${w('아이 점수', '내 점수')}</span><span>과목 평균</span></div>${Object.keys(SUB).map(k => `<div class="sc"><b>${SUB[k]}</b><input data-ms="${k}|v" id="mv-${k}" inputmode="decimal" maxlength="5" aria-label="${SUB[k]} 점수" value="${esc(o[k]?.v)}"><input data-ms="${k}|m" id="mm-${k}" inputmode="decimal" maxlength="5" aria-label="${SUB[k]} 평균" value="${esc(o[k]?.m)}"></div>`).join('')}<p class="soft">평균은 모르면 비워 두세요. 학교에서 알려 주면 그때 넣어도 돼요.</p>${par() ? '' : wrongForm()}`, '저장']; },
+  mock() { const e = events(+evId[0]).find(x => x.id === evId); return [`고${evId[0]} ${e?.n || ''}`, `<p class="soft">${e?.u || ''}. 9등급제 등급이고 내신 평균에는 들어가지 않아요.</p><div class="sel6">${Object.entries(SUB).map(([k, n]) => `<label for="mk-${k}">${n}<input id="mk-${k}" data-mk="${k}" inputmode="numeric" maxlength="1" value="${esc(D.o[k])}"></label>`).join('')}</div>${wrongForm()}`, '저장']; },
+  ach() { const o = S.score[S.sub] || {}; return [`${S.sub}, 성적표의 A~E 비율`, `<p>성적표에 적힌 ‘성취도별 분포비율’이에요. 다섯 숫자를 더하면 100이 돼요.</p><div class="ach">${[...'ABCDE'].map((c, i) => `<label for="ac${i}">${c}(%)<input id="ac${i}" data-ac="${i}" inputmode="decimal" maxlength="5" value="${esc(o.a?.[i])}"></label>`).join('')}</div><p id="acMsg" aria-live="polite" class="soft">${achMsg(o.a)}</p><p class="soft">90, 80, 70, 60점에서 A~E가 나뉘는 학교로 보고 계산해요.</p>`, '다 적었어요']; },
+  card() { const c = D.c, L = LINKS[c.uni], url = L ? `https://www.adiga.kr/uct/acd/ade/criteriaAndResultPopup.do?unvCd=${L.split('.')[0]}&searchSyr=2027&tsrdCmphSlcnArtclUpCd=${L.split('.')[1]}` : 'https://www.adiga.kr'; return [D.i === null ? '대학 넣기' : '고치기', `<div class="two"><label for="cU">대학<input id="cU" data-c="uni" list="unis" maxlength="30" placeholder="이름 찾기" value="${esc(c.uni)}"></label><label for="cM">학과<input id="cM" data-c="major" maxlength="30" placeholder="예: 간호학과" value="${esc(c.major)}"></label></div><datalist id="unis">${Object.keys(LINKS).map(u => `<option value="${esc(u)}">`).join('')}</datalist>
+    <div class="seg" role="group" aria-label="전형 종류">${KIND.map(k => `<button type="button" data-kind="${k}" aria-pressed="${c.kind === k}">${k}</button>`).join('')}</div>
+    <div id="cutBox"${c.kind === '논술' ? ' hidden' : ''} style="display:grid;gap:10px"><a class="btn" id="adiga" href="${url}" target="_blank" rel="noopener">${adigaT(c.uni)}</a><div class="yr3">${['2026', '2025', '2024'].map(y => `<label for="cy${y}">${y}학년도 컷<input id="cy${y}" data-cy="${y}" inputmode="decimal" maxlength="4" placeholder="9등급제" value="${esc(c.cut[y])}"></label>`).join('')}</div><p class="soft" id="cMsg" aria-live="polite">70% 컷은 등록한 학생을 성적순으로 세웠을 때 100명 중 70번째의 등급이에요.</p></div>
+    <label for="cN">수능 최저 (모집요강을 보고 적기)<input id="cN" data-c="min" maxlength="60" placeholder="예: 없음, 2개 합 6" value="${esc(c.min)}"></label><div><label class="ck"><input type="checkbox" id="cR" data-cb="rec"${c.rec ? ' checked' : ''}>학교장 추천이 필요해요</label><label class="ck"><input type="checkbox" id="cI" data-cb="int"${c.int ? ' checked' : ''}>면접이 있어요</label></div>${D.i === null ? '' : `<div class="btns"><button type="button" class="btn sm" data-act="delCard">이 카드 지우기</button>${D.i ? '<button type="button" class="btn sm" data-act="upCard">한 칸 앞으로</button>' : ''}</div>`}`, '저장']; },
+};
+const adigaT = u => own(LINKS, u) ? `어디가에서 ${esc(u)} 결과 열기` : '어디가 열기';
+const repGo = () => { const a = wavg(D.r); return a ? `평균 ${f2(a.v)}, 저장` : '등급을 눌러 주세요'; };
+const achMsg = a => { const s = (a || []).reduce((p, q) => p + (+q || 0), 0); return Math.abs(s - 100) <= 1.5 ? '다 맞아요. 닫으면 등급을 짐작해 보여 줘요.' : `지금 합은 ${+s.toFixed(1)}%예요.`; };
+function wrongForm() { const U = (UNIT[wk] || []).flatMap(([g, a]) => a.map(u => UNIT[wk].length > 1 ? `${g}: ${u}` : u)); if (!wu[wk]) wu[wk] = U[0]; return `<div style="display:grid;gap:10px" id="wf"><h3>틀린 문제</h3><p class="soft">단원을 고르고, 틀린 이유를 한 문제에 한 번씩 누르세요.</p><div class="seg" role="group" aria-label="과목">${Object.entries(SUB).map(([k, n]) => `<button type="button" data-wk="${k}" aria-pressed="${k === wk}">${n.slice(0, 2)}</button>`).join('')}</div><select id="wu" aria-label="단원">${[...U, '그 밖'].map(u => `<option${u === wu[wk] ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select><div class="why">${Object.entries(WHY).map(([r, x]) => { const n = D.w[`${wk}|${wu[wk]}|${r}`]; return `<button type="button" data-wr="${r}" class="${n ? 'on' : ''}">${x[0]}${n ? ` <b>${n}</b>` : ''}</button>`; }).join('')}</div>${Object.keys(D.w).length ? `<div class="btns"><button type="button" class="btn sm" data-act="undoW">방금 누른 것 빼기</button></div>` : ''}</div>`; }
+let lastW = [];
+function openSheet(k) {
+  if (k === 'rep' && (!D || D.k !== 'rep')) { const t = picked || TERM.slice(0, nOver()).filter(x => !hasRep(x))[0] || TERM.find(x => !hasRep(x)) || '3-1'; D = { k, t, r: rowsOf(t), h: false }; }
+  if (k === 'mid' && (!D || D.k !== 'mid')) { if (!/-[12][ab]$/.test(evId)) evId = [1, 2, 3].flatMap(events).filter(e => e.kind === 'mid' && e.at <= today()).at(-1)?.id || '1-1a'; D = { k, o: structuredClone(S.mid[evId] || {}), w: { ...S.wrong[evId] } }; lastW = []; }
+  if (k === 'mock' && (!D || D.k !== 'mock')) { if (!/-m\d+$/.test(evId)) return go('exams'); D = { k, o: { ...S.mock[evId] }, w: { ...S.wrong[evId] } }; lastW = []; }
+  if (k === 'card' && (!D || D.k !== 'card')) { const i = Number.isInteger(picked) ? picked : null, c = S.six[i]; D = { k, i: c ? i : null, c: c ? structuredClone(c) : { uni: '', major: '', kind: '교과', prog: '', cut: {}, min: '', rec: false, int: false } }; }
+  if (k === 'ach' && (!D || D.k !== 'ach')) D = { k };
+  picked = null; drawSheet(); const d = $('sheet'); if (!d.open) d.showModal(); $('sheetBody').scrollTop = 0;
+}
+function drawSheet() { const y = $('sheetBody').scrollTop, [t, b, g] = SHEET[D.k](); $('sheetT').textContent = t; $('sheetBody').innerHTML = b; $('sheetGo').textContent = g; $('sheetBody').scrollTop = y; }
+const clean = o => Object.fromEntries(Object.entries(o).filter(([, x]) => typeof x === 'object' ? x.v || x.m : x));
+function commit() {
+  const k = D.k;
+  if (k === 'rep') { if (!wavg(D.r)) return toast('등급을 하나 이상 눌러 주세요'); if (S.ex) { S.rep = {}; S.mid = {}; S.wrong = {}; S.ex = false; } S.rep[D.t] = D.r; S.next = 0; S.back = 0; if (!idx()) S.exam = SY + 3; }
+  if (k === 'mid') { const o = clean(D.o), bad = Object.values(o).some(x => [x.v, x.m].some(q => q && !(/^\d{1,3}(\.\d)?$/.test(q) && +q <= 100))); if (bad) return toast('점수는 0부터 100까지 넣어 주세요'); S.mid[evId] = o; S.wrong[evId] = D.w; }
+  if (k === 'mock') { const o = clean(D.o); if (Object.values(o).some(q => !/^[1-9]$/.test(q))) return toast('모의고사 등급은 1부터 9까지예요'); S.mock[evId] = o; S.wrong[evId] = D.w; }
+  if (k === 'card') { const c = D.c; if (!c.uni.trim() || !c.major.trim()) return toast('대학과 학과를 적어 주세요'); if (Object.values(c.cut).some(v => v && num9(v) === null)) return toast('컷은 1.00부터 9.00 사이로 적어 주세요'); if (S.exSix) { S.six = []; S.exSix = false; D.i = null; } if (D.i === null) S.six.push(c); else S.six[D.i] = c; }
+  save(); const to = k === 'rep' ? w('score', 'subject') : ''; closeSheet(to); if (k !== 'ach') toast('저장했어요');
+}
+
+/* ---------- 길 찾기 ---------- */
+let view = 'now', depth = 0; const HOME = ['now', 'score', 'exams', 'subject', 'six', 'guide', 'aim', 'ladder', 'types', 'dates', 'basis'];
+const ICON = { now: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', score: 'M5 20V10M12 20V4M19 20v-7', exams: 'M5 4h14v16H5zM9 9h6M9 13h6', subject: 'M5 20V10M12 20V4M19 20v-7', six: 'M4 7h16v12H4zM8 4h8M8 12h8', guide: 'M12 17v-5M12 8h.01M4 12a8 8 0 1016 0 8 8 0 10-16 0' };
+const MENU = () => par() ? [['now', '달라진 점'], ['score', '우리 아이'], ['guide', '안내']] : [['now', '오늘'], ['exams', '시험'], ['subject', '과목'], ['six', '내 6장']];
+const page = () => ['aim', 'ladder', 'types', 'dates', 'basis'].includes(view) ? 'guide' : view;
+function draw() {
+  const pick = P.ed === 'all' && !S.role; document.title = APP_NAME; $('brand').textContent = APP_NAME; $('bar').hidden = pick;
+  if (par() && view === 'ladder') view = 'now';
+  $('nav').innerHTML = MENU().map(([h, t]) => `<a href="#${h}"${(page() === h || par() && h === 'guide' && view === 'six') ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[h]}"/></svg>${t}</a>`).join('');
+  if (!par() && view === 'guide') view = 'ladder'; $('main').innerHTML = (pick ? V.now : V[page()])();
+}
+const again = sel => { const y = scrollY; draw(); scrollTo(0, y); if (sel) document.querySelector(sel)?.focus({ preventScroll: true }); };
+function route() {
+  const h = location.hash.slice(1), d = $('sheet');
+  if (own(SHEET, h)) { if (!$('main').firstChild) draw(); return openSheet(h); }
+  if (d.open) d.close(); D = null; const v = HOME.includes(h) ? h : 'now', same = v === view && $('main').firstChild; view = v; if (same) again(); else { draw(); scrollTo(0, 0); }
+}
+const go = h => { if (location.hash.slice(1) === h) return route(); depth++; location.hash = h; };
+function closeSheet(to) { if (to && to !== view) { depth++; location.replace('#' + to); } else if (depth > 0) { depth--; history.back(); } else location.replace('#' + view); }
+let tt = 0, back = null; function toast(t, undo) { back = undo || null; $('toast').innerHTML = `<span>${esc(t)}</span>${undo ? '<button data-act="undo">되돌리기</button>' : ''}`; $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), undo ? 7000 : 2600); }
+
+/* ---------- 예시: 모두 지어낸 숫자와 없는 대학 ---------- */
+const exRep = () => { const n = Math.max(2, nOver()), G = [[2, 3, 1, 2, 2, 1], [2, 3, 1, 2, 1, 1], [1, 3, 2, 2, 1, 1], [2, 2, 1, 1, 2, 1], [1, 2, 1, 2, 1, 1]], k = Object.keys(SUB); return Object.fromEntries(TERM.slice(0, n).map((t, i) => [t, Object.fromEntries(k.map((s, j) => [s, { g: G[i][j], h: String(HOURS[s] || 4) }]))])); };
+const exMid = { '1-1a': { 국: { v: '82', m: '71' }, 수: { v: '68', m: '66' }, 영: { v: '91', m: '68' }, 사: { v: '84', m: '73' }, 과: { v: '79', m: '69' } } }, exWrong = { '1-1a': { '수|공통수학1: 방정식과 부등식|풀이': 3, '수|공통수학1: 경우의 수|시간': 1 }, '1-1b': { '수|공통수학1: 방정식과 부등식|풀이': 2, '수|공통수학1: 다항식|실수': 1 } };
+const exSix = () => [{ uni: '가나대', major: '경영학과', kind: '교과', prog: '', cut: { 2026: '3.20', 2025: '2.60', 2024: '2.90' }, min: '2개 합 6', rec: true, int: false }, { uni: '다라대', major: '컴퓨터공학과', kind: '교과', prog: '', cut: { 2026: '4.10', 2025: '4.00' }, min: '없음', rec: false, int: false }, { uni: '마바대', major: '간호학과', kind: '학종', prog: '', cut: { 2026: '3.40' }, min: '', rec: false, int: true }];
+
+/* ---------- 누르기와 적기 ---------- */
+const setG = v => { S.g = f2(Math.max(1, Math.min(5, v))); S.next = 0; };
+const live = () => { for (const [i, f] of [['terms', termsIn], ['mean', meanIn], ['floor', floorIn]]) if ($(i)) $(i).innerHTML = f(); if ($('goalOut')) $('goalOut').innerHTML = goalOut(); };
+const toGoal = () => { go(par() ? 'score' : 'now'); setTimeout(() => $('goalBox')?.scrollIntoView({ block: 'start' }), 60); };
+const ACT = {
+  aimGo: () => { const [t, , g] = AIM.rows[aimOn()]; S.goal = f2(g); S.goalFrom = { t: `목표 어림표 ${t}` }; S.next = 0; save(); toGoal(); },
+  close: () => closeSheet(), undo: () => { back?.(); back = null; save(); $('toast').classList.remove('on'); again(); },
+  fillEx: () => { S.rep = exRep(); S.mid = structuredClone(exMid); S.wrong = structuredClone(exWrong); S.ex = true; S.next = 0; if (!idx()) { S.back = S.exam; S.exam = SY + 3; } save(); again(); scrollTo(0, 0); },
+  clearEx: () => { S.rep = {}; S.mid = {}; S.wrong = {}; S.ex = false; S.next = 0; if (S.back) { S.exam = S.back; S.back = 0; } S.todo = S.todo.filter(x => !x.ex); save(); again(); scrollTo(0, 0); },
+  fillSix: () => { S.six = exSix(); S.exSix = true; save(); again(); }, clearSix: () => { S.six = []; S.exSix = false; if (S.goalFrom?.n) { S.goal = ''; S.goalFrom = null; } save(); again(); },
+  stamp: () => {
+    const k = key(NOW), i = S.stamps.indexOf(k), L = S.last;
+    if (i < 0) { const my = S.todo.find(x => !x.d), t = my ? my.t : tips().find(x => !S.done.includes(x)); if (my) my.d = true; else if (t) S.done.push(t); S.last = { t, my: !!my }; S.stamps.push(k); }
+    else { S.stamps.splice(i, 1); if (L?.my) { const x = S.todo.find(q => q.t === L.t); if (x) x.d = false; } else if (L) S.done = S.done.filter(x => x !== L.t); S.last = null; }
+    save(); again('[data-act=stamp]'); if (i < 0) toast(S.stamps.length > 2 ? '도장이 쌓이고 있어요' : '첫 도장부터 찍었어요');
+  },
+  hours: () => { D.h = !D.h; drawSheet(); }, addSub: () => { const n = $('newSub').value.trim(); if (!n) return $('newSub').focus(); if (own(D.r, n) || Object.values(SUB).includes(n)) return toast('이미 있는 과목이에요'); D.r[n] = { g: '', h: '4' }; drawSheet(); },
+  undoW: () => { const k = lastW.pop() || Object.keys(D.w).at(-1); if (k && !--D.w[k]) delete D.w[k]; drawSheet(); },
+  delCard: () => { const i = D.i, c = S.six.splice(i, 1)[0]; save(); closeSheet(); toast('카드를 지웠어요', () => S.six.splice(i, 0, c)); }, upCard: () => { const i = D.i; [S.six[i - 1], S.six[i]] = [S.six[i], S.six[i - 1]]; save(); closeSheet(); },
+  consult: () => copy(consultText()), copy: () => { const t = JSON.stringify({ app: 'susi-pub', v: 1, S }); (navigator.clipboard?.writeText(t) ?? Promise.reject()).then(() => toast('백업할 글을 복사했어요. 메모에 붙여 넣어 두세요'), () => { $('io').value = t; $('io').focus(); $('io').select(); toast('복사가 막혀 있어요. 아래 칸의 글을 복사해 주세요'); }); },
+  wipe: () => { const o = S; S = { ...blank(), exam: FIRST() }; save(); again(); toast('모두 지웠어요', () => { S = o; }); },
+  load: () => { let o; try { o = JSON.parse($('io').value); } catch { } if (o?.app !== 'susi-pub' || !o.S || typeof o.S !== 'object') return toast('이 앱에서 백업한 글이 아니에요'); const was = S; try { S = readState(o.S); if (!S.exam) S.exam = FIRST(); draw(); save(); toast('기록을 복원했어요', () => { S = was; }); } catch { S = was; draw(); toast('기록을 읽지 못해 그대로 두었어요'); } },
+};
+const copy = t => (navigator.clipboard?.writeText(t) ?? Promise.reject()).then(() => toast('복사했어요'), () => toast('복사가 막혀 있어요. 글을 길게 눌러 복사해 주세요'));
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; if (b.id === 'sheetGo') return commit(); const d = b.dataset;
+  if (d.goal) { S.goal = d.goal; S.goalFrom = null; S.next = 0; save(); again(`#goalBox [data-goal="${d.goal}"]`); }
+  else if (d.aim) { aim = +d.aim; again(`[data-aim="${d.aim}"]`); }
+  else if (d.gc) { const c = S.six[d.gc], l = cutsOf(c)[0][1]; S.goal = f2(to5(l)); S.goalFrom = { n: `${c.uni} ${c.major}`, c: l }; S.next = 0; save(); toGoal(); }
+  else if (d.pt) { S.k = d.pt; if (NM[d.pt]) S.sub = NM[d.pt]; save(); go(w('score', 'subject')); again(); setTimeout(() => $('hist')?.scrollIntoView({ block: 'start' }), 60); }
+  else if (d.act) ACT[d.act](); else if (d.go) { picked = null; go(d.go); }
+  else if (d.role) { S.role = d.role; save(); if (!MENU().some(m => m[0] === page())) { view = 'now'; location.hash = 'now'; } draw(); scrollTo(0, 0); }
+  else if (d.yr) { S.exam = SY + 4 - d.yr; S.seen = true; S.y = 0; S.next = 0; save(); again(`[data-yr="${d.yr}"]`); }
+  else if (d.lv) { S.lv = +d.lv; setG(LV[d.lv - 1][2]); save(); again(`[data-lv="${d.lv}"]`); }
+  else if (d.gs) { setG(avg().v + +d.gs); S.lv = 0; save(); again(`[data-gs="${d.gs}"]`); }
+  else if (d.nx) { const a = avg(); S.next = Math.round(Math.max(1, Math.min(5, nxOf(a) + +d.nx)) * 10) / 10; save(); live(); document.querySelector(`[data-nx="${d.nx}"]`)?.focus(); }
+  else if (d.rk) { S.rank = Math.max(1, Math.min(100, S.rank + +d.rk)); save(); $('lad').innerHTML = ladder(); document.querySelector(`[data-rk="${d.rk}"]`).focus(); }
+  else if (d.why) { const [k, r] = d.why.split('|'), W = weak(); S.todo = S.todo.filter(x => x.d || x.s !== (W?.t || '') + k); S.todo.unshift({ t: `${SUB[k] || k}: ${WHY[r][1]}`, d: false, s: (W?.t || '') + k, ex: S.ex }); S.todo = S.todo.slice(0, 40); save(); again(); toast('할 일에 넣었어요'); }
+  else if (d.sub) { S.sub = d.sub; save(); $('hist').innerHTML = histIn(1); document.querySelector(`[data-sub="${d.sub}"]`).focus(); } else if (d.k) { S.k = d.k; save(); again(`[data-k="${CSS.escape(d.k)}"]`); } else if (d.ey) { S.y = +d.ey; save(); again(`[data-ey="${d.ey}"]`); } else if (d.tr) { S.tr = d.tr; save(); again(`[data-tr="${d.tr}"]`); }
+  else if (d.rep) { picked = d.rep; go('rep'); } else if (d.card) { picked = +d.card; go('card'); }
+  else if (d.ev) { evId = d.ev; const e = events(+d.ev[0]).find(x => x.id === d.ev); picked = e.kind === 'rep' ? term(e) : null; go(e.kind); }
+  else if (d.rt) { D = { k: 'rep', t: d.rt, r: rowsOf(d.rt), h: D.h }; drawSheet(); } else if (d.og) { const i = d.og.lastIndexOf('|'), k = d.og.slice(0, i), g = +d.og.slice(i + 1); D.r[k].g = +D.r[k].g === g ? '' : g; for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b && !!D.r[k].g); $('sheetGo').textContent = repGo(); }
+  else if (d.kind) { D.c.kind = d.kind; drawSheet(); } else if (d.wk) { wk = d.wk; $('wf').outerHTML = wrongForm(); } else if (d.wr) { const k = `${wk}|${wu[wk]}|${d.wr}`; D.w[k] = (D.w[k] || 0) + 1; lastW.push(k); $('wf').outerHTML = wrongForm(); document.querySelector(`[data-wr="${d.wr}"]`).focus(); }
+});
+const dec = t => t.value.replace(',', '.').trim();
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset;
+  if (t.id === 'g') { S.g = dec(t); S.lv = 0; S.next = 0; save(); const a = avg(), bad = S.g && num(S.g) === null; $('gMsg').textContent = bad ? '1.00부터 5.00 사이로 적어 주세요' : gMsg(a); t.closest('.num').classList.toggle('ex', a.src === 'ex'); for (const b of document.querySelectorAll('[data-lv]')) b.setAttribute('aria-pressed', false); live(); }
+  else if (t.id === 'next') { S.next = +t.value; save(); const f = $('terms'), o = document.createElement('div'); o.innerHTML = termsIn(); f.querySelector('.terms').replaceWith(o.querySelector('.terms')); f.querySelector('label b').textContent = f2(S.next); f.querySelector('label b').nextSibling.textContent = ro(f2(S.next)).slice(4) + ' 받으면'; }
+  else if (t.id === 'rank') { S.rank = +t.value; save(); const f = $('lad'), o = document.createElement('div'); o.innerHTML = ladder(); f.querySelector('h2').replaceWith(o.querySelector('h2')); f.querySelector('.ladder').replaceWith(o.querySelector('.ladder')); f.querySelector('p').replaceWith(o.querySelector('p')); }
+  else if (t.id === 'cls') { S.cls = t.value.replace(/\D/g, ''); save(); $('clsOut').innerHTML = 'size' in $('clsOut').dataset ? sizeOut() : clsOut(); } else if (t.id === 'goal') { S.goal = dec(t); S.goalFrom = null; S.next = 0; save(); for (const b of document.querySelectorAll('.goalc [data-goal]')) b.setAttribute('aria-pressed', goalV(avg()) === +b.dataset.goal); live(); }
+  else if (t.id === 'sv') { const o = S.score[S.sub] = S.score[S.sub] || {}; o.v = dec(t); save(); const p = t.selectionStart, f = $('hist'); f.innerHTML = histIn(!!f.querySelector('.chips')); $('sv').focus(); $('sv').setSelectionRange(p, p); }
+  else if (d.ac) { const o = S.score[S.sub] = S.score[S.sub] || {}; o.a = o.a || ['', '', '', '', '']; o.a[d.ac] = dec(t); save(); $('acMsg').textContent = achMsg(o.a); }
+  else if (d.oh) { D.r[d.oh].h = t.value.replace(/\D/g, ''); $('sheetGo').textContent = repGo(); } else if (d.ms) { const [k, f] = d.ms.split('|'); (D.o[k] = D.o[k] || {})[f] = dec(t); } else if (d.mk) D.o[d.mk] = t.value.trim();
+  else if (d.c) { D.c[d.c] = t.value; if (d.c === 'uni') { const L = LINKS[t.value]; $('adiga').innerHTML = adigaT(t.value); $('adiga').href = L ? `https://www.adiga.kr/uct/acd/ade/criteriaAndResultPopup.do?unvCd=${L.split('.')[0]}&searchSyr=2027&tsrdCmphSlcnArtclUpCd=${L.split('.')[1]}` : 'https://www.adiga.kr'; } } else if (d.cy) { D.c.cut[d.cy] = dec(t); } else if (d.cb) D.c[d.cb] = t.checked;
+  else if (d.my) { S.todo[d.my].d = t.checked; save(); setTimeout(again, 350); } else if (d.tip) { const x = tips()[d.tip]; S.done = t.checked ? [...S.done, x] : S.done.filter(q => q !== x); save(); setTimeout(again, 350); } else if (d.ok) { if (t.checked) S.ok[d.ok] = 1; else delete S.ok[d.ok]; save(); }
+  else if (t.id === 'xd') { S.dates[evId] = t.value; save(); } else if (t.id === 'wu') wu[wk] = t.value;
+  else if (t.id === 'evSel') { evId = t.value; D = { k: 'mid', o: structuredClone(S.mid[evId] || {}), w: { ...S.wrong[evId] } }; drawSheet(); }
+});
+document.addEventListener('toggle', e => { if (e.target.matches?.('[data-open]')) S.open = e.target.open; }, true);
+document.addEventListener('submit', e => e.preventDefault());
+$('sheet').addEventListener('cancel', e => { e.preventDefault(); closeSheet(); });
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet(); });
+addEventListener('hashchange', route);
+
+function start(h) { S = readState(h?.S || get(KEY)); if (!S.exam) S.exam = FIRST(); route(); }
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ S })); hot?.ready ? hot.ready(start) : start(hot?.data);
+</script>
+</body></html>
