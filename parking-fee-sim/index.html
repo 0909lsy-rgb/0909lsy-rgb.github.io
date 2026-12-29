@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#123F9C">
+<meta name="description" content="주차 요금과 다음 요금까지 남은 시간을 바로 보여주는 계산기">
+<title>유료주차장 출차 요금 시뮬레이터</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ground:#E6E9ED;--card:#fff;--ink:#14202E;--sub:#4C5968;--line:#8693A1;--blue:#123F9C;--yellow:#FFD21F;--red:#C4201B;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--ground);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:430px;margin:0 auto;padding:6px 12px calc(8px + env(safe-area-inset-bottom));display:grid;gap:7px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:18px;letter-spacing:-.02em}
+button,input{font:inherit;color:inherit;height:48px;border-radius:8px;min-width:0;width:100%}
+button{border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px;padding:0 6px;cursor:pointer;touch-action:manipulation}
+button:active{background:#D5DCE5}
+button:focus-visible,input:focus-visible{outline:3px solid #F08A00;outline-offset:1px}
+input{border:1px solid var(--line);background:var(--card);font-size:19px;font-weight:700;text-align:center;padding:0 4px;-webkit-appearance:none;appearance:none}
+header button{width:auto;padding:0 14px;flex:none}
+.board{border-radius:12px;overflow:hidden;background:var(--blue);color:#fff}
+.fee{padding:8px 14px 7px}
+.fee p{font-size:14px}
+.fee output{display:block;font-size:46px;line-height:1.12;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.fee output small{font-size:24px;margin-left:3px}
+.next{background:var(--yellow);color:var(--ink);padding:6px 14px 8px;min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.next.soon{background:var(--red);color:#fff}
+.next p{font-size:14px;font-weight:600;line-height:1.35}
+.next strong{font-size:32px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;line-height:1.1}
+.next .r{text-align:right}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.four{display:grid;grid-template-columns:1fr 1fr .85fr .85fr;gap:7px}
+[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+[aria-pressed=true]:active{background:var(--ink)}
+label{display:block;font-size:13px;color:var(--sub);font-weight:600;line-height:17px;white-space:nowrap}
+.suffix{position:relative;display:block}
+.suffix input{padding-right:34px;text-align:right}
+.suffix i{position:absolute;right:9px;top:0;line-height:48px;font-style:normal;font-size:14px;color:var(--sub);pointer-events:none}
+#presets{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}#presets button{font-size:13px;line-height:17px;padding:0 1px}
+.basis{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:0 7px}.basis label,.basis .lb{grid-column:1/-1}.lb{font-size:13px;color:var(--sub);font-weight:600;line-height:17px;white-space:nowrap}
+.dim{color:var(--sub);background:transparent;border-style:dashed}
+#h{padding:0 36px 0 0}#h+i{font-size:12px;right:7px}
+.save{background:var(--blue);color:#fff;border-color:var(--blue);font-size:16px}
+.save:active{background:#0C2E74}
+.note{font-size:12.5px;line-height:16px;color:var(--sub);min-height:48px}
+.note.bad{color:var(--red);font-weight:700}
+dialog{border:0;border-radius:14px;padding:14px;width:calc(100% - 24px);max-width:406px;max-height:calc(100% - 40px);margin:auto;color:inherit}
+dialog::backdrop{background:rgba(20,32,46,.6)}
+dialog h2{font-size:18px;margin-bottom:8px}
+#list{list-style:none;padding:0;max-height:380px;overflow:auto;margin-bottom:10px}
+#list li{display:grid;grid-template-columns:1fr auto 60px;gap:10px;align-items:center;border-top:1px solid #CBD2DA;padding:6px 0}
+#list b{font-size:18px;white-space:nowrap}
+#list span{font-size:13px;line-height:1.4;color:var(--sub)}
+#list .empty{display:block;padding:18px 0;color:var(--sub);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>출차 요금 시뮬레이터</h1><button id="openLog" type="button">기록</button></header>
+
+  <section class="board" aria-label="계산 결과">
+    <div class="fee"><p id="parked"></p><output id="fee"></output></div>
+    <div class="next" id="next"><p id="nextL"></p><div class="r"><strong id="remain"></strong><p id="nextR"></p></div></div>
+  </section>
+
+  <div id="presets" role="group" aria-label="요금 프리셋">
+    <button type="button" data-p="knu">경북대<br>평일</button>
+    <button type="button" data-p="knuW">경북대<br>주말·공휴일</button>
+    <button type="button" data-p="pub">공영<br>예시</button>
+    <button type="button" data-p="mart">마트<br>예시</button>
+  </div>
+
+  <div class="two" role="group" aria-label="주차 시간 입력 방식">
+    <button type="button" id="mDirect">시간 직접 입력</button>
+    <button type="button" id="mLive">입차 시각으로</button>
+  </div>
+
+  <div class="four" id="direct">
+    <span class="suffix"><input id="h" inputmode="numeric" maxlength="3" aria-label="주차 시간"><i>시간</i></span>
+    <span class="suffix"><input id="m" inputmode="numeric" maxlength="3" aria-label="주차 분"><i>분</i></span>
+    <button type="button" id="minus">−10분</button>
+    <button type="button" id="plus">+10분</button>
+  </div>
+  <div class="two" id="live" hidden>
+    <input id="entry" type="time" aria-label="입차 시각">
+    <button type="button" id="now">지금 입차했어요</button>
+  </div>
+
+  <div class="three">
+    <div><label for="base">기본 시간</label><span class="suffix"><input id="base" inputmode="numeric" maxlength="4"><i>분</i></span></div>
+    <div><label for="baseFee">기본 요금</label><span class="suffix"><input id="baseFee" inputmode="numeric" maxlength="7"><i>원</i></span></div>
+    <div><label for="disc">할인권</label><span class="suffix"><input id="disc" inputmode="numeric" maxlength="4"><i>분</i></span></div>
+    <div><label for="unit">추가 단위</label><span class="suffix"><input id="unit" inputmode="numeric" maxlength="4"><i>분</i></span></div>
+    <div><label for="unitFee">추가 요금</label><span class="suffix"><input id="unitFee" inputmode="numeric" maxlength="7"><i>원</i></span></div>
+    <div><label for="cap">일 최대 (0=없음)</label><span class="suffix"><input id="cap" inputmode="numeric" maxlength="7"><i>원</i></span></div>
+  </div>
+
+  <div class="basis" role="group" aria-labelledby="basisL">
+    <p class="lb" id="basisL"></p>
+    <button type="button" id="b24">입차 후 24시간</button>
+    <button type="button" id="bMid">자정 기준</button>
+    <button class="save" id="save" type="button">기록하기</button>
+  </div>
+  <p class="note" id="note"></p>
+</main>
+
+<dialog id="log" aria-labelledby="logT">
+  <h2 id="logT">기록</h2>
+  <ul id="list"></ul>
+  <div class="two"><button type="button" id="clear">모두 지우기</button><button type="button" id="closeLog">닫기</button></div>
+</dialog>
+
+<script>
+"use strict";
+/* ── 요금 계산 (모든 시간은 초 단위 정수) ── */
+const DAY = 86400;
+
+// 하루(24시간) 안에서 r초 주차한 요금
+function dayFee(r, c) {
+  if (r <= 0) return 0;
+  const over = Math.max(0, r - c.base * 60);
+  const steps = c.unit > 0 ? Math.ceil(over / (c.unit * 60)) : 0;
+  const f = c.baseFee + steps * c.unitFee;
+  return c.cap > 0 ? Math.min(c.cap, f) : f;
+}
+// 할인권 시간을 먼저 빼고, 일 최대가 있으면 하루마다 다시 계산
+// first = 첫날 길이(초). 24시간 기준이면 DAY, 자정 기준이면 계산 시작부터 첫 자정까지
+function feeAt(t, c, first = DAY) {
+  const b = Math.max(0, t - c.disc * 60);
+  if (!(c.cap > 0)) return dayFee(b, c);
+  if (b <= first) return dayFee(b, c);
+  const rest = b - first;
+  return dayFee(first, c) + Math.floor(rest / DAY) * dayFee(DAY, c) + dayFee(rest % DAY, c);
+}
+// 이 시각을 넘기면 요금이 오른다 → {at, fee} / 더 안 오르면 null
+function nextRise(t, c, first = DAY) {
+  const cur = feeAt(t, c, first), d = c.disc * 60, base = c.base * 60, unit = c.unit * 60;
+  let b = Math.max(0, t - d);
+  for (let i = 0; i < 5000; i++) {
+    const later = c.cap > 0 && b >= first;
+    const start = later ? first + Math.floor((b - first) / DAY) * DAY : 0, r = b - start;
+    let p;
+    if (r === 0) p = 0;
+    else if (r <= base) p = base;
+    else if (unit > 0) p = base + Math.ceil((r - base) / unit) * unit;
+    else p = Infinity;
+    if (c.cap > 0) p = Math.min(p, later ? DAY : first);
+    if (p === Infinity) return null;
+    const at = d + start + p, f = feeAt(at + 1, c, first);
+    if (f > cur) return { at, fee: f };
+    b = start + p + 1;
+  }
+  return null;
+}
+
+// 입차 시각(ms)에서 할인권 시간이 끝난 뒤 첫 자정까지 몇 초인지
+function untilMidnight(entry, c) {
+  const from = new Date(entry + c.disc * 60000), mid = new Date(from);
+  mid.setHours(24, 0, 0, 0);
+  return Math.round((mid - from) / 1000);
+}
+
+/* ── 프리셋 ── */
+const PRESETS = {
+  knu:  { name: "경북대 평일", base: 40, baseFee: 1000, unit: 10, unitFee: 400, cap: 30000, disc: 0,
+          note: "카드 전용, 2026.12.29 학교 안내 기준. 30분 안에 들어온 문으로 나가면 무료(계산에 미반영)." },
+  knuW: { name: "경북대 주말·공휴일", base: 40, baseFee: 1000, unit: 10, unitFee: 400, cap: 8000, disc: 0,
+          note: "카드 전용, 2026.12.29 학교 안내 기준. 30분 안에 들어온 문으로 나가면 무료(계산에 미반영)." },
+  pub:  { name: "공영주차장", base: 30, baseFee: 1000, unit: 10, unitFee: 500, cap: 10000, disc: 0,
+          note: "예시 요금이에요. 공영주차장은 곳마다 달라요. 현장 요금표 숫자로 바꿔 쓰세요." },
+  mart: { name: "대형마트", base: 120, baseFee: 0, unit: 10, unitFee: 1000, cap: 0, disc: 60,
+          note: "예시 요금이에요. 무료 2시간에 할인권 60분을 더했어요. 매장 요금표 숫자로 바꿔 쓰세요." }
+};
+const RATE = ["base", "baseFee", "unit", "unitFee", "cap", "disc"];
+
+/* ── 저장 ── */
+const KEY = "parking-fee-sim:v1";
+let S = { mode: "direct", min: 90, entry: null, basis: "24h", log: [], rate: pick(PRESETS.knu) };
+function pick(o) { const r = {}; RATE.forEach(k => r[k] = o[k]); return r; }
+const num = (v, max) => Number.isFinite(v) && v >= 0 ? Math.min(max, Math.floor(v)) : 0;
+try {
+  const v = JSON.parse(localStorage.getItem(KEY));
+  if (v && typeof v === "object") {
+    if (v.mode === "live") S.mode = "live";
+    if (v.basis === "mid") S.basis = "mid";
+    S.min = num(v.min, 60939);
+    if (Number.isFinite(v.entry) && v.entry <= Date.now()) S.entry = v.entry;
+    if (v.rate) RATE.forEach(k => S.rate[k] = num(v.rate[k], 9999999));
+    if (Array.isArray(v.log)) S.log = v.log.filter(x => x && Number.isFinite(x.at) && Number.isFinite(x.min) && Number.isFinite(x.fee)).slice(0, 100);
+  }
+} catch (e) {}
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { return false; } }
+
+/* ── 화면 ── */
+const $ = id => document.getElementById(id);
+const won = n => n.toLocaleString("ko-KR");
+const digits = s => Number(String(s).replace(/\D/g, "") || 0);
+const pad = n => String(n).padStart(2, "0");
+const set = (id, s) => { if ($(id).textContent !== s) $(id).textContent = s; };
+function dur(min) {
+  const d = Math.floor(min / 1440), h = Math.floor(min % 1440 / 60), m = min % 60;
+  return [d && d + "일", h && h + "시간", (m || !(d || h)) && m + "분"].filter(Boolean).join(" ");
+}
+function seconds() {
+  if (S.mode === "direct") return S.min * 60;
+  return S.entry === null ? 0 : Math.max(0, Math.floor((Date.now() - S.entry) / 1000));
+}
+const isMid = () => S.basis === "mid" && S.mode === "live" && S.entry !== null; // 입차 시각을 알 때만 자정 기준
+const firstDay = () => isMid() ? untilMidnight(S.entry, S.rate) : DAY;
+function presetKey() { return Object.keys(PRESETS).find(k => RATE.every(f => PRESETS[k][f] === S.rate[f])); }
+
+let flash = "", flashTimer = 0;
+function render() {
+  const t = seconds(), c = S.rate, first = firstDay(), fee = feeAt(t, c, first), nx = nextRise(t, c, first), key = presetKey(), mid = isMid();
+  set("parked", "총 요금 · 주차 " + dur(Math.floor(t / 60)) + (c.disc ? " (할인권 " + c.disc + "분 뺌)" : ""));
+  const txt = won(fee);
+  if ($("fee").dataset.v !== txt) {
+    $("fee").dataset.v = txt; $("fee").textContent = txt;
+    const s = document.createElement("small"); s.textContent = "원"; $("fee").append(s);
+  }
+  if (nx) {
+    const left = nx.at - t, min = Math.floor(left / 60);
+    set("nextL", "다음 요금까지 남은 시간");
+    set("remain", left === 0 ? "0분" : min < 1 ? "1분 미만" : dur(min));
+    set("nextR", "넘으면 " + won(nx.fee) + "원 (+" + won(nx.fee - fee) + ")");
+    $("next").classList.toggle("soon", left <= 180);
+  } else {
+    set("nextL", "다음 요금까지 남은 시간"); set("remain", "없음"); set("nextR", "더 오르지 않아요");
+    $("next").classList.remove("soon");
+  }
+  document.querySelectorAll("[data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === key));
+  $("mDirect").setAttribute("aria-pressed", S.mode === "direct");
+  $("mLive").setAttribute("aria-pressed", S.mode === "live");
+  $("direct").hidden = S.mode !== "direct"; $("live").hidden = S.mode !== "live";
+  $("b24").setAttribute("aria-pressed", !mid); $("bMid").setAttribute("aria-pressed", mid);
+  $("bMid").classList.toggle("dim", S.mode === "direct");
+  set("basisL", S.mode === "direct" ? "일 최대 기준 (시간 직접 입력은 24시간 기준)" : "일 최대 기준");
+  const extra = !mid ? "" : c.cap === 0 ? " 일 최대가 없어서 자정이 지나도 이어서 계산해요."
+    : key === "knu" || key === "knuW" ? " 평일·주말을 걸치면 다를 수 있어요." : "";
+  const bad = c.unitFee > 0 && c.unit === 0 ? "추가 단위가 0분이라 추가 요금이 빠졌어요. 몇 분마다 오르는지 넣어 주세요." : "";
+  $("note").classList.toggle("bad", !!bad && !flash);
+  set("note", flash || bad || (key ? PRESETS[key].note : "직접 넣은 요금이에요. 하루 요금은 " + (mid ? "자정마다" : "입차 후 24시간마다") + " 새로 시작해요. 실제 정산기와 다를 수 있어요.") + extra);
+  set("openLog", "기록 " + S.log.length);
+}
+function say(s) { flash = s; clearTimeout(flashTimer); flashTimer = setTimeout(() => { flash = ""; render(); }, 4000); }
+function fillRate() { RATE.forEach(k => $(k).value = won(S.rate[k])); }
+function fillTime() {
+  $("h").value = Math.floor(S.min / 60); $("m").value = S.min % 60;
+  if (S.entry !== null) { const d = new Date(S.entry); $("entry").value = pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+}
+function changed() { flash = ""; render(); persist(); }
+
+RATE.forEach(k => {
+  $(k).addEventListener("input", () => { S.rate[k] = digits($(k).value); changed(); });
+  $(k).addEventListener("blur", () => { $(k).value = won(S.rate[k]); });
+});
+["h", "m"].forEach(k => {
+  $(k).addEventListener("input", () => { S.min = digits($("h").value) * 60 + digits($("m").value); changed(); });
+  $(k).addEventListener("blur", fillTime);
+});
+document.querySelectorAll("main input[inputmode]").forEach(i => i.addEventListener("focus", () => i.select()));
+$("presets").addEventListener("click", e => {
+  const p = PRESETS[e.target.dataset.p]; if (!p) return;
+  S.rate = pick(p); fillRate(); changed();
+});
+const step = n => { S.min = Math.min(60939, Math.max(0, S.min + n)); fillTime(); changed(); };
+$("minus").onclick = () => step(-10);
+$("plus").onclick = () => step(10);
+function enterNow() { S.entry = Math.floor(Date.now() / 60000) * 60000; fillTime(); }
+$("mDirect").onclick = () => { S.mode = "direct"; changed(); };
+$("mLive").onclick = () => { S.mode = "live"; if (S.entry === null) enterNow(); changed(); };
+$("b24").onclick = () => { S.basis = "24h"; changed(); };
+$("bMid").onclick = () => {
+  S.basis = "mid"; changed();
+  if (S.mode === "direct") { say("자정 기준은 입차 시각을 알아야 해요. ‘입차 시각으로’를 누르면 바로 적용돼요."); render(); }
+};
+$("now").onclick = () => { enterNow(); changed(); };
+$("entry").addEventListener("input", () => {
+  const v = $("entry").value; if (!v) return;
+  const d = new Date(), [h, m] = v.split(":").map(Number);
+  d.setHours(h, m, 0, 0);
+  if (d.getTime() > Date.now()) d.setDate(d.getDate() - 1); // 미래 시각이면 어제 입차
+  S.entry = d.getTime(); changed();
+});
+$("entry").addEventListener("blur", fillTime);
+
+$("save").onclick = () => {
+  const t = seconds(), key = presetKey();
+  S.log.unshift({ at: Date.now(), name: (key ? PRESETS[key].name : "직접 입력") + (isMid() ? "(자정 기준)" : ""), min: Math.floor(t / 60), fee: feeAt(t, S.rate, firstDay()) });
+  S.log = S.log.slice(0, 100);
+  const ok = persist(); say(ok ? "기록했어요. 오른쪽 위 ‘기록’에서 볼 수 있어요." : "이 브라우저에서는 저장이 막혀 있어요. 창을 닫으면 기록이 사라져요."); render();
+};
+let armed = false;
+function drawLog() {
+  const ul = $("list"); ul.textContent = ""; armed = false;
+  $("clear").textContent = "모두 지우기"; $("clear").disabled = !S.log.length;
+  if (!S.log.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = "아직 기록이 없어요."; ul.append(li); return; }
+  S.log.forEach((x, i) => {
+    const d = new Date(x.at), li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("b"), del = document.createElement("button");
+    s.textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + " · " + String(x.name || "직접 입력") + " · " + dur(x.min);
+    b.textContent = won(x.fee) + "원";
+    del.type = "button"; del.textContent = "삭제";
+    del.onclick = () => { S.log.splice(i, 1); persist(); drawLog(); render(); };
+    li.append(s, b, del); ul.append(li);
+  });
+}
+$("openLog").onclick = () => { drawLog(); $("log").showModal(); };
+$("closeLog").onclick = () => $("log").close();
+$("clear").onclick = () => {
+  if (!armed) { armed = true; $("clear").textContent = "한 번 더 누르면 삭제"; return; }
+  S.log = []; persist(); drawLog(); render();
+};
+
+fillRate(); fillTime(); render();
+setInterval(() => { if (S.mode === "live") render(); }, 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+</script>
+</body>
+</html>
