@@ -136,7 +136,7 @@ nav .wrap{grid-template-columns:repeat(5,minmax(0,1fr))}
 <nav aria-label="공정 탭"><div class="wrap" id="nav"></div></nav>
 <main class="wrap" id="main"></main>
 <div class="wrap"><footer>
-체크 표시는 이 기기(localStorage 'onboarding-check')에만 저장돼요. 법령 수치는 산업안전보건기준에 관한 규칙의 일반 기준, IATF 조항 번호는 IATF 16949:2016 기준입니다. 한국HRS 실제 작업표준·보호구 규정은 입사 후 현장 교육에서 확인할 것.
+체크 표시는 이 기기(localStorage 'onboarding-check')에만 저장돼요. 법령 수치는 산업안전보건기준에 관한 규칙의 일반 기준, IATF 조항 번호는 IATF 16949:2016 기준입니다. 실제 사업장의 작업표준·보호구 규정은 입사 후 현장 교육에서 확인할 것.
 <br><button class="btn" id="reset" style="margin-top:8px">체크 모두 지우기</button>
 </footer></div>
 <script>
@@ -278,7 +278,7 @@ ${s.note?`<p class="note" style="margin-top:8px">공정 상세와 베테랑 점�
 <div class="bar"><i id="b-${s.id}" style="width:${Math.round(got.length/s.ck.length*100)}%"></i></div>
 ${s.ck.map((c,i)=>{const on=got.includes(i);return `<label class="ck${on?' done':''}"><input type="checkbox" data-s="${s.id}" data-i="${i}"${on?' checked':''}><span>${c}</span></label>`}).join('')}</div>
 <p class="std" style="margin-top:10px">관련 조항: ${s.iatf}</p>
-<div class="line1"><small>면접에서 쓸 한 줄</small>${s.line}</div>
+<div class="line1"><small>현장에서 쓸 한 줄</small>${s.line}</div>
 </section>`}
 $('#main').innerHTML=S.map(secHTML).join('');
 function total(){const all=S.reduce((a,s)=>a+s.ck.length,0),n=S.reduce((a,s)=>a+(store[s.id]||[]).length,0);$('#totbar').style.width=Math.round(n/all*100)+'%';$('#totn').textContent=n+' / '+all}

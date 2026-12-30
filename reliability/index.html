@@ -105,14 +105,14 @@ footer a{color:inherit}
 <body>
 <header><div class="wrap">
 <h1>검사·신뢰성 시험 현장 노트</h1>
-<p class="sub">인라인 비전·전기 검사부터 열충격·진동·염수분무, MSA까지 · 조립 다음, 출하 앞 공정 · 한국HRS 품질 직무 준비용 · 시험 규격은 히로세 카탈로그, 운영 방법은 업계 일반값</p>
+<p class="sub">인라인 비전·전기 검사부터 열충격·진동·염수분무, MSA까지 · 조립 다음, 출하 앞 공정 · 정밀 제조 품질 직무 참고용 · 시험 규격은 공개 커넥터 카탈로그, 운영 방법은 업계 일반값</p>
 <div class="links" id="sib"><a href="https://claude.ai/artifact/BY8NxKJzMxV1dnbjWgQsth">← 원재료 수입검사 노트</a><a href="https://claude.ai/artifact/MQcmkfTDeDaxVt4hT3v2Pc">프레스 타발 노트</a><a href="https://claude.ai/artifact/HqFcnkUFQ4WBwPAUSgGua5">도금 노트</a><a href="https://claude.ai/artifact/K4Cmhn1oxUb6rkXLVPWNj1">사출 하우징 노트</a><a href="https://claude.ai/artifact/RHb16RRoKrfY7Vq3M7euP2">조립 노트</a><a href="https://claude.ai/artifact/2kVcD3FUJAh4j4DSetjdo5">출하 노트</a><a href="https://claude.ai/artifact/QXyyv1CSYLBoZ5sEHkMa6t#inspection">작업자 챕터(검사)</a><a href="https://claude.ai/artifact/U8rsUuHRYZF5Rm1R3rifFX">공정 3D</a><a href="https://claude.ai/artifact/ET3EKnujCMwA1Cr92v79th">QMS Lite</a></div>
 </div></header>
 <nav aria-label="탭"><div class="wrap">
 <a href="#line" data-t="line">검사·시험 맵</a>
 <a href="#defect" data-t="defect">불량·OCAP</a>
 <a href="#routine" data-t="routine">점검 루틴</a>
-<a href="#qa" data-t="qa">면접 Q1~Q10</a>
+<a href="#qa" data-t="qa">실무 Q1~Q10</a>
 </div></nav>
 <main class="wrap">
 
@@ -147,7 +147,7 @@ footer a{color:inherit}
 
 <section id="t-defect">
 <h2>측정이 틀리면 합격도 불합격도 다 틀린다</h2>
-<p class="note">사건 6건은 업계에서 흔한 사례를 재구성한 것이며 한국HRS 실제 사례가 아닙니다.</p>
+<p class="note">사건 6건은 업계에서 흔한 사례를 재구성한 것이며 특정 기업의 실제 사례가 아닙니다.</p>
 <h3>불량·시험 사건 일지 6건</h3>
 <div id="cases"></div>
 <h3>데이터와 장비로 읽는 이상 신호</h3>
@@ -168,14 +168,13 @@ footer a{color:inherit}
 </section>
 
 <section id="t-qa">
-<h2>면접 예상 질문 10개</h2>
-<p class="note">답은 결론 → 근거 숫자 → 히로세 연결 순서. 카탈로그 숫자는 "카탈로그에서 봤다", 운영 방법은 "공부했다, 현장에서 확인하겠다"로 말하기.</p>
+<h2>실무 예상 질문 10개</h2>
 <div id="qas" class="qa"></div>
 <p class="note" style="margin-top:12px">QMS Lite 연결: <a href="https://claude.ai/artifact/ET3EKnujCMwA1Cr92v79th#cpk-gt50">GT50 Cpk</a> · <a href="https://claude.ai/artifact/ET3EKnujCMwA1Cr92v79th#aql-gt50">GT50 출하 AQL</a> · <a href="https://claude.ai/artifact/ET3EKnujCMwA1Cr92v79th#spc">SPC</a> · <a href="https://claude.ai/artifact/ET3EKnujCMwA1Cr92v79th#claim">클레임 8D</a> · <a href="https://claude.ai/artifact/ET3EKnujCMwA1Cr92v79th#iatf">IATF 심사 체크</a></p>
 </section>
 
 <footer>
-출처: 히로세 카탈로그 <a href="https://www.mouser.com/pdfDocs/GT50_Catalog_en_GT50_CAT.pdf">GT50</a>(정격 −40~+125℃, 접촉저항 30mΩ/시험 후 50mΩ, 락 25N, 진동 5~600Hz 3방향 8시간 1µs 순단 없음, 충격 500m/s², 열충격 1,000사이클, 내열·내한 1,000시간, 습도 60℃ 90~95%RH 96시간) · <a href="https://www.mouser.lt/pdfDocs/BM28_Catalog_en_BM28_CAT.pdf">BM28</a>(신호 70mΩ/전원 15mΩ, 진동 10~55Hz, 충격 450m/s² 11ms, 온도 사이클 −55/+85℃ 5회, 습도 40℃ 96시간). GT50·BM28 카탈로그에 염수분무 항목은 없음 → 염수분무 조건(35℃, NaCl 5%)은 IEC 60068-2-11 계열 업계 일반값. 4단자·드라이 서킷, 크로스헤드 속도, Gage R&amp;R 판정 기준(10/30%, ndc 5, Kappa 0.75)은 EIA-364 시리즈·AIAG MSA 매뉴얼 일반 지식 기반(원문 미열람). IATF 조항 요약도 일반 지식 기반. 사건은 업계 흔한 사례 재구성. 2026-12-07 작성.
+출처: 공개 커넥터 카탈로그 <a href="https://www.mouser.com/pdfDocs/GT50_Catalog_en_GT50_CAT.pdf">GT50</a>(정격 −40~+125℃, 접촉저항 30mΩ/시험 후 50mΩ, 락 25N, 진동 5~600Hz 3방향 8시간 1µs 순단 없음, 충격 500m/s², 열충격 1,000사이클, 내열·내한 1,000시간, 습도 60℃ 90~95%RH 96시간) · <a href="https://www.mouser.lt/pdfDocs/BM28_Catalog_en_BM28_CAT.pdf">BM28</a>(신호 70mΩ/전원 15mΩ, 진동 10~55Hz, 충격 450m/s² 11ms, 온도 사이클 −55/+85℃ 5회, 습도 40℃ 96시간). GT50·BM28 카탈로그에 염수분무 항목은 없음 → 염수분무 조건(35℃, NaCl 5%)은 IEC 60068-2-11 계열 업계 일반값. 4단자·드라이 서킷, 크로스헤드 속도, Gage R&amp;R 판정 기준(10/30%, ndc 5, Kappa 0.75)은 EIA-364 시리즈·AIAG MSA 매뉴얼 일반 지식 기반(원문 미열람). IATF 조항 요약도 일반 지식 기반. 사건은 업계 흔한 사례 재구성. 2026-12-07 작성.
 </footer>
 </main>
 
@@ -212,7 +211,7 @@ function drawProd(){$('#prods').innerHTML=PR.map((p,i)=>`<button type="button" c
 const p=PR[prod],per=p.prof.reduce((a,b)=>a+b[1],0),hrs=per*p.cyc/60;
 $('#fig').innerHTML=profile(p);
 $('#spec').innerHTML=[["사용 온도",p.temp],["접촉저항",p.cr],["락 강도",p.lock],["진동",p.vib],["충격",p.shock],["습도",p.hum],["온도 사이클",`${p.cyc.toLocaleString()}사이클 × ${per}분`],["시험 소요",hrs>48?`${Math.round(hrs).toLocaleString()}시간 ≈ ${(hrs/24).toFixed(1)}일`:`${hrs.toFixed(0)}시간`]].map(r=>`<div><span class="note">${r[0]}</span><b>${r[1]}</b></div>`).join('');
-$('#specNote').textContent=p.t+' · '+p.n+' 모두 히로세 카탈로그 값.';calcR();}
+$('#specNote').textContent=p.t+' · '+p.n+' 모두 공개 커넥터 카탈로그 값.';calcR();}
 function calcR(){const p=PR[prod],a=parseFloat($('#r0').value),b=parseFloat($('#r1').value);
 if(!isFinite(a)||!isFinite(b)){$('#rOut').textContent='숫자를 넣으세요.';return}
 const ok0=a<=p.lim0,ok1=b<=p.lim1,dR=b-a,trend=dR>(p.lim1-p.lim0)*0.5;
@@ -276,13 +275,13 @@ const QA=[
 ["'1µs 이상 순단 없음'은 무슨 뜻인가?","진동 중 접점이 100만분의 1초라도 떨어지면 불합격이라는 뜻입니다.","GT50은 5~600Hz, 3방향 각 8시간(14.9Hz 이상 73.0m/s²), 충격 500m/s²에서 1µs 순단이 없어야 합니다. 자동차 ECU는 그 순간 신호를 잃습니다.","순단 모니터 감도와 지그 공진을 시험 전에 검증하겠습니다. 지그가 공진하면 제품이 아니라 지그를 시험한 겁니다."],
 ["Gage R&R이 25%로 나오면?","조건부라서, 어느 성분이 큰지 보고 측정 시스템부터 고칩니다.","AIAG 일반 기준은 10% 미만 합격, 10~30% 조건부, 30% 초과 불가, ndc 5 이상입니다. 반복성이 크면 장비·지그, 재현성이 크면 방법·사람입니다.","락 25N을 재는 삽발력 측정은 속도와 잡는 위치 차이가 흔한 원인이라고 공부했습니다. 사람이 달라질 수 없게 지그와 속도를 고정하겠습니다."],
 ["열충격 시험 중 불합격이 나오면?","시험은 계속하면서 범위부터 정합니다.","같은 소재 로트·도금 로트·성형 로트가 들어간 출하품을 이력으로 묶고, 중간점(250·500사이클) 데이터로 언제부터 변했는지 봅니다.","원인이 7주 전 입고장(소재 질별)에 있을 수 있어 수입검사 노트의 밀시트 확인 항목과 연결해 8D로 닫겠습니다."],
-["염수분무 시험의 한계는?","실제 수명을 예측하지 못한다는 점입니다.","35℃ NaCl 5% 연속 분무는 가속 조건이라 실제 환경(땀·황화·온습도 반복)과 부식 메커니즘이 다릅니다. 대신 도금 핀홀·니켈 하지 부족을 빠르게 걸러 줍니다.","GT50 카탈로그엔 염수분무 항목이 없어서, 쓴다면 도금 공정 스크리닝 용도로 쓰겠습니다. 한국HRS 땀 부식 대책 특허(이어폰 단자)도 같은 고민이라고 봤습니다."],
+["염수분무 시험의 한계는?","실제 수명을 예측하지 못한다는 점입니다.","35℃ NaCl 5% 연속 분무는 가속 조건이라 실제 환경(땀·황화·온습도 반복)과 부식 메커니즘이 다릅니다. 대신 도금 핀홀·니켈 하지 부족을 빠르게 걸러 줍니다.","GT50 카탈로그엔 염수분무 항목이 없어서, 쓴다면 도금 공정 스크리닝 용도로 쓰겠습니다. 땀 부식 대책 특허(이어폰 단자)도 같은 고민이라고 봤습니다."],
 ["비전 검사기가 놓친 불량이 고객에서 나오면?","검사기를 측정기로 보고 마지막 정상 확인 시점부터 역추적합니다.","마스터 샘플(양품·한도·불량) 확인 기록, 조명 밝기, 바이패스 여부, 검사 수량 대조를 봅니다. 계수형 일치성은 Kappa 0.75 이상이 일반 기준입니다.","유출 원인과 함께 '왜 검사가 못 잡았나'를 따로 8D에 쓰겠습니다. 발생 원인과 유출 원인은 대책이 다릅니다."],
 ["4M 변경 시 신뢰성 재시험 범위는 어떻게 정하나?","변경이 영향을 주는 고장 모드에 맞는 시험만 고릅니다.","소재 질별 변경 → 열충격·내열(응력완화)과 락 강도, 도금 변경 → 습도·염수·접촉저항, 수지·금형 변경 → 락 강도·내열·치수입니다.","자동차는 고객 통보와 PPAP 재제출 여부를 같이 판단합니다. PFMEA와 관리계획서에서 연결 고리를 찾아 근거를 남기겠습니다."],
 ["검사 쪽 비용절감 아이디어는?","샘플링을 과학적으로 바꾸고, 재검·유출 손실을 줄이겠습니다.","정리해 둔 AQL 샘플링 개선은 연 1.7~6.6억(기준 3.3억), COPQ 절감은 9.4~37.4억(기준 18.7억)입니다(업계 가정 기반 추정).","단, 측정 시스템(GRR)과 공정 능력(Cpk)이 증명된 항목만 샘플링을 줄입니다. 검사를 줄이는 게 아니라 증명된 만큼 옮기는 겁니다."],
 ["검사원이 오래 다녀야 하는 이유는?","숙련 검사원이 곧 측정 시스템이기 때문입니다.","외관 한도 판정은 사람 눈이 측정기라서, 사람이 바뀌면 재현성(AV)이 바뀝니다. 4M의 Man 변경입니다.","장인들의 판정 기준을 한도견본 사진과 판정 이유로 기록해 시스템에 남기고, 신입이 오래 남도록 사소한 것까지 정리하겠습니다(작업자 챕터 검사 탭)."]
 ];
-$('#qas').innerHTML=QA.map((q,i)=>`<details><summary><span class="q">Q${i+1}</span>${q[0]}</summary><div class="dbody"><p><span class="k">결론</span>${q[1]}</p><p><span class="k">근거 숫자</span>${q[2]}</p><p><span class="k">히로세 연결</span>${q[3]}</p></div></details>`).join('');
+$('#qas').innerHTML=QA.map((q,i)=>`<details><summary><span class="q">Q${i+1}</span>${q[0]}</summary><div class="dbody"><p><span class="k">결론</span>${q[1]}</p><p><span class="k">근거 숫자</span>${q[2]}</p><p><span class="k">현장 연결</span>${q[3]}</p></div></details>`).join('');
 
 const TABS=['line','defect','routine','qa'];
 function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'line';TABS.forEach(x=>{document.getElementById('t-'+x).classList.toggle('on',x===t)});document.querySelectorAll('nav a').forEach(a=>{const on=a.dataset.t===t;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}

@@ -7,7 +7,7 @@
 <style>
 /* VOICE everyday study tool, pocket field manual for a press/stamping QC engineer (twin of the plating note)
    IDEA a progressive-die strip layout and a sheared-edge card, like a die-shop laminated sheet
-   PICTURE the 9-step line strip on top, a drawn carrier strip of each Hirose terminal and a shear-edge section beside it
+   PICTURE the 9-step line strip on top, a drawn carrier strip of each connector terminal and a shear-edge section beside it
    COLOUR white in light, graphite in dark; copper #c0703f accent (the strip itself), steel #7d8a96 for tooling, alarm red for burr
    TYPE system Korean sans (Apple SD Gothic Neo / Malgun / Noto Sans KR), heavy weight for titles
    LAYOUT sticky tab bar; tab 1 = line strip then station detail + strip/edge card; phone stacks in one column */
@@ -95,13 +95,13 @@ footer a{color:inherit}
 <body>
 <header><div class="wrap">
 <h1>프레스 타발 현장 노트</h1>
-<p class="sub">히로세 커넥터 단자 순차이송 프레스 · 도금 바로 앞단 · 한국HRS 품질 직무 준비용 · 조건 수치는 업계 일반값</p>
+<p class="sub">커넥터 단자 순차이송 프레스 · 도금 바로 앞단 · 정밀 제조 품질 직무 참고용 · 조건 수치는 업계 일반값</p>
 </div></header>
 <nav aria-label="탭"><div class="wrap">
 <a href="#line" data-t="line">라인·단면 맵</a>
 <a href="#defect" data-t="defect">불량·OCAP</a>
 <a href="#routine" data-t="routine">점검 루틴</a>
-<a href="#qa" data-t="qa">면접 Q1~Q9</a>
+<a href="#qa" data-t="qa">실무 Q1~Q9</a>
 </div></nav>
 <main class="wrap">
 
@@ -128,7 +128,7 @@ footer a{color:inherit}
 
 <section id="t-defect">
 <h2>증상을 누르면 원인과 즉시 조치가 나옵니다</h2>
-<p class="note">사건 6건은 업계에서 흔한 사례를 재구성한 것이며 한국HRS 실제 사례가 아닙니다.</p>
+<p class="note">사건 6건은 업계에서 흔한 사례를 재구성한 것이며 특정 기업의 실제 사례가 아닙니다.</p>
 <h3>불량 사건 일지 6건</h3>
 <div id="cases"></div>
 <h3>소리·진동·칩으로 읽는 이상 신호</h3>
@@ -147,13 +147,12 @@ footer a{color:inherit}
 </section>
 
 <section id="t-qa">
-<h2>면접 예상 질문 9개</h2>
-<p class="note">답은 결론 → 근거 숫자 → 히로세 연결 순서. 공부한 사례는 "공부했다"로 말하기.</p>
+<h2>실무 예상 질문 9개</h2>
 <div id="qas" class="qa"></div>
 </section>
 
 <footer>
-출처: 히로세 카탈로그 <a href="https://www.mouser.lt/pdfDocs/BM28_Catalog_en_BM28_CAT.pdf">BM28</a> · <a href="https://www.farnell.com/datasheets/3983603.pdf">FX25</a> · <a href="https://www.mouser.com/pdfDocs/GT50_Catalog_en_GT50_CAT.pdf">GT50</a> · <a href="https://www.mouser.com/datasheet/3/731/1/GT8E_Catalog_D49379_en.pdf">GT8E</a> · <a href="https://www.mouser.com/datasheet/2/185/hirose%20electric_en_df13_20130411-1168176.pdf">DF13</a>, <a href="https://supplychain.molex.com/content/dam/molex/supplier-site/global/global-engineering-standards/GEOMETRIC%20CONDITIONS%20AND%20TOLERANCES%20FOR%20METAL%20STRIPS.pdf">Molex 스트립 버 기준</a>, <a href="https://www.aida-global.com/high-speed-press-technology/bdc-compensation/">AIDA BDC 보정</a>, <a href="https://www.iwu.fraunhofer.de/content/dam/iwu/en/documents/Events/symposium/04-praezisionsstanzen-baehler-bruderer-englisch.pdf">Bruderer</a>, <a href="https://us.misumi-ec.com/blog/understanding-punch-and-die-clearance/">Misumi 클리어런스</a>, <a href="https://www.thefabricator.com/thefabricator/article/bending/sharpening-for-a-longer-life">The Fabricator</a>, <a href="https://passive-components.eu/connector-materials-and-processes">Passive Components</a>. 판두께·클리어런스·SPM·재연마 주기·전단면 비율은 업계 일반값(설명용)이며 실제 값은 금형별 조건표를 따른다. 2026-12-07 작성.
+출처: 공개 커넥터 카탈로그 <a href="https://www.mouser.lt/pdfDocs/BM28_Catalog_en_BM28_CAT.pdf">BM28</a> · <a href="https://www.farnell.com/datasheets/3983603.pdf">FX25</a> · <a href="https://www.mouser.com/pdfDocs/GT50_Catalog_en_GT50_CAT.pdf">GT50</a> · <a href="https://www.mouser.com/datasheet/3/731/1/GT8E_Catalog_D49379_en.pdf">GT8E</a> · DF13, <a href="https://supplychain.molex.com/content/dam/molex/supplier-site/global/global-engineering-standards/GEOMETRIC%20CONDITIONS%20AND%20TOLERANCES%20FOR%20METAL%20STRIPS.pdf">Molex 스트립 버 기준</a>, <a href="https://www.aida-global.com/high-speed-press-technology/bdc-compensation/">AIDA BDC 보정</a>, <a href="https://www.iwu.fraunhofer.de/content/dam/iwu/en/documents/Events/symposium/04-praezisionsstanzen-baehler-bruderer-englisch.pdf">Bruderer</a>, <a href="https://us.misumi-ec.com/blog/understanding-punch-and-die-clearance/">Misumi 클리어런스</a>, <a href="https://www.thefabricator.com/thefabricator/article/bending/sharpening-for-a-longer-life">The Fabricator</a>, <a href="https://passive-components.eu/connector-materials-and-processes">Passive Components</a>. 판두께·클리어런스·SPM·재연마 주기·전단면 비율은 업계 일반값(설명용)이며 실제 값은 금형별 조건표를 따른다. 2026-12-07 작성.
 </footer>
 </main>
 
@@ -256,9 +255,9 @@ const QA=[
 ["금형 수정은 4M 변경인가?","형상이 바뀌면 변경점, 같은 치수 재연마·교체는 유지보수입니다.","스테이션 추가, 금형 복제, 코일 재질·제조사 변경은 초물 승인과 자동차 고객 통보, 필요하면 PPAP 재제출입니다.","이 경계를 문서로 정해두는 것이 품질 담당의 일이라고 생각합니다."],
 ["미스피드로 금형이 파손됐다. 무엇부터?","파손 직전 생산분 봉쇄입니다.","파손 전 몇 타는 이미 이상 단자일 수 있으니 마지막 정상 초·중물 이후 릴을 격리합니다. 센서 설정·바이패스 여부를 확인하고 수리 후 초물 전치수로 승인합니다.","8D로 정리해 다른 금형에 수평전개합니다."],
 ["비용절감 아이디어를 프레스에서 낸다면?","상태 기반 재연마입니다.","금형 상각이 연 286억이라 수명을 몇 %만 늘려도 큽니다. 정리한 금형 아이디어는 연 4.1~18.7억, 리스크 반영 7.0억입니다.","버·평균 추이로 시점을 맞추면 한 번에 덜 갈고 더 여러 번 씁니다. 피치가 좋아지면 선택도금 금 면적도 줄일 수 있습니다."],
-["소재가 황동과 인청동인 이유는?","수단자·고정탭은 싸고 잘 찍히는 황동, 스프링이 필요한 암단자는 인청동입니다.","인청동은 약 100℃까지 응력완화를 견딥니다(Wieland). 대신 가공경화가 커서 펀치 마모가 빠르고 스프링백이 큽니다.","히로세 카탈로그도 GT8E 암 인청동·수 황동, DF13 크림프 인청동·핀 황동, GT50 헤더 황동입니다."]
+["소재가 황동과 인청동인 이유는?","수단자·고정탭은 싸고 잘 찍히는 황동, 스프링이 필요한 암단자는 인청동입니다.","인청동은 약 100℃까지 응력완화를 견딥니다(Wieland). 대신 가공경화가 커서 펀치 마모가 빠르고 스프링백이 큽니다.","공개 카탈로그도 GT8E 암 인청동·수 황동, DF13 크림프 인청동·핀 황동, GT50 헤더 황동입니다."]
 ];
-$('#qas').innerHTML=QA.map((q,i)=>`<details><summary><span class="q">Q${i+1}</span>${q[0]}</summary><div class="dbody"><p><span class="k">결론</span>${q[1]}</p><p><span class="k">근거 숫자</span>${q[2]}</p><p><span class="k">히로세 연결</span>${q[3]}</p></div></details>`).join('');
+$('#qas').innerHTML=QA.map((q,i)=>`<details><summary><span class="q">Q${i+1}</span>${q[0]}</summary><div class="dbody"><p><span class="k">결론</span>${q[1]}</p><p><span class="k">근거 숫자</span>${q[2]}</p><p><span class="k">현장 연결</span>${q[3]}</p></div></details>`).join('');
 
 const TABS=['line','defect','routine','qa'];
 function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'line';TABS.forEach(x=>{document.getElementById('t-'+x).classList.toggle('on',x===t)});document.querySelectorAll('nav a').forEach(a=>{const on=a.dataset.t===t;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}

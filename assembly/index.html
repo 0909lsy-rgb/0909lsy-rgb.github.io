@@ -104,14 +104,14 @@ footer a{color:inherit}
 <body>
 <header><div class="wrap">
 <h1>조립공정 현장 노트</h1>
-<p class="sub">히로세 커넥터 단자 압입·메탈 결합·캐리어 커팅·엠보 테이핑 · 사출 다음 공정 · 한국HRS 품질 직무 준비용 · 설비 조건 수치는 업계 일반값</p>
+<p class="sub">커넥터 단자 압입·메탈 결합·캐리어 커팅·엠보 테이핑 · 사출 다음 공정 · 정밀 제조 품질 직무 참고용 · 설비 조건 수치는 업계 일반값</p>
 <p class="note" style="margin-top:8px">수입검사·프레스·도금·사출 노트, 작업자 챕터, 공정 3D, QMS Lite와의 링크는 qms-lite 배포판에서 동작합니다.</p>
 </div></header>
 <nav aria-label="탭"><div class="wrap">
 <a href="#line" data-t="line">라인·하중 맵</a>
 <a href="#defect" data-t="defect">불량·OCAP</a>
 <a href="#routine" data-t="routine">점검 루틴</a>
-<a href="#qa" data-t="qa">면접 Q1~Q10</a>
+<a href="#qa" data-t="qa">실무 Q1~Q10</a>
 </div></nav>
 <main class="wrap">
 
@@ -122,7 +122,7 @@ footer a{color:inherit}
 <b>공정 흐름에서 조립의 자리</b>
 <div class="flowbox"><span>프레스 단자 릴</span>→<span>도금 릴</span>→<span class="me">단자 압입</span>←<span>하우징 사출</span></div>
 <div class="flowbox"><span class="me">메탈 결합·캐리어 커팅</span>→<span class="me">비전·전기 검사</span>→<span class="me">엠보 테이핑</span>→<span>출하검사·포장</span></div>
-<p class="note">조립은 앞 공정 셋(프레스·도금·사출)의 산포가 처음 한자리에서 만나는 곳입니다. 단자 피치·버(프레스), 접점 도금(도금), 하우징 홀 치수·휨(사출)이 모두 압입 하중과 코플라나리티로 드러납니다. 그래서 조립 품질 담당은 "앞 공정의 결과를 읽는 사람"이기도 합니다. 히로세 제품이 인서트 성형으로 끝나는지 별도 압입 조립을 하는지는 품번마다 다르고 공개 자료로 확인되지 않아, 이 노트는 압입 조립 경로를 기준으로 쓰고 인서트품은 커팅·테이핑부터 같다고 봅니다.</p>
+<p class="note">조립은 앞 공정 셋(프레스·도금·사출)의 산포가 처음 한자리에서 만나는 곳입니다. 단자 피치·버(프레스), 접점 도금(도금), 하우징 홀 치수·휨(사출)이 모두 압입 하중과 코플라나리티로 드러납니다. 그래서 조립 품질 담당은 "앞 공정의 결과를 읽는 사람"이기도 합니다. 제품이 인서트 성형으로 끝나는지 별도 압입 조립을 하는지는 품번마다 다르고 공개 자료로 확인되지 않아, 이 노트는 압입 조립 경로를 기준으로 쓰고 인서트품은 커팅·테이핑부터 같다고 봅니다.</p>
 </div>
 <div class="strip" id="strip"></div>
 <div class="grid2">
@@ -148,7 +148,7 @@ footer a{color:inherit}
 
 <section id="t-defect">
 <h2>증상을 누르면 원인과 즉시 조치가 나옵니다</h2>
-<p class="note">사건 6건은 업계에서 흔한 사례를 재구성한 것이며 한국HRS 실제 사례가 아닙니다.</p>
+<p class="note">사건 6건은 업계에서 흔한 사례를 재구성한 것이며 특정 기업의 실제 사례가 아닙니다.</p>
 <h3>불량 사건 일지 6건</h3>
 <div id="cases"></div>
 <h3>소리·화면·손끝으로 읽는 이상 신호</h3>
@@ -171,13 +171,12 @@ footer a{color:inherit}
 </section>
 
 <section id="t-qa">
-<h2>면접 예상 질문 10개</h2>
-<p class="note">답은 결론 → 근거 숫자 → 히로세 연결 순서. 공부한 사례는 "공부했다, 현장에서 확인하겠다"로 말하기.</p>
+<h2>실무 예상 질문 10개</h2>
 <div id="qas" class="qa"></div>
 </section>
 
 <footer>
-출처: 히로세 카탈로그 <a href="https://www.mouser.lt/pdfDocs/BM28_Catalog_en_BM28_CAT.pdf">BM28</a>(엠보 테이프 IEC 60286-3, 릴 20,000개, 테이프 폭 12/16/24mm, 가이드 리브 셀프 얼라인 0.3mm, 기판 휨 0.02mm 이하, 2점 접촉, 감합 10회) · <a href="https://www.mouser.lt/pdfDocs/ER8_Catalog_D164128_en-2.pdf">ER8</a>(감합 100회, 감합 각도 5° 이하, 기판 스페이서 필요, R/A 리텐션 페그) · <a href="https://www.mouser.com/pdfDocs/GT50_Catalog_en_GT50_CAT.pdf">GT50</a>(락 25N 이상, 기판 박리 25N, 케이블 유지 12N, 28AWG 압착 단자 28,000개/릴, 압착기 CM-105C·AP105-GT50-28S) · <a href="https://www.mouser.com/datasheet/3/731/1/GT8E_Catalog_D49379_en.pdf">GT8E</a>(SMT 리텐션 탭, 기밀 딤플, 비틀림·오삽입 방지, 케이블별 크림프 높이) · <a href="https://www.mouser.com/datasheet/2/185/hirose%20electric_en_df13_20130411-1168176.pdf">DF13</a>(SMT 메탈 피팅 납 박리 방지, 엠보 1,000개/릴, 흡착 평면·흡착 캡, 기판 휨 0.03mm, 삽발력 0.3~3N 핀 게이지, 감합 Sn 30회/Au 50회, 30° 이상 비스듬히 삽입 금지). 커버 테이프 박리력 0.1~1.3N·박리 각도 165~180°는 EIA-481 일반값, 코플라나리티 0.08~0.10mm, 압입 하중 윈도우, 비전·전기 검사 조건은 업계 일반값(설명용)이며 실제 값은 품번별 관리계획서를 따른다. 포카요케 검증 요구는 IATF 16949 10.2.4. 압입/인서트 조립 방식은 공개 자료로 확인되지 않은 추정. 2026-12-07 작성.
+출처: 공개 커넥터 카탈로그 <a href="https://www.mouser.lt/pdfDocs/BM28_Catalog_en_BM28_CAT.pdf">BM28</a>(엠보 테이프 IEC 60286-3, 릴 20,000개, 테이프 폭 12/16/24mm, 가이드 리브 셀프 얼라인 0.3mm, 기판 휨 0.02mm 이하, 2점 접촉, 감합 10회) · <a href="https://www.mouser.lt/pdfDocs/ER8_Catalog_D164128_en-2.pdf">ER8</a>(감합 100회, 감합 각도 5° 이하, 기판 스페이서 필요, R/A 리텐션 페그) · <a href="https://www.mouser.com/pdfDocs/GT50_Catalog_en_GT50_CAT.pdf">GT50</a>(락 25N 이상, 기판 박리 25N, 케이블 유지 12N, 28AWG 압착 단자 28,000개/릴, 압착기 CM-105C·AP105-GT50-28S) · <a href="https://www.mouser.com/datasheet/3/731/1/GT8E_Catalog_D49379_en.pdf">GT8E</a>(SMT 리텐션 탭, 기밀 딤플, 비틀림·오삽입 방지, 케이블별 크림프 높이) · DF13(SMT 메탈 피팅 납 박리 방지, 엠보 1,000개/릴, 흡착 평면·흡착 캡, 기판 휨 0.03mm, 삽발력 0.3~3N 핀 게이지, 감합 Sn 30회/Au 50회, 30° 이상 비스듬히 삽입 금지). 커버 테이프 박리력 0.1~1.3N·박리 각도 165~180°는 EIA-481 일반값, 코플라나리티 0.08~0.10mm, 압입 하중 윈도우, 비전·전기 검사 조건은 업계 일반값(설명용)이며 실제 값은 품번별 관리계획서를 따른다. 포카요케 검증 요구는 IATF 16949 10.2.4. 압입/인서트 조립 방식은 공개 자료로 확인되지 않은 추정. 2026-12-07 작성.
 </footer>
 </main>
 <script>
@@ -298,7 +297,7 @@ const QA=[
 ["조립에서 비용절감 아이디어를 낸다면?","외부 유출 비용부터 줄이겠습니다.","정리해 둔 COPQ 절감은 연 9.4~37.4억(기준 18.7억)입니다. 조립은 마지막 그물이라 여기서 못 잡으면 고객 라인에서 수십 배 비용이 됩니다.","가성 정지를 줄여 OEE를 올리고, 커팅 펀치를 타수 기준으로 바꿔 재작업을 줄이고, 하중 곡선 데이터로 앞 공정 불량 원인을 찾아 전체 불량률을 낮추겠습니다."],
 ["공정 변동을 줄이는 데 가장 중요한 것은?","사람이 오래 남는 것, 그리고 사소한 루틴입니다.","4M 중 Man 변경도 변동입니다. 사건 4번(센서 바이패스)과 5번(피더 속 잔류 하우징)은 설비보다 습관의 문제였습니다. 지그를 두드리는 작업자의 손이 설비 이상을 먼저 압니다.","저는 데이터·툴을 들고 와서 현장 숙련을 배우겠습니다. 숙련자의 판단을 기록으로 남기고, 신입이 오래 다니도록 사소한 것까지 정리하겠습니다."]
 ];
-$('#qas').innerHTML=QA.map((q,i)=>`<details><summary><span class="q">Q${i+1}</span>${q[0]}</summary><div class="dbody"><p><span class="k">결론</span>${q[1]}</p><p><span class="k">근거 숫자</span>${q[2]}</p><p><span class="k">히로세 연결</span>${q[3]}</p></div></details>`).join('');
+$('#qas').innerHTML=QA.map((q,i)=>`<details><summary><span class="q">Q${i+1}</span>${q[0]}</summary><div class="dbody"><p><span class="k">결론</span>${q[1]}</p><p><span class="k">근거 숫자</span>${q[2]}</p><p><span class="k">현장 연결</span>${q[3]}</p></div></details>`).join('');
 
 const TABS=['line','defect','routine','qa'];
 function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'line';TABS.forEach(x=>{document.getElementById('t-'+x).classList.toggle('on',x===t)});document.querySelectorAll('nav a').forEach(a=>{const on=a.dataset.t===t;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
