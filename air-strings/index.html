@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- 외부 통신 잠금: 아래 두 주소(손 인식 라이브러리·모델 내려받기) 외의 모든 전송을 브라우저가 차단한다 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/; connect-src https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/ https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#0d0b0a">
+<title>Air Strings</title>
+<style>
+:root{
+  --bg:#0d0b0a; --panel:rgba(20,16,14,.78); --line:rgba(255,226,196,.16);
+  --ink:#f6ece1; --mute:#b9a999; --amber:#ffb04d; --amber-ink:#2a1602;
+  --green:#4dff9a; --red:#ff4b4b;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --sans:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+body{position:fixed;inset:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#stage{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 45%,#2b1d14 0%,#15100d 55%,#0a0807 100%)}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:0;transition:opacity .5s}
+#cam.on{opacity:.55}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+header{position:absolute;left:0;right:0;top:0;pointer-events:none;
+  padding:calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 0 calc(18px + env(safe-area-inset-left));
+  text-shadow:0 1px 6px #000}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+h1{font-size:17px;font-weight:700;letter-spacing:-.01em}
+#privacy{font-size:12.5px;color:var(--mute);word-break:keep-all}
+#msg{margin-top:6px;font-size:14px;line-height:1.45;color:var(--ink);word-break:keep-all;max-width:60ch}
+#msg.err{color:#ffc3a8}
+#bar{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;
+  padding:10px calc(18px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
+  background:var(--panel);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#start{min-height:44px;padding:0 20px;border-radius:10px;background:var(--amber);color:var(--amber-ink);font-weight:700;font-size:15px;white-space:nowrap}
+#start.live{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.grp{display:flex;align-items:center;gap:8px}
+.grp>span{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:42px;min-width:44px;padding:0 12px;font-size:14px;color:var(--mute);white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:focus-visible{outline-offset:-3px}
+.seg button[aria-pressed=true]{background:rgba(255,176,77,.18);color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--amber)}
+#term{position:absolute;right:calc(14px + env(safe-area-inset-right));width:min(330px,calc(100vw - 28px));
+  font:11.5px/1.55 var(--mono);pointer-events:none;display:flex;flex-direction:column;align-items:flex-end}
+#logBtn{pointer-events:auto;font:11.5px/1 var(--mono);min-height:44px;padding:0 6px 0 16px;color:var(--mute);display:flex;align-items:center;gap:7px;text-shadow:0 1px 4px #000}
+#logBtn i{width:7px;height:7px;border-radius:50%;background:#6d6158}
+#logBtn[aria-pressed=true] i{background:var(--green);box-shadow:0 0 8px var(--green)}
+#log{width:100%;padding:8px 11px;background:rgba(6,9,7,.72);border:1px solid rgba(77,255,154,.2);border-radius:8px;color:#a9d9bd;
+  font-variant-numeric:tabular-nums;white-space:pre;overflow:hidden}
+#log[hidden]{display:none}
+#stat{color:var(--green)}
+#ev{height:4.65em;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+#ev b{color:var(--amber);font-weight:700}
+#ev div:not(:last-child){opacity:.6}
+@media (max-width:760px){
+  #privacy{font-size:11.5px;letter-spacing:-.02em;white-space:nowrap}
+  #bar{gap:8px;padding-left:12px;padding-right:12px;justify-content:space-between}
+  #start{width:100%}
+  .grp>span{display:none}
+  #gChord,#gChord .seg{width:100%} #gChord button{flex:1}
+  .seg button{padding:0 10px}
+  #term{width:min(285px,calc(100vw - 28px));font-size:11px}
+}
+@media (max-width:370px){.seg button{min-width:38px;padding:0 7px}}
+@media (max-height:480px) and (orientation:landscape){
+  #bar{flex-wrap:nowrap;gap:8px;padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom));overflow-x:auto}
+  #start{width:auto;padding:0 14px} .grp>span{display:none}
+  #gChord,#gChord .seg{width:auto} .seg button{min-height:40px;padding:0 9px}
+  header{padding-top:8px} #msg{font-size:12.5px;margin-top:2px}
+  #ev{height:1.55em} #term{width:auto} #log{width:222px}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="cam" playsinline muted autoplay aria-hidden="true"></video>
+  <canvas id="cv" role="img" aria-label="가상 기타 줄. 드래그하거나 숫자 키 1~6으로 튕길 수 있습니다."></canvas>
+</div>
+
+<header>
+  <div class="top">
+    <h1>Air Strings</h1>
+    <p id="privacy">카메라 영상은 이 브라우저 안에서만 처리되며 저장·전송되지 않습니다.</p>
+  </div>
+  <p id="msg" role="status">카메라를 시작하고 검지로 줄을 튕기세요. 카메라 없이도 줄을 가로질러 드래그하면 소리가 납니다.</p>
+</header>
+
+<div id="term">
+  <button id="logBtn" type="button" aria-pressed="true"><i></i><span>LOG ON</span></button>
+  <div id="log"><div id="ev"></div><div id="stat"></div></div>
+</div>
+
+<div id="bar">
+  <button id="start" type="button">카메라 시작</button>
+  <div class="grp" id="gTone"><span>음색</span><div class="seg" role="group" aria-label="음색"></div></div>
+  <div class="grp" id="gCount"><span>줄</span><div class="seg" role="group" aria-label="줄 개수"></div></div>
+  <div class="grp" id="gChord"><span>코드</span><div class="seg" role="group" aria-label="코드 프리셋"></div></div>
+</div>
+
+<script>
+'use strict';
+/* ───────── 설정 ───────── */
+// 0.10.21 고정: 이후 1.x 버전은 사용 통계를 외부로 보내는 코드가 있어 쓰지 않는다.
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+
+const TONES = { guitar:'기타', harp:'하프', synth:'신스' };
+// 줄은 위에서 아래로 낮은 음 → 높은 음
+const CHORDS = {
+  '기본':{2:'E3 B3', 4:'E3 G3 A3 B3', 6:'E3 G3 A3 B3 D4 E4'},
+  'C'  :{2:'C3 G3', 4:'C3 E3 G3 C4', 6:'C3 E3 G3 C4 E4 G4'},
+  'G'  :{2:'G3 D4', 4:'G3 B3 D4 G4', 6:'G2 B2 D3 G3 B3 G4'},
+  'Am' :{2:'A2 E3', 4:'A2 E3 A3 C4', 6:'A2 E3 A3 C4 E4 A4'},
+  'Em' :{2:'E3 B3', 4:'E3 G3 B3 E4', 6:'E2 B2 E3 G3 B3 E4'}
+};
+const state = { tone:'guitar', chord:'기본', count:4, log:true };
+
+const $ = id => document.getElementById(id);
+const cv = $('cv'), g = cv.getContext('2d'), video = $('cam');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (v,a,b) => v<a?a:v>b?b:v;
+
+const SEMI = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function freqOf(n){
+  const m = /^([A-G])(#?)(\d)$/.exec(n);
+  return 440 * 2 ** ((SEMI[m[1]] + (m[2]?1:0) + (+m[3]+1)*12 - 69) / 12);
+}
+
+/* ───────── 소리 ───────── */
+const audio = { ctx:null, bus:{}, cache:new Map(), voices:[] };
+
+function initAudio(){
+  if(audio.ctx){ if(audio.ctx.state!=='running') audio.ctx.resume().catch(()=>{}); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return;
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  const c = audio.ctx = new AC({latencyHint:'interactive'});
+  const comp = c.createDynamicsCompressor();
+  comp.threshold.value=-14; comp.ratio.value=5; comp.attack.value=.003; comp.release.value=.2;
+  const master = audio.master = c.createGain(); master.gain.value=.85;
+  master.connect(comp).connect(c.destination);
+
+  // 잔향: 점점 어두워지는 스테레오 노이즈를 임펄스로 사용
+  const len = Math.floor(c.sampleRate*2.4), ir = c.createBuffer(2,len,c.sampleRate);
+  for(let ch=0;ch<2;ch++){
+    const d=ir.getChannelData(ch); let lp=0;
+    for(let i=0;i<len;i++){
+      const t=i/len, k=.75*(1-t)+.08;
+      lp += k*((Math.random()*2-1)-lp);
+      d[i]=lp*Math.pow(1-t,3.2)*Math.min(1,i/240);
+    }
+  }
+  const rev=c.createConvolver(); rev.buffer=ir; rev.connect(master);
+
+  const eq=(type,f,gain,q)=>{const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.gain.value=gain;if(q)b.Q.value=q;return b;};
+  const mk=(wet,chain)=>{
+    const input=c.createGain(); let n=input;
+    chain.forEach(x=>{n.connect(x);n=x;});
+    n.connect(master);
+    const s=c.createGain(); s.gain.value=wet; n.connect(s); s.connect(rev);
+    return input;
+  };
+  audio.bus.guitar = mk(.32,[eq('peaking',110,4,1.1),eq('peaking',225,3,1.4),eq('highshelf',4200,-3)]); // 통 울림
+  audio.bus.harp   = mk(.6,[eq('highshelf',3000,2)]);
+  audio.bus.synth  = mk(.5,[]);
+  c.resume().catch(()=>{});
+  prewarm();
+}
+
+// Karplus-Strong 현 모델: 노이즈로 튕긴 줄이 지연 고리를 돌며 감쇠
+function pluckBuffer(freq,kind){
+  const key=kind+freq.toFixed(2), hit=audio.cache.get(key); if(hit) return hit;
+  const c=audio.ctx, sr=c.sampleRate, harp=kind==='harp';
+  const dur=harp?4.2:3.4, t60=harp?6.5:4.6, n=Math.floor(sr*dur);
+  const period=sr/freq, D=period-.5, L=Math.floor(D-.1), fr=D-L, C=(1-fr)/(1+fr);
+  const rho=Math.pow(10,-3*period/(sr*t60));
+  let ex=new Float32Array(L);
+  for(let i=0;i<L;i++) ex[i]=Math.random()*2-1;
+  for(let p=0;p<(harp?5:1);p++){ let q=ex[L-1]; for(let i=0;i<L;i++){const v=ex[i];ex[i]=(v+q)*.5;q=v;} }
+  const off=Math.floor(L*(harp?.42:.17)), ring=new Float32Array(L); let mean=0;   // 튕기는 위치
+  for(let i=0;i<L;i++){ ring[i]=ex[i]-.9*ex[(i-off+L)%L]; mean+=ring[i]; }
+  mean/=L; for(let i=0;i<L;i++) ring[i]-=mean;
+  const buf=c.createBuffer(1,n,sr), out=buf.getChannelData(0);
+  let k=0,prev=ring[L-1],ax=0,ay=0,peak=0;
+  for(let i=0;i<n;i++){
+    const x=ring[k], lp=(x+prev)*.5; prev=x;
+    const ap=C*lp+ax-C*ay; ax=lp; ay=ap;
+    ring[k]=ap*rho; if(++k===L)k=0;
+    out[i]=x; const a=Math.abs(x); if(a>peak)peak=a;
+  }
+  const fade=Math.floor(sr*.25), atk=harp?Math.floor(sr*.003):12;
+  for(let i=0;i<n;i++) out[i]*=.9/peak*Math.min(1,i/atk,(n-i)/fade);
+  audio.cache.set(key,buf); return buf;
+}
+function prewarm(){ if(audio.ctx && state.tone!=='synth') strings.forEach(s=>pluckBuffer(s.freq,state.tone)); }
+
+function playNote(i,vel,pan,delay){
+  const c=audio.ctx; if(!c) return;
+  if(c.state!=='running') c.resume().catch(()=>{});
+  const f=strings[i].freq, t=c.currentTime+(delay||0), tone=state.tone;
+  const old=audio.voices[i];
+  if(old){ old.amp.gain.cancelScheduledValues(t); old.amp.gain.setTargetAtTime(0,t,.012); old.src.forEach(s=>{try{s.stop(t+.12)}catch(e){}}); }
+  const amp=c.createGain(), lp=c.createBiquadFilter(); lp.type='lowpass';
+  const level=.1+.9*vel; let src;                     // 속도에 비례하는 세기
+  if(tone==='synth'){
+    src=[[1,'sawtooth',-7,.2],[1,'sawtooth',7,.2],[.5,'sine',0,.3]].map(([m,type,det,gn])=>{
+      const o=c.createOscillator(), og=c.createGain();
+      o.type=type;o.frequency.value=f*m;o.detune.value=det;og.gain.value=gn;
+      o.connect(og).connect(lp);o.start(t);o.stop(t+2.6);return o;
+    });
+    lp.Q.value=5;
+    lp.frequency.setValueAtTime(500+6500*vel,t);
+    lp.frequency.exponentialRampToValueAtTime(260,t+1.3);
+    amp.gain.setValueAtTime(0,t);
+    amp.gain.linearRampToValueAtTime(level,t+.008);
+    amp.gain.setTargetAtTime(0,t+.02,.5);
+  }else{
+    const s=c.createBufferSource(); s.buffer=pluckBuffer(f,tone); s.connect(lp); s.start(t); src=[s];
+    lp.Q.value=.4; lp.frequency.value=(tone==='harp'?1600:1100)+9000*vel;   // 세게 튕길수록 밝게
+    amp.gain.setValueAtTime(level,t);
+  }
+  let tail=lp.connect(amp);
+  if(c.createStereoPanner){ const p=c.createStereoPanner(); p.pan.value=clamp(pan,-1,1)*.5; tail=tail.connect(p); }
+  tail.connect(audio.bus[tone]);
+  const voice=audio.voices[i]={amp,src};
+  src[0].onended=()=>{ tail.disconnect(); if(audio.voices[i]===voice) audio.voices[i]=null; };
+}
+
+/* ───────── 줄·화면 배치 ───────── */
+const trackers=new Map();     // 손·포인터마다 하나
+let W=1,H=1,DPR=1,x0=0,x1=1,strings=[];
+function buildStrings(){
+  audio.voices.forEach(v=>v&&v.amp.gain.setTargetAtTime(0,audio.ctx.currentTime,.05));
+  audio.voices=[];
+  const names=CHORDS[state.chord][state.count].split(' ');
+  strings=names.map((name,i)=>{
+    const u=names.length>1?i/(names.length-1):0;
+    const c=[255,168,76].map((a,k)=>Math.round(a+([188,226,255][k]-a)*u));   // 감은 줄(청동) → 민줄(은)
+    return {name,freq:freqOf(name),rgb:c.join(','),w:3.4-2*u,y:0,amp:0,t0:-1e9,pos:.5,dir:1};
+  });
+  layout(); prewarm();
+}
+function layout(){
+  const r=$('stage').getBoundingClientRect();
+  W=r.width;H=r.height;DPR=Math.min(2,devicePixelRatio||1);
+  const cw=Math.round(W*DPR),ch=Math.round(H*DPR);
+  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;}
+  const barTop=$('bar').getBoundingClientRect().top;
+  $('term').style.bottom=(H-barTop+8)+'px';
+  const top=document.querySelector('header').getBoundingClientRect().bottom;
+  let bottom=barTop;
+  if(H>480) bottom=$('term').getBoundingClientRect().top;
+  const pad=Math.min(56,(bottom-top)*.14), n=strings.length;
+  const a=top+pad,b=bottom-pad*(H>480?.7:1);
+  x0=Math.max(46,W*.06); x1=H>480?W-Math.max(18,W*.04):$('term').getBoundingClientRect().left-14;   // 낮은 가로 화면에서는 로그 왼쪽까지만
+  strings.forEach((s,i)=>{ s.y = n===2 ? a+(b-a)*(.28+.44*i) : a+(b-a)*(i/(n-1)); });
+  trackers.forEach(k=>{ k.side=strings.map(s=>Math.sign(k.y-s.y)||1); });
+}
+const gap=()=>strings.length>1?strings[1].y-strings[0].y:120;
+
+/* ───────── 튕김 판정 ───────── */
+const newTracker=(x,y,t)=>({x,y,t,hist:[{x,y,t}],trail:[{x,y,t:performance.now()}],side:strings.map(s=>Math.sign(y-s.y)||1)});
+
+function moveTracker(k,x,y,t,isHand){
+  const dt=Math.max(t-k.t,.001), px=k.x, py=k.y;
+  k.hist=k.hist.filter(h=>t-h.t<=60);
+  if(!k.hist.length) k.hist.push({x:px,y:py,t:isHand?k.t:Math.max(k.t,t-60)});
+  const ref=k.hist[0], speed=Math.abs(y-ref.y)/Math.max(t-ref.t,4)*1000;   // 줄을 가로지르는 방향의 px/s
+  strings.forEach((s,i)=>{
+    const d=y-s.y;
+    if(Math.abs(d)<5) return;                       // 줄 위에서 떨리는 손은 무시
+    const side=Math.sign(d);
+    if(side===k.side[i]) return;
+    k.side[i]=side;
+    const f=y===py?1:clamp((s.y-py)/(y-py),0,1), cx=px+(x-px)*f;
+    if(cx<x0-8||cx>x1+8) return;
+    pluck(i,speed,cx,side,isHand?f*Math.min(dt,40)/1000:0,(x-px)/dt);  // 한 프레임에 여러 줄을 지나면 스트럼 순서대로
+  });
+  k.x=x;k.y=y;k.t=t;k.hist.push({x,y,t});
+  k.trail.push({x,y,t:performance.now()}); if(k.trail.length>40)k.trail.shift();
+}
+function pluck(i,speed,x,dir,delay,vx){
+  const s=strings[i], vel=clamp(speed/(H*3.2),0,1), now=performance.now()+(delay||0)*1000;
+  playNote(i,vel,(x-W/2)/(W/2),delay);
+  s.amp=Math.min(gap()*.42,46)*(.18+.82*vel); s.t0=now; s.pos=clamp((x-x0)/(x1-x0),.06,.94); s.dir=dir;
+  spark(x,s.y,dir,vel,s.rgb,vx||0);
+  logPluck(speed,s.name);
+}
+
+/* ───────── 불꽃 ───────── */
+let parts=[];
+function spark(x,y,dir,vel,rgb,vx){
+  const n=calm.matches?6:Math.round(12+44*vel);
+  for(let i=0;i<n;i++){
+    const a=(Math.random()-.5)*2.5, sp=(90+620*vel)*(.25+Math.random());
+    parts.push({x,y,vx:Math.sin(a)*sp+clamp(vx*1000,-900,900)*.15,vy:Math.cos(a)*sp*dir*(Math.random()<.25?-1:1),
+      life:0,max:.3+Math.random()*.65,r:.8+Math.random()*1.8,rgb:Math.random()<.4?'255,244,220':rgb});
+  }
+  if(parts.length>520) parts.splice(0,parts.length-520);
+}
+
+/* ───────── 그리기 ───────── */
+const BONES=[[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[0,17]];
+let hands=[];   // 화면 좌표로 바꾼 손 관절
+function drawString(s,now){
+  const t=(now-s.t0)/1000, len=x1-x0, live=t>=0&&t<3.2?s.amp*Math.exp(-t/.62):0, hot=clamp(live/14,0,1);
+  const N=48, hz=8+strings.indexOf(s)*1.3;
+  const shape=(u,tt)=>{ let v=0;
+    for(let n=1;n<5;n++) v+=Math.sin(n*Math.PI*s.pos)*Math.sin(n*Math.PI*u)*Math.cos(6.283*n*hz*tt)*Math.exp(-(n-1)*tt*2.2)/(n*n);
+    return v; };
+  const path=(fn)=>{ g.beginPath(); for(let j=0;j<=N;j++){const u=j/N; g.lineTo(x0+u*len,s.y+fn(u));} };
+  if(live>.4){   // 진동 잔상
+    g.beginPath();
+    for(let j=0;j<=N;j++) g.lineTo(x0+j/N*len,s.y-live*Math.sin(Math.PI*j/N));
+    for(let j=N;j>=0;j--) g.lineTo(x0+j/N*len,s.y+live*Math.sin(Math.PI*j/N));
+    g.fillStyle=`rgba(${s.rgb},${.05+.09*hot})`; g.fill();
+    for(const lag of [.02,.01]){ path(u=>s.dir*live*shape(u,Math.max(0,t-lag))); g.strokeStyle=`rgba(${s.rgb},.28)`; g.lineWidth=s.w; g.stroke(); }
+    path(u=>s.dir*live*shape(u,t));
+  }else{ g.beginPath(); g.moveTo(x0,s.y); g.lineTo(x1,s.y); }
+  for(const [w,a] of [[18,.05+.13*hot],[8,.13+.2*hot],[s.w,.85]]){ g.strokeStyle=`rgba(${s.rgb},${a})`; g.lineWidth=w; g.stroke(); }
+  g.strokeStyle=`rgba(255,250,240,${.35+.6*hot})`; g.lineWidth=Math.max(.8,s.w*.35); g.stroke();
+  if(!calm.matches){   // 줄을 따라 흐르는 반짝임
+    const u=(now/9000+s.w*.37)%1, gx=x0+u*len, a=Math.sin(Math.PI*u), gr=g.createLinearGradient(gx-70,0,gx+70,0);
+    gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,`rgba(255,255,255,${.85*a})`);gr.addColorStop(1,'rgba(255,255,255,0)');
+    if(live<1){ g.strokeStyle=gr; g.lineWidth=s.w+.6; g.beginPath(); g.moveTo(Math.max(x0,gx-70),s.y); g.lineTo(Math.min(x1,gx+70),s.y); g.stroke(); }
+  }
+}
+function draw(now,dt){
+  g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H);
+  g.lineCap='round'; g.lineJoin='round';
+  const yA=strings[0].y-22,yB=strings[strings.length-1].y+22;
+  g.strokeStyle='rgba(255,226,196,.07)'; g.lineWidth=1.5; g.beginPath();   // 프렛
+  for(let k=0;k<=12;k++){ const x=x0+(x1-x0)*(1-2**(-k/12))*2; g.moveTo(x,yA); g.lineTo(x,yB); }
+  g.stroke();
+  g.globalCompositeOperation='lighter';
+  strings.forEach(s=>drawString(s,now));
+  g.globalCompositeOperation='source-over';
+  g.font='600 13px '+getMono(); g.textAlign='right'; g.textBaseline='middle';
+  strings.forEach(s=>{
+    g.fillStyle='#0d0b0a'; g.beginPath(); g.arc(x0,s.y,5,0,7); g.arc(x1,s.y,5,0,7); g.fill();
+    g.fillStyle=`rgb(${s.rgb})`; g.beginPath(); g.arc(x0,s.y,3,0,7); g.fill(); g.beginPath(); g.arc(x1,s.y,3,0,7); g.fill();
+    g.strokeStyle='rgba(0,0,0,.7)'; g.lineWidth=3; g.strokeText(s.name,x0-12,s.y); g.fillText(s.name,x0-12,s.y);
+  });
+
+  const r=Math.max(2.6,Math.min(W,H)*.0055);
+  for(const h of hands){
+    g.strokeStyle='rgba(77,255,154,.9)'; g.lineWidth=r*.8;
+    for(const b of BONES){ g.beginPath(); b.forEach(i=>g.lineTo(h[i].x,h[i].y)); g.stroke(); }
+    g.fillStyle='#ff4b4b'; for(const p of h){ g.beginPath(); g.arc(p.x,p.y,r,0,7); g.fill(); }
+    const tip=h[8]; g.strokeStyle='#fff'; g.lineWidth=2; g.beginPath(); g.arc(tip.x,tip.y,r*2.6,0,7); g.stroke();
+  }
+  g.globalCompositeOperation='lighter';
+  for(const k of trackers.values()){   // 손가락 궤적
+    const tr=k.trail.filter(p=>now-p.t<220);
+    for(let i=1;i<tr.length;i++){ const a=1-(now-tr[i].t)/220; g.strokeStyle=`rgba(255,214,150,${.75*a})`; g.lineWidth=1+5*a;
+      g.beginPath(); g.moveTo(tr[i-1].x,tr[i-1].y); g.lineTo(tr[i].x,tr[i].y); g.stroke(); }
+  }
+  parts=parts.filter(p=>(p.life+=dt)<p.max);
+  for(const p of parts){
+    const drag=Math.exp(-2.4*dt); p.vx*=drag; p.vy=p.vy*drag+620*dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
+    const a=1-p.life/p.max; g.strokeStyle=`rgba(${p.rgb},${a})`; g.lineWidth=p.r*(.5+a);
+    g.beginPath(); g.moveTo(p.x-p.vx*.022,p.y-p.vy*.022); g.lineTo(p.x,p.y); g.stroke();
+  }
+  g.globalCompositeOperation='source-over';
+}
+let mono; const getMono=()=>mono||(mono=getComputedStyle(document.documentElement).getPropertyValue('--mono'));
+
+/* ───────── 터미널 로그 ───────── */
+function logPluck(speed,name){
+  if(!state.log) return;
+  const d=document.createElement('div'), b=document.createElement('b');
+  d.textContent=`flick ${String(Math.round(speed)).padStart(5)} px/s -> `; b.textContent='play '+name; d.append(b);
+  const ev=$('ev'); ev.append(d); while(ev.childElementCount>4) ev.firstChild.remove();
+}
+let ticks=0,tickT=performance.now();
+function updateStat(now){
+  if(now-tickT<400) return;
+  const fps=Math.round(ticks*1000/(now-tickT)); ticks=0; tickT=now;
+  if(state.log) $('stat').textContent=`hands ${hands.length} · points ${hands.length*21} · fps ${fps}`;
+}
+
+/* ───────── 카메라·손 인식 ───────── */
+const cam={session:0,on:false,stream:null,lm:null,lastT:-1,lastTs:0,seen:false,cpu:false,cost:[]};
+function say(t,err){ if($('msg').textContent!==t){ $('msg').textContent=t; $('msg').classList.toggle('err',!!err); requestAnimationFrame(layout);} }
+
+let lmPromise=null, visionLib=null;
+async function makeLandmarker(delegate){
+  const {mod,files}=visionLib;
+  return mod.HandLandmarker.createFromOptions(files,{
+    baseOptions:{modelAssetPath:MODEL,delegate}, runningMode:'VIDEO', numHands:2,
+    minHandDetectionConfidence:.5, minHandPresenceConfidence:.45, minTrackingConfidence:.4 });
+}
+function loadModel(){
+  return lmPromise || (lmPromise=(async()=>{
+    const mod=await import(MP+'/vision_bundle.mjs');
+    visionLib={mod,files:await mod.FilesetResolver.forVisionTasks(MP+'/wasm')};
+    try{ return await makeLandmarker('GPU'); }catch(e){ cam.cpu=true; return await makeLandmarker('CPU'); }
+  })().catch(e=>{ lmPromise=null; e.isModel=true; throw e; }));
+}
+const DRAG='줄을 가로질러 드래그하면 계속 연주할 수 있습니다.';
+function explain(e){
+  if(e.isModel) return '손 인식 모델을 내려받지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시작하세요. '+DRAG;
+  switch(e.name){
+    case 'NotAllowedError': case 'SecurityError': return '카메라 권한이 막혀 있습니다. 주소창의 카메라 설정에서 허용한 뒤 다시 시작하세요. '+DRAG;
+    case 'NotFoundError': case 'OverconstrainedError': return '연결된 카메라를 찾지 못했습니다. '+DRAG;
+    case 'NotReadableError': case 'AbortError': return '다른 앱이 카메라를 쓰고 있습니다. 그 앱을 닫고 다시 시작하세요. '+DRAG;
+    case 'Insecure': return '이 주소에서는 브라우저가 카메라를 막습니다. PC에서 파일을 직접 열거나 https 주소로 여세요. '+DRAG;
+    default: return '카메라를 시작하지 못했습니다. '+DRAG;
+  }
+}
+async function startCam(){
+  const id=++cam.session, btn=$('start');
+  btn.textContent='취소'; btn.classList.add('live');
+  say('카메라 권한을 허용하세요. 손 인식 모델도 함께 준비하고 있습니다. 처음에는 몇 초 걸립니다.');
+  // 클릭 한 번으로 소리·카메라·모델을 동시에 시작
+  initAudio();
+  const camP=(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)
+    ? navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:60}}})
+    : Promise.reject(Object.assign(new Error('insecure'),{name:'Insecure'}));
+  const modelP=loadModel(); modelP.catch(()=>{});
+  let stream=null;
+  try{
+    stream=await camP;
+    if(id!==cam.session){ stream.getTracks().forEach(t=>t.stop()); return; }
+    cam.stream=stream; video.srcObject=stream;
+    stream.getVideoTracks()[0].addEventListener('ended',()=>{ if(cam.stream===stream) stopCam('카메라 연결이 끊겼습니다. '+DRAG,true); });
+    await video.play().catch(()=>{});
+    video.classList.add('on');
+    say('카메라가 켜졌습니다. 손 인식 모델을 불러오는 중입니다.');
+    const lm=await modelP;
+    if(id!==cam.session) return;
+    cam.lm=lm; cam.on=true; cam.seen=false; cam.lastT=-1; btn.textContent='카메라 끄기';
+    say('손을 화면에 비추고 검지로 줄을 튕기세요.');
+  }catch(e){ if(id===cam.session) stopCam(explain(e),true); }
+}
+function stopCam(text,err){
+  cam.session++; cam.on=false; hands=[]; trackers.clear();
+  if(cam.stream) cam.stream.getTracks().forEach(t=>t.stop());
+  cam.stream=null; video.srcObject=null; video.classList.remove('on');
+  $('start').textContent='카메라 시작'; $('start').classList.remove('live');
+  say(text||'카메라를 껐습니다. '+DRAG,err);
+}
+// 정규 좌표 → 화면 px (좌우 미러 + object-fit:cover)
+function toStage(p){
+  const vw=video.videoWidth,vh=video.videoHeight,k=Math.max(W/vw,H/vh);
+  return {x:W/2-(p.x-.5)*vw*k, y:H/2+(p.y-.5)*vh*k};
+}
+function useCPU(){
+  cam.cpu=true; cam.on=false; const id=cam.session, old=cam.lm;
+  lmPromise=makeLandmarker('CPU');
+  lmPromise.then(l=>{ try{old.close();}catch(e){} if(id===cam.session){cam.lm=l;cam.on=true;} },
+    ()=>{ lmPromise=null; if(id===cam.session) stopCam('이 기기에서 손 인식을 실행하지 못했습니다. '+DRAG,true); });
+}
+function detect(now){
+  if(!cam.on||video.readyState<2||!video.videoWidth||video.currentTime===cam.lastT) return;
+  cam.lastT=video.currentTime; ticks++;
+  const ts=cam.lastTs=Math.max(cam.lastTs+1,now);
+  let res; const began=performance.now();
+  try{ res=cam.lm.detectForVideo(video,ts); }
+  catch(e){
+    if(cam.cpu) stopCam('이 기기에서 손 인식을 실행하지 못했습니다. '+DRAG,true); else useCPU();
+    return;
+  }
+  if(!cam.cpu){   // 그래픽 가속이 없는 PC에서는 GPU 방식이 더 느리므로 CPU로 바꾼다
+    cam.cost.push(performance.now()-began);
+    if(cam.cost.length===8){ const slow=cam.cost.slice(3).sort((a,b)=>a-b)[2]>120; cam.cost=[]; if(slow){ useCPU(); return; } }
+  }
+  hands=(res.landmarks||[]).slice(0,2).map(h=>h.map(toStage));
+  if(hands.length===2 && Math.hypot(hands[0][0].x-hands[1][0].x,hands[0][0].y-hands[1][0].y)<W*.03
+     && Math.hypot(hands[0][8].x-hands[1][8].x,hands[0][8].y-hands[1][8].y)<W*.03) hands.pop();   // 같은 손 중복 제거
+  if(hands.length&&!cam.seen){ cam.seen=true; say('줄을 빠르게 튕길수록 크고 밝은 소리가 납니다.'); }
+  trackHands(hands.map(h=>h[8]),cam.lastT*1000);
+}
+let handSeq=0, lastHandT=0;
+function trackHands(tips,t){
+  const hold=clamp((t-lastHandT)*2.5,250,900); lastHandT=t;   // 빠른 동작에서 잠깐 놓쳐도 궤적을 이어 준다
+  const keys=[...trackers.keys()].filter(k=>String(k).startsWith('h')), pairs=[];
+  for(const k of keys) if(t-trackers.get(k).t>hold||t<trackers.get(k).t) trackers.delete(k);
+  tips.forEach((p,i)=>keys.forEach(k=>{ const q=trackers.get(k); if(q) pairs.push([Math.hypot(p.x-q.x,p.y-q.y),i,k]); }));
+  pairs.sort((a,b)=>a[0]-b[0]);
+  const usedI=new Set(),usedK=new Set(), far=Math.hypot(W,H)*.55;
+  for(const [d,i,k] of pairs){ if(d>far||usedI.has(i)||usedK.has(k)) continue; usedI.add(i);usedK.add(k); moveTracker(trackers.get(k),tips[i].x,tips[i].y,t,true); }
+  tips.forEach((p,i)=>{ if(!usedI.has(i)) trackers.set('h'+(++handSeq),newTracker(p.x,p.y,t)); });
+}
+
+/* ───────── 마우스·터치·키보드 폴백 ───────── */
+cv.addEventListener('pointerdown',e=>{
+  initAudio(); try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  trackers.set('p'+e.pointerId,newTracker(e.offsetX,e.offsetY,e.timeStamp));
+});
+cv.addEventListener('pointermove',e=>{
+  const k=trackers.get('p'+e.pointerId); if(!k) return;
+  const list=e.getCoalescedEvents?e.getCoalescedEvents():[], r=cv.getBoundingClientRect();
+  for(const p of (list.length?list:[e])) if(p.timeStamp>=k.t) moveTracker(k,p.clientX-r.left,p.clientY-r.top,p.timeStamp,false);
+});
+for(const n of ['pointerup','pointercancel','lostpointercapture']) cv.addEventListener(n,e=>trackers.delete('p'+e.pointerId));
+for(const n of ['pointerup','touchend','click','keydown']) addEventListener(n,()=>{ if(audio.ctx) initAudio(); });
+addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey) return;
+  const i=+e.key-1; if(strings[i]){ initAudio(); pluck(i,H*1.8,x0+(x1-x0)*.3,1,0,0); }
+});
+
+/* ───────── 버튼 ───────── */
+function segment(id,items,key){
+  const box=$(id).querySelector('.seg');
+  items.forEach(([v,label])=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=label; b.dataset.v=v;
+    b.setAttribute('aria-pressed',String(state[key])===String(v));
+    b.onclick=()=>{ state[key]=v; [...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b)); buildStrings(); };
+    box.append(b);
+  });
+}
+segment('gTone',Object.entries(TONES),'tone');
+segment('gCount',[[2,'2줄'],[4,'4줄'],[6,'6줄']],'count');
+segment('gChord',Object.keys(CHORDS).map(k=>[k,k]),'chord');
+$('start').onclick=()=>{ $('start').classList.contains('live')?stopCam():startCam(); };
+$('logBtn').onclick=()=>{
+  state.log=!state.log; $('log').hidden=!state.log;
+  $('logBtn').setAttribute('aria-pressed',state.log); $('logBtn').lastChild.textContent=state.log?'LOG ON':'LOG OFF';
+  layout();
+};
+
+/* ───────── 실행 ───────── */
+buildStrings();
+new ResizeObserver(layout).observe($('stage'));
+new ResizeObserver(layout).observe($('bar'));
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  detect(now); if(!cam.on) ticks++;
+  draw(now,dt); updateStat(now);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
