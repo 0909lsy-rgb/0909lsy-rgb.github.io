@@ -30,7 +30,7 @@ h1{font-size:17px;font-weight:700;letter-spacing:-.02em;margin-right:auto}
 .tag .unit{font-size:30px;font-weight:800;letter-spacing:-.045em;line-height:1.2;margin-top:1px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tag.win .unit{color:var(--price)}
 .tag .unit.mid{font-size:23px}.tag .unit.long{font-size:16px;line-height:36px}
-.tag .off{font-size:13px;margin-top:auto;white-space:nowrap}
+.tag .off{font-size:13px;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kinds{display:grid;grid-template-columns:repeat(3,1fr);margin:8px 0;border:1px solid var(--line);background:var(--paper)}
 .kinds button{height:48px;border:0;border-left:1px solid var(--line);background:none;font-size:15px;font-weight:600}
 .kinds button:first-child{border-left:0}
@@ -41,9 +41,10 @@ h1{font-size:17px;font-weight:700;letter-spacing:-.02em;margin-right:auto}
 .deal button:first-child{border-left:0}
 .deal [aria-pressed=true]{background:#DCE5F6;color:var(--ink);font-weight:800;box-shadow:inset 0 -3px 0 var(--rail)}
 .col{display:grid;gap:6px;min-width:0}
-.col label{display:block;font-size:13px;font-weight:600;margin-bottom:3px;white-space:nowrap}
-.lab{display:flex;justify-content:space-between;font-size:13px;white-space:nowrap}
-.lab output{font-weight:800;color:var(--rail)}
+.col label{display:block;font-size:13px;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab{display:flex;justify-content:space-between;gap:4px;font-size:13px;white-space:nowrap;min-width:0}
+.lab label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lab output{flex:none;font-weight:800;color:var(--rail)}
 .field{display:flex;height:50px;background:var(--paper);border:1px solid var(--line)}
 .field:focus-within{border-color:var(--rail);box-shadow:inset 0 0 0 1px var(--rail)}
 .field input{flex:1;min-width:0;width:0;border:0;background:none;padding:0 4px 0 10px;font-size:20px;font-weight:700;letter-spacing:-.02em;outline:0;font-variant-numeric:tabular-nums}
@@ -69,7 +70,8 @@ dialog::backdrop{background:rgba(22,33,58,.5)}
 #list small{display:block;font-size:13px;color:var(--soft);margin-top:2px}
 #list .del{flex:none;border:0;background:none;min-width:52px;font-size:14px;color:var(--price);font-weight:600}
 #none{padding:16px 0 28px;color:var(--soft);font-size:15px}
-@media(max-width:359px){.tag .best{display:none}main{padding-left:12px;padding-right:12px}#big{font-size:22px}.tag .unit{font-size:25px}.tag .unit.mid{font-size:20px}.tag .off,.tag .top{font-size:12px}.swap{width:58px}.field input{font-size:17px;padding-left:7px}}
+@media(max-width:389px){.tag .best{display:none}}
+@media(max-width:359px){main{padding-left:12px;padding-right:12px}#big{font-size:22px}.tag .unit{font-size:24px}.tag .unit.mid{font-size:19px}.tag .off,.tag .top{font-size:12px}.col label,.lab{font-size:12px}.deal button{font-size:14px}.swap{width:56px}.field input{font-size:17px;padding-left:7px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -94,7 +96,7 @@ ko:{title:'전단 단가 비교',hist:'최근 기록',close:'닫기',none:'아�
  refill:{g:'무게를 새로 넣어 주세요',ml:'용량을 새로 넣어 주세요',ea:'개수를 새로 넣어 주세요'},refillSub:'단위가 바뀌어 비웠어요. 되돌리기로 복구돼요',
  g:'무게 g',ml:'부피 ml',ea:'개수',kind:'비교 기준',price:'가격',total:{g:'총 무게',ml:'총 용량',ea:'총 개수'},usual:'평소 가격',opt:'선택',ea1:'개',won:'원',
  start:'가격과 양을 넣어 보세요',startSub:'넣는 즉시 단가가 나와요',one:function(o){return o+'도 넣으면 비교돼요'},oneSub:'평소 가격을 넣으면 할인율도 나와요',
- win:function(w,p){return w+'가 '+p+' 더 싸요'},diff:function(u,d){return u+' '+d+' 차이'},tie:'단가가 똑같아요',tieSub:function(u,d){return u+' '+d},
+ win:function(w,p){return w+'가 '+p+' 더 싸요'},diff:function(u,d){return u+' '+d+' 차이'},note21:'2+1은 2개 값 기준',tie:'단가가 똑같아요',tieSub:function(u,d){return u+' '+d},
  per:{g:'100g당',ml:'100ml당',ea:'1개당'},best:'더 싼 쪽',tiny:'0.1% 미만',
  off:function(p){return '평소보다 '+p+' 싸요'},up:function(p){return '평소보다 '+p+' 비싸요'},same:'평소와 같은 가격',
  save:'기록에 저장',saved:'저장했어요',fail:'저장할 수 없는 브라우저예요',clear:'지우기',undo:'되돌리기',sample:'예시 넣기',del:'삭제',swap:'단위 바꾸기'},
@@ -104,7 +106,7 @@ en:{title:'Unit price check',hist:'History',close:'Close',none:'Nothing saved ye
  refill:{g:'Enter the weight again',ml:'Enter the volume again',ea:'Enter the count again'},refillSub:'Unit changed, so sizes were cleared. Tap Undo',
  g:'Weight g',ml:'Volume ml',ea:'Count',kind:'Compare by',price:'price',total:{g:'weight',ml:'volume',ea:'count'},usual:'usual price',opt:'Optional',ea1:'pcs',won:'₩',
  start:'Enter price and size',startSub:'Unit prices appear as you type',one:function(o){return 'Now fill in '+o},oneSub:'Add a usual price to see the discount',
- win:function(w,p){return w+' is '+p+' cheaper'},diff:function(u,d){return d+' less '+u},tie:'Same unit price',tieSub:function(u,d){return d+' '+u},
+ win:function(w,p){return w+' is '+p+' cheaper'},diff:function(u,d){return d+' less '+u},note21:'2+1 uses price for 2',tie:'Same unit price',tieSub:function(u,d){return d+' '+u},
  per:{g:'per 100g',ml:'per 100ml',ea:'each'},best:'Best',tiny:'under 0.1%',
  off:function(p){return p+' below usual'},up:function(p){return p+' above usual'},same:'Same as usual',
  save:'Save',saved:'Saved',fail:'This browser can’t save',clear:'Clear',undo:'Undo',sample:'Try example',del:'Delete',swap:'Switch unit'}};
@@ -125,7 +127,7 @@ function norm(t,f){
 function comma(t){var p=t.split('.');p[0]=p[0].replace(/\B(?=(\d{3})+$)/g,',');return p.join('.')}
 var lang='ko',st=blank(),hist=[],undo=null,note='',timer;
 try{var raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw){lang=raw.lang==='en'?'en':'ko';st=clean(raw.st);
- hist=(Array.isArray(raw.hist)?raw.hist:[]).slice(0,10).map(function(h){return{t:+h.t||0,s:clean(h.s)}}).filter(function(h){return calc(h.s).win})}}catch(e){}
+ hist=(Array.isArray(raw.hist)?raw.hist:[]).slice(0,10).map(function(h){var ts=+h.t||0;if(ts>1e11)ts=Math.floor(ts/1000);return{t:ts,s:clean(h.s)}}).filter(function(h){return calc(h.s).win})}}catch(e){}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({lang:lang,st:st,hist:hist}));return true}catch(e){return false}}
 
 // 계산: 화면 표시만 반올림하고 비교는 원값으로
@@ -174,7 +176,7 @@ function render(){
   e.querySelector('.off').textContent=!x||x.off===null?'':x.off===0?t.same:x.off>0?t.off(pct(x.off)):t.up(upPct(-x.off))});
  var big,small;
  if(r.win==='tie'){big=t.tie;small=t.tieSub(t.per[st.k],won(r.A.unit))}
- else if(r.win){big=t.win(r.win+tag(st[r.win].m),pct(r.pct));small=t.diff(t.per[st.k],won(r.diff))}
+ else if(r.win){big=t.win(r.win+tag(st[r.win].m),pct(r.pct));small=t.diff(t.per[st.k],won(r.diff))+(st.A.m===3||st.B.m===3?' · '+t.note21:'')}
  else if(undo&&undo.tab&&!st.A.total&&!st.B.total){big=t.refill[st.k];small=t.refillSub}
  else if(r.A||r.B){big=t.one(r.A?'B':'A');small=t.oneSub}
  else{big=t.start;small=t.startSub}
@@ -212,7 +214,7 @@ $('alt').onclick=function(){
  else st=clean({k:'ml',A:{price:'12900',total:'2.5',usual:'19900',big:true},B:{price:'8900',total:'1.8',usual:'9900',big:true}});
  change()};
 $('save').onclick=function(){
- var j=JSON.stringify(st),old=hist;hist=[{t:Date.now(),s:copy(st)}].concat(hist.filter(function(h){return JSON.stringify(h.s)!==j})).slice(0,10);
+ var j=JSON.stringify(st),old=hist;hist=[{t:Math.floor(Date.now()/1000),s:copy(st)}].concat(hist.filter(function(h){return JSON.stringify(h.s)!==j})).slice(0,10);
  if(persist())note='saved';else{hist=old;note='fail'}
  render();clearTimeout(timer);timer=setTimeout(function(){note='';render()},1600)};
 function amount(s,n,m){return comma(String(Math.round(+s[n].total*m*1e3)/1e3))+(s.k==='ea'?(lang==='ko'?'개':' pcs'):s.k==='ml'?(s[n].big?'L':'ml'):(s[n].big?'kg':'g'))}
@@ -220,7 +222,7 @@ function side(s,n){return n+' '+won(+s[n].price)+' / '+amount(s,n,1)+(s[n].m>1?'
 function drawHist(){var t=T[lang],l=$('list');l.textContent='';$('none').hidden=hist.length>0;
  hist.forEach(function(h,i){var r=calc(h.s),li=document.createElement('li'),g=document.createElement('button'),b=document.createElement('b'),d=document.createElement('button');
   g.className='go';b.textContent=r.win==='tie'?t.tie:t.win(r.win+tag(h.s[r.win].m),pct(r.pct));g.appendChild(b);
-  [side(h.s,'A')+', '+side(h.s,'B'),new Date(h.t).toLocaleString(lang==='ko'?'ko-KR':'en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})].forEach(function(x){var m=document.createElement('small');m.textContent=x;g.appendChild(m)});
+  [side(h.s,'A')+', '+side(h.s,'B'),new Date(h.t*1000).toLocaleString(lang==='ko'?'ko-KR':'en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})].forEach(function(x){var m=document.createElement('small');m.textContent=x;g.appendChild(m)});
   g.onclick=function(){st=copy(h.s);undo=null;$('dlg').close();change()};
   d.className='del';d.textContent=t.del;d.onclick=function(){hist.splice(i,1);persist();drawHist();(l.querySelector('.del')||$('close')).focus()};
   li.appendChild(g);li.appendChild(d);l.appendChild(li)})}
